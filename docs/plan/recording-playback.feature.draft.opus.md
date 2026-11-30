@@ -51,8 +51,12 @@ from the load screen, watch it at a chosen speed, look around while it plays.
 
 ## Open questions
 
-* The load screen's tabs: if it has none today, the tab bar is new (the Options look, [ui.md](../ui.md)); or a
-  "Recordings" button on the start menu instead (simpler). Implementer's choice, the tab is the user's idea.
+* Where the list opens (the user: a tab on the load screen, or a "Recordings" button on the menu if it fits). The
+  start menu does not fit a ninth button: with Continue it has eight on its tallest panel (`FULL_MENU_PANEL`, 78 of
+  the canvas's height, buttons already lowered to `FULL_BUTTON_H`); a ninth leaves 0.25 between them. So: a
+  "Recordings" button on the Load Game screen, beside its Back button, that opens the list as its own sub-screen (the
+  load screen keeps its slots as they are); or a tab bar on the load screen (Saves | Recordings, the Options look,
+  [ui.md](../ui.md)). The button is the simpler one; implementer's choice.
 * Seeking (skip ahead, a progress bar to click) is out of scope: a jump means running every tick up to there (5x is
   the fastest). A "skip the menus" start at the first gameplay tick, at full speed, would be cheap and nice.
 * A recording of another build plays, with its mark; whether to ask first is the implementer's choice.

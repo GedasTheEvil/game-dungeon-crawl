@@ -1,4 +1,4 @@
-# Play the recordings in the game: a Recordings tab, a playback speed, the camera free
+# Play the recordings in the game: Extras > Recordings, a playback speed, the camera free
 
 Status: draft 2026-11-30, size L, needs nothing first.
 
@@ -6,11 +6,23 @@ Status: draft 2026-11-30, size L, needs nothing first.
 
 Every session is recorded ([input-journal](input-journal.feature.md), `saves/recordings/<date>.txt`), but only the
 scenario runner plays one back, blind and from the command line. The user wants to watch them in the game: pick one
-from the load screen, watch it at a chosen speed, look around while it plays.
+from a list, watch it at a chosen speed, look around while it plays. The start menu is full (eight buttons with
+Continue), so the list goes in a new Extras sub-menu, with the start menu's rarely used entries.
 
 ## Plan
 
-* **A Recordings tab on the load screen** (`ui/menu/menu_slots.cpp`, the shared look of [ui.md](../ui.md)): one row
+* **An Extras sub-menu** (decided with the user): the start menu's Hall of Records, How to Play and Credits move
+  under one "Extras" button, with the new Recordings beside them. The start menu becomes Continue, New Game, Load Game,
+  Options, Extras, Exit (six; five without a save): it no longer needs `FULL_MENU_PANEL` and the lowered buttons.
+  Extras: Hall of Records, Recordings, How to Play, Credits, Back, in the menu's button look (`MAIN_BUTTONS`,
+  `ui/menu/menu.cpp`); Esc or Back goes up to the start menu, and Esc on Records, How to Play or Credits back to
+  Extras, not to the start menu. The in-game menu keeps its How to Play (no Extras there). Update what names the old
+  places: the player manual (`docs/manual/index.html`), the scenarios that walk the start menu by keys or clicks
+  (`tests/scenarios/snapshots/snap_ui.txt`, the solved ones that still run: `leaderboard*`, `controls-help`,
+  `ui_font_setting`, `win_ending_flow`), `tests/unit/controls_help_test.cpp`, `ending_choice_test.cpp`; the win flow
+  that opens the Hall of Records after a run goes on as it does.
+* **The Recordings screen** (a menu sub-screen, the shared look of [ui.md](../ui.md); its rows as the load screen's
+  slots, `ui/menu/menu_slots.cpp`): one row
   per `saves/recordings/*.txt`, newest first: the date, the length (the last `# the end at tick N`, or "cut short"
   without one: a crash), the level it ends on and how (the last `expect` lines: alive or dead). A recording of
   another build is marked "other build: may drift" (its `recording` line against `Recording::build()`). Enter or a
@@ -51,12 +63,6 @@ from the load screen, watch it at a chosen speed, look around while it plays.
 
 ## Open questions
 
-* Where the list opens (the user: a tab on the load screen, or a "Recordings" button on the menu if it fits). The
-  start menu does not fit a ninth button: with Continue it has eight on its tallest panel (`FULL_MENU_PANEL`, 78 of
-  the canvas's height, buttons already lowered to `FULL_BUTTON_H`); a ninth leaves 0.25 between them. So: a
-  "Recordings" button on the Load Game screen, beside its Back button, that opens the list as its own sub-screen (the
-  load screen keeps its slots as they are); or a tab bar on the load screen (Saves | Recordings, the Options look,
-  [ui.md](../ui.md)). The button is the simpler one; implementer's choice.
 * Seeking (skip ahead, a progress bar to click) is out of scope: a jump means running every tick up to there (5x is
   the fastest). A "skip the menus" start at the first gameplay tick, at full speed, would be cheap and nice.
 * A recording of another build plays, with its mark; whether to ask first is the implementer's choice.

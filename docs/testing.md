@@ -217,7 +217,7 @@ The run stops after 10 minutes of game time (a recording: never).
 
 ## Recordings
 
-Each played session is recorded ([plan](plan/input-journal.feature.md), Quake 3's journal): Options >
+Each played session is recorded ([plan](plan/solved/input-journal.feature.md), Quake 3's journal): Options >
 Display > Record sessions (on by default, from the next start), or `bin/game --record` whatever the option says. A
 `--no-sound` run (an agent's or a tool's) records only with `--record`, so it never pushes out the player's ones.
 `saves/recordings/<date>.txt` is a scenario script; the folder of the same name beside it holds what the session
@@ -235,13 +235,13 @@ SCENARIO_DRAW_ALL=1 bin/game saves/recordings/2026-11-30_14-03-22.txt  # watch i
 * Every 10 s of play and at the end, `expect` lines of the player's level, position, HP, XP and life: a replay that
   drifts fails at the first check after the drift. The lines go out a tick late, so the last ones (a click on Quit)
   come after the final checks. A crash leaves the recording up to the tick before it.
-* Watch one in the game: Extras > Recordings ([plan](plan/recording-playback.feature.md)), 0.5x to 5x (`-` `+`,
+* Watch one in the game: Extras > Recordings ([plan](plan/solved/recording-playback.feature.md)), 0.5x to 5x (`-` `+`,
   the pad's shoulders), Space pauses, the mouse, the look keys and the right stick look round (the view only), Esc
   stops. It plays in the real main loop with the recorded settings (the window and the sound stay the player's), the
   saves and the leaderboard in a scratch copy (`saves/recordings/.playing/`); its `expect` lines are checked as they
   come, the first that fails shows "The replay drifted at m:ss". A playback ends the session's own recording. In a
   scenario the list is `tests/recordings/` (a short hand-written one), an `input` line during a playback is the
-  viewer's: `tests/scenarios/recording-playback.txt`.
+  viewer's: `tests/scenarios/solved/recording-playback.txt`.
 * For a regression test, cut the recording down: keep the head, the inputs up to the bug, and write the `expect`
   that fails.
 * It replays exactly because the game's clock moves a tick per update in play too, as in a scenario (`GameClock`,

@@ -1,10 +1,10 @@
 # Play the recordings in the game: Extras > Recordings, a playback speed, the camera free
 
-Status: implemented 2026-11-30, waiting for the user's play-test. Was: draft 2026-11-30, size L, needs nothing first.
+Status: solved 2026-11-30 (play-tested by the user). Was: implemented 2026-11-30, waiting for the user's play-test. Was: draft 2026-11-30, size L, needs nothing first.
 
 ## Problem
 
-Every session is recorded ([input-journal](input-journal.feature.md), `saves/recordings/<date>.txt`), but only the
+Every session is recorded ([input-journal](../input-journal.feature.md), `saves/recordings/<date>.txt`), but only the
 scenario runner plays one back, blind and from the command line. The user wants to watch them in the game: pick one
 from a list, watch it at a chosen speed, look around while it plays. The start menu is full (eight buttons with
 Continue), so the list goes in a new Extras sub-menu, with the start menu's rarely used entries.
@@ -21,7 +21,7 @@ Continue), so the list goes in a new Extras sub-menu, with the start menu's rare
   (`tests/scenarios/snapshots/snap_ui.txt`, the solved ones that still run: `leaderboard*`, `controls-help`,
   `ui_font_setting`, `win_ending_flow`), `tests/unit/controls_help_test.cpp`, `ending_choice_test.cpp`; the win flow
   that opens the Hall of Records after a run goes on as it does.
-* **The Recordings screen** (a menu sub-screen, the shared look of [ui.md](../ui.md); its rows as the load screen's
+* **The Recordings screen** (a menu sub-screen, the shared look of [ui.md](../../ui.md); its rows as the load screen's
   slots, `ui/menu/menu_slots.cpp`): one row
   per `saves/recordings/*.txt`, newest first: the date, the length (the last `# the end at tick N`, or "cut short"
   without one: a crash), the level it ends on and how (the last `expect` lines: alive or dead). A recording of
@@ -90,7 +90,7 @@ What the implementation changed against the plan above:
 * The end: "End of recording" in the top bar for 3 s on the last frame, then Extras > Recordings. Esc and Yes stop at
   once.
 * Tests: `tests/unit/recording_playback_test.cpp` (speed steps, updates per tick, the rows), the scenario
-  `tests/scenarios/recording-playback.txt` (the screens, a 5x playback of `tests/recordings/`'s hand-written recording
+  `tests/scenarios/solved/recording-playback.txt` (the screens, a 5x playback of `tests/recordings/`'s hand-written recording
   with its end state, a held move key that does not move the player, Esc and Yes). The scenario runner drives a
   playback too (`playbackTick`), its `input` lines then the viewer's. By hand under Xvfb: a session recorded with this
   build (Continue, walks, jumps, swings, the inventory; 2256 ticks) played back in the game at 5x with no drift.

@@ -120,7 +120,7 @@ Key names:
 
 In Options > Controls, click a cell, then press the key (or click the mouse button, in the mouse column). A key bound
 elsewhere moves to the new action. `Delete` clears the cell, `Esc` (or the pad's Start) cancels. The pad's buttons are
-on Options > Gamepad ([gamepad-options-tab](plan/gamepad-options-tab.feature.md)): a click or Right on a button's
+on Options > Gamepad ([gamepad-options-tab](plan/solved/gamepad-options-tab.feature.md)): a click or Right on a button's
 label steps it to the next action, a right click or Left back, through none; the action's old button is freed.
 `Delete` clears it.
 

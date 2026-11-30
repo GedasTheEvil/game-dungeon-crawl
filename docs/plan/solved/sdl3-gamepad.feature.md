@@ -1,11 +1,11 @@
 # Gamepad controls on SDL3
 
-Status: implemented 2026-11-27, waiting for the user's play-test. Was: draft 2026-11-18, size M, needs nothing first.
+Status: solved 2026-11-30 (play-tested by the user). Was: implemented 2026-11-27, waiting for the user's play-test. Was: draft 2026-11-18, size M, needs nothing first.
 
 ## Idea
 
 Play with a gamepad (Xbox, PlayStation, Steam Deck). The window and input run on SDL3 since
-[sdl3-window-input](solved/sdl3-window-input.feature.md), which has `SDL_Gamepad` with a standard button layout;
+[sdl3-window-input](sdl3-window-input.feature.md), which has `SDL_Gamepad` with a standard button layout;
 GLUT had none, so the game has no pad support yet.
 
 ## Plan
@@ -57,6 +57,6 @@ What was built, and where it left the plan above:
 
 * Plug a pad in while the game runs: walk, climb, jump, attack (also a power hit), interact, sprint, look with the
   right stick.
-* The menu, the inventory and the journal work with the d-pad, A and B; Options > Gamepad binds a pad button (it was the Pad column of Options > Controls until [gamepad-options-tab](gamepad-options-tab.feature.md)).
+* The menu, the inventory and the journal work with the d-pad, A and B; Options > Gamepad binds a pad button (it was the Pad column of Options > Controls until [gamepad-options-tab](../gamepad-options-tab.feature.md)).
 * Unplug and plug again: no crash, the pad works again.
 * With the DualShock the HUD names its buttons (L1 R1, D▲, the interact prompt ○); after a key press the keys again.

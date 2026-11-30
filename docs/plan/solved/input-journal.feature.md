@@ -1,6 +1,6 @@
 # Record a play session as tick-stamped input and replay it headless
 
-Status: implemented 2026-11-30, waiting for the user's play-test. Was: draft 2026-11-30, size M, needs nothing first.
+Status: solved 2026-11-30 (play-tested by the user). Was: implemented 2026-11-30, waiting for the user's play-test. Was: draft 2026-11-30, size M, needs nothing first.
 
 ## Problem
 
@@ -42,13 +42,13 @@ queue, and the input already has one funnel.
   change the rules, `MAX_CATCH_UP` (drop the ticks it skips from the journal's count, or count only the run ticks),
   the blood effect streams, float paths that depend on the frame rate.
 * Options: a "Record play sessions" switch (off by default), files in `saves/journals/` with date and version in
-  the name, the last few kept. The play-test doc ([plans.md](../plans.md#play-test)) asks to attach the journal to a
+  the name, the last few kept. The play-test doc ([plans.md](../../plans.md#play-test)) asks to attach the journal to a
   bug report.
 * Not in scope: rendering the replay faster than real time (scenarios already do), network, a demo viewer.
 
 ## Done
 
-What the implementation changed against the plan above ([testing.md](../testing.md#recordings) is the reference):
+What the implementation changed against the plan above ([testing.md](../../testing.md#recordings) is the reference):
 
 * Named "recording" in the code and the docs (`Recording`, `saves/recordings/`), not "journal": the game has a
   Journal. On by default (Options > Display > Record sessions, `record_sessions` in settings.ini, from the next
@@ -76,7 +76,7 @@ What the implementation changed against the plan above ([testing.md](../testing.
   `tests/unit/input_op_test.cpp` checks the text of the ops, bit-exact floats included.
 * Left out: `--record FILE` (the name is the date, in `saves/recordings/`), and a last line with the crash's tick (the
   file just ends a tick before it; the inputs are flushed each tick). The play-test doc now says to replay the
-  recording of a bug seen in play ([plans.md](../plans.md#play-test)).
+  recording of a bug seen in play ([plans.md](../../plans.md#play-test)).
 * Left: state that only the drawing changes and the rules then read would drift a replay (a scenario draws once per
   tick, the game as its frame rate wants); none showed in the sessions above.
 

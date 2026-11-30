@@ -71,8 +71,16 @@ Features:
 
 Features:
 
-* [Gamepad controls on SDL3](plan/sdl3-gamepad.feature.md)
+* [Gamepad controls on SDL3](plan/solved/sdl3-gamepad.feature.md)
 
 ## 1.8.0 (2026-11-27)
 
 No new plan (fixes to the ones listed before).
+
+## 1.9.0 (2026-11-30)
+
+Features:
+
+* [Gamepad tab in Options: a drawing of the pad with its bindings](plan/solved/gamepad-options-tab.feature.md)
+* [Record a play session as tick-stamped input and replay it headless](plan/solved/input-journal.feature.md)
+* [Play the recordings in the game: Extras > Recordings, a playback speed, the camera free](plan/solved/recording-playback.feature.md)

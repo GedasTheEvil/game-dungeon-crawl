@@ -1,6 +1,6 @@
 # Gamepad tab in Options: a drawing of the pad with its bindings
 
-Status: implemented 2026-11-27, waiting for the user's play-test. Was: draft 2026-11-27, size M, needs nothing first.
+Status: solved 2026-11-30 (play-tested by the user). Was: implemented 2026-11-27, waiting for the user's play-test. Was: draft 2026-11-27, size M, needs nothing first.
 
 ## Idea
 
@@ -47,7 +47,7 @@ https://i.pinimg.com/736x/7b/84/29/7b8429bf1a5e4de6fe70ec6df30ff188.jpg).
   so stepping past Interact frees B only while the label stays there (else cycling would strip every button it
   passes). The toast names a button that is freed.
 * Controls' "Reset to defaults" now resets the keys and the mouse only; the Gamepad tab's reset the pad buttons only.
-* Scenario `tests/scenarios/gamepad-options-tab.txt` (Xbox and PlayStation caps, a step and back); it replaces
+* Scenario `tests/scenarios/solved/gamepad-options-tab.txt` (Xbox and PlayStation caps, a step and back); it replaces
   `sdl3-gamepad-options.txt` (the Pad column's capture is gone). Snapshot refs for the option tabs updated
   (`ui-options_*`, `effects-options_brightness`; `ui-credits` and `ui-status_over_banner` were off before this).
 

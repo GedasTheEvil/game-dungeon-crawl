@@ -7,7 +7,7 @@ parts below instead of drawing their own.
 | Screen | Code | Canvas |
 |---|---|---|
 | Main / in-game menu, Save, Load, Options, How to Play, Credits | `src/ui/menu/menu.cpp` (`MainMenu`), its Options `menu_options.cpp`, How to Play `menu_help.cpp`, Save / Load slots `menu_slots.cpp`, icons `menu_icons.cpp`, shared layout `menu_internal.h` | 160 x 100 |
-| Extras (start menu sub-menu: Hall of Records, Recordings, How to Play, Credits) and Recordings ([recording-playback](plan/recording-playback.feature.md)) | `src/ui/menu/menu.cpp` (`extrasD`), the list `menu_recordings.cpp` (data: `src/level/files/recording_info.h`); the playback's bars and captions `src/game/playback.cpp` | 160 x 100 |
+| Extras (start menu sub-menu: Hall of Records, Recordings, How to Play, Credits) and Recordings ([recording-playback](plan/solved/recording-playback.feature.md)) | `src/ui/menu/menu.cpp` (`extrasD`), the list `menu_recordings.cpp` (data: `src/level/files/recording_info.h`); the playback's bars and captions `src/game/playback.cpp` | 160 x 100 |
 | Hall of Records (menu sub-screen) | `src/ui/menu/records_view.cpp` (`RecordsView`, data: `src/level/files/leaderboard.h`) | 160 x 100 |
 | Ending choice (using the ankh asks first: take it or break it; then the win entry) | `src/ui/ending_screen.cpp` (`EndingScreen`, [ending-choice](plan/solved/ending-choice.feature.md)) | 160 x 100, over the dimmed game |
 | Win entry (name for the leaderboard; then the epilogue in the journal, then the Hall of Records) | `src/ui/menu/win_entry.cpp` (`WinEntry`, [win-ending-flow](plan/solved/win-ending-flow.md)) | 160 x 100, over the dimmed won game |
@@ -186,7 +186,7 @@ Options tabs: Controls, Look, Gamepad, Display, Graphics and Sound.
 * Controls: two columns of rows, an action and three cells (two keys, the mouse button); the "Reset to defaults"
   stone tile ends the right column, the fixed keys are named in a `small` line under the table. A click on a cell
   waits for the input: the cell pulses lapis with "Press" (or "Click"), the footer says what it waits for.
-* Gamepad ([gamepad-options-tab](plan/gamepad-options-tab.feature.md), `menu_gamepad.cpp`, layout
+* Gamepad ([gamepad-options-tab](plan/solved/gamepad-options-tab.feature.md), `menu_gamepad.cpp`, layout
   `src/level/ui/pad_layout.h`): a flat drawing of the pad in the middle (shapes only: a `PAD_FILL` body with a
   `GOLD_DIM` edge, the parts dark with gold edges, the face buttons' caps by the last used pad's family). Each part
   has a label in a column left or right (its half of the pad) and a thin `GOLD_DIM` line to it, drawn under the

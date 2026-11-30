@@ -102,15 +102,16 @@ learnt at the start: the archeologist learns it with a heka as now).
     and the locked look only; no locked character yet.
 * Save and load: the character id in the save. Old saves load as the archeologist.
 * Test hooks (the user, 2026-11-30; the later character plans need them: hunter-onuris, hunter-stingers, lector-priest,
-  unique-skills). Optional everywhere: with none given, the player is the archeologist, so every existing scenario,
-  play script and recording runs as now.
+  unique-skills). Optional: with none given, the player is the archeologist, so every existing scenario, play script
+  and recording runs as now. The script is the only way in (the user, 2026-11-30): no `--character` flag, since
+  `bin/game --level N` alone is rarely playable past the first levels (a fresh level 1 player), so tests go through a
+  play script anyway, and one way in needs no rule for which wins.
   * Scenario and play-script command `character <id>` (`test/scenario*.cpp`, its group function, docs/testing.md):
     the player becomes that character with its start state (stats and multipliers, skills, bag, item in hand, journal
     flag, model). Put it before the commands that build on the player (`give`, `learn`, `wear`, ...); if it comes
     after them, it resets the player, and the docs say so. An unknown id fails the scenario with the list of ids.
-  * `bin/game --character <id>`: combines with `--level` and `--play` (`src/game/game.cpp`, the argument parsing grows
-    from the fixed two-argument forms), skips the select screen. `--play` with a script that has its own `character`
-    line: the script wins. docs/testing.md lists the flag.
+  * `--play` with a `character` line skips the select screen (the script picked); without one, also no select
+    screen: the archeologist, as now.
   * A scenario `tests/scenarios/character-clips.txt`: each character in turn on a small level, a screenshot per state
     (idle, walk, jump, climb a ladder, crouch, crouch walk, drag a mirror, die) into `tests/out/character-clips/`, so
     the clips of every character (and of later ones: add a row) can be checked side by side without playing.
@@ -140,7 +141,7 @@ learnt at the start: the archeologist learns it with a heka as now).
 * Start bags: everyone has the club; the guard holds the khopesh and has the sling; the hunter holds the knife and
   has the bow.
 * Save, quit, load: still the same character.
-* `bin/game --play tests/play/character-select.txt --character guard` (and hunter, guide): a small level with a
-  ladder, a mirror, an inscription and a name gate; the run starts as that character with no select screen. Without
-  `--character`: the archeologist.
+* `bin/game --play tests/play/character-select.txt`: a small level with a ladder, a mirror, an inscription and a name
+  gate, its first line `character guard`; the run starts as the guard with no select screen. Change the line to
+  `hunter`, `guide`, or remove it (the archeologist) and run again.
 * `tests/out/character-clips/`: every character's screenshots look right next to each other.

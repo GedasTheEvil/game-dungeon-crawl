@@ -1,6 +1,6 @@
 # Every monster may drop a potion: health by size, antidote from the venomous, Might or Armor from bosses
 
-Status: draft 2026-11-30, size M, needs [fire-ward-potion](fire-ward-potion.feature.draft.opus.md) first.
+Status: draft 2026-11-30, size M, needs [fire-ward-potion](fire-ward-potion.feature.draft.opus.md), [kill-drop-bundle](kill-drop-bundle.feature.draft.opus.md) first.
 
 ## Idea
 
@@ -53,15 +53,12 @@ Summoned monsters (minions) roll too: the user named the summoned scarabs, and "
   `potionDropPercent`, from the table. A boss's comes from its kin (the boss rule in AGENTS.md: the same, a grade
   stronger), not set twice by hand. `monster_kinds.cpp`'s check: every non-boss kind has a potion drop above 0.
 * `BOSS_STRENGTH_POTION_PERCENT = 50` (`src/level/loot.h`): a boss's extra roll, `Might` or `Armor` at even odds.
-* The rolls in `Dungeon::rewardKill`, on their own after `RollKillDrop`, which stays as it is (boss amulet, ring,
-  weapon copy). A minion returns before any drop today: let it roll the potion (its other drops stay off). Mimics
-  ("a mimic leaves its own chest") roll it too, on top of their own loot.
-* The drop uses the existing chest-on-death path (`Monster::SetDrop` → `dropChest`). `drop` is one weapon today
-  (`monster.h` comment, `dropChest(..., ItemKind weapon, ...)`): widen it to a list. A kill can leave a weapon or
-  amulet or ring, a potion and a boss's Might or Armor: put them all in the one chest if a dropped chest can hold
-  several (treasure chests hold a list, `RollChestLoot`), else a chest per item on free cells next to it. Check that
-  the chest shows its items right (open chest, its item shows), also where many chests land close (a scarab swarm).
-  A save keeps the pending drop as it does the weapon.
+* The rolls go where plan [kill-drop-bundle](kill-drop-bundle.feature.draft.opus.md) put the kill's rolls (apart
+  from `rewardKill`'s early returns), on their own after `RollKillDrop`, which stays as it is (boss amulet, ring,
+  weapon copy). Minions roll the potion (their other drops stay off). Mimics roll it too, on top of their own loot.
+* The drop goes through kill-drop-bundle's path: append the potion (and a boss's Might or Armor) to the kill's
+  drop list; `dropLoot` lays one bundle per item on free cells next to each other. Check where many land close (a
+  scarab swarm).
 * Unit test in `tests/unit/`: over many seeded kills, the rat, scarab, bat, a giant, a venomous kind, a minion and a
   boss give their potion at their rate; the boss also Might or Armor at 50 %; the weapon-copy and ring rates stay as
   before.
@@ -71,7 +68,6 @@ Open points (implementer's choice; mention them when reporting):
 
 * The numbers marked * in the table.
 * Minion farming: a boss that summons without end (if any) could feed potions; cap or skip those minions if so.
-* Several chests from one swarm on neighbouring cells: check that `dropChest` finds a free cell for each.
 
 ## Play-test
 

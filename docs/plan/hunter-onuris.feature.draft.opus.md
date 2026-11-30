@@ -1,6 +1,6 @@
 # Hunt of Onuris: the hunter's skill, meat from kills, eaten raw or cooked at a flame
 
-Status: draft 2026-11-30, size L, needs first: [unique-skills](unique-skills.feature.draft.opus.md).
+Status: draft 2026-11-30, size L, needs first: [unique-skills](unique-skills.feature.draft.opus.md). Needs first: [kill-drop-bundle](kill-drop-bundle.feature.draft.opus.md).
 
 ## Idea
 
@@ -29,13 +29,9 @@ later on the same table.
   * a boss leaves its kin's part every time (100 %), two pieces of meat (Sobek, Bat of Shezmu, Apep, Babi, ...).
   * Minions (a boss's summoned bats, scarabs) leave nothing: no farming an endless summoner.
 * The drop: on its own roll in `Dungeon::rewardKill`, after the other drops, only while the player has the skill.
-  Use the kill-drop path (`Monster::SetDrop`, `dropChest`). If plan
-  [monster-health-drops](monster-health-drops.feature.draft.sonet.md) is in by then, it has widened the drop to a
-  list: add the part to it. If not, widen it here (that plan then reuses it). Meat in a little chest looks odd:
-  plan [kill-drop-bundle](kill-drop-bundle.feature.draft.opus.md) puts kill drops on a linen bundle instead; else,
-  if the game has loose items on the floor (`Hazards` / "what lies on the floor", `sim/dungeon/`), lay the meat
-  there instead, picked up by walking over or the interact key like other floor items; the implementer decides and
-  says why.
+  Use the kill-drop path of plan [kill-drop-bundle](kill-drop-bundle.feature.draft.opus.md): add the roll where
+  that plan put the kill's rolls (no minions: the rule above), append the part to the kill's drop list; `dropLoot`
+  lays it on a linen bundle (a boss's two pieces: two bundles side by side).
 * Items: `ItemKind::RawMeat`, `ItemKind::CookedMeat` (`src/level/rules/items.*`), a new "food" use like the potions
   (stack in the bag, Use eats one). Eating goes through `PlayerActor` (`src/level/rules/player_actions.cpp`, beside
   `drinkPotion`): `eatFood`, its own `WorldSound::Eat` (a new sound, made as the other sounds are; docs/development.md

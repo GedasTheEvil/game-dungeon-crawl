@@ -1,6 +1,6 @@
 # Kill drops lie on a bundle, not in a treasure chest
 
-Status: draft 2026-11-30, size M, needs nothing first.
+Status: draft 2026-11-30, size L, needs nothing first.
 
 ## Idea
 
@@ -18,7 +18,7 @@ every kind (whatever the beast carried or swallowed; the tombs are full of linen
 being a chest. Alternatives the implementer may take instead: a leather pouch, a small heap of sand and bones.
 
 Mimics keep their own: a Chest of Seth leaves its chest, a Jar of Seth its broken jar (`mimicDeath`, the same
-file). Only `dropChest` changes.
+file). Only the kill drop (`dropChest`) changes.
 
 ## Plan
 
@@ -29,6 +29,31 @@ file). Only `dropChest` changes.
     level files; `levelcheck` fails a level that places one. Check every `CONTAINER_COUNT` loop for that.
 * `dropChest` places a `Container::Bundle` instead of `Container::Chest` (the cursed flag as now). Rename it
   `dropLoot` (and its comment, `dungeon.h`), since it no longer drops a chest.
+* Groundwork for the drop plans after this one (architecture review, 2026-11-30): plans
+  [monster-health-drops](monster-health-drops.feature.draft.sonet.md), [hunter-onuris](hunter-onuris.feature.draft.opus.md)
+  and [hunter-stingers](hunter-stingers.feature.draft.sonet.md) add more drops to a kill. They need this first, so
+  none of them widens the path on its own. No new drop and no change to any drop rate here: the game plays as before
+  apart from the bundle.
+  * A kill leaves a list: `Monster::drop` (`monster.h`, now one `std::optional<ItemKind>`) and `SetDrop` /
+    `TakeDrop` take and give a list of items (empty: nothing). `RollKillDrop` still gives at most one; the
+    later plans append to the list.
+  * `dropLoot(mon, items, cursed)`: one bundle per item. The first on the cell where it lands now (the floor search
+    as now: fall, then up to `MAX_SIDE` cells to each side), the rest on the next free floor cells beside it (not a
+    cell that already holds a container or a treasure). An item with no free cell is lost, as a drop over a pit is
+    now. A dropped container keeps one item (the tile's `Treasure`), so it is one bundle per item, not a list in one
+    bundle.
+  * The kill's rolls apart from the early returns: `Dungeon::rewardKill` returns before any drop for a minion and a
+    mimic (`dungeon_monsters.cpp`). Split it so each roll says which kills it applies to (today: `RollKillDrop` for
+    kills that are not a minion's or a mimic's, as now), e.g. a small `rollKillDrops(mon)` that builds the list.
+    The later plans add their roll there with their own rule (health-drops: minions and mimics roll too;
+    hunter-onuris: no minions). A mimic's own chest or jar (`updateMimicChest`) stays apart.
+  * Save: a dropped container's kind and flags as separate values, not one character per mix
+    (`dungeon_io.cpp`, `DROPPED*` chars: jar, cursed, emptied are already 7 chars; a bundle would double them).
+    E.g. the open/emptied char as now plus the dropped kind's index and the cursed flag. Old saves: load their
+    chars as now (or drop them; no players yet, AGENTS.md).
+  * Unit tests for the groundwork: a kill with a list of three items leaves three bundles on three cells next to
+    each other; with no free cell beside, the rest are lost and nothing lands on a container; a minion and a mimic
+    still leave no `RollKillDrop` drop; save and load keep a bundle, a cursed chest, a jar and their emptied state.
 * Model: `tools/blender/models/containers.py` (Blender 5, docs/modeling.md): a crumpled square of off-white,
   stained linen, corners folded back, a loose cord, about a third of the chest's footprint, low. The item stands on
   it (`itemLift` near 0). Renders from the game's camera angle next to a chest and a jar.

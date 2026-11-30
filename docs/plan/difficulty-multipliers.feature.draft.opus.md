@@ -13,13 +13,13 @@ potions and traps. This plan uses other knobs and puts the pick on the select sc
 ## Plan
 
 * Difficulty table: data in `src/level/tuning/`, next to the character table (character-select), with one row per
-  difficulty: id, name, one line for the screen, and four multipliers. Suggested start values (implementer tunes them):
+  difficulty: id, name, one line for the screen, four game multipliers and a score multiplier. Suggested start values (implementer tunes them):
 
-  | Difficulty | Player max health | Monster health | XP gain | Drop rate |
-  |---|---|---|---|---|
-  | Easy | x1.5 | x0.75 | x1.25 | x1.5 |
-  | Normal | x1 | x1 | x1 | x1 |
-  | Hard | x0.75 | x1.3 | x0.85 | x0.7 |
+  | Difficulty | Player max health | Monster health | XP gain | Drop rate | Score |
+  |---|---|---|---|---|---|
+  | Easy | x1.5 | x0.75 | x1.25 | x1.5 | x0.75 |
+  | Normal | x1 | x1 | x1 | x1 | x1 |
+  | Hard | x0.75 | x1.3 | x0.85 | x0.7 | x1.5 |
 
   Any number of rows; no `if (difficulty == ...)` in the rules. Normal is the default.
 * Where each multiplier applies:
@@ -37,8 +37,17 @@ potions and traps. This plan uses other knobs and puts the pick on the select sc
   Normal shown first. Its line in plain words ("More health, more drops, weaker monsters"). Keys, mouse and pad like
   the other rows (docs/ui.md).
 * Fixed for the run: no change mid-run, no Options row. Stored in the save; old saves load as Normal.
-* Hall of Records (`ui/menu/records_view.cpp`, `level/files/leaderboard.h`): each run shows its difficulty. Old
-  records show Normal.
+* Hall of Records (`ui/menu/records_view.cpp`, `level/files/leaderboard.h`): the record stores the difficulty id
+  (`RunRecord`, `writeRecord` / `readRecords`) and each row shows it. Old records read as Normal.
+* Final scores (the user, 2026-11-30): the difficulty's score multiplier applies to every board order
+  (`RecordOrder`, `scoreText`, `rankRecords`):
+  * XP: the record's XP divided by the difficulty's XP gain multiplier, times the score multiplier, so Easy's extra XP
+    does not count twice and Hard's lower XP gain is no penalty.
+  * Explored: `explorationScore` times the score multiplier.
+  * Time (lower is better): the play time divided by the score multiplier for the rank. The column shows the real
+    time, with the difficulty next to it, so the shown time is never a made-up one.
+  * Rounded to whole points. A unit test ranks an Easy and a Hard run with the same stats: Hard first in every
+    order.
 * Level checker and `tools/balance`: always Normal. No level changes. Easy and Hard only move numbers, so levels
   stay passable.
 * Player manual: a line for each difficulty on the characters page.
@@ -46,13 +55,13 @@ potions and traps. This plan uses other knobs and puts the pick on the select sc
   mixed up). A `tools/where.py` row for the table.
 * Unit tests (`tests/unit/`, naming the plan): each multiplier applies (player max health with the character's
   multiplier, a spawned monster's health, XP through `AddXP`, a drop roll's chance with a fixed seed over many rolls);
-  Normal changes nothing; save and load keep the difficulty; an old save loads as Normal.
+  Normal changes nothing; the score multiplier in each board order; save and load keep the difficulty; an old save loads as Normal.
 * Boss abilities: no new abilities. Bosses get the monster health multiplier like every monster.
 
-Open points (implementer's choice, report them):
+Open points and decisions:
 * Names: Easy / Normal / Hard, or names that fit the theme ("Pilgrim", "Explorer", "Tomb raider")?
-* Is the difficulty part of an unlock condition (character-select's unlock field), e.g. "finish on Hard"? This plan
-  only stores it in the record.
+* Unlocks: the difficulty does not affect them, for now (the user, 2026-11-30). A character unlocked on Easy is
+  unlocked.
 
 ## Play-test
 
@@ -61,4 +70,5 @@ Open points (implementer's choice, report them):
 * Easy: the HUD shows more max health; a monster takes more hits to die on Hard than on Easy; the XP bar fills faster
   on Easy.
 * Kill monsters on Easy and on Hard: more weapon chests on Easy.
-* Save, quit, load: same difficulty. The Hall of Records shows it after a win.
+* Save, quit, load: same difficulty. After a win, the Hall of Records shows the difficulty and the score with its
+  multiplier.

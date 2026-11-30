@@ -109,6 +109,8 @@ bin/game --no-sound --level 7            # the same, silent (any flag combines w
 
 `--level` takes what the `level` command takes. The exit leads on as in the campaign (level N+1 by the level
 number; after a map file or a generated level, whatever the dungeon's level number gives).
+A fresh level 1 player rarely survives past level 5: for a deeper level, write a `--play` script that also sets the
+stats and gear (`xp`, `gear`, `give`, `learn`) or `god` ([plans.md](plans.md#implemented)).
 
 `--play` runs the script's setup commands at once in the first frame: `resolution` (ignored, the settings' size wins),
 `seed`, `god`, `peace`, `level`, `give`, `equip`, `wear`, `xp`, `gear`, `heka`, `learn`, `curse`, `campaign`, `poison`, `hurt`, `tire`, `stamina`, `firehit`, `blind`, `daze`, `prop`,

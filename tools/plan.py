@@ -350,6 +350,15 @@ def play_command(plan):
     return m.group(1) if m else None
 
 
+MAX_PLAY_LEVEL = 5  # deeper, a fresh level 1 player rarely lives to the feature: a play script instead
+
+
+def deep_level(cmd):
+    """The level of a `bin/game --level ...` play command when it is deeper than MAX_PLAY_LEVEL, else None."""
+    m = re.search(r"--level\s+(?:gen:\d+:|\S*lvl)?(\d+)\b", cmd or "")
+    return int(m.group(1)) if m and int(m.group(1)) > MAX_PLAY_LEVEL else None
+
+
 def checklist(plan):
     body = section(plan.text(), CHECKLIST)
     return [line for line in body if line.strip()] if body else []
@@ -451,8 +460,12 @@ def done_check(plan, quiet=False):
     elif not tests and plan.kind_or_default != "tooling":
         warns.append("no unit test or scenario names it")
     if plan.kind_or_default != "tooling":
-        if not play_command(plan):
+        cmd = play_command(plan)
+        if not cmd:
             fails.append("no play command: write tests/play/<slug>.txt or put `bin/game --level N` in the plan")
+        elif deep_level(cmd):
+            fails.append(f"play command `{cmd}`: a fresh player rarely survives past level {MAX_PLAY_LEVEL}; "
+                         "write tests/play/<slug>.txt (level, god, give, learn, ...) instead")
         if not checklist(plan):
             fails.append(f"no \"{CHECKLIST}\" section: 2-5 lines, what the user does and what they should see")
         script = play_script(plan.slug)

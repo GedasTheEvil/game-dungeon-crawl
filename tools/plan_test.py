@@ -37,6 +37,14 @@ class Names(unittest.TestCase):
         with self.assertRaises(ValueError):
             plan.parse_verdict("maybe a")
 
+    def test_deep_level(self):
+        self.assertIsNone(plan.deep_level("bin/game --level 5"))
+        self.assertIsNone(plan.deep_level("bin/game --play tests/play/a.txt"))
+        self.assertEqual(plan.deep_level("bin/game --level 7"), 7)
+        self.assertEqual(plan.deep_level("bin/game --level content/levels/lvl12"), 12)
+        self.assertEqual(plan.deep_level("bin/game --no-sound --level gen:42:9"), 9)
+        self.assertIsNone(plan.deep_level("bin/game --level gen:42:3"))
+
 
 class Repo(unittest.TestCase):
     def setUp(self):

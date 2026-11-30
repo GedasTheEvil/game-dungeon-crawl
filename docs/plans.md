@@ -98,9 +98,11 @@ FAIL line (`--force` moves anyway; say why in the commit):
 The move drops the `draft.<model>` part, rewrites the links and starts the Status line with "implemented <today>,
 waiting for the user's play-test. Was: ...".
 
-The play command starts right at the feature, so the user doesn't play through the campaign: `bin/game --level N`
-(a campaign level that has it), or a script in `tests/play/` (setup commands: `god`, `level`, `give`, `curse`, ...;
-committed, `make test` skips it) for `bin/game --play tests/play/<plan-slug>.txt`.
+The play command starts right at the feature, so the user doesn't play through the campaign: a script in
+`tests/play/` (setup commands: `god`, `level`, `give`, `curse`, ...; committed, `make test` skips it) for
+`bin/game --play tests/play/<plan-slug>.txt`, or `bin/game --level N` for levels 1 to 5 only. Deeper, a fresh level 1
+player rarely survives to the feature: write a play script (the level, and the stats, gear or `god` to reach it);
+`done-check` refuses `--level` above 5.
 
 ## Play-test
 

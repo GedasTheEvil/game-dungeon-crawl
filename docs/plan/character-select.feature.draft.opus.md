@@ -41,8 +41,13 @@ and headwear on the same rig with the same joints: every clip comes for free.
     stays, the others get a short epilogue card each (`win_entry.cpp`).
   * Inscriptions: the archeologist reads them as now (and with Words of Thoth learnt from the start, the copy
     mechanic is never needed by the archeologist). The others (user's decision, 2026-11-30):
-    * Interact on an inscription (the same prompt, "Look" or similar instead of "Read") shows the message
-      "I can't read that! But it's pretty".
+    * Interact on an inscription (the same prompt, "Look" or similar instead of "Read") shows a short line in that
+      character's own voice: one per character (a column of the table, the text in `content/texts/`, so a new
+      character brings its own), or a few per character picked at random. The implementer writes them; the user's
+      example was "I can't read that! But it's pretty". Ideas:
+      * Guard: "Bird, eye, bird, snake. Means nothing to me. Looks like it took someone a long time."
+      * Hunter: "No tracks I know. But whoever cut this had a steady hand."
+      * Local guide: "My grandfather could read these. I only know they are worth looking at."
     * It gives 20 % of the XP that reading it with Words of Thoth would give (rounded, at least 1), once per
       inscription like a read. No bonus stats, nothing into the journal.
     * Words of Thoth is disabled for them: not offered, not learnable (skill list, Heka, any item or reward that
@@ -95,7 +100,7 @@ and headwear on the same rig with the same joints: every clip comes for free.
   rungs or the mirror.
 * The bonus is there: guard holds the khopesh and has more health; hunter has the bow and the skill in the skill
   list; guide levels up faster; the archeologist opens the diary and reads an inscription translated.
-* With a non-archeologist: the journal key does nothing; an inscription says "I can't read that! But it's pretty"
+* With a non-archeologist: the journal key does nothing; an inscription shows that character's own line
   and gives a little XP once (not twice); Words of Thoth is not offered; the intro and the win show that character's
   card.
 * Save, quit, load: still the same character.

@@ -32,6 +32,7 @@ later on the same table.
   Use the kill-drop path (`Monster::SetDrop`, `dropChest`). If plan
   [monster-health-drops](monster-health-drops.feature.draft.sonet.md) is in by then, it has widened the drop to a
   list: add the part to it. If not, widen it here (that plan then reuses it). Meat in a little chest looks odd:
+  plan [kill-drop-bundle](kill-drop-bundle.feature.draft.opus.md) puts kill drops on a linen bundle instead; else,
   if the game has loose items on the floor (`Hazards` / "what lies on the floor", `sim/dungeon/`), lay the meat
   there instead, picked up by walking over or the interact key like other floor items; the implementer decides and
   says why.

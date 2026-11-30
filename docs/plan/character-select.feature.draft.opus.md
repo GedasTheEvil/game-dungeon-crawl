@@ -101,6 +101,19 @@ learnt at the start: the archeologist learns it with a heka as now).
     same place as other cross-run progress, e.g. the Hall of Records), not in a save game. This plan adds the field
     and the locked look only; no locked character yet.
 * Save and load: the character id in the save. Old saves load as the archeologist.
+* Test hooks (the user, 2026-11-30; the later character plans need them: hunter-onuris, hunter-stingers, lector-priest,
+  unique-skills). Optional everywhere: with none given, the player is the archeologist, so every existing scenario,
+  play script and recording runs as now.
+  * Scenario and play-script command `character <id>` (`test/scenario*.cpp`, its group function, docs/testing.md):
+    the player becomes that character with its start state (stats and multipliers, skills, bag, item in hand, journal
+    flag, model). Put it before the commands that build on the player (`give`, `learn`, `wear`, ...); if it comes
+    after them, it resets the player, and the docs say so. An unknown id fails the scenario with the list of ids.
+  * `bin/game --character <id>`: combines with `--level` and `--play` (`src/game/game.cpp`, the argument parsing grows
+    from the fixed two-argument forms), skips the select screen. `--play` with a script that has its own `character`
+    line: the script wins. docs/testing.md lists the flag.
+  * A scenario `tests/scenarios/character-clips.txt`: each character in turn on a small level, a screenshot per state
+    (idle, walk, jump, climb a ladder, crouch, crouch walk, drag a mirror, die) into `tests/out/character-clips/`, so
+    the clips of every character (and of later ones: add a row) can be checked side by side without playing.
 * Level checker: it must stay right for the weakest character. If it models the player's stats or skills, it uses the
   base ones (no bonus, no start weapon beyond the archeologist's), so no level gets easier in the checker than in play.
   If a level needs the journal (an inscription the player must read to pass), the checker or a test flags it.
@@ -109,7 +122,8 @@ learnt at the start: the archeologist learns it with a heka as now).
   the character table.
 * Unit tests (`tests/unit/`, naming the plan): each character's start stats, skills and bag; the multipliers apply
   (max health, XP gain); only the archeologist has the journal; save and load keep the character; an old save loads
-  as the archeologist.
+  as the archeologist; the `character` command gives the same start state as picking that character on the select
+  screen; no `character` command means the archeologist.
 * Boss abilities: no monster changes, no boss changes.
 
 ## Play-test
@@ -126,3 +140,7 @@ learnt at the start: the archeologist learns it with a heka as now).
 * Start bags: everyone has the club; the guard holds the khopesh and has the sling; the hunter holds the knife and
   has the bow.
 * Save, quit, load: still the same character.
+* `bin/game --play tests/play/character-select.txt --character guard` (and hunter, guide): a small level with a
+  ladder, a mirror, an inscription and a name gate; the run starts as that character with no select screen. Without
+  `--character`: the archeologist.
+* `tests/out/character-clips/`: every character's screenshots look right next to each other.

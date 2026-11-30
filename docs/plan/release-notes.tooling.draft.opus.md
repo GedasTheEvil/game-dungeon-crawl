@@ -41,6 +41,10 @@ know when a release happens.
   the notes before the commit). A section for a version with no tag and not equal to `.version` is an error too.
 * Tests in `tools/plan_test.py`: section written on the `-dev` drop, collected across several bumps, nothing written
   while `-dev` stays, tooling left out, lint cases above.
+* Release zip: `tools/release.sh` copies it into the zip root as `release-notes.md` (next to `.version`, line ~95).
+  The links to plans then point nowhere inside the zip: either strip them in the copy (title text only, e.g. a `sed`
+  turning `[Title](...)` into `Title`) or have `plan.py` print a link-free copy; the implementer picks. Check it with
+  the release test, if one covers the zip content.
 * Docs: a line in docs/plans.md (Solved / version part) and in AGENTS.md "Version" (the release notes come with the
   tag, written by `plan.py`, never by hand); a glossary row for "release notes".
 

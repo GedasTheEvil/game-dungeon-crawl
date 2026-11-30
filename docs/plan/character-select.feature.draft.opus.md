@@ -95,7 +95,7 @@ and headwear on the same rig with the same joints: every clip comes for free.
   rungs or the mirror.
 * The bonus is there: guard holds the khopesh and has more health; hunter has the bow and the skill in the skill
   list; guide levels up faster; the archeologist opens the diary and reads an inscription translated.
-* With a non-archeologist: the journal key does nothing, an inscription says "I can't read that! But it's pretty" and gives a little XP once,
-  Words of Thoth is not offered,, the intro and the win show
-  that character's card.
+* With a non-archeologist: the journal key does nothing; an inscription says "I can't read that! But it's pretty"
+  and gives a little XP once (not twice); Words of Thoth is not offered; the intro and the win show that character's
+  card.
 * Save, quit, load: still the same character.

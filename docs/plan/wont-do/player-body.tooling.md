@@ -1,6 +1,6 @@
 # The player's position and motion in Player, not Dungeon
 
-Status: draft 2026-11-16, size M, needs nothing first. On hold: a field move alone (about 410 lines) leaves the movement rules and the Player*() queries in Dungeon, which need the map; worth it only together with moving the movement logic (size L).
+Status: Won't do 2026-11-30: a refactor with no gameplay gain, and dungeon-subsystems (the reason to do it first) is solved; take it up inside the first feature that needs monsters to use terrain like the player (wading, sinking, ladders). Was: draft 2026-11-16, size M, needs nothing first. On hold: a field move alone (about 410 lines) leaves the movement rules and the Player*() queries in Dungeon, which need the map; worth it only together with moving the movement logic (size L).
 
 ## Problem
 
@@ -17,5 +17,5 @@ jump rules sit half in each, and nothing owns their invariants.
   monster as well.
 * Mechanical first (move the fields, keep the behaviour; unit tests and the archived scenarios give the same results
   as before), then the queries.
-* Do it before [dungeon-subsystems](solved/dungeon-subsystems.tooling.md): it takes the player out of Dungeon's
+* Do it before [dungeon-subsystems](../solved/dungeon-subsystems.tooling.md): it takes the player out of Dungeon's
   members.

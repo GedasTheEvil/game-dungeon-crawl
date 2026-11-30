@@ -91,3 +91,14 @@ file). Only the kill drop (`dropChest`) changes.
 * The linen stays once emptied; a second drop never lands on it or on the chest or jar.
 * Hit the Chest of Seth and the Jar of Seth, kill them: a chest and broken shards, no linen.
 * The draft map (`M`) marks each drop as a treasure.
+
+## Play-test feedback
+
+### Round 1 (2026-11-30)
+
+- [x] the bundle appears where the rat was initially, not where it died. Cause (the session's recording replayed): a
+  drop was drawn at its cell's centre; when the death cell already held a drop, the next cell (right first) took it,
+  up to a tile and a half from the body, here on the first rat's spawn spot. Now `dropLoot` puts it where the body
+  lies, shifted at most `DROPPED_SHIFT_MAX` (0.35 tile) from its cell's centre (`ContainerCell::shift`, saved in the
+  `drops:` list), the side nearer the body first. Test: "a kill's drop lies where the monster died" in
+  `tests/unit/kill_drop_bundle_test.cpp`.

@@ -111,6 +111,7 @@ class Dungeon {
 		Container droppedKind = Container::Chest; // the bundle, a dead mimic's chest or a dead mimic jar's smashed jar
 		int openedMs = 0; // GameClock
 		bool cursed = false; // a dead cursed mimic's chest: its look (plan cursed-mimic-chest-look)
+		float shift = 0.f; // a drop's place in its cell, tiles from the centre: where the monster died (droppedLook)
 	};
 	ContainerCell containers[MAP_CELL_COUNT];
 	static constexpr int CONTAINER_OPENED_LONG_AGO_MS = 1000000; // a loaded open container's clip has played
@@ -121,7 +122,14 @@ class Dungeon {
 	void openContainer(); // Interact Open on a closed treasure: its clip starts
 	// A container a kill or a dead mimic leaves on cell (map index): open, its item showing. kind: a kill's bundle, a
 	// mimic's chest, a mimic jar's jar; cursed: a cursed mimic's chest, drawn in its colours.
-	void placeDroppedChest(int cell, ItemFileId item, Container kind = Container::Chest, bool cursed = false);
+	// shift: its place in the cell, tiles right of the centre (dropLoot: where the monster died).
+	void placeDroppedChest(
+		int cell,
+		ItemFileId item,
+		Container kind = Container::Chest,
+		bool cursed = false,
+		float shift = 0.f
+	);
 	// Trapped chests (plan trapped-chests, dungeon_chest_traps.cpp): openContainer on a TrappedTreasure rolls its
 	// contents and its trap (loot.h), the trap goes off unless the trap ward stops it.
 	void springChestTrap(int cell);
@@ -590,9 +598,10 @@ class Dungeon {
 		Container look = Container::Bundle,
 		bool cursed = false
 	);
-	// The free floor cell (map index) a drop lands on: under (col, row), down to the floor (a flyer's falls), else the
-	// nearest beside it; -1 if none. Not one that already holds a treasure or an open container.
-	[[nodiscard]] int lootCell(int col, int row) const;
+	// The free floor cell (map index) a drop at map x lands on: under (x, row), down to the floor (a flyer's falls),
+	// else the nearest beside it, the side nearer to x first; -1 if none. Not one that already holds a treasure or an
+	// open container.
+	[[nodiscard]] int lootCell(float x, int row) const;
 	// What a kill leaves (plan kill-drop-bundle): each roll with its own rule on which kills it applies to.
 	[[nodiscard]] std::vector<ItemKind> rollKillDrops(const Monster& mon);
 	void updateTraps();

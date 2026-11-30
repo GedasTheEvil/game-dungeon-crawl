@@ -199,7 +199,7 @@ bool Dungeon::PlayerInDanger() const {
 	return player.stats.vitals.poison.Any() || player.stats.vitals.burning.Any() || PlayerHeldBy() != nullptr ||
 		   PlayerOnLadder() || player.jump.jumping || player.jump.falling || Travelling() || PlayerInQuicksand();
 }
-int Dungeon::lootCell(int col, int row) const {
+int Dungeon::lootCell(float x, int row) const {
 	constexpr int MAX_FALL = 12;
 	constexpr int MAX_SIDE = 3;
 	auto floorCell = [this](int c, int r) {
@@ -213,8 +213,10 @@ int Dungeon::lootCell(int col, int row) const {
 		}
 		return -1;
 	};
+	const auto col = static_cast<int>(std::floor(x));
+	const int nearer = x - static_cast<float>(col) < 0.5f ? -1 : 1; // the side nearer to x first
 	for (int side = 0; side <= MAX_SIDE; side++)
-		for (int dir : {1, -1}) {
+		for (int dir : {nearer, -nearer}) {
 			const int c = col + side * dir;
 			if (const int cell = IsInBounds(c, row) ? floorCell(c, row) : -1; cell >= 0)
 				return cell;
@@ -222,14 +224,17 @@ int Dungeon::lootCell(int col, int row) const {
 	return -1;
 }
 void Dungeon::dropLoot(const Monster& mon, const std::vector<ItemKind>& items, Container look, bool cursed) {
-	int col = static_cast<int>(std::floor(mon.CentreX()));
+	float x = mon.CentreX();
 	for (size_t k = 0; k < items.size(); k++) {
-		const int cell = lootCell(col, mon.Row());
+		const int cell = lootCell(x, mon.Row());
 		if (cell < 0)
 			return; // a kill over a pit or a trap, or no room left beside: the rest is lost
-		placeDroppedChest(cell, fileIdOf(items[k]), look, cursed); // open: its item shows
+		// Where it died (plan kill-drop-bundle): in its cell as near to x as it stays in it, not at the cell's centre.
+		const float centre = static_cast<float>(cell % MAP_WIDTH) + 0.5f;
+		const float shift = std::clamp(x - centre, -DROPPED_SHIFT_MAX, DROPPED_SHIFT_MAX);
+		placeDroppedChest(cell, fileIdOf(items[k]), look, cursed, shift); // open: its item shows
 		if (k == 0)
-			col = cell % MAP_WIDTH; // the rest beside the first
+			x = centre + shift; // the rest beside the first
 	}
 }
 int Dungeon::ChestCount() const {

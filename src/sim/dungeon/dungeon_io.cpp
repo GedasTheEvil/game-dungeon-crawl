@@ -2,16 +2,19 @@
 #include "../../core/logger.h"
 #include <fstream>
 #include <string>
+#include <algorithm>
 #include <string_view>
 #include "../../level/campaign.h"
 
 namespace {
 // The containers in a save: one character per cell after the tag, what was done to it. An opened container is saved
 // as open, its clip played. A dropped one's look (plan kill-drop-bundle) follows in DROPPED_TAG: their count, then cell
-// (map index), kind (Container) and cursed (0 / 1) each. Saves from before it: one character per look (a dead mimic
-// jar's jar, a dead cursed mimic's chest), still read.
+// (map index), kind (Container), cursed (0 / 1) and its shift in the cell (ContainerCell::shift) each; OLD_DROPPED_TAG,
+// the same without the shift, is still read. Saves from before them: one character per look (a dead mimic jar's jar, a
+// dead cursed mimic's chest), still read.
 constexpr std::string_view CONTAINERS_TAG = "containers:";
-constexpr std::string_view DROPPED_TAG = "dropped:";
+constexpr std::string_view DROPPED_TAG = "drops:";
+constexpr std::string_view OLD_DROPPED_TAG = "dropped:";
 constexpr char CLOSED = '.', OPENED = 'o', EMPTIED = 'e', DROPPED = 'd', DROPPED_EMPTIED = 'x', OLD_DROPPED_JAR = 'j',
 			   OLD_DROPPED_JAR_EMPTIED = 'k', OLD_DROPPED_CURSED = 'c', OLD_DROPPED_CURSED_EMPTIED = 'y';
 // The hurt monsters in a save (plan save-live-monsters): the tag, their count, then col row hp each; the boss fight's
@@ -47,8 +50,8 @@ void Dungeon::dumpDropped(std::ostream& f) const {
 	f << DROPPED_TAG << ' ' << count;
 	for (int l = 0; l < MAP_CELL_COUNT; l++)
 		if (containers[l].dropped)
-			f << ' ' << l << ' ' << static_cast<int>(containers[l].droppedKind) << ' '
-			  << (containers[l].cursed ? 1 : 0);
+			f << ' ' << l << ' ' << static_cast<int>(containers[l].droppedKind) << ' ' << (containers[l].cursed ? 1 : 0)
+			  << ' ' << containers[l].shift;
 	f << ' ';
 }
 // A broken list keeps the looks read so far; the rest stay as their characters said.
@@ -56,19 +59,22 @@ void Dungeon::loadDropped(std::istream& f) {
 	const std::streampos before = f.tellg();
 	std::string tag;
 	int count = 0;
-	if (!(f >> tag) || tag != DROPPED_TAG || !(f >> count)) {
+	if (!(f >> tag) || (tag != DROPPED_TAG && tag != OLD_DROPPED_TAG) || !(f >> count)) {
 		f.clear();
 		f.seekg(before);
 		return;
 	}
+	const bool shifted = tag == DROPPED_TAG;
 	for (int k = 0; k < count; k++) {
 		int cell = 0, kind = 0, cursed = 0;
-		if (!(f >> cell >> kind >> cursed))
+		float shift = 0.f;
+		if (!(f >> cell >> kind >> cursed) || (shifted && !(f >> shift)))
 			return;
 		if (cell < 0 || cell >= MAP_CELL_COUNT || !containers[cell].dropped || kind < 0 || kind >= CONTAINER_COUNT)
 			continue;
 		containers[cell].droppedKind = static_cast<Container>(kind);
 		containers[cell].cursed = cursed != 0;
+		containers[cell].shift = std::clamp(shift, -DROPPED_SHIFT_MAX, DROPPED_SHIFT_MAX);
 	}
 }
 bool Dungeon::Load(const char* filename, int depth) {

@@ -111,8 +111,11 @@ constexpr StanceDef STANCES[STANCE_COUNT] = {
 // A kill's bundle (plan kill-drop-bundle) and the chest a dead mimic leaves (plan treasure-containers): facing the
 // camera, open from the start. A dead mimic jar leaves its smashed jar (plan tomb-curse-containers), a dead cursed
 // mimic a chest in its colours (plan cursed-mimic-chest-look).
-constexpr TreasureLook droppedLook(Container kind = Container::Chest, bool cursed = false) {
-	return TreasureLook{.kind = kind, .cursed = cursed};
+// shift: a kill's drop lies where the monster died (plan kill-drop-bundle), at most DROPPED_SHIFT_MAX tiles from the
+// cell's centre, so it stays in its cell (the one its Take works in).
+constexpr float DROPPED_SHIFT_MAX = 0.35f;
+constexpr TreasureLook droppedLook(Container kind = Container::Chest, bool cursed = false, float shift = 0.f) {
+	return TreasureLook{.kind = kind, .x = shift, .cursed = cursed};
 }
 
 #endif

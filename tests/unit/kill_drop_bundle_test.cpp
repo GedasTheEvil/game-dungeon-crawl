@@ -8,6 +8,8 @@
 #include "../../src/level/gen/level_gen.h"
 #include "../../src/level/loot.h"
 #include "../../src/sim/dungeon/dungeon_cheats.h"
+#include <algorithm>
+#include <cmath>
 #include <memory>
 
 namespace {
@@ -203,4 +205,48 @@ TEST_CASE("only a kill that is not a minion's or a mimic's rolls the weapon drop
 		REQUIRE(slot >= 0);
 		CHECK(mimicCheats.RollKillDrops(mimics.dungeon.Monsters()[slot]).empty());
 	}
+}
+
+// The map x a dropped container is drawn at (its cell's centre plus its look's shift).
+float drawnX(const SimWorld& world, int col) {
+	return static_cast<float>(col) + 0.5f + world.dungeon.LookAt(col, ROW).x;
+}
+
+// The play-test's bug: a rat that ran at the player and died off its cell's centre, its cell already taken by an
+// earlier drop, had its bundle drawn at the centre of the next cell, up to a tile from its body, where the first rat
+// had come out. Now a drop lies in its cell as near to where it died as the cell allows, the nearer side first.
+TEST_CASE("a kill's drop lies where the monster died, not at a cell's centre nor where it came out") {
+	SimWorld world;
+	REQUIRE(world.Load("tests/levels/kill_drop_bundle"));
+	world.player.god = true;
+	DungeonCheats cheats(world.dungeon);
+	cheats.SetKillDropPercent(100);
+	REQUIRE(world.WalkTo(7.5f));
+	world.Wait(300);
+	const int slot = slotOf(world, MonsterRat, 10);
+	REQUIRE(slot >= 0);
+	const Monster& rat = world.dungeon.Monsters()[slot];
+	for (int t = 0; t < 5000 && rat.CentreX() > 8.9f; t += UPDATE_TICK_MS)
+		world.Tick(); // it runs at the player
+	REQUIRE(static_cast<int>(rat.CentreX()) <= 8);
+	REQUIRE(cheats.KillNearestMonster());
+	world.Wait(3000);
+	const float died = rat.CentreX(); // where its body lies once its die clip has played
+	const auto col = static_cast<int>(died);
+	CHECK_FALSE(bundleAt(world, 10));
+	REQUIRE(bundleAt(world, col));
+	// Its cell: where it died, as far as the cell allows.
+	const float inCell = std::clamp(died, col + 0.5f - DROPPED_SHIFT_MAX, col + 0.5f + DROPPED_SHIFT_MAX);
+	CHECK(std::abs(drawnX(world, col) - inCell) < 0.01f);
+
+	// A second drop there: its cell is taken, the next one on the nearer side, at the edge nearer to the body.
+	cheats.DropLoot(rat, {ItemKind::Dagger});
+	const int next = died - static_cast<float>(col) < 0.5f ? col - 1 : col + 1;
+	REQUIRE(bundleAt(world, next));
+	CHECK(std::abs(drawnX(world, next) - died) < 1.f);
+	CHECK(std::abs(world.dungeon.LookAt(next, ROW).x) == doctest::Approx(DROPPED_SHIFT_MAX));
+
+	world.SaveAndLoad(); // the place in the cell is kept
+	CHECK(std::abs(drawnX(world, col) - inCell) < 0.01f);
+	CHECK(std::abs(drawnX(world, next) - died) < 1.f);
 }

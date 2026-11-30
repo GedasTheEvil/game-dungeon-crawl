@@ -212,9 +212,9 @@ void Dungeon::openContainer() {
 	else if (cursedCoffin(cell)) // a trapped coffin's trap is its curse (RollChestTrap): no second roll
 		coffinCurse();
 }
-void Dungeon::placeDroppedChest(int cell, ItemFileId item, Container kind, bool cursed) {
+void Dungeon::placeDroppedChest(int cell, ItemFileId item, Container kind, bool cursed, float shift) {
 	setObject(map[cell], Tile{Treasure, item.type, item.id});
-	containers[cell] = {true, false, true, kind, GameClock::now() - containerDef(kind).openMs, cursed};
+	containers[cell] = {true, false, true, kind, GameClock::now() - containerDef(kind).openMs, cursed, shift};
 }
 float Dungeon::containerOpening(int cell) const {
 	const ContainerCell& c = containers[cell];
@@ -225,7 +225,7 @@ float Dungeon::containerOpening(int cell) const {
 bool Dungeon::containerShows(int cell) const { return containerOpening(cell) >= 1.f; }
 TreasureLook Dungeon::treasureLook(int cell) const {
 	const ContainerCell& c = containers[cell];
-	return c.dropped ? droppedLook(c.droppedKind, c.cursed) : decoration.treasure[cell];
+	return c.dropped ? droppedLook(c.droppedKind, c.cursed, c.shift) : decoration.treasure[cell];
 }
 bool Dungeon::PlaceContainer(int col, int row, int kind, int stance, bool inscribed) {
 	if (!IsInBounds(col, row) || kind < 0 || kind >= PLACED_CONTAINER_COUNT || stance < 0 || stance >= STANCE_COUNT)

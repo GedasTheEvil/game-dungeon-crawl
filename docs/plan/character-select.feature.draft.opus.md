@@ -23,7 +23,9 @@ and headwear on the same rig with the same joints: every clip comes for free.
 Decided with the user (2026-11-30): the hunter starts with Arrows of Satet; +20 % health (guard) and XP (guide) as
 the start values; no log or riddle screen for the others (no journal means none); the characters go by their role
 names (Archeologist, Guard, Hunter, Local guide); the few lines outside the journal that name the archeologist are
-reworded to fit anyone; no locked character in this plan (the first one comes with a later plan).
+reworded to fit anyone; no locked character in this plan (the first one comes with a later plan). The user
+(2026-11-30): Wisdom of Seshat is the archeologist's only too, disabled for the others like Words of Thoth (not
+learnt at the start: the archeologist learns it with a heka as now).
 
 ## Plan
 
@@ -59,6 +61,11 @@ reworded to fit anyone; no locked character in this plan (the first one comes wi
       inscription like a read. No bonus stats, nothing into the journal.
     * Words of Thoth is disabled for them: not offered, not learnable (skill list, Heka, any item or reward that
       grants it).
+  * Wisdom of Seshat (riddle hints, the royal name, sealed rooms on the draft map) is disabled for the others the
+    same way: not offered, not learnable. The archeologist learns it with a heka as now. Nothing on the exit path
+    needs it (glossary), so the others lose only its help: no sealed rooms on the map, no royal name from a name
+    gate's scroll (check that a name gate still opens for them the way it does for an archeologist without the
+    skill).
     * Exploration score: a look counts half a read (x5 instead of x10, `explorationScore`).
   * Things that only point to the journal (monster notes, field notes, the creature pages) are simply missing for the
     others: that is the archeologist's advantage.
@@ -109,7 +116,7 @@ reworded to fit anyone; no locked character in this plan (the first one comes wi
   list; guide levels up faster; the archeologist opens the diary and reads an inscription translated.
 * With a non-archeologist: the journal button is greyed with the tooltip "Archeologist only"; a new game starts in
   the level with no diary; an inscription shows that character's own line and gives a little XP once (not twice) and
-  half the exploration score; Words of Thoth is not offered; the win goes on with no epilogue page.
+  half the exploration score; Words of Thoth and Wisdom of Seshat are not offered; the win goes on with no epilogue page.
 * Start bags: everyone has the club; the guard holds the khopesh and has the sling; the hunter holds the knife and
   has the bow.
 * Save, quit, load: still the same character.

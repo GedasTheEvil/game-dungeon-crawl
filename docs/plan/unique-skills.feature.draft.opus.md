@@ -4,7 +4,8 @@ Status: draft 2026-11-30, size L, needs first: [character-select](character-sele
 
 ## Idea
 
-The archeologist has a skill no one else can learn: Words of Thoth (character-select turns it off for the others). The
+The archeologist has two skills no one else can learn: Words of Thoth and Wisdom of Seshat (character-select turns
+them off for the others). The
 guard and the local guide get one here, the hunter in [hunter-onuris](hunter-onuris.feature.draft.opus.md): a Heka
 skill only that character sees and can learn, named for a god like the other skills.
 
@@ -34,13 +35,14 @@ guide's skills.
 ## Plan
 
 * Character table (character-select's, `src/level/tuning/`): a "unique skills" column, a list of `SkillId`s. The
-  archeologist's row lists Words of Thoth, which replaces character-select's own "disabled for the others" rule for
-  it: one rule for all, "a unique skill is only learnable by a character that lists it". No `if (character == ...)`.
+  archeologist's row lists Words of Thoth and Wisdom of Seshat, which replaces character-select's own "disabled for
+  the others" rule for them: one rule for all, "a unique skill is only learnable by a character that lists it". No `if (character == ...)`.
 * Heka screen: a unique skill shows only for its character. The others don't see it at all (not greyed: four
   characters' unique rows would clutter the screen). Its row marks it as the character's own (a small tag or a
   different frame, docs/ui.md look). `Heka::CanLearn` and the forced learn (scenario `learn`, cheats) refuse it for
   any other character, like a sealed skill. `SKILL_COUNT` and the heka-surplus count (glossary "heka") stay right:
-  each character sees 19 or 20 skills (22 plus 3 or 4 unique, minus the others'), still more than the 10 heka of a campaign.
+  the archeologist sees 22 (20 shared, Thoth and Seshat), the others 21 (20 shared and their own), still more than
+  the 10 heka of a campaign.
 * Wrath of Sekhmet (guard; Sekhmet the lioness, goddess of war):
   * A monster hit that takes HP from the guard lights wrath for 3 s (rank II: 4 s). The next melee hit in that time
     deals +50 % damage (rank II: +80 %), then wrath ends. A new hit taken restarts the timer, it does not stack.
@@ -71,7 +73,7 @@ guide's skills.
 * Glossary rows: "unique skill", each skill's name. Skill names row: add the three. `tools/where.py` row for the
   unique-skill rule.
 * Unit tests (`tests/unit/`, naming the plan): only the listed character can learn each unique skill (also Words of
-  Thoth); the Heka screen hides the others' unique skills; Wrath lights on a monster hit, not on a trap or
+  Thoth and Wisdom of Seshat); the Heka screen hides the others' unique skills; Wrath lights on a monster hit, not on a trap or
   poison, and ends on the next melee hit or the timer; Bes
   keeps a charmed kind calm until the range, a hit or its own hurt, never a boss; a save with a foreign unique skill
   loads with it dropped and the heka back.
@@ -80,7 +82,7 @@ guide's skills.
 ## Play-test
 
 * As each character, open Heka: only that character's unique skill is there (with its tag), the other three are not;
-  the archeologist sees Words of Thoth.
+  the archeologist sees Words of Thoth and Wisdom of Seshat.
 * Guard: learn Wrath of Sekhmet, take a hit from a monster, strike back at once: the status card shows, the blow is
   harder; wait 3 s and it's gone.
 * Local guide: learn Charm of Bes, walk past a scorpion and a cobra: they stay calm with the Bes sign until the

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Tests of tools/plan.py in a throwaway git repo (make check runs it): names, moves, solve, reject, verdict, lint."""
+"""Tests of tools/plan.py in a throwaway git repo (make check runs it): names, moves, solve, reject, verdict, lint,
+release notes."""
 
 import shutil
 import subprocess
@@ -132,16 +133,62 @@ class Repo(unittest.TestCase):
         self.assertIn("no plan waits", self.run_tool("lint", code=1))
 
     def test_version_feature_bump_keeps_dev_while_others_wait(self):
+        self.implement_all()
+        self.assertEqual(self.read(".version"), "1.2.3-dev\n")
+        out = self.run_tool("solve", "feat-y", "--playtested")
+        self.assertEqual(self.read(".version"), "1.3.0-dev\n")  # a feature (no kind): DEFAULT + 1; fix-x still waits
+        self.assertNotIn("git tag", out)
+
+    def implement_all(self):
         for slug, name in (("fix-x", "fix-x.bug.draft.opus.md"), ("feat-y", "feat-y.draft.sonet.md")):
             with open(self.root / "docs/plan" / name, "a") as f:
                 f.write("\n## Play-test\n\n* Look.\n")
             write(self.root, f"tests/unit/{slug}_test.cpp", f"// plan {slug}\n")
             self.git("add", ".")
             self.run_tool("move", slug, "implemented", "--force")
-        self.assertEqual(self.read(".version"), "1.2.3-dev\n")
-        out = self.run_tool("solve", "feat-y", "--playtested")
-        self.assertEqual(self.read(".version"), "1.3.0-dev\n")  # a feature (no kind): DEFAULT + 1; fix-x still waits
-        self.assertNotIn("git tag", out)
+
+    def test_release_notes_on_dev_drop_collect_every_bump(self):
+        # plan release-notes: tag 1.2.3 is released (its section exists); tooling solved since is left out.
+        write(self.root, "docs/release-notes.md", "# Release notes\n\n## 1.2.3 (2026-01-01)\n\nFeatures:\n\n* [Old](x)\n")
+        self.git("add", ".")
+        self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "notes")
+        self.git("tag", "1.2.3")
+        self.run_tool("lint")
+        self.run_tool("move", "tool-z", "implemented")
+        self.implement_all()
+        self.run_tool("solve", "feat-y", "--playtested")
+        self.assertEqual(self.read(".version"), "1.3.0-dev\n")
+        self.assertNotIn("## 1.3", self.read("docs/release-notes.md"))  # -dev stays: no section
+        out = self.run_tool("verdict", "ok fix-x")
+        self.assertIn("docs/release-notes.md: section 1.3.1", out)
+        notes = self.read("docs/release-notes.md")
+        section = notes.split("## 1.3.1 (")[1]
+        self.assertIn("Features:\n\n* [Y](plan/solved/feat-y.md)\n", section)
+        self.assertIn("Bugs:\n\n* [Fix x](plan/solved/fix-x.bug.md)\n", section)
+        self.assertNotIn("tool-z", notes)
+        self.run_tool("lint")  # 1.3.1 not tagged yet, but it is .version
+        self.git("add", ".")
+        self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "1.3.1")
+        self.git("tag", "1.3.1")
+        self.run_tool("release-notes", "--rebuild")
+        rebuilt = self.read("docs/release-notes.md")
+        self.assertIn("## 1.3.1 (", rebuilt)
+        self.assertIn("* [Fix x](plan/solved/fix-x.bug.md)", rebuilt)
+        self.run_tool("lint")
+
+    def test_release_notes_lint(self):
+        self.run_tool("lint")  # no tag, no notes: nothing released yet
+        self.git("tag", "1.2.3")
+        self.assertIn("no section for 1.2.3", self.run_tool("lint", code=1))
+        self.git("tag", "1.2.2")
+        write(self.root, "docs/release-notes.md", "# R\n\n## 1.2.3 (2026-01-02)\n\n## 1.2.2 (2026-01-01)\n")
+        self.assertIn("not in tag order", self.run_tool("lint", code=1))
+        write(self.root, "docs/release-notes.md", "# R\n\n## 1.2.2 (2026-01-01)\n\n## 1.2.3 (2026-01-02)\n\n"
+              "## 1.4.0 (2026-01-03)\n")
+        self.assertIn("section 1.4.0 has no tag", self.run_tool("lint", code=1))
+        self.git("tag", "0.9.0")  # before the version reset: needs no section
+        write(self.root, "docs/release-notes.md", "# R\n\n## 1.2.2 (2026-01-01)\n\n## 1.2.3 (2026-01-02)\n")
+        self.run_tool("lint")
 
     def test_tooling_goes_straight_to_solved(self):
         self.run_tool("move", "tool-z", "implemented")

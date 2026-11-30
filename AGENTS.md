@@ -86,6 +86,7 @@ user's alone: never change it.
 A version without `-dev` that changed gets a git tag named as it (`git tag -a 1.4.2 -m 1.4.2`, no `v`; `solve`
 prints the command) on the `master` commit that carries it (for a worktree task: after the merge), pushed with
 `master` (`git push origin master 1.4.2`). No tags for `-dev` versions.
+Its section in [docs/release-notes.md](docs/release-notes.md) comes with it, written by `plan.py`: never edit that file by hand.
 
 ## Old save games
 This game has no real players yet. Old saves can mostly be ignored.

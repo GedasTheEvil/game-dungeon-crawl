@@ -130,6 +130,10 @@ Once the user confirms an implemented plan is solved (tested / verified): `tools
 * bumps `.version` for the solved plans' kinds and drops its `-dev` once no plan waits ([AGENTS.md](../AGENTS.md#version));
   `move <slug> implemented` adds the `-dev`;
 * prints the commit message, and the tag command when the version changed without `-dev`.
+* on that tag-worthy version, appends its section to [release-notes.md](release-notes.md): the feature and bug plans
+  implemented or solved since the last tag, not listed yet (tooling left out). It lands in the commit the tag goes on.
+  Never edit the file by hand; `lint` checks a section per tag, and `tools/plan.py release-notes --rebuild` writes it
+  anew from git.
 
 Exception: a plan that does not change the game (build, tooling, code style, docs, checks; no gameplay, visuals,
 levels or balance) needs no user confirmation: its kind is `tooling`, and `move <slug> implemented` solves it.

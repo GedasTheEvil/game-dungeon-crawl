@@ -93,6 +93,8 @@ cp Play release/Play
 sed "s/^glibc_floor=.*/glibc_floor=$glibc_needed/" Install-check >release/Install-check
 chmod +x release/Install-check
 cp .version release/.version
+# The release notes without their links: the plans they point at are not in the zip.
+sed -E 's/\[([^]]*)\]\([^)]*\)/\1/g' docs/release-notes.md >release/release-notes.md
 for dir in media content; do
 	cp -r "$dir" release/
 done
@@ -103,6 +105,7 @@ mkdir release/saves
 (cd release && zip -qr "$zip_path" .)
 unzip -l "$zip_path" | grep -q ' saves/$' || (cd release && zip -q "$zip_path" saves/)
 unzip -l "$zip_path" | grep -q ' Play$' || { echo "release: Play missing in zip" >&2; exit 1; }
+unzip -l "$zip_path" | grep -q ' release-notes.md$' || { echo "release: release-notes.md missing in zip" >&2; exit 1; }
 unzip -l "$zip_path" | grep -q ' manual/index.html$' || { echo "release: manual missing in zip" >&2; exit 1; }
 if [ "$host" = 0 ]; then
 	unzip -l "$zip_path" | grep -q ' lib/libSDL3.so.0$' || { echo "release: lib/libSDL3.so.0 missing in zip" >&2; exit 1; }

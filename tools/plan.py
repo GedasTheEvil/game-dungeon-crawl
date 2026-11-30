@@ -25,17 +25,20 @@
                                (play-tested), "no SLUG: note" / "✗ SLUG: note" rejects it
     hold SLUG REASON | unhold SLUG | needs SLUG OTHER | unneed SLUG OTHER
                                edit the draft's Status line
+    release-notes --rebuild    writes docs/release-notes.md anew from the git tags (from 1.0.0 on); solve and verdict
+                               append a section by themselves when the version drops its -dev
   Checks
     done-check SLUG            what an implemented plan must have (code and test that name it, play command,
                                checklist), and the reminders
-    lint                       file names against Status lines, sizes, needs on won't-do plans, .version's -dev
-                               (make check)
+    lint                       file names against Status lines, sizes, needs on won't-do plans, .version's -dev,
+                               a release-notes section per tag (make check)
     links                      fixes markdown links to plans that moved, fails on the ones it cannot fix
                                (not in solved/ and wont-do/ plans: those are history, their links may rot)
 
 Version (AGENTS.md, Version): .version is PROUD.DEFAULT.SHAME, with "-dev" while a plan is implemented and not solved.
 Only solve bumps the number (a feature: DEFAULT + 1, SHAME 0; bugs only: SHAME + 1; tooling: none); every move sets
-or drops "-dev". A version without "-dev" that changed gets its git tag.
+or drops "-dev". A version without "-dev" that changed gets its git tag, and a section in docs/release-notes.md: the
+feature and bug plans moved into solved/ since the last tag (tooling left out).
 
 A plan is found by its slug: SLUG[.KIND][.draft.MODEL].md in docs/plan/, solved/ or wont-do/. KIND: bug, feature,
 tooling (none: an old plan, a feature).
@@ -710,7 +713,134 @@ def sync_version(kinds=()):
     if new != old:
         VERSION_FILE.write_text(new + "\n")
         print(f".version: {old} -> {new}")
+        if not new.endswith("-dev"):
+            append_release_notes(new)
     return old, new
+
+
+# --- Release notes (plan release-notes) ----------------------------------------------------------------------------
+
+RELEASE_NOTES = ROOT / "docs/release-notes.md"
+RELEASE_HEAD = """# Release notes
+
+One section per tagged version, oldest first: the feature and bug plans solved since the tag before. Written by
+`tools/plan.py` (solve, verdict) when the version drops its `-dev`, never by hand.
+"""
+RELEASE_SECTION = re.compile(r"^## (\d+\.\d+\.\d+) \(\d{4}-\d{2}-\d{2}\)$", re.M)
+FIRST_RELEASE = (1, 0, 0)  # the version reset: the numbers before it never got tags
+
+
+def version_key(version):
+    return tuple(int(x) for x in version.split("."))
+
+
+def release_tags():
+    """The X.Y.Z git tags from 1.0.0 on, in version order."""
+    tags = [t for t in git("tag", "-l").split() if re.fullmatch(r"\d+\.\d+\.\d+", t)]
+    return sorted((t for t in tags if version_key(t) >= FIRST_RELEASE), key=version_key)
+
+
+def released_between(base, head=None):
+    """Slugs of the plans that became implemented or solved after the commit base, up to head (default: the index and
+    work tree, so the plans a solve just moved count). Early tags went on the implementing commit, later ones on the
+    solving one: both count, once (listed_slugs)."""
+    out = git("diff", "--name-status", "--diff-filter=AR", base, *([head] if head else []), "--",
+              "docs/plan/*.md", "docs/plan/solved/*.md")
+    slugs = []
+    for line in out.splitlines():
+        fields = line.split("\t")
+        if fields[0].startswith("R") and fields[1].startswith("docs/plan/solved/"):
+            continue  # renamed inside solved/: solved before base
+        parsed = parse_name(Path(fields[-1]).name)
+        if parsed and not parsed[2]:  # not a draft
+            slugs.append(parsed[0])
+    return slugs
+
+
+def listed_slugs(text):
+    """The plans the release notes list already."""
+    return {slug_of(Path(m.group(1)).name) for m in LINK.finditer(text)}
+
+
+def release_section(version, day, slugs):
+    """A section: the plans' titles, linked, by kind. Tooling (no player-visible change) is left out."""
+    index = plans()
+    groups = {"feature": [], "bug": []}
+    for slug in sorted(set(slugs)):
+        p = index.get(slug)
+        if not p or p.stage not in ("implemented", "solved") or p.kind_or_default not in groups:
+            continue
+        title = p.text().splitlines()[0].removeprefix("#").strip()
+        groups[p.kind_or_default].append(f"* [{title}]({os.path.relpath(p.path, RELEASE_NOTES.parent)})")
+    text = f"## {version} ({day})\n"
+    for kind, label in (("feature", "Features"), ("bug", "Bugs")):
+        if groups[kind]:
+            text += f"\n{label}:\n\n" + "\n".join(groups[kind]) + "\n"
+    if not any(groups.values()):
+        text += "\nNo new plan (fixes to the ones listed before).\n"
+    return text
+
+
+def released_since_last_tag(version, listed):
+    earlier = [t for t in release_tags() if version_key(t) < version_key(version)]
+    slugs = released_between(earlier[-1]) if earlier else [p.slug for p in plans().values() if p.stage == "solved"]
+    return [s for s in slugs if s not in listed]
+
+
+def append_release_notes(version):
+    """The section of a version without -dev, unless it has one (or its tag exists: released already)."""
+    text = RELEASE_NOTES.read_text() if RELEASE_NOTES.exists() else RELEASE_HEAD
+    if version in RELEASE_SECTION.findall(text) or version in release_tags():
+        return
+    section = release_section(version, date.today().isoformat(), released_since_last_tag(version, listed_slugs(text)))
+    RELEASE_NOTES.parent.mkdir(parents=True, exist_ok=True)
+    RELEASE_NOTES.write_text(text.rstrip("\n") + "\n\n" + section)
+    print(f"{rel(RELEASE_NOTES)}: section {version}")
+
+
+def released_version():
+    """.version when it has no -dev (its tag may not exist yet), else None."""
+    if not VERSION_FILE.exists():
+        return None
+    m = VERSION.match(VERSION_FILE.read_text().strip())
+    return m.group(0) if m and not m.group(4) else None
+
+
+def rebuild_release_notes():
+    """The whole file from git: per tag, the plans implemented or solved since the tag before (the first tag: in its
+    own commit) and not listed yet, dated with the tag's commit."""
+    sections, prev, listed = [], None, set()
+    for tag in release_tags():
+        day = git("log", "-1", "--format=%cs", tag).strip()
+        sections.append(release_section(tag, day, [s for s in released_between(prev or f"{tag}^", tag)
+                                                   if s not in listed]))
+        listed |= listed_slugs(sections[-1])
+        prev = tag
+    current = released_version()
+    if current and current not in release_tags():
+        sections.append(release_section(current, date.today().isoformat(), released_since_last_tag(current, listed)))
+    RELEASE_NOTES.write_text(RELEASE_HEAD + "".join("\n" + s for s in sections))
+    print(f"{rel(RELEASE_NOTES)}: {len(sections)} sections")
+    return 0
+
+
+def release_notes_errors():
+    """A section per tag, in tag order, plus one for .version without -dev; no other."""
+    tags = release_tags()
+    have = RELEASE_SECTION.findall(RELEASE_NOTES.read_text()) if RELEASE_NOTES.exists() else []
+    if not tags and not have:
+        return []  # nothing released yet
+    want = list(tags)
+    current = released_version()
+    if current and current not in want:
+        want.append(current)
+    where = rel(RELEASE_NOTES)
+    errors = [f"{where}: no section for {v} (tools/plan.py release-notes --rebuild)" for v in want if v not in have]
+    errors += [f"{where}: section {v} has no tag and is not .version" for v in have if v not in want]
+    errors += [f"{where}: section {v} twice" for v in sorted(set(have)) if have.count(v) > 1]
+    if not errors and have != want:
+        errors.append(f"{where}: sections not in tag order ({', '.join(have)})")
+    return errors
 
 
 def version_errors():
@@ -799,7 +929,8 @@ def solve(args):
         msg += f" Version {new}."
     print(f"\nCommit message:\n  {msg}")
     if new and new != old and not new.endswith("-dev"):
-        print(f"\nTag the commit: git tag -a {new} -m {new}; push it with master: git push origin master {new}")
+        print(f"\nTag the commit: git tag -a {new} -m {new}; push it with master: git push origin master {new}"
+              f" (with {rel(RELEASE_NOTES)})")
     return code
 
 
@@ -959,6 +1090,7 @@ def lint():
             errors.append(f"{rel(p.path)}: implemented, but its Status starts with \"draft\" "
                           f"(\"implemented DATE, waiting for the user's play-test. Was: ...\")")
     errors += version_errors()
+    errors += release_notes_errors()
     for e in errors:
         print(f"plan lint: {e}", file=sys.stderr)
     return 1 if errors else 0
@@ -1012,6 +1144,8 @@ def main(argv):
         return move(args[0], args[1], force=len(args) == 3)
     if cmd == "solve":
         return solve(args)
+    if cmd == "release-notes" and args == ["--rebuild"]:
+        return rebuild_release_notes()
     if cmd == "reject" and len(args) >= 2:
         return reject(args[0], args[1:])
     if cmd == "verdict" and args:

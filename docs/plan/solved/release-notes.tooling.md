@@ -1,6 +1,6 @@
 # Release notes: docs/release-notes.md, one section per tagged version, written by plan.py
 
-Status: draft 2026-11-30, size M, needs nothing first.
+Status: solved 2026-11-30. Was: draft 2026-11-30, size M, needs nothing first.
 
 ## Problem
 
@@ -43,7 +43,7 @@ know when a release happens.
   while `-dev` stays, tooling left out, lint cases above.
 * Release zip: `tools/release.sh` copies it into the zip root as `release-notes.md` (next to `.version`, line ~95).
   The links to plans then point nowhere inside the zip: either strip them in the copy (title text only, e.g. a `sed`
-  turning `[Title](...)` into `Title`) or have `plan.py` print a link-free copy; the implementer picks. Check it with
+  turning `[Title](../...)` into `Title`) or have `plan.py` print a link-free copy; the implementer picks. Check it with
   the release test, if one covers the zip content.
 * Docs: a line in docs/plans.md (Solved / version part) and in AGENTS.md "Version" (the release notes come with the
   tag, written by `plan.py`, never by hand); a glossary row for "release notes".

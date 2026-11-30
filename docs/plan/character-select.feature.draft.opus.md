@@ -63,9 +63,15 @@ learnt at the start: the archeologist learns it with a heka as now).
       grants it).
   * Wisdom of Seshat (riddle hints, the royal name, sealed rooms on the draft map) is disabled for the others the
     same way: not offered, not learnable. The archeologist learns it with a heka as now. Nothing on the exit path
-    needs it (glossary), so the others lose only its help: no sealed rooms on the map, no royal name from a name
-    gate's scroll (check that a name gate still opens for them the way it does for an archeologist without the
-    skill).
+    needs it (glossary), so the others lose only its help: no sealed rooms on the map, no riddle hints.
+  * Name gates are the archeologist's only (the user, 2026-11-30): only the archeologist can speak a royal name. For
+    the others a name gate stays sealed for good: interact shows a short line in that character's own voice (like
+    the inscription look, a column of the table, text in `content/texts/`; e.g. guard "Sealed. No lever, no lock,
+    nothing to force.") instead of the riddle scroll (`Riddle::AskName`, `Dungeon::useGate`). Its plasma still
+    breathes. So their secret rooms (and lvl48's Ring of Seven Marks behind its name gate) stay out of reach: the
+    archeologist's advantage. Nothing on the exit path needs one (glossary "secret room", `checkNameGates`), so the
+    level checker needs no change; the secrets count (`RunStats::secrets`) just stays 0 for them. The name cartouches
+    stay on the walls: a look at one gives the look line and XP like any inscription.
     * Exploration score: a look counts half a read (x5 instead of x10, `explorationScore`).
   * Things that only point to the journal (monster notes, field notes, the creature pages) are simply missing for the
     others: that is the archeologist's advantage.
@@ -116,7 +122,7 @@ learnt at the start: the archeologist learns it with a heka as now).
   list; guide levels up faster; the archeologist opens the diary and reads an inscription translated.
 * With a non-archeologist: the journal button is greyed with the tooltip "Archeologist only"; a new game starts in
   the level with no diary; an inscription shows that character's own line and gives a little XP once (not twice) and
-  half the exploration score; Words of Thoth and Wisdom of Seshat are not offered; the win goes on with no epilogue page.
+  half the exploration score; Words of Thoth and Wisdom of Seshat are not offered; a name gate gives that character's own line and stays shut; the win goes on with no epilogue page.
 * Start bags: everyone has the club; the guard holds the khopesh and has the sling; the hunter holds the knife and
   has the bow.
 * Save, quit, load: still the same character.

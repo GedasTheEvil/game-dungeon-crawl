@@ -40,8 +40,14 @@ and headwear on the same rig with the same joints: every clip comes for free.
     few lines on one card in the shared UI look, `content/texts/`), the same for the win: the archeologist's epilogue
     stays, the others get a short epilogue card each (`win_entry.cpp`).
   * Inscriptions: the archeologist reads them as now (and with Words of Thoth learnt from the start, the copy
-    mechanic is never needed by the archeologist). The others cannot read them: no Read/Copy prompt. If Words of Thoth
-    stays learnable for them, drop it from their skill choice instead (it does nothing without the journal).
+    mechanic is never needed by the archeologist). The others (user's decision, 2026-11-30):
+    * Interact on an inscription (the same prompt, "Look" or similar instead of "Read") shows the message
+      "I can't read that! But it's pretty".
+    * It gives 20 % of the XP that reading it with Words of Thoth would give (rounded, at least 1), once per
+      inscription like a read. No bonus stats, nothing into the journal.
+    * Words of Thoth is disabled for them: not offered, not learnable (skill list, Heka, any item or reward that
+      grants it).
+    * Exploration score (inscriptions read x10): implementer's choice whether a "pretty" look counts; say which here.
   * Things that only point to the journal (monster notes, field notes, the creature pages) are simply missing for the
     others: that is the archeologist's advantage.
   * The few texts outside the journal that name the archeologist (`content/riddles/stargate.txt`, `pop.txt`,
@@ -89,6 +95,7 @@ and headwear on the same rig with the same joints: every clip comes for free.
   rungs or the mirror.
 * The bonus is there: guard holds the khopesh and has more health; hunter has the bow and the skill in the skill
   list; guide levels up faster; the archeologist opens the diary and reads an inscription translated.
-* With a non-archeologist: the journal key does nothing, no Read prompt on an inscription, the intro and the win show
+* With a non-archeologist: the journal key does nothing, an inscription says "I can't read that! But it's pretty" and gives a little XP once,
+  Words of Thoth is not offered,, the intro and the win show
   that character's card.
 * Save, quit, load: still the same character.

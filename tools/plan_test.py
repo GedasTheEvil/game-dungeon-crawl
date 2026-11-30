@@ -163,8 +163,8 @@ class Repo(unittest.TestCase):
         self.assertIn("docs/release-notes.md: section 1.3.1", out)
         notes = self.read("docs/release-notes.md")
         section = notes.split("## 1.3.1 (")[1]
-        self.assertIn("Features:\n\n* [Y](plan/solved/feat-y.md)\n", section)
-        self.assertIn("Bugs:\n\n* [Fix x](plan/solved/fix-x.bug.md)\n", section)
+        self.assertIn("Features:\n\n* `feat-y`: Y\n", section)
+        self.assertIn("Bugs:\n\n* `fix-x`: Fix x\n", section)
         self.assertNotIn("tool-z", notes)
         self.run_tool("lint")  # 1.3.1 not tagged yet, but it is .version
         self.git("add", ".")
@@ -173,7 +173,8 @@ class Repo(unittest.TestCase):
         self.run_tool("release-notes", "--rebuild")
         rebuilt = self.read("docs/release-notes.md")
         self.assertIn("## 1.3.1 (", rebuilt)
-        self.assertIn("* [Fix x](plan/solved/fix-x.bug.md)", rebuilt)
+        self.assertIn("* `fix-x`: Fix x\n", rebuilt)
+        self.assertNotIn("](", rebuilt)
         self.run_tool("lint")
 
     def test_release_notes_lint(self):
@@ -189,6 +190,9 @@ class Repo(unittest.TestCase):
         self.git("tag", "0.9.0")  # before the version reset: needs no section
         write(self.root, "docs/release-notes.md", "# R\n\n## 1.2.2 (2026-01-01)\n\n## 1.2.3 (2026-01-02)\n")
         self.run_tool("lint")
+        write(self.root, "docs/release-notes.md", "# R\n\n## 1.2.2 (2026-01-01)\n\n## 1.2.3 (2026-01-02)\n\n"
+              "* [Y](plan/solved/feat-y.md)\n")
+        self.assertIn("links a plan", self.run_tool("lint", code=1))
 
     def test_tooling_goes_straight_to_solved(self):
         self.run_tool("move", "tool-z", "implemented")

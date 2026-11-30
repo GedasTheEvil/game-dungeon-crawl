@@ -93,8 +93,8 @@ cp Play release/Play
 sed "s/^glibc_floor=.*/glibc_floor=$glibc_needed/" Install-check >release/Install-check
 chmod +x release/Install-check
 cp .version release/.version
-# The release notes without their links: the plans they point at are not in the zip.
-sed -E 's/\[([^]]*)\]\([^)]*\)/\1/g' docs/release-notes.md >release/release-notes.md
+# The release notes name plans without linking them (plan.py lint): the plans are not in the zip.
+cp docs/release-notes.md release/release-notes.md
 for dir in media content; do
 	cp -r "$dir" release/
 done

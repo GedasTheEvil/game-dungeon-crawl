@@ -727,6 +727,7 @@ One section per tagged version, oldest first: the feature and bug plans solved s
 `tools/plan.py` (solve, verdict) when the version drops its `-dev`, never by hand.
 """
 RELEASE_SECTION = re.compile(r"^## (\d+\.\d+\.\d+) \(\d{4}-\d{2}-\d{2}\)$", re.M)
+RELEASE_ITEM = re.compile(r"^\* `([^`]+)`: ", re.M)  # a plan: its slug and title, no link (the zip has no plans)
 FIRST_RELEASE = (1, 0, 0)  # the version reset: the numbers before it never got tags
 
 
@@ -759,11 +760,11 @@ def released_between(base, head=None):
 
 def listed_slugs(text):
     """The plans the release notes list already."""
-    return {slug_of(Path(m.group(1)).name) for m in LINK.finditer(text)}
+    return set(RELEASE_ITEM.findall(text))
 
 
 def release_section(version, day, slugs):
-    """A section: the plans' titles, linked, by kind. Tooling (no player-visible change) is left out."""
+    """A section: the plans' slugs and titles, by kind, unlinked (the release zip ships the notes, not the plans). Tooling (no player-visible change) is left out."""
     index = plans()
     groups = {"feature": [], "bug": []}
     for slug in sorted(set(slugs)):
@@ -771,7 +772,7 @@ def release_section(version, day, slugs):
         if not p or p.stage not in ("implemented", "solved") or p.kind_or_default not in groups:
             continue
         title = p.text().splitlines()[0].removeprefix("#").strip()
-        groups[p.kind_or_default].append(f"* [{title}]({os.path.relpath(p.path, RELEASE_NOTES.parent)})")
+        groups[p.kind_or_default].append(f"* `{slug}`: {title}")
     text = f"## {version} ({day})\n"
     for kind, label in (("feature", "Features"), ("bug", "Bugs")):
         if groups[kind]:
@@ -827,7 +828,8 @@ def rebuild_release_notes():
 def release_notes_errors():
     """A section per tag, in tag order, plus one for .version without -dev; no other."""
     tags = release_tags()
-    have = RELEASE_SECTION.findall(RELEASE_NOTES.read_text()) if RELEASE_NOTES.exists() else []
+    text = RELEASE_NOTES.read_text() if RELEASE_NOTES.exists() else ""
+    have = RELEASE_SECTION.findall(text)
     if not tags and not have:
         return []  # nothing released yet
     want = list(tags)
@@ -838,6 +840,8 @@ def release_notes_errors():
     errors = [f"{where}: no section for {v} (tools/plan.py release-notes --rebuild)" for v in want if v not in have]
     errors += [f"{where}: section {v} has no tag and is not .version" for v in have if v not in want]
     errors += [f"{where}: section {v} twice" for v in sorted(set(have)) if have.count(v) > 1]
+    if LINK.search(text):
+        errors.append(f"{where}: links a plan (the release zip has none; tools/plan.py release-notes --rebuild)")
     if not errors and have != want:
         errors.append(f"{where}: sections not in tag order ({', '.join(have)})")
     return errors

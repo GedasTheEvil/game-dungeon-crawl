@@ -131,7 +131,8 @@ Once the user confirms an implemented plan is solved (tested / verified): `tools
   `move <slug> implemented` adds the `-dev`;
 * prints the commit message, and the tag command when the version changed without `-dev`.
 * on that tag-worthy version, appends its section to [release-notes.md](release-notes.md): the feature and bug plans
-  implemented or solved since the last tag, not listed yet (tooling left out). It lands in the commit the tag goes on.
+  implemented or solved since the last tag, not listed yet (tooling left out), as `` `slug`: title ``, never linked (the
+  release zip ships the notes, not the plans). It lands in the commit the tag goes on.
   Never edit the file by hand; `lint` checks a section per tag, and `tools/plan.py release-notes --rebuild` writes it
   anew from git.
 

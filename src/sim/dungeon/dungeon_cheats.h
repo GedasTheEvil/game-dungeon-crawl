@@ -33,10 +33,11 @@ class DungeonCheats {
 	// Scenario `killdrops` (plan kill-drop-bundle): a kill's weapon drop chance in percent (RollKillDrop), kept over
 	// level loads.
 	void SetKillDropPercent(int percent) { d.killDropPercent = percent; }
-	// A kill's drops, as dropLoot leaves them once its die clip has played, and what a kill of mon would roll (plan
-	// kill-drop-bundle).
+	// A kill's drops, as dropLoot leaves them once its die clip has played, what a kill of mon would roll and the row a
+	// drop lies in (plan kill-drop-bundle).
 	void DropLoot(const Monster& mon, const std::vector<ItemKind>& items) { d.dropLoot(mon, items); }
 	[[nodiscard]] std::vector<ItemKind> RollKillDrops(const Monster& mon) { return d.rollKillDrops(mon); }
+	[[nodiscard]] int FloorRow(float x, int row) const { return d.floorRow(x, row); } // where a drop lies; -1 lost
 	[[nodiscard]] Monster& MonsterAt(int slot) { return d.monsters[slot]; } // to make one a minion
 
   private:

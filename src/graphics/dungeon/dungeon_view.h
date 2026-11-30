@@ -54,6 +54,10 @@ class DungeonView {
 	void drawDecoys(const CellRect& drawn); // with the frame origin of DrawMonsters
 	void drawHitboxes(const HitboxView& weapon);
 	void DrawTreasureTile(int i, int j); // the container, open or not, and the item once it shows
+	void drawContainedItem(ItemKind kind, const ContainerDef& def); // turning over its container
+	// The kill drops (plan kill-drop-bundle, Dungeon::FloorDrop): each bundle where it lies, its item over it until
+	// taken. In the level frame (the view's origin cell), after the tile loop.
+	void drawFloorDrops(const CellRect& drawn);
 	void drawContainerEffects(); // the dust of a jar breaking, after the opaque scene
 	// The see-through second parts of the items on the chests (a ring's gem, Item::DrawPart), after the opaque scene,
 	// where DrawTreasureTile left them.

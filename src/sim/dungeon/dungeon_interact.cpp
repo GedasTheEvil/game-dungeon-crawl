@@ -31,20 +31,50 @@ bool Dungeon::PickUp() {
 	clearObject(map[cell]);
 	containers[cell].opened = true; // the open container stays, empty
 	containers[cell].emptied = true;
-	if (!placed) // an empty chest (type 0), or an item the game does not know
-		return true;
-
+	if (placed) // else an empty chest (type 0), or an item the game does not know
+		findLoot(*placed, trapped);
+	return true;
+}
+void Dungeon::findLoot(ItemKind placed, bool trapped) {
 	// One line per item: "Found: Sword", then "+ Small Stamina" for each bonus.
 	std::string found;
 	std::vector<ItemKind> loot =
-		trapped ? RollTrappedChestLoot(*placed, sim.items->Owned(), levelNumber, sim.random->gameplay)
-				: RollChestLoot(*placed, sim.items->Owned(), levelNumber, sim.random->gameplay);
+		trapped ? RollTrappedChestLoot(placed, sim.items->Owned(), levelNumber, sim.random->gameplay)
+				: RollChestLoot(placed, sim.items->Owned(), levelNumber, sim.random->gameplay);
 	for (size_t i = 0; i < loot.size(); i++) {
 		sim.items->Find(loot[i], *sim.journal);
 		found += std::string(i == 0 ? "Found: " : "\n+ ") + itemText(loot[i]).name;
 	}
 	sim.events->Status("%s", found.c_str());
-	return true;
+}
+int Dungeon::floorDropHere() const {
+	int nearest = -1;
+	float best = FLOOR_DROP_REACH;
+	for (size_t k = 0; k < floorDrops.size(); k++) {
+		const FloorDrop& drop = floorDrops[k];
+		const float far = std::fabs(drop.x - mapX);
+		if (!drop.taken && drop.row == static_cast<int>(mapY) && far <= best) {
+			best = far;
+			nearest = static_cast<int>(k);
+		}
+	}
+	return nearest;
+}
+void Dungeon::takeFloorDrop(int k) {
+	FloorDrop& drop = floorDrops[static_cast<size_t>(k)];
+	drop.taken = true; // the bundle stays, empty
+	sim.player->stats.run.treasures++;
+	findLoot(drop.item, false);
+}
+Dungeon::DropsIn Dungeon::FloorDropsIn(int col, int row) const {
+	DropsIn in = DropsIn::None;
+	for (const FloorDrop& drop : floorDrops)
+		if (drop.row == row && static_cast<int>(std::floor(drop.x)) == col) {
+			if (!drop.taken)
+				return DropsIn::Untaken;
+			in = DropsIn::Taken;
+		}
+	return in;
 }
 // One thing a press, the one the prompt shows (plan interact-prompt).
 void Dungeon::Interact() {
@@ -60,6 +90,8 @@ void Dungeon::Interact() {
 	case Interaction::Take:
 		if (isTreasure(Map(mapX, mapY)))
 			PickUp();
+		else if (const int drop = floorDropHere(); drop >= 0)
+			takeFloorDrop(drop);
 		else
 			useGate(); // the ankh
 		break;
@@ -132,6 +164,8 @@ Interaction Dungeon::InteractVerb() const {
 			return Interaction::Open;
 		return containerShows(MapIndex(col, row)) ? Interaction::Take : Interaction::None;
 	}
+	if (floorDropHere() >= 0) // a kill's drop (plan kill-drop-bundle)
+		return Interaction::Take;
 	if (here.fixture.type == Lever && isLockColour(here.fixture.attr) && !leverPulled(here.fixture))
 		return Interaction::Pull;
 	if (here.fixture.type == Inscription) {

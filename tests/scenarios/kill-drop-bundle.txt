@@ -1,5 +1,6 @@
 # Kill drops (plan kill-drop-bundle): each rat's drop lies on a linen bundle, next to a chest and a jar for scale; the
-# Chest of Seth still leaves its chest, the Jar of Seth its smashed jar; the bundle survives a save and load.
+# Chest of Seth still leaves its chest, the Jar of Seth its smashed jar; the bundle survives a save and load. A drop
+# lies loose on the floor, not a cell's container: `chests` counts only the chest and the jar.
 seed 3
 god
 level tests/levels/kill_drop_bundle
@@ -14,7 +15,7 @@ killmonster
 killmonster
 killmonster
 wait 3s
-expect chests == 5
+expect chests == 2
 walk to 9.4
 wait 10
 screenshot bundles_beside_chest_and_jar
@@ -25,9 +26,11 @@ camera 0 25
 wait 2
 screenshot bundles_from_above
 camera 0 0
+walk to 11.5
+wait 10
 interact
 wait 5
-expect chests == 4
+expect chests == 2
 screenshot bundle_emptied
 walk to 19.5
 wait 10

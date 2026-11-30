@@ -204,9 +204,11 @@ TEST_CASE("the boss fight: summons, the sealed gate, its chest, and it stays dea
 	CHECK(world.dungeon.BossHealth() == 0);
 	CHECK(world.Xp() >= 6000);
 	world.Wait(4000);
-	CHECK(world.dungeon.ChestCount() == 3); // a copy of a weapon the player has, once its body has died away
+	CHECK(world.dungeon.FloorDrops().size() == 1); // a copy of a weapon the player has, once its body has died away
+	CHECK(world.dungeon.ChestCount() == 2); // loose on the floor (plan kill-drop-bundle), not a cell's container
 
 	world.SaveAndLoad();
+	CHECK(world.dungeon.FloorDrops().size() == 1);
 	world.WaitTicks(5);
 	CHECK(world.dungeon.BossHealth() == 0);
 	CHECK(world.dungeon.LivingMinions() == 0);

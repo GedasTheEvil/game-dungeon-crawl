@@ -105,12 +105,7 @@ bool Dungeon::updateMimicChest(Monster& mon) {
 	// died (its spawn tile is slain), on the floor under it.
 	const OwnedWeapons& owned = sim.items->Owned();
 	if (mon.Type()->locomotion == Locomotion::AmbushHop)
-		dropLoot(
-			mon,
-			{RollCursedMimicLoot(owned, levelNumber, sim.random->gameplay, mon.Type()->ringDropPercent)},
-			Container::Chest,
-			true
-		);
+		dropMimicChest(mon, RollCursedMimicLoot(owned, levelNumber, sim.random->gameplay, mon.Type()->ringDropPercent));
 	else if (mon.Type()->disguise == Container::Jar) // its die clip ends in the container's smashed jar
 		placeDroppedChest(
 			MapIndex(mon.Col(), mon.SpawnRow()),
@@ -223,18 +218,35 @@ int Dungeon::lootCell(float x, int row) const {
 		}
 	return -1;
 }
-void Dungeon::dropLoot(const Monster& mon, const std::vector<ItemKind>& items, Container look, bool cursed) {
-	float x = mon.CentreX();
+void Dungeon::dropMimicChest(const Monster& mon, ItemKind item) {
+	const float x = mon.CentreX();
+	const int cell = lootCell(x, mon.Row());
+	if (cell < 0)
+		return; // over a pit or a trap: lost
+	const float centre = static_cast<float>(cell % MAP_WIDTH) + 0.5f;
+	const float shift = std::clamp(x - centre, -DROPPED_SHIFT_MAX, DROPPED_SHIFT_MAX); // where it died, in its cell
+	placeDroppedChest(cell, fileIdOf(item), Container::Chest, true, shift); // open: its item shows
+}
+int Dungeon::floorRow(float x, int row) const {
+	constexpr int MAX_FALL = 12;
+	const auto col = static_cast<int>(std::floor(x));
+	for (int fall = 0; fall < MAX_FALL && IsInBounds(col, row - 1); fall++, row--) {
+		const Tile here = MapAt(col, row);
+		if (isSolidTile(here) || here.type == Spike || here.type == Death)
+			return -1;
+		if (isFloor(MapAt(col, row - 1)))
+			return row;
+	}
+	return -1;
+}
+// Where it died (plan kill-drop-bundle): the first item under its body, the rest round it, right and left in turn.
+void Dungeon::dropLoot(const Monster& mon, const std::vector<ItemKind>& items) {
 	for (size_t k = 0; k < items.size(); k++) {
-		const int cell = lootCell(x, mon.Row());
-		if (cell < 0)
-			return; // a kill over a pit or a trap, or no room left beside: the rest is lost
-		// Where it died (plan kill-drop-bundle): in its cell as near to x as it stays in it, not at the cell's centre.
-		const float centre = static_cast<float>(cell % MAP_WIDTH) + 0.5f;
-		const float shift = std::clamp(x - centre, -DROPPED_SHIFT_MAX, DROPPED_SHIFT_MAX);
-		placeDroppedChest(cell, fileIdOf(items[k]), look, cursed, shift); // open: its item shows
-		if (k == 0)
-			x = centre + shift; // the rest beside the first
+		const size_t ring = (k + 1) / 2; // 0, 1, 1, 2, 2, ...
+		const auto step = static_cast<float>(ring);
+		const float x = mon.CentreX() + (k % 2 == 1 ? step : -step) * FLOOR_DROP_SPREAD;
+		if (const int row = floorRow(x, mon.Row()); row >= 0)
+			floorDrops.push_back({.x = x, .row = row, .item = items[k]});
 	}
 }
 int Dungeon::ChestCount() const {

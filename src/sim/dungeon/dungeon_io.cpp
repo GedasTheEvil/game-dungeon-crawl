@@ -3,6 +3,8 @@
 #include <fstream>
 #include <string>
 #include <algorithm>
+#include <cmath>
+#include <optional>
 #include <string_view>
 #include "../../level/campaign.h"
 
@@ -15,6 +17,9 @@ namespace {
 constexpr std::string_view CONTAINERS_TAG = "containers:";
 constexpr std::string_view DROPPED_TAG = "drops:";
 constexpr std::string_view OLD_DROPPED_TAG = "dropped:";
+// The kill drops on the floor (plan kill-drop-bundle, Dungeon::FloorDrop): the tag, their count, then x, row, the
+// item (ItemFileId: type id) and taken (0 / 1) each.
+constexpr std::string_view FLOOR_DROPS_TAG = "floordrops:";
 constexpr char CLOSED = '.', OPENED = 'o', EMPTIED = 'e', DROPPED = 'd', DROPPED_EMPTIED = 'x', OLD_DROPPED_JAR = 'j',
 			   OLD_DROPPED_JAR_EMPTIED = 'k', OLD_DROPPED_CURSED = 'c', OLD_DROPPED_CURSED_EMPTIED = 'y';
 // The hurt monsters in a save (plan save-live-monsters): the tag, their count, then col row hp each; the boss fight's
@@ -53,6 +58,37 @@ void Dungeon::dumpDropped(std::ostream& f) const {
 			f << ' ' << l << ' ' << static_cast<int>(containers[l].droppedKind) << ' ' << (containers[l].cursed ? 1 : 0)
 			  << ' ' << containers[l].shift;
 	f << ' ';
+}
+void Dungeon::dumpFloorDrops(std::ostream& f) const {
+	f << FLOOR_DROPS_TAG << ' ' << floorDrops.size();
+	for (const FloorDrop& drop : floorDrops) {
+		const ItemFileId id = fileIdOf(drop.item);
+		f << ' ' << drop.x << ' ' << drop.row << ' ' << id.type << ' ' << id.id << ' ' << (drop.taken ? 1 : 0);
+	}
+	f << ' ';
+}
+// A broken list keeps the drops read so far.
+void Dungeon::loadFloorDrops(std::istream& f) {
+	const std::streampos before = f.tellg();
+	std::string tag;
+	size_t count = 0;
+	if (!(f >> tag) || tag != FLOOR_DROPS_TAG || !(f >> count)) {
+		f.clear();
+		f.seekg(before);
+		return;
+	}
+	for (size_t k = 0; k < count; k++) {
+		FloorDrop drop;
+		int type = 0, id = 0, taken = 0;
+		if (!(f >> drop.x >> drop.row >> type >> id >> taken))
+			return;
+		const std::optional<ItemKind> item = itemFromFile(type, id);
+		if (!item || !IsInBounds(static_cast<int>(std::floor(drop.x)), drop.row))
+			continue;
+		drop.item = *item;
+		drop.taken = taken != 0;
+		floorDrops.push_back(drop);
+	}
 }
 // A broken list keeps the looks read so far; the rest stay as their characters said.
 void Dungeon::loadDropped(std::istream& f) {
@@ -110,6 +146,7 @@ void Dungeon::LoadGrid(const LevelGrid& grid, const char* levelName, int depth) 
 
 	std::fill(std::begin(explored), std::end(explored), false);
 	std::fill(std::begin(containers), std::end(containers), ContainerCell{});
+	floorDrops.clear();
 	exploreAroundPlayer();
 	clearMonsters();
 	resetPlayerMotion();
@@ -154,6 +191,7 @@ bool Dungeon::LoadDump(std::istream& f) {
 	exploreAroundPlayer();
 	// Saves from before the treasure containers (plan treasure-containers) end here: every chest is closed.
 	std::fill(std::begin(containers), std::end(containers), ContainerCell{});
+	floorDrops.clear();
 	const std::streampos before = f.tellg();
 	std::string opened;
 	if (f >> opened && opened.size() == static_cast<size_t>(MAP_CELL_COUNT) + CONTAINERS_TAG.size() &&
@@ -161,6 +199,7 @@ bool Dungeon::LoadDump(std::istream& f) {
 		for (int l = 0; l < MAP_CELL_COUNT; l++)
 			containers[l] = containerFromChar(opened[CONTAINERS_TAG.size() + static_cast<size_t>(l)]);
 		loadDropped(f);
+		loadFloorDrops(f);
 	} else {
 		f.clear();
 		f.seekg(before);
@@ -225,5 +264,6 @@ void Dungeon::Dump(std::ostream& f) {
 		f << containerChar(c);
 	f << " ";
 	dumpDropped(f);
+	dumpFloorDrops(f);
 	dumpMonsters(f);
 }

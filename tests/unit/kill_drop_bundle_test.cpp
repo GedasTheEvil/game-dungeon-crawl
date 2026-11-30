@@ -1,5 +1,6 @@
-// Kill drops on a linen bundle (plan kill-drop-bundle): what a kill leaves lies on a bundle, one per item, side by
-// side; the mimics keep their own chest and jar; a level never places a bundle.
+// Kill drops on a linen bundle (plan kill-drop-bundle): what a kill leaves lies on a bundle, loose on the floor where
+// it died (Dungeon::FloorDrop), one per item, any number to a cell; the mimics keep their own chest and jar; a level
+// never places a bundle.
 
 #include "../../external/doctest/doctest.h"
 #include "sim_world.h"
@@ -25,12 +26,16 @@ int slotOf(const SimWorld& world, int type, int col) {
 	return -1;
 }
 
-bool bundleAt(const SimWorld& world, int col) {
-	return world.dungeon.Cell(col, ROW).type == Treasure && world.dungeon.LookAt(col, ROW).kind == Container::Bundle;
+const std::vector<Dungeon::FloorDrop>& drops(const SimWorld& world) { return world.dungeon.FloorDrops(); }
+
+int untaken(const SimWorld& world) {
+	return static_cast<int>(std::ranges::count_if(drops(world), [](const Dungeon::FloorDrop& drop) {
+		return !drop.taken;
+	}));
 }
 
 // tests/levels/kill_drop_pocket: the player in col 1, a rat in col 6 between treasures in cols 3, 4 and 8, 9. The
-// monsters stand still (peace), so the rat dies in col 6 (its drops land round it), with no drop of its own.
+// monsters stand still (peace), so the rat dies in col 6 (its drops lie round it), with no drop of its own.
 const Monster& pocketRat(SimWorld& world) {
 	REQUIRE(world.Load("tests/levels/kill_drop_pocket"));
 	world.player.god = true;
@@ -97,11 +102,14 @@ TEST_CASE(
 	for (int k = 0; k < 3; k++) // the three rats, cols 10, 11 and 13
 		REQUIRE(cheats.KillNearestMonster());
 	world.Wait(3000); // their die clips
-	CHECK(world.dungeon.ChestCount() == chests + 3);
-	int bundles = 0;
-	for (int col = 7; col <= 16; col++)
-		bundles += bundleAt(world, col) ? 1 : 0;
-	CHECK(bundles == 3);
+	CHECK(world.dungeon.ChestCount() == chests); // loose on the floor, not a cell's container
+	REQUIRE(drops(world).size() == 3);
+	for (int col : {10, 11, 13}) {
+		CAPTURE(col);
+		CHECK(std::ranges::count_if(drops(world), [col](const Dungeon::FloorDrop& drop) {
+				  return std::abs(drop.x - (static_cast<float>(col) + 0.5f)) < 0.01f && drop.row == ROW;
+			  }) == 1); // where it died: peace, so where it came out
+	}
 	CHECK(world.dungeon.LookAt(7, ROW).kind != Container::Bundle); // the level's jar keeps its look
 
 	REQUIRE(world.WalkTo(16.5f));
@@ -116,66 +124,75 @@ TEST_CASE(
 	world.Wait(5000);
 	CHECK(world.dungeon.Cell(22, ROW).type == Treasure);
 	CHECK(world.dungeon.LookAt(22, ROW).kind == Container::Jar);
-	CHECK(world.dungeon.ChestCount() == chests + 5); // a mimic leaves its own, no bundle besides
+	CHECK(world.dungeon.ChestCount() == chests + 2); // a mimic leaves its own, no bundle besides
+	CHECK(drops(world).size() == 3);
 
-	int taken = -1; // take one bundle's item: the emptied bundle stays
-	for (int col = 7; col <= 16 && taken < 0; col++)
-		if (bundleAt(world, col))
-			taken = col;
-	REQUIRE(world.WalkTo(static_cast<float>(taken) + 0.5f));
-	world.Interact(); // open from the start: take the item
-	CHECK(world.dungeon.Cell(taken, ROW).type != Treasure);
-	CHECK(world.dungeon.ContainerEmptied(taken, ROW));
+	REQUIRE(world.WalkTo(11.5f)); // take the drop in col 11: the emptied bundle stays
+	CHECK(world.dungeon.InteractVerb() == Interaction::Take);
+	world.Interact();
+	CHECK(untaken(world) == 2);
+	CHECK(world.dungeon.FloorDropsIn(11, ROW) == Dungeon::DropsIn::Taken);
+	CHECK(world.dungeon.FloorDropsIn(10, ROW) == Dungeon::DropsIn::Untaken);
+	CHECK(world.dungeon.FloorDropsIn(12, ROW) == Dungeon::DropsIn::None);
 
+	const std::vector<Dungeon::FloorDrop> before = drops(world);
 	world.SaveAndLoad();
-	CHECK(world.dungeon.ChestCount() == chests + 4);
-	CHECK(world.dungeon.ContainerEmptied(taken, ROW));
-	CHECK(world.dungeon.LookAt(taken, ROW).kind == Container::Bundle);
-	int left = 0;
-	for (int col = 7; col <= 16; col++)
-		left += bundleAt(world, col) ? 1 : 0;
-	CHECK(left == 2);
+	REQUIRE(drops(world).size() == before.size());
+	for (size_t k = 0; k < before.size(); k++) {
+		CAPTURE(k);
+		CHECK(drops(world)[k].x == doctest::Approx(before[k].x));
+		CHECK(drops(world)[k].row == before[k].row);
+		CHECK(drops(world)[k].item == before[k].item);
+		CHECK(drops(world)[k].taken == before[k].taken);
+	}
 	CHECK(world.dungeon.LookAt(18, ROW).kind == Container::Chest);
 	CHECK(world.dungeon.LookAt(22, ROW).kind == Container::Jar);
 }
 
-TEST_CASE("a kill with three items leaves three bundles side by side, one item each") {
+TEST_CASE("a kill with three items leaves three bundles round its body, in one cell; Take takes the nearest") {
 	SimWorld world;
 	const Monster& rat = pocketRat(world);
 	const int chests = world.dungeon.ChestCount();
 	DungeonCheats(world.dungeon).DropLoot(rat, {ItemKind::Club, ItemKind::Dagger, ItemKind::Spear});
-	CHECK(world.dungeon.ChestCount() == chests + 3);
-	for (int col = 5; col <= 7; col++) {
-		CAPTURE(col);
-		CHECK(bundleAt(world, col));
-	}
-	CHECK(world.dungeon.Cell(6, ROW).attr == fileIdOf(ItemKind::Club).type); // the first where it died
-	CHECK(world.dungeon.Cell(6, ROW).value == fileIdOf(ItemKind::Club).id);
+	CHECK(world.dungeon.ChestCount() == chests); // the cell's own container slot is not used
+	REQUIRE(drops(world).size() == 3);
+	CHECK(drops(world)[0].x == doctest::Approx(rat.CentreX())); // the first under its body
+	CHECK(drops(world)[1].x == doctest::Approx(rat.CentreX() + Dungeon::FLOOR_DROP_SPREAD));
+	CHECK(drops(world)[2].x == doctest::Approx(rat.CentreX() - Dungeon::FLOOR_DROP_SPREAD));
+	for (const Dungeon::FloorDrop& drop : drops(world))
+		CHECK(static_cast<int>(drop.x) == 6);
+
+	REQUIRE(world.WalkTo(rat.CentreX() - Dungeon::FLOOR_DROP_SPREAD));
+	world.Interact();
+	CHECK(drops(world)[2].taken); // the spear, nearest
+	CHECK(untaken(world) == 2);
+	world.Interact();
+	CHECK(drops(world)[0].taken); // then the club
+	CHECK(untaken(world) == 1);
+	CHECK(world.dungeon.InteractVerb() == Interaction::None); // the dagger is beyond reach
+	REQUIRE(world.WalkTo(rat.CentreX() + Dungeon::FLOOR_DROP_SPREAD));
+	world.Interact();
+	CHECK(untaken(world) == 0);
+	CHECK(world.dungeon.InteractVerb() == Interaction::None);
 }
 
-TEST_CASE("with no free cell beside, the rest of a kill's drops are lost; none lands on a container") {
+TEST_CASE("a drop beside a container leaves it as it was; one in rock is lost") {
 	SimWorld world;
 	const Monster& rat = pocketRat(world);
-	const int chests = world.dungeon.ChestCount();
 	Tile before[4];
 	const int around[4] = {3, 4, 8, 9};
 	for (int k = 0; k < 4; k++)
 		before[k] = world.dungeon.Cell(around[k], ROW);
-	DungeonCheats(world.dungeon)
-		.DropLoot(rat, {ItemKind::Club, ItemKind::Dagger, ItemKind::Spear, ItemKind::ShortSword, ItemKind::Khopesh});
-	CHECK(world.dungeon.ChestCount() == chests + 3); // cols 5, 6, 7; two lost
+	DungeonCheats cheats(world.dungeon);
+	cheats.DropLoot(rat, {ItemKind::Club, ItemKind::Dagger, ItemKind::Spear, ItemKind::ShortSword, ItemKind::Khopesh});
+	CHECK(drops(world).size() == 5);
 	for (int k = 0; k < 4; k++) {
 		CAPTURE(around[k]);
+		CHECK(world.dungeon.Cell(around[k], ROW).type == before[k].type);
 		CHECK(world.dungeon.Cell(around[k], ROW).value == before[k].value);
-		CHECK(world.dungeon.LookAt(around[k], ROW).kind != Container::Bundle);
 	}
-	// A later kill beside an emptied bundle does not land on it either.
-	REQUIRE(world.WalkTo(6.5f));
-	world.Interact(); // takes the club
-	REQUIRE(world.dungeon.ContainerEmptied(6, ROW));
-	DungeonCheats(world.dungeon).DropLoot(rat, {ItemKind::Mace});
-	CHECK(world.dungeon.Cell(6, ROW).type != Treasure);
-	CHECK(world.dungeon.ChestCount() == chests + 2);
+	CHECK(cheats.FloorRow(6.5f, ROW) == ROW);
+	CHECK(cheats.FloorRow(0.5f, ROW) == -1); // rock
 }
 
 TEST_CASE("only a kill that is not a minion's or a mimic's rolls the weapon drop") {
@@ -207,15 +224,9 @@ TEST_CASE("only a kill that is not a minion's or a mimic's rolls the weapon drop
 	}
 }
 
-// The map x a dropped container is drawn at (its cell's centre plus its look's shift).
-float drawnX(const SimWorld& world, int col) {
-	return static_cast<float>(col) + 0.5f + world.dungeon.LookAt(col, ROW).x;
-}
-
-// The play-test's bug: a rat that ran at the player and died off its cell's centre, its cell already taken by an
-// earlier drop, had its bundle drawn at the centre of the next cell, up to a tile from its body, where the first rat
-// had come out. Now a drop lies in its cell as near to where it died as the cell allows, the nearer side first.
-TEST_CASE("a kill's drop lies where the monster died, not at a cell's centre nor where it came out") {
+// The play-test's bug: rats that ran at the player died close together, a cell held one drop, so each drop after the
+// first went to the next free cell, up to a tile from its body. Now each lies under its body, any number to a cell.
+TEST_CASE("a kill's drop lies where the monster died, also in a cell that already holds one") {
 	SimWorld world;
 	REQUIRE(world.Load("tests/levels/kill_drop_bundle"));
 	world.player.god = true;
@@ -232,21 +243,16 @@ TEST_CASE("a kill's drop lies where the monster died, not at a cell's centre nor
 	REQUIRE(cheats.KillNearestMonster());
 	world.Wait(3000);
 	const float died = rat.CentreX(); // where its body lies once its die clip has played
-	const auto col = static_cast<int>(died);
-	CHECK_FALSE(bundleAt(world, 10));
-	REQUIRE(bundleAt(world, col));
-	// Its cell: where it died, as far as the cell allows.
-	const float inCell = std::clamp(died, col + 0.5f - DROPPED_SHIFT_MAX, col + 0.5f + DROPPED_SHIFT_MAX);
-	CHECK(std::abs(drawnX(world, col) - inCell) < 0.01f);
+	REQUIRE(drops(world).size() == 1);
+	CHECK(drops(world)[0].x == doctest::Approx(died));
+	CHECK(drops(world)[0].row == ROW);
 
-	// A second drop there: its cell is taken, the next one on the nearer side, at the edge nearer to the body.
-	cheats.DropLoot(rat, {ItemKind::Dagger});
-	const int next = died - static_cast<float>(col) < 0.5f ? col - 1 : col + 1;
-	REQUIRE(bundleAt(world, next));
-	CHECK(std::abs(drawnX(world, next) - died) < 1.f);
-	CHECK(std::abs(world.dungeon.LookAt(next, ROW).x) == doctest::Approx(DROPPED_SHIFT_MAX));
+	cheats.DropLoot(rat, {ItemKind::Dagger}); // another kill there: the same cell, under its body too
+	REQUIRE(drops(world).size() == 2);
+	CHECK(drops(world)[1].x == doctest::Approx(died));
 
-	world.SaveAndLoad(); // the place in the cell is kept
-	CHECK(std::abs(drawnX(world, col) - inCell) < 0.01f);
-	CHECK(std::abs(drawnX(world, next) - died) < 1.f);
+	world.SaveAndLoad();
+	REQUIRE(drops(world).size() == 2);
+	CHECK(drops(world)[0].x == doctest::Approx(died));
+	CHECK(drops(world)[1].x == doctest::Approx(died));
 }

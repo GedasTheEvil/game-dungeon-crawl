@@ -315,9 +315,16 @@ void beginMarks(const ScreenWorld& world) {
 
 void endMarks() { marks().end(); }
 
-// What a cell shows on the map: its object, else its fixture, else a taken treasure's container, else its prop.
+// What a cell shows on the map: its object, else its fixture, else a taken treasure's container, else its prop. A kill
+// drop (plan kill-drop-bundle) shows as a treasure where the cell shows nothing more, or only a taken one.
 ShownMark shownMark(const Dungeon& d, int i, int j) {
-	return cellMark(d.Cell(i, j), d.PropAt(i, j), d.ContainerEmptied(i, j));
+	const ShownMark shown = cellMark(d.Cell(i, j), d.PropAt(i, j), d.ContainerEmptied(i, j));
+	const Dungeon::DropsIn drops = d.FloorDropsIn(i, j);
+	if (drops == Dungeon::DropsIn::Untaken && (shown.mark == MapMark::None || shown.mark == MapMark::TreasureTaken))
+		return {MapMark::Treasure, Tile{}};
+	if (drops == Dungeon::DropsIn::Taken && shown.mark == MapMark::None)
+		return {MapMark::TreasureTaken, Tile{}};
+	return shown;
 }
 
 void drawBackground(const ScreenWorld& world, float canvasW) {

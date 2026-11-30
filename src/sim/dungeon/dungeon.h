@@ -63,6 +63,18 @@ class Dungeon {
 	friend class DungeonView; // its drawing (src/graphics/dungeon/dungeon_view.h, plan dungeon-view-split)
 	friend class DungeonCheats; // what only the tests do (dungeon_cheats.h)
 
+  public:
+	// A kill's drop (plan kill-drop-bundle): its item on a linen bundle, loose on the floor where the monster died,
+	// not a cell's container (a cell holds one, and a pack dies close together): any number lie in a cell.
+	struct FloorDrop {
+		float x = 0.f; // map x of its middle
+		int row = 0; // the row of the cell it lies in, on the floor
+		ItemKind item{};
+		bool taken = false; // its item taken: the bundle stays
+	};
+	static constexpr float FLOOR_DROP_REACH = 0.5f; // Take: from the player's x
+	static constexpr float FLOOR_DROP_SPREAD = 0.3f; // a kill's items lie this far apart
+
   private:
 	static constexpr int MAP_WIDTH = LEVEL_WIDTH;
 	static constexpr int MAP_HEIGHT = LEVEL_HEIGHT;
@@ -119,6 +131,15 @@ class Dungeon {
 	static ContainerCell containerFromChar(char c);
 	void dumpDropped(std::ostream& f) const; // the dropped containers' looks (plan kill-drop-bundle)
 	void loadDropped(std::istream& f);
+	std::vector<FloorDrop> floorDrops; // a kill's drops (plan kill-drop-bundle)
+	void dumpFloorDrops(std::ostream& f) const;
+	void loadFloorDrops(std::istream& f);
+	// The nearest drop not taken within FLOOR_DROP_REACH of the player, in the player's row: its index; -1 if none.
+	[[nodiscard]] int floorDropHere() const;
+	void takeFloorDrop(int k);
+	// The finds of a container's or a drop's item: the bonuses rolled with it (RollChestLoot, a trapped one's
+	// RollTrappedChestLoot), into the bag, the status line.
+	void findLoot(ItemKind placed, bool trapped);
 	void openContainer(); // Interact Open on a closed treasure: its clip starts
 	// A container a kill or a dead mimic leaves on cell (map index): open, its item showing. kind: a kill's bundle, a
 	// mimic's chest, a mimic jar's jar; cursed: a cursed mimic's chest, drawn in its colours.
@@ -589,18 +610,17 @@ class Dungeon {
 	void updateBalls();
 	void breakBall(DungBall& ball, bool inWater);
 
-	// A kill's drops (plan kill-drop-bundle): one open container per item (a container holds one), the first on the
-	// floor under where it died, the rest on the free floor cells beside it; an item with no free cell is lost. look:
-	// the bundle, a dead cursed mimic's chest (cursed: placeDroppedChest).
-	void dropLoot(
-		const Monster& mon,
-		const std::vector<ItemKind>& items,
-		Container look = Container::Bundle,
-		bool cursed = false
-	);
-	// The free floor cell (map index) a drop at map x lands on: under (x, row), down to the floor (a flyer's falls),
-	// else the nearest beside it, the side nearer to x first; -1 if none. Not one that already holds a treasure or an
-	// open container.
+	// A kill's drops (plan kill-drop-bundle): a FloorDrop per item, on the floor under where it died (a flyer's fall),
+	// the rest FLOOR_DROP_SPREAD apart round the first. One over a pit or a trap is lost.
+	void dropLoot(const Monster& mon, const std::vector<ItemKind>& items);
+	// The row a drop at (x, row) lies in: down to the floor; -1 over a pit, in rock or on a spike or death trap.
+	[[nodiscard]] int floorRow(float x, int row) const;
+	// A dead cursed mimic's chest (plan cursed-mimic-chest-look): an open container on the free floor cell under
+	// where it died, else the nearest beside it.
+	void dropMimicChest(const Monster& mon, ItemKind item);
+	// The free floor cell (map index) a container dropped at map x lands on: under (x, row), down to the floor, else
+	// the nearest beside it, the side nearer to x first; -1 if none. Not one that already holds a treasure or an open
+	// container.
 	[[nodiscard]] int lootCell(float x, int row) const;
 	// What a kill leaves (plan kill-drop-bundle): each roll with its own rule on which kills it applies to.
 	[[nodiscard]] std::vector<ItemKind> rollKillDrops(const Monster& mon);
@@ -708,6 +728,11 @@ class Dungeon {
 	[[nodiscard]] bool ContainerEmptied(int col, int row) const {
 		return IsInBounds(col, row) && containers[MapIndex(col, row)].emptied;
 	}
+	// The kill drops lying in (col, row) (plan kill-drop-bundle): none, all taken (the draft map's pale mark), or one
+	// still to take.
+	enum class DropsIn : std::uint8_t { None, Taken, Untaken };
+	[[nodiscard]] DropsIn FloorDropsIn(int col, int row) const;
+	[[nodiscard]] const std::vector<FloorDrop>& FloorDrops() const { return floorDrops; }
 	// The look of the container in (col, row), and how much of a cursed coffin's text shows there (coffinTell).
 	[[nodiscard]] TreasureLook LookAt(int col, int row) const { return treasureLook(MapIndex(col, row)); }
 	[[nodiscard]] float CoffinTellAt(int col, int row) const { return coffinTell(MapIndex(col, row)); }

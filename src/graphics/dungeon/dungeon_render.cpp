@@ -286,26 +286,57 @@ void DungeonView::DrawTreasureTile(int i, int j) {
 
 	const Tile tile = d.MapAt(i, j);
 	if (std::optional<ItemKind> kind = itemFromFile(tile.attr, tile.value);
-		kind && isTreasure(tile) && d.containerShows(cell)) {
-		Item* item = assets.items.Of(*kind);
-		const float angle = item->rotA;
-		const float scale = item->scale;
-		item->rotA = treasureSpin();
-		const bool potion = isPotion(*kind);
-		const bool ring = isRing(*kind);
-		item->scale = potion ? scale : ring ? RING_CHEST_SCALE : std::max(scale, CHEST_MIN_SCALE);
-		gMv.translate(0, def.itemLift + (potion ? POTION_CHEST_LIFT : ring ? RING_CHEST_LIFT : 0.f), 0);
-		item->Draw();
-		if (item->HasPart()) {
-			ItemPartDraw draw{{}, item, item->rotA, item->scale};
-			draw.modelview = gMv.top().m;
-			itemParts.push_back(draw);
-		}
-		item->rotA = angle;
-		item->scale = scale;
-	}
+		kind && isTreasure(tile) && d.containerShows(cell))
+		drawContainedItem(*kind, def);
 
 	gMv.pop();
+}
+// The item prototype is shared: its angle and size are only borrowed. Moves the frame up to the item.
+void DungeonView::drawContainedItem(ItemKind kind, const ContainerDef& def) {
+	Item* item = assets.items.Of(kind);
+	const float angle = item->rotA;
+	const float scale = item->scale;
+	item->rotA = treasureSpin();
+	const bool potion = isPotion(kind);
+	const bool ring = isRing(kind);
+	item->scale = potion ? scale : ring ? RING_CHEST_SCALE : std::max(scale, CHEST_MIN_SCALE);
+	gMv.translate(0, def.itemLift + (potion ? POTION_CHEST_LIFT : ring ? RING_CHEST_LIFT : 0.f), 0);
+	item->Draw();
+	if (item->HasPart()) {
+		ItemPartDraw draw{{}, item, item->rotA, item->scale};
+		draw.modelview = gMv.top().m;
+		itemParts.push_back(draw);
+	}
+	item->rotA = angle;
+	item->scale = scale;
+}
+// As DrawTreasureTile's frame: a tile's origin is T * (col - originCol), its container's middle ITEM_OFFSET_X (half a
+// tile) in, so a drop's middle is at T * (x - originCol); on a shaped floor or in half water as the tile's object.
+void DungeonView::drawFloorDrops(const CellRect& drawn) {
+	const ViewWindow v = d.view();
+	const ContainerDef& def = containerDef(Container::Bundle);
+	Item& bundle = *assets.items.containers[std::to_underlying(Container::Bundle)];
+	world().colour(1, 1, 1);
+	for (const Dungeon::FloorDrop& drop : d.FloorDrops()) {
+		const auto col = static_cast<int>(std::floor(drop.x));
+		if (!drawn.contains(drop.x, drop.row))
+			continue;
+		const Tile tile = d.MapAt(col, drop.row);
+		const float raised = hasShape(tile) ? floorHeight(tile, drop.x - static_cast<float>(col)) : 0.f;
+		const float lift = inHalfWater(tile) && raised == 0.f ? -RenderConfig::WATER_BASIN_DEPTH
+															  : raised * RenderConfig::TILE_SIZE;
+		gMv.push();
+		gMv.translate(
+			RenderConfig::TILE_SIZE * (drop.x - static_cast<float>(v.originCol)),
+			RenderConfig::TILE_SIZE * static_cast<float>(drop.row - v.originRow) + lift,
+			RenderConfig::ITEM_OFFSET_Z
+		);
+		bundle.rotA = 0.f;
+		bundle.Draw(1.f); // placed open
+		if (!drop.taken)
+			drawContainedItem(drop.item, def);
+		gMv.pop();
+	}
 }
 void DungeonView::drawItemParts() {
 	gMv.push();
@@ -677,6 +708,7 @@ void DungeonView::Draw(const HitboxView* hitboxes) {
 		); // the next row's start
 	}
 	gMv.pop();
+	drawFloorDrops(drawn);
 
 	gMv.push();
 	gMv.translate(-RenderConfig::TILE_SIZE, 0, 0);

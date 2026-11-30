@@ -77,10 +77,11 @@ file). Only the kill drop (`dropChest`) changes.
   with kind 7 fails to load: "unknown container 7"). `CONTAINER_COUNT` (8) is for the models and names only.
 * Size: a third of the chest's footprint was a sliver from the game's camera; the bundle is about a chest wide
   (scale 10), its rim bunched up and its corners folded back so it reads from the side.
-* The cursed mimic's chest goes through `dropLoot` too (look `Chest`, cursed), as it went through `dropChest`.
-* A drop never lands on a cell with a treasure or an open (emptied) container, the first one included.
-* `ChestCount` counts a bundle with its item (as it counted a kill's chest); no run stat counts treasures.
-* Draft map: no change, a drop shows the treasure mark, an emptied one "treasure, taken", as a kill's chest did.
+* The cursed mimic's chest stays a cell's container (`dropMimicChest`: `lootCell`, `placeDroppedChest`).
+* A kill's drop is a `Dungeon::FloorDrop`, not a cell's container (play-test round 2): any number to a cell, beside a
+  chest too; the cell's container (Take there) comes first.
+* `ChestCount` does not count a drop (only cell containers); taking one counts in the run's treasures as a chest.
+* Draft map: a drop shows the treasure mark, a taken one "treasure, taken", where the cell shows nothing else.
 * Scenario `killdrops N` sets the kill's weapon drop chance (for the play script and the tests).
 
 ## Play-test
@@ -102,3 +103,18 @@ file). Only the kill drop (`dropChest`) changes.
   lies, shifted at most `DROPPED_SHIFT_MAX` (0.35 tile) from its cell's centre (`ContainerCell::shift`, saved in the
   `drops:` list), the side nearer the body first. Test: "a kill's drop lies where the monster died" in
   `tests/unit/kill_drop_bundle_test.cpp`.
+
+### Round 2 (2026-11-30)
+
+- [x] still not fixed: two of three bundles lie well away from their rats (screenshot
+  `docs/plan/screenshots/bundle-wat.png`). Cause (the recording replayed, screenshot at the same tick): a drop was a
+  cell's container and a cell holds one (its item is the cell's object). Rats died at x 8.42, 8.55 and 9.38: the
+  second and third found their cells taken and went one cell on, 0.6 and 0.8 tile from the body, which at the
+  game's camera looks like two rat lengths. The user asked why a cell cannot hold several. Now a kill's drop is not a
+  container: `Dungeon::FloorDrop` (x, row, item, taken), any number to a cell, each under its body (`dropLoot`, a
+  kill's further items `FLOOR_DROP_SPREAD` apart round it), lost only over a pit, rock or a trap (`floorRow`). Take
+  picks the nearest within `FLOOR_DROP_REACH` of the player (`floorDropHere`, `takeFloorDrop`; the finds as a
+  chest's, `findLoot`); drawn by `DungeonView::drawFloorDrops`; the draft map shows a treasure mark
+  (`FloorDropsIn`); saved in the `floordrops:` list (`dungeon_io.cpp`). A dead cursed mimic's chest stays a cell's
+  container (`dropMimicChest`). Test: "a kill's drop lies where the monster died, also in a cell that already holds
+  one" in `tests/unit/kill_drop_bundle_test.cpp`.

@@ -51,6 +51,8 @@ struct Settings {
 	} gamepad;
 	struct Gameplay {
 		bool hints = true; // the first hints: a status line the first time a thing is possible (plan controls-help)
+		// Each session is recorded in saves/recordings/ for a bug report (plan input-journal); the newest ones stay.
+		bool recordSessions = true;
 	} gameplay;
 	struct Sound {
 		int master = 100; // scales music and effects (plan settings-extras)

@@ -9,6 +9,7 @@
 #include <vector>
 #include "../game/window.h"
 #include "input_events.h"
+#include "recording.h"
 #include "keymap.h"
 #include "../state/game_state.h"
 #include "../state/ui_context.h"
@@ -578,6 +579,14 @@ void lookBy(float dx, float dy) {
 	turnCamera(perPixel.x * dx, perPixel.y * dy);
 }
 
+InputOp padOp(int button, bool down, Caps caps) {
+	return {.kind = InputOp::Kind::Pad, .code = button, .down = down, .caps = static_cast<int>(caps)};
+}
+
+InputOp stickOp(bool right, float x, float y, Caps caps) {
+	return {.kind = InputOp::Kind::Stick, .right = right, .fx = x, .fy = y, .caps = static_cast<int>(caps)};
+}
+
 // The text fields take the characters the layout types: the riddle's answer, the Hall of Records name.
 bool typing() {
 	const Screen screen = Game().ui.screen;
@@ -590,24 +599,23 @@ bool controlChar(int c) { return c < ' ' || c == KEY_DELETE; }
 // a character key types what the layout prints. Releases go by place too, so a key let go after Shift still lets go.
 void keyEvent(const SDL_KeyboardEvent& event) {
 	const std::optional<InputKey> key = Keymap::physical(event.scancode, (event.mod & SDL_KMOD_NUM) != 0);
+	const bool special = key && key->kind == InputKey::Kind::Special;
 	if (!event.down) {
-		if (key && key->kind == InputKey::Kind::Special)
-			specialKeyReleased(key->code, 0, 0);
-		else if (key)
-			keyReleased(static_cast<unsigned char>(key->code), 0, 0);
+		if (key)
+			takeInput({.kind = special ? InputOp::Kind::Special : InputOp::Kind::Key, .code = key->code});
 		return;
 	}
 	if (event.repeat && keyRepeatIgnored)
 		return;
-	if (key && key->kind == InputKey::Kind::Special) {
-		specialKeyPressed(key->code, 0, 0);
+	if (special) {
+		takeInput({.kind = InputOp::Kind::Special, .code = key->code, .down = true});
 		return;
 	}
 	unsigned char c = key ? static_cast<unsigned char>(key->code) : 0;
 	if (typing() && !controlChar(c))
 		c = Keymap::typed(SDL_GetKeyFromScancode(event.scancode, event.mod, false));
 	if (c != 0)
-		keyPressed(c, 0, 0);
+		takeInput({.kind = InputOp::Kind::Key, .code = c, .down = true});
 }
 
 int buttonOf(Uint8 button) {
@@ -650,11 +658,11 @@ void padAxis(const SDL_GamepadAxisEvent& event) {
 	switch (event.axis) {
 	case SDL_GAMEPAD_AXIS_LEFTX:
 	case SDL_GAMEPAD_AXIS_LEFTY:
-		padStickMoved(false, axis(SDL_GAMEPAD_AXIS_LEFTX), axis(SDL_GAMEPAD_AXIS_LEFTY), caps);
+		takeInput(stickOp(false, axis(SDL_GAMEPAD_AXIS_LEFTX), axis(SDL_GAMEPAD_AXIS_LEFTY), caps));
 		break;
 	case SDL_GAMEPAD_AXIS_RIGHTX:
 	case SDL_GAMEPAD_AXIS_RIGHTY:
-		padStickMoved(true, axis(SDL_GAMEPAD_AXIS_RIGHTX), axis(SDL_GAMEPAD_AXIS_RIGHTY), caps);
+		takeInput(stickOp(true, axis(SDL_GAMEPAD_AXIS_RIGHTX), axis(SDL_GAMEPAD_AXIS_RIGHTY), caps));
 		break;
 	case SDL_GAMEPAD_AXIS_LEFT_TRIGGER:
 	case SDL_GAMEPAD_AXIS_RIGHT_TRIGGER: {
@@ -664,10 +672,10 @@ void padAxis(const SDL_GamepadAxisEvent& event) {
 		const int button = left ? PadButton::LEFT_TRIGGER : PadButton::RIGHT_TRIGGER;
 		if (!down && pull > TRIGGER_DOWN) {
 			down = true;
-			padPressed(button, caps);
+			takeInput(padOp(button, true, caps));
 		} else if (down && pull < TRIGGER_UP) {
 			down = false;
-			padReleased(button);
+			takeInput(padOp(button, false, caps));
 		}
 		break;
 	}
@@ -696,10 +704,64 @@ void padRemoved(SDL_JoystickID id) {
 		return;
 	std::erase(pads, pad);
 	SDL_CloseGamepad(pad);
-	padLetGo();
+	takeInput({.kind = InputOp::Kind::PadGone});
 	triggerDown.fill(false);
 }
 } // namespace
+
+void applyInputOp(const InputOp& op) {
+	const auto caps = static_cast<Caps>(op.caps);
+	switch (op.kind) {
+	case InputOp::Kind::Key:
+		if (op.down)
+			keyPressed(static_cast<unsigned char>(op.code), 0, 0);
+		else
+			keyReleased(static_cast<unsigned char>(op.code), 0, 0);
+		break;
+	case InputOp::Kind::Special:
+		if (op.down)
+			specialKeyPressed(op.code, 0, 0);
+		else
+			specialKeyReleased(op.code, 0, 0);
+		break;
+	case InputOp::Kind::Mouse:
+		processMouse(op.code, op.down ? MOUSE_DOWN : MOUSE_UP, op.x, op.y);
+		break;
+	case InputOp::Kind::Move:
+		processMousePassiveMotion(op.x, op.y);
+		break;
+	case InputOp::Kind::Drag:
+		processMouseActiveMotion(op.x, op.y);
+		break;
+	case InputOp::Kind::Look:
+		lookBy(op.fx, op.fy);
+		break;
+	case InputOp::Kind::Pad:
+		if (op.down)
+			padPressed(op.code, caps);
+		else
+			padReleased(op.code);
+		break;
+	case InputOp::Kind::Stick:
+		padStickMoved(op.right, op.fx, op.fy, caps);
+		break;
+	case InputOp::Kind::PadGone:
+		padLetGo();
+		break;
+	case InputOp::Kind::Entry:
+		processMouseEntry();
+		break;
+	case InputOp::Kind::Size:
+		Game().render.resX = op.x;
+		Game().render.resY = op.y;
+		break;
+	}
+}
+
+void takeInput(const InputOp& op) {
+	Recording::record(op);
+	applyInputOp(op);
+}
 
 void handleInputEvent(const SDL_Event& event, float density) {
 	switch (event.type) {
@@ -710,11 +772,12 @@ void handleInputEvent(const SDL_Event& event, float density) {
 	case SDL_EVENT_MOUSE_BUTTON_DOWN:
 	case SDL_EVENT_MOUSE_BUTTON_UP:
 		if (const int button = buttonOf(event.button.button); button >= 0)
-			processMouse(
-				button,
-				event.button.down ? MOUSE_DOWN : MOUSE_UP,
-				pixel(event.button.x, density),
-				pixel(event.button.y, density)
+			takeInput(
+				{.kind = InputOp::Kind::Mouse,
+				 .code = button,
+				 .down = event.button.down,
+				 .x = pixel(event.button.x, density),
+				 .y = pixel(event.button.y, density)}
 			);
 		break;
 	case SDL_EVENT_MOUSE_WHEEL: { // a down and an up of button 3 (up) or 4 (down) per notch
@@ -725,8 +788,8 @@ void handleInputEvent(const SDL_Event& event, float density) {
 		const int x = pixel(event.wheel.mouse_x, density);
 		const int y = pixel(event.wheel.mouse_y, density);
 		for (int i = 0; i < std::abs(notches); i++) {
-			processMouse(button, MOUSE_DOWN, x, y);
-			processMouse(button, MOUSE_UP, x, y);
+			takeInput({.kind = InputOp::Kind::Mouse, .code = button, .down = true, .x = x, .y = y});
+			takeInput({.kind = InputOp::Kind::Mouse, .code = button, .down = false, .x = x, .y = y});
 		}
 		break;
 	}
@@ -739,10 +802,7 @@ void handleInputEvent(const SDL_Event& event, float density) {
 	case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
 	case SDL_EVENT_GAMEPAD_BUTTON_UP:
 		if (const std::optional<int> button = Keymap::padButton(static_cast<SDL_GamepadButton>(event.gbutton.button))) {
-			if (event.gbutton.down)
-				padPressed(*button, capsOf(event.gbutton.which));
-			else
-				padReleased(*button);
+			takeInput(padOp(*button, event.gbutton.down, capsOf(event.gbutton.which)));
 		}
 		break;
 	case SDL_EVENT_GAMEPAD_AXIS_MOTION:
@@ -750,11 +810,15 @@ void handleInputEvent(const SDL_Event& event, float density) {
 		break;
 	case SDL_EVENT_MOUSE_MOTION:
 		if (SDL_GetWindowRelativeMouseMode(SDL_GetWindowFromID(event.motion.windowID)))
-			lookBy(event.motion.xrel * density, event.motion.yrel * density);
-		else if (event.motion.state != 0) // a button held (the attack's power hit charge)
-			processMouseActiveMotion(pixel(event.motion.x, density), pixel(event.motion.y, density));
-		else
-			processMousePassiveMotion(pixel(event.motion.x, density), pixel(event.motion.y, density));
+			takeInput(
+				{.kind = InputOp::Kind::Look, .fx = event.motion.xrel * density, .fy = event.motion.yrel * density}
+			);
+		else // with a button held: a drag (the attack's power hit charge)
+			takeInput(
+				{.kind = event.motion.state != 0 ? InputOp::Kind::Drag : InputOp::Kind::Move,
+				 .x = pixel(event.motion.x, density),
+				 .y = pixel(event.motion.y, density)}
+			);
 		break;
 	default:
 		break;

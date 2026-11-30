@@ -12,6 +12,8 @@
 #include "draw.h"
 #include "frame_rate.h"
 #include "../input/input_events.h"
+#include "../input/recording.h"
+#include "../core/timer.h"
 #include "../level/tuning/gameplay_shared.h"
 #include "../level/input/keys.h"
 #include "../state/game_loop.h"
@@ -40,8 +42,7 @@ void resized() {
 	height = std::max(height, 1);
 	glViewport(0, 0, width, height);
 	LOG_INFOF("graphics", "Resized to : %d x %d", width, height);
-	Game().render.resX = width;
-	Game().render.resY = height;
+	takeInput({.kind = InputOp::Kind::Size, .x = width, .y = height}); // the UI's size, also in a recording
 	// A window resized by hand opens at that size next time (saved on quit); fullscreen keeps the window's size.
 	Settings::Display& display = Game().settings.display;
 	if (!display.fullscreen && !Scenario::active()) {
@@ -68,7 +69,7 @@ void pollEvents(bool input) {
 		case SDL_EVENT_WINDOW_MOUSE_ENTER:
 		case SDL_EVENT_WINDOW_MOUSE_LEAVE:
 			if (input)
-				processMouseEntry();
+				takeInput({.kind = InputOp::Kind::Entry});
 			break;
 		default:
 			if (input)
@@ -105,6 +106,7 @@ void close() { gGl.close(); }
 
 void run() {
 	Uint64 nextUpdate = SDL_GetTicksNS();
+	Uint64 lastUpdate = nextUpdate;
 	while (!gQuit) {
 		pollEvents(true);
 		bool updated = false;
@@ -113,17 +115,29 @@ void run() {
 				nextUpdate = SDL_GetTicksNS() + UPDATE_TICK_NS;
 				break;
 			}
+			// The game's clock moves a tick per update once loaded, as a scenario's (plan input-journal): the
+			// updates and the inputs between them see the same times when a recording replays.
+			const bool loaded = Game().cacheLoaded;
+			Recording::beforeUpdate();
 			Update();
 			Scenario::runPlaySetup();
+			if (loaded)
+				GameClock::advance(UPDATE_TICK_MS);
+			Recording::afterUpdate();
 			nextUpdate += UPDATE_TICK_NS;
+			lastUpdate = SDL_GetTicksNS();
 			updated = true;
 		}
 		if (gQuit)
 			break;
-		// A frame after every update, and between them as the frame rate wants (plan frame-rate-cap).
-		if (FrameRate::due() || updated)
+		// A frame after every update, and between them as the frame rate wants (plan frame-rate-cap). It is drawn at
+		// the real time since the last update (at most a tick on), so the figures move smoothly between ticks.
+		if (FrameRate::due() || updated) {
+			const Uint64 since = (SDL_GetTicksNS() - lastUpdate) / SDL_NS_PER_MS;
+			GameClock::setLead(static_cast<int>(std::min<Uint64>(since, UPDATE_TICK_MS)));
 			Draw();
-		else
+			GameClock::setLead(0);
+		} else
 			SDL_DelayNS(IDLE_SLEEP_NS);
 	}
 }

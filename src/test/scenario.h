@@ -35,6 +35,13 @@ bool loadPlayLevel(const char* levelArg);
 // Call after every Update(): runs the setup once, in the first frame after the assets are loaded.
 void runPlaySetup();
 
+// A play run's setup as script lines (plan input-journal: a recording starts with them): its seed, the commands
+// runPlaySetup ran and the autosave after them. Empty for the plain game or before the setup ran.
+std::vector<std::string> playSetupLines();
+
+// The window was closed or the game quit (a replayed recording's last input): the result, then the process ends.
+void end();
+
 // Where a scenario or a play run writes its files (tests/out/<name>); empty for the plain game.
 std::string outputDir();
 

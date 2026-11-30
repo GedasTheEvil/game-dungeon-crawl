@@ -2,6 +2,7 @@
 #include "../tuning/gameplay_shared.h"
 #include "../input/bindings.h"
 #include "../input/keys.h"
+#include "../input/input_op.h"
 #include "../rules/curses.h"
 #include "../containers.h"
 #include "../decor.h"
@@ -173,6 +174,33 @@ bool parseAttack(const Args& args, Command& cmd) {
 // A number of at least `min` -> a.
 template <int MIN> bool numberAtLeast(const Args& args, Command& cmd) {
 	return args.size() == 1 && parseFloat(args[0], cmd.a) && cmd.a >= static_cast<float>(MIN);
+}
+
+// A recording's first line (plan input-journal): `recording BUILD CLOCK` -> arg, ticks (the clock in ms).
+bool parseRecording(const Args& args, Command& cmd) {
+	if (args.size() != 2 || args[1].empty() || args[1].find_first_not_of("0123456789") != std::string::npos)
+		return false;
+	cmd.arg = args[0];
+	cmd.ticks = std::stoi(args[1]);
+	return true;
+}
+
+// `start SEED`: the seed, kept as text (64 bits).
+bool parseStart(const Args& args, Command& cmd) {
+	if (args.size() != 1 || args[0].empty() || args[0].find_first_not_of("0123456789") != std::string::npos ||
+		args[0].size() > 20)
+		return false;
+	cmd.arg = args[0];
+	return true;
+}
+
+// `input OP`: one recorded input (input_op.h), kept as text.
+bool parseInput(const Args& args, Command& cmd) {
+	std::string text;
+	for (const std::string& word : args)
+		text += (text.empty() ? "" : " ") + word;
+	cmd.arg = text;
+	return parseInputOp(text).has_value();
 }
 
 // Two numbers -> a, b.
@@ -614,6 +642,12 @@ const std::vector<CommandDef>& commandDefs() {
 		{"speakname", CommandType::SpeakName, noArgs, ""},
 		{"autosave", CommandType::Autosave, noArgs, ""},
 		{"quit", CommandType::Quit, noArgs, ""},
+		{"recording", CommandType::Recording, parseRecording, "<build> <clock ms>"},
+		{"start", CommandType::Start, parseStart, "<seed>"},
+		{"input",
+		 CommandType::Input,
+		 parseInput,
+		 "<key|special|mouse|move|drag|look|pad|stick|padgone|entry|size> ..."},
 	};
 	return DEFS;
 }
@@ -734,8 +768,9 @@ std::vector<std::string> parseScript(std::istream& in, const std::string& name, 
 		std::string error = parseCommand(raw, cmd);
 		if (cmd.text.empty())
 			continue; // a blank line or a comment
-		if (error.empty() && !levelSeen && !isSetupCommand(cmd.type) && cmd.type != CommandType::Level)
-			error = "'level' must come before gameplay commands";
+		if (error.empty() && !levelSeen && !isSetupCommand(cmd.type) && cmd.type != CommandType::Level &&
+			cmd.type != CommandType::Recording)
+			error = "'level' or 'recording' must come before gameplay commands";
 		if (error.empty() && levelSeen && cmd.type == CommandType::Resolution)
 			error = "'resolution' must come before 'level'";
 		if (!error.empty()) {
@@ -745,8 +780,8 @@ std::vector<std::string> parseScript(std::istream& in, const std::string& name, 
 			continue;
 		}
 
-		if (cmd.type == CommandType::Level)
-			levelSeen = true;
+		if (cmd.type == CommandType::Level || cmd.type == CommandType::Recording)
+			levelSeen = true; // a recording starts where the played session did (plan input-journal)
 		if (cmd.type == CommandType::Resolution) {
 			script.resX = static_cast<int>(cmd.a);
 			script.resY = static_cast<int>(cmd.b);
@@ -758,7 +793,7 @@ std::vector<std::string> parseScript(std::istream& in, const std::string& name, 
 		script.commands.push_back(cmd);
 	}
 	if (errors.empty() && !levelSeen)
-		errors.push_back(name + ": no 'level' command");
+		errors.push_back(name + ": no 'level' or 'recording' command");
 	return errors;
 }
 

@@ -89,6 +89,7 @@ class Leaderboard {
   public:
 	explicit Leaderboard(std::string path = "saves/leaderboard.txt") : path(std::move(path)) {}
 	void SetPath(std::string to) { path = std::move(to); } // scenarios: their output directory, never saves/
+	[[nodiscard]] const std::string& Path() const { return path; }
 	void Load(); // a missing file is an empty board
 	bool Add(const RunRecord& r); // appends it to the file and the list; false if the file cannot be written
 	[[nodiscard]] const std::vector<RunRecord>& Records() const { return records; }

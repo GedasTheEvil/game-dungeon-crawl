@@ -113,6 +113,10 @@ section with one `- [ ]` item per note. `reject <slug> <note>...` does the same 
 show it as rework, first in line. Fix the items, tick them `- [x]` and give the user the play command again; the
 plan stays implemented until an ok.
 
+A bug the user saw in play (a "no", or a new bug draft): the session is in `saves/recordings/` (the newest `.txt` of
+that time, [testing.md](testing.md#recordings)). Replay it first (`make test SCENARIO=...`) and cut it down to the
+inputs up to the bug for the regression test, instead of guessing the steps.
+
 ## Solved
 
 Once the user confirms an implemented plan is solved (tested / verified): `tools/plan.py solve <slug>...

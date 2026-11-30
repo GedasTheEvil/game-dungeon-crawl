@@ -77,6 +77,7 @@ std::vector<Key> keysOf(Settings& s) {
 		{"gamepad", "dead_zone", K::Int, MIN_PAD_DEAD_ZONE, MAX_PAD_DEAD_ZONE, nullptr, &s.gamepad.deadZone},
 		{"gamepad", "invert_y", K::Bool, 0, 0, &s.gamepad.invertY, nullptr},
 		{"gameplay", "hints", K::Bool, 0, 0, &s.gameplay.hints, nullptr},
+		{"gameplay", "record_sessions", K::Bool, 0, 0, &s.gameplay.recordSessions, nullptr},
 		{"sound", "master_volume", K::Int, 0, 100, nullptr, &s.sound.master},
 		{"sound", "music_volume", K::Int, 0, 100, nullptr, &s.sound.music},
 		{"sound", "effects_volume", K::Int, 0, 100, nullptr, &s.sound.effects},
@@ -237,8 +238,9 @@ std::string writeSettings(const Settings& settings) {
 	out << "\n; Mouse look speed in percent (20-300), invert_y on/off.\n[mouse]\n";
 	out << "sensitivity = " << settings.mouse.sensitivity << "\n";
 	out << "invert_y = " << onOff(settings.mouse.invertY) << "\n";
-	out << "\n; Gameplay help, on/off.\n[gameplay]\n";
+	out << "\n; Gameplay help, and the recordings of the sessions (saves/recordings/), on/off.\n[gameplay]\n";
 	out << "hints = " << onOff(settings.gameplay.hints) << "\n";
+	out << "record_sessions = " << onOff(settings.gameplay.recordSessions) << "\n";
 	out << "\n; Volumes 0-100 (master scales the other two), mute on/off.\n[sound]\n";
 	out << "master_volume = " << settings.sound.master << "\n";
 	out << "music_volume = " << settings.sound.music << "\n";

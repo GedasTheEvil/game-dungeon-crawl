@@ -31,7 +31,7 @@ MouseInput mouseInput(const InputKey& key) {
 	}
 }
 
-constexpr std::array<OptionRow, 6> DISPLAY_ROWS = {{
+constexpr std::array<OptionRow, 7> DISPLAY_ROWS = {{
 	{OptionId::WindowSize, OptionKind::Choice, "Window size", "Click for the next size, or drag the window"},
 	{OptionId::Fullscreen, OptionKind::Switch, "Fullscreen", "The whole screen, no window frame"},
 	{OptionId::Brightness, OptionKind::Slider, "Brightness", "Set the ankh in the black box barely visible"},
@@ -41,6 +41,11 @@ constexpr std::array<OptionRow, 6> DISPLAY_ROWS = {{
 	 "Poses a second of the figures, or key frames only"},
 	{OptionId::FrameRate, OptionKind::Choice, "Frame rate", "Frames a second; lower saves power and heat"},
 	{OptionId::UiFont, OptionKind::Choice, "Text font", "The letters of the text; headings stay"},
+	// Plan input-journal: takes effect at the next start.
+	{OptionId::RecordSessions,
+	 OptionKind::Switch,
+	 "Record sessions",
+	 "The last 10 sessions kept in saves/recordings, for bug reports; from the next start"},
 }};
 constexpr std::array<OptionRow, 5> GRAPHICS_ROWS = {{
 	{OptionId::MotionEffects, OptionKind::Switch, "Motion effects", "Sprint blur, wider view and darker edges"},
@@ -111,6 +116,8 @@ bool& switchOf(const ScreenWorld& world, OptionId id) {
 		return s.gamepad.invertY;
 	case OptionId::Mute:
 		return s.sound.mute;
+	case OptionId::RecordSessions:
+		return s.gameplay.recordSessions;
 	default:
 		return s.graphics.motionEffects;
 	}

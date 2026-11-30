@@ -8,6 +8,8 @@
 #include "../game/draw.h"
 #include "../state/game_loop.h"
 #include "../input/input_actions.h"
+#include "../input/recording.h"
+#include "../level/files/settings_ini.h"
 #include "../state/game_state.h"
 #include "../state/ui_context.h"
 #include "../render/ink.h"
@@ -90,6 +92,8 @@ struct Runner {
 	bool noDraw = false; // a batch's script: a forked game never draws (GL is the parent's)
 	size_t playSetup = 0; // play mode: the setup commands still to run (all of them, until the first frame)
 	bool playPending = false;
+	std::string scriptPath;
+	bool replay = false; // a played session's recording (plan input-journal): no time limit, the player may die
 };
 
 Runner gRunner;
@@ -306,6 +310,32 @@ bool stepWalk(const Command& cmd) {
 }
 
 // Scenario commands: script setup, display switches and the run itself.
+// `recording BUILD CLOCK` (plan input-journal): the replay starts as the session did. The clock, the save folder,
+// the leaderboard and the settings recorded beside the script (its name without .txt); the window's size and
+// fullscreen stay the run's.
+void startReplay(const Command& cmd) {
+	gRunner.replay = true;
+	if (cmd.arg != Recording::build())
+		reportEvent("recorded on build " + cmd.arg + ", replayed on " + Recording::build() + ": it may drift");
+	GameClock::resetVirtual(cmd.ticks);
+	const std::filesystem::path files = std::filesystem::path(gRunner.scriptPath).replace_extension();
+	if (!std::filesystem::is_directory(files)) {
+		report(cmd, false, "no folder " + files.string());
+		return;
+	}
+	Recording::copyFiles(files.string(), gRunner.outDir);
+	std::ifstream in(gRunner.outDir + "/settings.ini");
+	std::vector<std::string> warnings;
+	Settings settings = parseSettings(in, warnings);
+	settings.display.width = Game().settings.display.width;
+	settings.display.height = Game().settings.display.height;
+	settings.display.fullscreen = Game().settings.display.fullscreen;
+	Game().settings = settings;
+	Game().ApplySettings(false);
+	Game().leaderboard.Load();
+	report(cmd, true, "");
+}
+
 void runSetupCommand(const Command& cmd) {
 	switch (cmd.type) {
 	case CommandType::Resolution:
@@ -329,6 +359,13 @@ void runSetupCommand(const Command& cmd) {
 			finish(EXIT_BAD_SCRIPT);
 		}
 		report(cmd, true, stateLine());
+		return;
+	case CommandType::Recording:
+		startReplay(cmd);
+		return;
+	case CommandType::Start: // the seed the played session drew at its start
+		Game().random.Seed(std::stoull(cmd.arg));
+		report(cmd, true, "");
 		return;
 	case CommandType::Camera:
 		Game().camera.rotM = cmd.a;
@@ -424,6 +461,11 @@ void runInputCommand(const Command& cmd) {
 		else
 			keyPressed(static_cast<unsigned char>(cmd.a), 0, 0);
 		report(cmd, true, std::string("screen=") + screenName());
+		return;
+	case CommandType::Input: // plan input-journal: no result line each, a recording has many
+		if (const std::optional<InputOp> op = parseInputOp(cmd.arg)) // checked at the parse
+			applyInputOp(*op);
+		gRunner.executed++;
 		return;
 	case CommandType::Pad: // plan sdl3-gamepad
 		if (cmd.b == 1.f)
@@ -792,6 +834,8 @@ bool runInstant(const Command& cmd) {
 	case CommandType::God:
 	case CommandType::Peace:
 	case CommandType::Level:
+	case CommandType::Recording:
+	case CommandType::Start:
 	case CommandType::Camera:
 	case CommandType::Motion:
 	case CommandType::Toon:
@@ -813,6 +857,7 @@ bool runInstant(const Command& cmd) {
 	case CommandType::Sprint:
 	case CommandType::Crouch:
 	case CommandType::Key:
+	case CommandType::Input:
 	case CommandType::Pad:
 	case CommandType::Stick:
 	case CommandType::Mouse:
@@ -980,7 +1025,7 @@ void runCommands() {
 }
 
 void checkDeath() {
-	if (gRunner.deathReported || gRunner.script.deathExpected || Game().player->Alive())
+	if (gRunner.deathReported || gRunner.script.deathExpected || gRunner.replay || Game().player->Alive())
 		return;
 	if (!Game().ui.menu.inGame)
 		return;
@@ -1008,6 +1053,7 @@ bool Scenario::load(const char* path) {
 	if (!errors.empty())
 		return false;
 	gRunner.hasScreenshots = takesScreenshots(gRunner.script);
+	gRunner.scriptPath = path;
 
 	std::filesystem::path scriptPath(path);
 	gRunner.outDir = "tests/out/" + scriptPath.stem().string();
@@ -1095,6 +1141,22 @@ bool Scenario::loadPlayLevel(const char* levelArg) {
 
 std::string Scenario::outputDir() { return gRunner.outDir; }
 
+std::vector<std::string> Scenario::playSetupLines() {
+	std::vector<std::string> lines;
+	if (gRunner.playSetup == 0 || gRunner.playPending)
+		return lines;
+	lines.push_back("seed " + std::to_string(gRunner.script.seed));
+	for (size_t i = 0; i < gRunner.playSetup; i++)
+		lines.push_back(gRunner.script.commands[i].text);
+	lines.emplace_back("autosave"); // as runPlaySetup writes it
+	return lines;
+}
+
+void Scenario::end() {
+	if (gRunner.active)
+		finish(EXIT_OK);
+}
+
 void Scenario::runPlaySetup() {
 	if (!gRunner.playPending || !Game().cacheLoaded)
 		return;
@@ -1122,7 +1184,7 @@ void step() {
 	try {
 		GameClock::advance(TICK_MS);
 		gRunner.tick++;
-		if (gRunner.tick > MAX_TICKS) {
+		if (gRunner.tick > MAX_TICKS && !gRunner.replay) {
 			gRunner.failures.push_back("hard time limit reached");
 			finish(EXIT_FAILED);
 		}

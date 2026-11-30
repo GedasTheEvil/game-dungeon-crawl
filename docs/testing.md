@@ -84,8 +84,8 @@ other measuring recipes: [performance-testing.md](performance-testing.md).
   with `mouse` / `click` (`tests/scenarios/solved/menu.txt`, `credits.txt`).
 - Sound uses the SDL dummy driver (silent).
 - One tick = 16 ms of game time. Each tick runs due commands, then `Update()`, then `Draw()`.
-  All `timer` objects read the virtual clock, so a script with the same seed gives the same
-  frames on every run.
+  All `timer` objects read the virtual clock (the game's too: it moves a tick per update), so a script with the same
+  seed gives the same frames on every run.
 - Ticks run back to back, not every 16 ms of real time. Only frames with a screenshot are drawn in full. In a
   script without a `screenshot` (the path scripts) the other frames on the gameplay and death screens skip `Draw()`
   (this made `make paths` ~25x faster, [plan](plan/solved/scenario-skip-world-draw.md)); in a script with one
@@ -96,8 +96,8 @@ other measuring recipes: [performance-testing.md](performance-testing.md).
 
 ## Play by hand
 
-Two flags start a normal, hand-played game: real clock, sound, `saves/settings.ini`, a time-based seed, your own
-keyboard and mouse, no main menu. Nothing is written to `saves/` unless you save, but the autosave (`saves/autosave.sav`, [autosave](plan/solved/autosave.md)): after the setup and at the game's own safe moments, so the death screen's Retry works there.
+Two flags start a normal, hand-played game: play speed, sound, `saves/settings.ini`, a time-based seed, your own
+keyboard and mouse, no main menu. Nothing is written to `saves/` unless you save, but the autosave (`saves/autosave.sav`, [autosave](plan/solved/autosave.md)): after the setup and at the game's own safe moments, so the death screen's Retry works there; and the session's [recording](#recordings), with the setup in it.
 
 ```
 bin/game --level 7                       # campaign level 7, a fresh player
@@ -207,10 +207,40 @@ its getter in `src/test/scenario_fields.cpp`. The unit tests fail until this pag
 | `poisonboss weak\|medium\|strong` | The boss in play is poisoned with that tier, as by `poisonmonster`. Fails if no boss is in play. |
 | `expect F OP V` | Assert. F: `x y hp stamina level alive won might armor equip_type equip_id keys poison resist water_blessing xp riddle bars cutscene boss minions attacking shots decor_tier nearest nearest_poison nearest_bleed nearest_burning burning bleed blind daze crouched held coffins chests journal journal_solved journal_notes journal_inscriptions journal_tried maxhp worn safe tab selected heka skills curses records deaths death_screen ending_screen ending quicksave latest_save skill_card_lines hints` `skill_card_lines` = the most lines a skill's effect takes on its Heka card (at most 2 fit, [plan](plan/solved/heka-card-effect-two-lines.bug.md)); `hints` = bit mask of the first hints shown this run, in `FirstHint` order (jump 1, climb 2, attack 4, sprint 8, power hit 16, healing 32, stamina 64, antidote 128; [controls-help](plan/solved/controls-help.feature.md)); `latest_save` = the newest save Retry and Continue load: 0 none, -1 autosave, -2 quick save, N slot N, a `savegame save<N-1>.sav` makes slot N ([retry latest save](plan/solved/retry-latest-save.md)); (`tab` = the open inventory tab, 0 weapons, 1 potions, 2 amulets, 3 rings; `selected` = the selected item's place in its tab's grid, from 0, in the open sort order; `heka` = heka free to spend; `skills` = skills learnt; `records` = runs on the leaderboard; `deaths` = the run's deaths, `death_screen` = 1 while the death screen is open ([autosave](plan/solved/autosave.md)); `ending_screen` = 1 while the ankh's choice is open, `ending` = the newest record's ending, 0 Immortal, 1 Renounced, -1 no record ([ending choice](plan/solved/ending-choice.feature.md)); `quicksave` = 1 while the quick save file exists ([quick save](plan/solved/quick-save.md)); `curses` = bit mask of the curses running, in `Curse` order (weakness 1, clumsiness 2, vulnerability 4, fatigue 8, disease 16, slowness 32, palsy 64, insanity 128); `maxhp` = max HP with the worn amulet; `worn` = the worn amulet's id (as in `give amulet`), -1 if none; `safe` = 1 while no monster can chase or attack the player (no longer gates any regeneration, [regen-safe-rule](plan/solved/regen-safe-rule.feature.md)); `keys` = bit mask of the lock colours held, red 1, blue 2, green 4, gold 8; `poison` = bit mask of the poison tiers running, weak 1, medium 2, strong 4; `resist` = the chance in percent that a poisoned hit does not poison (the amulet's and a resistance potion's, at most 100); `water_blessing` = seconds left of the Blessing of Hapi potion ([plan](plan/solved/water-blessing-potion.md)); `xp` = total XP; `riddle` = 1 while the riddle screen is open; `bars` = living monsters showing their health bar; `cutscene` = 1 while a cut-scene plays; `boss` = HP of the boss in play, 0 if none; `minions` = living minions; `attacking` = 1 while a swing or a bow draw is under way; `shots` = the shots left of the ranged weapon in hand, -1 for a melee one ([ranged weaker than melee](plan/solved/ranged-weaker-than-melee.md)); `decor_tier` = the highest decoration tier (`decor.h`: 0 cave .. 3 temple) among the level's props, decals and surfaces; `nearest` = HP of the living monster nearest the player, 0 if none; `nearest_poison` = its poison tiers running, as `poison`; `bleed` = bit mask of the player's bleed tiers running, as `poison`, `nearest_bleed` = the nearest monster's; `nearest_burning` = 1 while it is on fire, `burning` = 1 while the player is ([fire damage](plan/solved/fire-damage.md)); `blind` = ms left of the player's blind (`blind`); `daze` = ms left of their daze (`daze`); `crouched` = 1 while the player crouches (`crouch`); `held` = 1 while a monster holds the player (`grab`); `coffins` = coffins standing on the level; `chests` = treasure chests not opened yet; `journal` = riddles written down in the journal, `journal_solved` = those of them solved, `journal_notes` = field notes written, `journal_inscriptions` = inscriptions read, `journal_tried` = damage types whose effect on a creature is written down, its poison resistance counted as one more, summed over the creatures), or an item count written as type + id (`potion2`, `melee1`); add `.level` for the item level (`melee1.level`). OP: `== != < <= > >=`. |
 | `quit` | End the script. The end of the file also ends it. |
+| `recording BUILD CLOCK` | The first command of a [recording](#recordings) after `resolution`, instead of `level`: the replay starts where the played session did. Sets the clock to CLOCK ms, copies the files of the folder named as the script (without `.txt`) into the output directory (the saves, keeping their times, the leaderboard, `settings.ini`), takes those settings but the window's size and fullscreen, and lifts the time limit and the death failure. A BUILD other than this build's adds a line to the result: the rules may have changed, the replay may drift. |
+| `start SEED` | Seeds the game's random streams now with SEED (64 bits), as the played session did at its start. |
+| `input OP` | One input the played session took, run through the same calls (`applyInputOp`): `key C down\|up`, `special C down\|up`, `mouse B down\|up X Y`, `move X Y`, `drag X Y`, `look DX DY`, `pad B down CAPS`, `pad B up`, `stick left\|right X Y CAPS`, `padgone`, `entry`, `size W H` (codes and pixels, `src/level/input/input_op.h`). No result line each. |
 
 A failed `walk` or `expect` is a soft failure: the script continues, but the exit code is 1.
-Player death is a failure unless the script contains `expect alive == 0`.
-The run stops after 10 minutes of game time.
+Player death is a failure unless the script contains `expect alive == 0` or is a recording.
+The run stops after 10 minutes of game time (a recording: never).
+
+## Recordings
+
+Each played session is recorded ([plan](plan/input-journal.feature.md), Quake 3's journal): Options >
+Display > Record sessions (on by default, from the next start), or `bin/game --record` whatever the option says. A
+`--no-sound` run (an agent's or a tool's) records only with `--record`, so it never pushes out the player's ones.
+`saves/recordings/<date>.txt` is a scenario script; the folder of the same name beside it holds what the session
+started from (the save folder's files, the leaderboard, the settings). The newest 10 stay. A bug seen in play: give
+the agent the recording's `.txt` and its folder.
+
+```
+make test SCENARIO=saves/recordings/2026-11-30_14-03-22.txt   # replays it, blind and fast
+SCENARIO_DRAW_ALL=1 bin/game saves/recordings/2026-11-30_14-03-22.txt  # watch it at play speed
+```
+
+* It starts at the first update after the assets are loaded, on the menu (or after a `--play` / `--level` setup,
+  whose lines it copies in), with a fresh seed (`start`). Every input the game took goes in as an `input` line
+  after a `wait` of the ticks between: the replay makes the same calls on the same ticks.
+* Every 10 s of play and at the end, `expect` lines of the player's level, position, HP, XP and life: a replay that
+  drifts fails at the first check after the drift. The lines go out a tick late, so the last ones (a click on Quit)
+  come after the final checks. A crash leaves the recording up to the tick before it.
+* For a regression test, cut the recording down: keep the head, the inputs up to the bug, and write the `expect`
+  that fails.
+* It replays exactly because the game's clock moves a tick per update in play too, as in a scenario (`GameClock`,
+  `Window::run`; a drawn frame adds the real time since the last tick, so the figures still move smoothly). What
+  can still make one drift: another build (the first line names it), or state that only the drawing changes and the
+  rules read (a scenario draws once per tick, the game as its frame rate wants).
 
 ## Output
 
@@ -225,7 +255,7 @@ Stdout has the summary and one `FAIL line L: ...` line per failure.
 |---|---|
 | 0 | All commands passed. |
 | 1 | An assert failed, a walk was blocked, the player died, or the time limit was reached. |
-| 2 | Parse error, no `level` command, or the level could not be loaded. |
+| 2 | Parse error, no `level` or `recording` command, or the level could not be loaded. |
 | 3 | Crash (signal or exception). |
 
 ## Render snapshots

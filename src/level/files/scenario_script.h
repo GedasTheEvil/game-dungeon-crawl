@@ -88,6 +88,9 @@ enum class CommandType : unsigned char {
 	SpeakName,
 	Autosave,
 	Quit,
+	Recording, // plan input-journal: a played session's recording
+	Start,
+	Input,
 };
 
 // What `expect` reads (scenario_fields.cpp).
@@ -204,8 +207,8 @@ struct Script {
 	unsigned int seed = 1;
 	bool deathExpected = false; // the script has `expect alive == 0`
 };
-// The whole script, with the order rules (setup commands, then `level`, then the rest). The errors, one
-// "<name>:<line>: <message>" per bad line, or "<name>: no 'level' command"; empty on success.
+// The whole script, with the order rules (setup commands, then `level` or `recording`, then the rest). The errors,
+// one "<name>:<line>: <message>" per bad line, or "<name>: no 'level' or 'recording' command"; empty on success.
 std::vector<std::string> parseScript(std::istream& in, const std::string& name, Script& script);
 
 // `--play`: the leading commands that only set the game up (god, level, give, ... loadgame) run at once; the first

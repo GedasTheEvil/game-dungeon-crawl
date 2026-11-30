@@ -89,6 +89,9 @@ const std::map<std::string, std::string> EXAMPLES = {
 	{"speakname", "speakname"},
 	{"autosave", "autosave"},
 	{"quit", "quit"},
+	{"recording", "recording 1a2b3c 0"},
+	{"start", "start 42"},
+	{"input", "input mouse 0 down 10 20"},
 };
 
 Command parsed(const std::string& line) {
@@ -213,12 +216,34 @@ TEST_CASE("a script: setup first, then level, then the rest") {
 	Script early;
 	const std::vector<std::string> errors = scriptErrors("jump\nlevel 1\nresolution 800 600\nwait x\n", early);
 	REQUIRE(errors.size() == 3);
-	CHECK(errors[0] == "test.txt:1: 'level' must come before gameplay commands");
+	CHECK(errors[0] == "test.txt:1: 'level' or 'recording' must come before gameplay commands");
 	CHECK(errors[1] == "test.txt:3: 'resolution' must come before 'level'");
 	CHECK(errors[2] == "test.txt:4: usage: wait <ticks|Nms|Ns>");
 
 	Script none;
-	CHECK(scriptErrors("seed 1\n", none) == std::vector<std::string>{"test.txt: no 'level' command"});
+	CHECK(scriptErrors("seed 1\n", none) == std::vector<std::string>{"test.txt: no 'level' or 'recording' command"});
+}
+
+TEST_CASE("a recording starts with `recording` instead of a level (plan input-journal)") {
+	Script script;
+	CHECK(scriptErrors(
+			  "resolution 1920 1080\nrecording abc123-dirty 0\nstart 18446744073709551615\nwait 3\n"
+			  "input key 97 down\ninput look 1.5 -2\nexpect x == 3.5\n",
+			  script
+	)
+			  .empty());
+	REQUIRE(script.commands.size() == 7);
+	CHECK(script.commands[1].type == CommandType::Recording);
+	CHECK(script.commands[1].arg == "abc123-dirty");
+	CHECK(script.commands[1].ticks == 0);
+	CHECK(script.commands[2].arg == "18446744073709551615");
+	CHECK(script.commands[4].arg == "key 97 down");
+
+	Script bad;
+	const std::vector<std::string> errors = scriptErrors("recording abc\nstart -1\ninput key 97\ninput jump\n", bad);
+	REQUIRE(errors.size() == 4);
+	CHECK(errors[0] == "test.txt:1: usage: recording <build> <clock ms>");
+	CHECK(errors[1] == "test.txt:2: usage: start <seed>");
 }
 
 TEST_CASE("--play runs the leading setup commands and stops at the first other one") {

@@ -147,7 +147,8 @@ enum class OptionId : std::uint8_t {
 	Master,
 	Music,
 	Effects,
-	Mute
+	Mute,
+	RecordSessions, // plan input-journal
 };
 
 struct OptionRow {

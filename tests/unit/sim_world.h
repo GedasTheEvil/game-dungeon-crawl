@@ -26,7 +26,9 @@
 #include <cstdint>
 #include <fstream>
 #include <stdexcept>
+#include <cstdio>
 #include <string>
+#include <unistd.h>
 #include <utility>
 #include <vector>
 
@@ -213,7 +215,8 @@ class SimWorld {
 	// As `savegame` then `loadgame` (SaveService::Write, Read): the level number, the stats, the bag, the dungeon and
 	// the journal through a file, and back.
 	void SaveAndLoad() {
-		const std::string path = "build/sim_world.sav";
+		// A file per process: the unit shards run side by side, a shared one was overwritten by another's save.
+		const std::string path = "build/sim_world_" + std::to_string(getpid()) + ".sav";
 		UiViewState view;
 		const SaveParts parts{dungeon, player, items, journal, view};
 		{
@@ -221,7 +224,10 @@ class SimWorld {
 			writeSaveGame(out, parts);
 		}
 		std::ifstream in(path);
-		if (!readSaveGame(in, parts))
+		const bool read = readSaveGame(in, parts);
+		in.close();
+		std::remove(path.c_str());
+		if (!read)
 			throw std::runtime_error("the save does not read back");
 		dungeon.scatterDecorations(campaignLevelFile(dungeon.LevelNumber()).c_str(), dungeon.LevelNumber());
 	}

@@ -14,10 +14,13 @@
 #include "../core/paths.h"
 #include "../core/timer.h"
 #include "../test/scenario.h"
+#include "../input/recording.h"
 #include "../state/settings.h"
 #include <algorithm>
 
 static bool debugFlag = false; // --debug: the debug keys (F3 hitboxes, plan controls-help)
+static bool recordFlag = false; // --record: this session is recorded, whatever the settings say (plan input-journal)
+static bool background = false; // --no-sound: an agent's or a tool's run, not recorded unless --record says so
 
 // A run in the background (--no-sound, a scenario): no music or sound effects, and the window on X11, so under
 // xvfb-run it opens there and not on a Wayland desktop (SDL3 prefers Wayland; WAYLAND_DISPLAY outlives xvfb-run). An
@@ -32,10 +35,13 @@ static void runInBackground() {
 static bool parseArgs(int argc, char* argv[]) {
 	std::vector<std::string> args;
 	for (int i = 1; i < argc; i++) {
-		if (std::string(argv[i]) == "--no-sound")
+		if (std::string(argv[i]) == "--no-sound") {
 			runInBackground();
-		else if (std::string(argv[i]) == "--debug")
+			background = true;
+		} else if (std::string(argv[i]) == "--debug")
 			debugFlag = true;
+		else if (std::string(argv[i]) == "--record")
+			recordFlag = true;
 		else
 			args.emplace_back(argv[i]);
 	}
@@ -55,7 +61,7 @@ static bool parseArgs(int argc, char* argv[]) {
 	} else if (!args.empty()) {
 		fprintf(
 			stderr,
-			"usage: %s [--no-sound] [--debug] [--level N|PATH|gen:SEED:D[:ZONE] | --play SCENARIO.txt | "
+			"usage: %s [--no-sound] [--debug] [--record] [--level N|PATH|gen:SEED:D[:ZONE] | --play SCENARIO.txt | "
 			"SCENARIO.txt...]\n",
 			argv[0]
 		);
@@ -101,6 +107,8 @@ int main(int argc, char* argv[]) {
 			SettingsFile::Load(Game().settings);
 			Game().render.resX = Game().settings.display.width;
 			Game().render.resY = Game().settings.display.height;
+			GameClock::enableVirtual(); // a tick a step (Window::run), so a recording replays
+			Recording::enable(recordFlag || (Game().settings.gameplay.recordSessions && !background));
 		}
 		Game().ApplySettings(false);
 
@@ -108,10 +116,13 @@ int main(int argc, char* argv[]) {
 			return -1;
 		// Quit (and closing the window) end the loop, so the cleanup below runs. A scenario: no user input, the
 		// script drives every frame.
-		if (isScenario)
+		if (isScenario) {
 			Window::runScenario();
-		else
+			Scenario::end(); // a replayed recording quit the game
+		} else {
 			Window::run();
+			Recording::stop();
+		}
 
 		// Cleanup
 		SettingsFile::Save(Game().settings); // only writes when the window was resized

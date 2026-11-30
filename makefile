@@ -178,13 +178,16 @@ $(BUILD)/external/%.o: external/%.cpp
 	@mkdir -p $(@D)
 	$(GATE) $(CCACHE) $(CXX) $(CXXFLAGS) -w -c $< -o $@
 
-# The build's version on the leaderboard (plan leaderboard): the git hash, "-dirty" with uncommitted changes. The stamp
-# is rewritten only when it changes, so a new commit rebuilds the one file that records a win.
+# The build's version on the leaderboard (plan leaderboard) and in a recording (plan input-journal): the git hash,
+# "-dirty" with uncommitted changes. The stamp is rewritten only when it changes, so a new commit rebuilds the two files
+# that write it.
 GAME_VERSION:=$(shell git describe --always --dirty 2>/dev/null || echo unknown)
 VERSION_STAMP=$(BUILD)/version.txt
 $(shell mkdir -p $(BUILD); [ "$$(cat $(VERSION_STAMP) 2>/dev/null)" = "$(GAME_VERSION)" ] || echo "$(GAME_VERSION)" > $(VERSION_STAMP))
 $(BUILD)/src/ui/menu/win_entry.o: $(VERSION_STAMP)
 $(BUILD)/src/ui/menu/win_entry.o: CXXFLAGS += -DGAME_VERSION=\"$(GAME_VERSION)\"
+$(BUILD)/src/input/recording.o: $(VERSION_STAMP)
+$(BUILD)/src/input/recording.o: CXXFLAGS += -DGAME_VERSION=\"$(GAME_VERSION)\"
 # The credits screen shows .version (plan credits-second-section); the file is a prerequisite, so a bump rebuilds it.
 GAME_RELEASE:=$(shell cat .version 2>/dev/null || echo unknown)
 $(BUILD)/src/ui/menu/menu_credits.o: .version

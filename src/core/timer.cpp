@@ -4,6 +4,7 @@
 namespace {
 bool gVirtualClock = false;
 int gVirtualMs = 0;
+int gLeadMs = 0;
 
 // Real time: ms since the first call (about program start).
 int realMs() {
@@ -22,7 +23,9 @@ void GameClock::resetVirtual(int ms) {
 
 void GameClock::advance(int ms) { gVirtualMs += ms; }
 
-int GameClock::now() { return gVirtualClock ? gVirtualMs : realMs(); }
+void GameClock::setLead(int ms) { gLeadMs = ms; }
+
+int GameClock::now() { return gVirtualClock ? gVirtualMs + gLeadMs : realMs(); }
 
 Timer::Timer() {
 	time_start = GameClock::now();

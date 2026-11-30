@@ -42,6 +42,7 @@ invert_y = off          ; on: moving the mouse up looks down
 
 [gameplay]
 hints = on              ; the first hints: how to jump, climb, attack, ... the first time it is possible in a run
+record_sessions = on    ; each session recorded in saves/recordings/ (the newest 10 stay), from the next start
 
 [sound]
 master_volume = 100     ; 0-100, scales the music and the effects

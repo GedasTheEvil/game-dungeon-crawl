@@ -1,66 +1,86 @@
-# Character select: the archeologist is one of several, each with a starting bonus
+# Character select: the archeologist is one of four, each with a starting bonus
 
 Status: draft 2026-11-30, size L, needs nothing first.
 
 ## Idea
 
-A new game opens a character select. The archeologist is one choice among several. Each character has one small
-starting bonus:
+A new game opens a character select. The archeologist is one choice among four, each with a starting bonus (the
+user's picks, 2026-11-30):
 
-* a stat multiplier (max health, stamina or XP gain), or
-* a skill already learnt, or
-* a weapon already in the bag.
+| Character | Bonus |
+|---|---|
+| Archeologist | the journal (only the archeologist has one) and Words of Thoth learnt (reads hieroglyphs) |
+| Guard | a khopesh in the bag (and in hand), max health up |
+| Hunter | a self-bow in the bag, one archer skill learnt |
+| Local guide | XP gain up |
 
 The fear was that every new character means modelling and animating everything the archeologist does again. Most of
 that is free: `tools/blender/models/archeologist.py` keeps the rig and all the poses and clips (`build_rig`,
 `idle/walk/die/jump/crouch/crouch_walk/crouch_down/drag*_poses`, `climb_action`, IK for climb and drag) apart from the
 look (`build_body`, `build_gear`, `build_head`, `build_hat`, `materials`). A new character is a new body, gear, head
-and headwear on the same rig with the same joints: every clip comes for free. The real costs are elsewhere: the
-story text, the select screen, and balance.
+and headwear on the same rig with the same joints: every clip comes for free.
 
 ## Plan
 
-* Characters, 3 to start with (the implementer picks the final names and looks; keep them original, no known film or
-  game hero). One bonus each, small (10-20 %, or one early skill or weapon):
-  * The archeologist: as now, no bonus or a small XP gain bonus (scholar).
-  * A guard or soldier of the dig (e.g. a former officer of the dig's escort): max health up, starts with a weapon
-    in the bag that the player otherwise finds in the first levels.
-  * A porter or guide (local guide who knows the tombs): stamina up, or a skill already learnt (a movement one).
-  All bonuses as data in one table (`src/level/tuning/`, next to `gameplay_player.h`), one row a character: id,
-  name, model base name, the multipliers, the start skill, the start items. No `if (character == ...)` in the rules.
+* Character table: data in `src/level/tuning/` (next to `gameplay_player.h`), one row a character: id, name, one line
+  of who they are, model base name, has journal, max health multiplier, XP gain multiplier, start skills, start items
+  (and which one is in hand). No `if (character == ...)` in the rules beyond the journal flag.
+  * Archeologist: journal, Words of Thoth (rank I) learnt.
+  * Guard: `ItemKind::Khopesh` in hand, max health +20 %.
+  * Hunter: a self-bow in the bag; one archer skill at rank I. Default Arrows of Satet (sharp arrows); the
+    implementer may pick Quiver of Neith instead if Satet is too strong on level 1, and says so here.
+  * Local guide: XP gain +20 %.
+  Numbers are a start: tune them so no character makes the first levels trivial.
+* The journal is the archeologist's alone. For the others:
+  * No journal screen: the journal key and the menu entry do nothing / are hidden; no "added to the journal" toasts.
+  * The `Journal` data keeps working underneath where rules need it (the riddle deck deals riddles "while not in the
+    journal", the run's log, counters): only the screen and what it shows go. Check every `Journal` user
+    (`src/level/rules/journal.cpp`, `src/ui/journal/`) and list in this plan which ones change.
+  * New game: the archeologist opens on the diary prologue as now; the others get a short intro of their own (a
+    few lines on one card in the shared UI look, `content/texts/`), the same for the win: the archeologist's epilogue
+    stays, the others get a short epilogue card each (`win_entry.cpp`).
+  * Inscriptions: the archeologist reads them as now (and with Words of Thoth learnt from the start, the copy
+    mechanic is never needed by the archeologist). The others cannot read them: no Read/Copy prompt. If Words of Thoth
+    stays learnable for them, drop it from their skill choice instead (it does nothing without the journal).
+  * Things that only point to the journal (monster notes, field notes, the creature pages) are simply missing for the
+    others: that is the archeologist's advantage.
+  * The few texts outside the journal that name the archeologist (`content/riddles/stargate.txt`, `pop.txt`,
+    `content/inscriptions/campaign.txt`, `content/texts/expedition.txt`, `monsters.txt`, one or two lines each):
+    reword to fit any character, or leave them if only the archeologist can see them.
 * Models: refactor `archeologist.py` so the rig, poses and clips live in a shared module (e.g.
-  `tools/blender/models/humanoid_player.py`) and each character script gives only its look. Keep the joint
-  positions (or close enough that `plant_feet`, `floor_fix`, `climb_targets`, the drag hold and
-  `PLAYER_CLIMB_DEPTH` still fit). Check every clip of each new character in renders (docs/modeling.md). The
-  archeologist's export must stay byte-equal or visually the same after the refactor.
+  `tools/blender/models/humanoid_player.py`) and each character script gives only its look. Keep the joint positions
+  (or close enough that `plant_feet`, `floor_fix`, `climb_targets`, the drag hold and `PLAYER_CLIMB_DEPTH` still fit).
+  The archeologist's export must look the same after the refactor (renders before and after). Three new looks,
+  original (no known film or game hero), Egyptian-dig era:
+  * Guard: a dig escort, sturdier build, headcloth or helmet, leather armour bits.
+  * Hunter: lighter build, quiver on the back, short cloak.
+  * Local guide: robe (galabeya) and turban or scarf, satchel.
+  Check every clip of each new character in renders (docs/modeling.md): idle, walk, die, jump, climb, crouch, crouch
+  walk, drag.
 * Engine: the player model base name comes from the character, not the hard-coded `archeologist`
-  (`src/graphics/assets.cpp`, `src/state/game_state.cpp`, `src/state/game_loop.cpp`). Sounds that are named after the
-  archeologist (`archeologist_jump.wav`) stay shared unless a character needs its own voice.
-* Select screen: a menu sub-screen after "New game" (docs/ui.md, the shared look): the characters side by side as
-  turning model previews, name, one line of who they are, the bonus in plain words. Keys and mouse like the other
-  screens.
+  (`src/graphics/assets.cpp`, `src/state/game_state.cpp`, `src/state/game_loop.cpp`). The jump sound stays shared.
+* Select screen: a menu sub-screen after "New game" (docs/ui.md, the shared look): the four side by side as turning
+  model previews, name, one line of who they are, the bonus in plain words ("Keeps a journal, reads hieroglyphs").
+  Keys and mouse like the other screens.
 * Save and load: the character id in the save. Old saves load as the archeologist.
-* Story: the journal, expedition texts, riddles and inscriptions talk about or as the archeologist
-  (`content/texts/journal.txt`, `expedition.txt`, `monsters.txt`, `content/inscriptions/campaign.txt`,
-  `content/riddles/`). Pick one, implementer's choice, say which in the plan:
-  * all characters are members of the same expedition and the texts are reworded to fit any of them ("you", "the
-    expedition"), or
-  * keep the archeologist's diary as the found diary of the lead, and the others read it.
-  No per-character copy of the story.
-* Level checker: it must stay right for the weakest character. If it models the player's stats, it uses the base
-  stats (no bonus), so no level gets easier to pass in the checker than in play.
+* Level checker: it must stay right for the weakest character. If it models the player's stats or skills, it uses the
+  base ones (no bonus, no start weapon beyond the archeologist's), so no level gets easier in the checker than in play.
+  If a level needs the journal (an inscription the player must read to pass), the checker or a test flags it.
 * Player manual: a page for the characters and their bonuses, with renders.
 * Glossary rows: "character", each character's name, "starting bonus". `tools/where.py` row for the select screen and
   the character table.
-* Unit tests (`tests/unit/`, naming the plan): each character's start stats, skill and bag; the multipliers apply
-  (XP gain, max health, stamina); save and load keep the character; an old save loads as the archeologist.
+* Unit tests (`tests/unit/`, naming the plan): each character's start stats, skills and bag; the multipliers apply
+  (max health, XP gain); only the archeologist has the journal; save and load keep the character; an old save loads
+  as the archeologist.
 * Boss abilities: no monster changes, no boss changes.
 
 ## Play-test
 
-* New game: the select screen shows every character with its model, line and bonus; pick each in turn.
+* New game: the select screen shows all four with their model, line and bonus; pick each in turn.
 * With each one: walk, jump, crouch, climb a ladder, drag a mirror, die. Every clip looks right, no clipping hands on
   rungs or the mirror.
-* The bonus is there: health or stamina bar longer, XP faster, the skill in the skill list, the weapon in the bag.
+* The bonus is there: guard holds the khopesh and has more health; hunter has the bow and the skill in the skill
+  list; guide levels up faster; the archeologist opens the diary and reads an inscription translated.
+* With a non-archeologist: the journal key does nothing, no Read prompt on an inscription, the intro and the win show
+  that character's card.
 * Save, quit, load: still the same character.
-* Read a few journal pages and riddles with a non-archeologist: the text fits.

@@ -1,6 +1,6 @@
 # Every monster may drop a potion: health by size, antidote from the venomous, Might or Armor from bosses
 
-Status: draft 2026-11-30, size M, needs nothing first.
+Status: draft 2026-11-30, size M, needs [fire-ward-potion](fire-ward-potion.feature.draft.opus.md) first.
 
 ## Idea
 
@@ -18,6 +18,8 @@ user: "does not replace the current drop rates, it's an additional potion chance
 * small normal monsters: a small health potion (rat 10 %, scarab 8 %, bat 5 %: the user's numbers);
 * giant normal monsters: a large health potion (10 %: the user's number for the giant rat, scarab and bat);
 * venomous monsters (a `poison` tier on their attack): an antidote;
+* fire throwers (the baboon): a lesser Dew of Tefnut, the fire ward potion (plan
+  [fire-ward-potion](fire-ward-potion.feature.draft.opus.md)), instead of health (the user, 2026-11-30);
 * bosses: their kin's roll, plus 50 % a potion of Might or Armor (even odds).
 
 ## Drop table
@@ -35,11 +37,12 @@ size); the implementer may adjust the numbers marked *, and says so when reporti
 | Egg cluster (does not fight) | small health | 3 %* |
 | Jar of Seth (mimic jar) | small health | 8 %* |
 | Giant rat, Giant scarab, Giant bat | large health | 10 % |
-| Mummy, Crocodile, Hippopotamus, Baboon, Anubis living statue, Lesser Anubis statue | large health | 10 %* |
+| Mummy, Crocodile, Hippopotamus, Anubis living statue, Lesser Anubis statue | large health | 10 %* |
+| Baboon (throws burning coals) | lesser Dew of Tefnut (fire ward) | 10 %* |
 | Chest of Seth, Cursed chest of Seth (mimics) | large health | 10 %* |
 | Thorn acacia, Scorpion | antidote | 10 %* |
 | Cobra, Giant cobra, Giant scorpion | antidote | 15 %* |
-| Bosses (Khepri, Bat of Shezmu, Anubis, Scorpion queen, Apep, Sobek, High Priest, Seth, Rerek, Mother of Webs, Babi) | the kin's potion, small health raised to large; plus 50 % Might or Armor | the kin's chance; 50 % |
+| Bosses (Khepri, Bat of Shezmu, Anubis, Scorpion queen, Apep, Sobek, High Priest, Seth, Rerek, Mother of Webs, Babi) | the kin's potion, small health raised to large, lesser Dew raised to greater (Babi); plus 50 % Might or Armor | the kin's chance; 50 % |
 
 Summoned monsters (minions) roll too: the user named the summoned scarabs, and "all monsters" covers the rest
 (bats of the Bat of Shezmu, the queen's giant scorpions, the brood of every boss, a chest swarm's scarabs).

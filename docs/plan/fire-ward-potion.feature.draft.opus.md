@@ -40,6 +40,8 @@ ones: "Fire hurts 50% less for 2 min", "Douses, fire hurts 90% less for 2 min".
   the later of those levels (Babi's level at least). `bin/levelcheck content/levels/lvl*` passes with no warnings. The
   generator (`src/level/gen/level_gen_content.cpp`) places them like the Wadjet potions (`swapPlainChest`, before the
   first fire source; a greater one from a later zone on).
+* Kill drops: plan [monster-health-drops](monster-health-drops.feature.draft.sonet.md) (needs this one first) makes
+  baboons drop the lesser Dew and Babi the greater; nothing to do here for it.
 * Offering table: lesser / greater as for Wadjet (`isGreaterPotion`, plan offering-xp-scaling). Gift table (plan
   offering-gift): not a gift, like Wadjet.
 * Journal: a field note like `FieldNote::Resistance` (`FieldNote::FireWard`), written when one is found. Glossary row

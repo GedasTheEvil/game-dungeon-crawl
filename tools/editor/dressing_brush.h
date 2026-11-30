@@ -64,9 +64,9 @@ inline void paintDecal(Dressing& d, int brush, bool mirror) {
 
 // The looks palette's brushes besides PLACED_UNSET (rolled) and the containers (Container, a coffin's lid rolled): a
 // coffin with a plain lid, with an inscribed one.
-constexpr int PLAIN_COFFIN_BRUSH = CONTAINER_COUNT;
-constexpr int INSCRIBED_COFFIN_BRUSH = CONTAINER_COUNT + 1;
-constexpr int LOOK_BRUSH_COUNT = CONTAINER_COUNT + 2; // the containers and the two coffin brushes
+constexpr int PLAIN_COFFIN_BRUSH = PLACED_CONTAINER_COUNT;
+constexpr int INSCRIBED_COFFIN_BRUSH = PLACED_CONTAINER_COUNT + 1;
+constexpr int LOOK_BRUSH_COUNT = PLACED_CONTAINER_COUNT + 2; // the containers and the two coffin brushes
 
 inline void paintLook(Dressing& d, int brush) {
 	d.lid = brush == PLAIN_COFFIN_BRUSH		  ? CoffinLid::Plain

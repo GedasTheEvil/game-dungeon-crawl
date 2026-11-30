@@ -1,6 +1,6 @@
 # Kill drops lie on a bundle, not in a treasure chest
 
-Status: draft 2026-11-30, size L, needs nothing first.
+Status: implemented 2026-11-30, waiting for the user's play-test. Was: draft 2026-11-30, size L, needs nothing first.
 
 ## Idea
 
@@ -70,10 +70,24 @@ file). Only the kill drop (`dropChest`) changes.
   no level of the campaign and no levelgen output has a bundle.
 * Boss abilities: none.
 
+## Implementation notes
+
+* `Container::Bundle` sits past `PLACED_CONTAINER_COUNT` (7): the level reader, the editor brushes, the scatter,
+  `PlaceContainer` (scenario `container`) and `CONTAINER_GLYPHS` stop at it, so no level can place one (a level file
+  with kind 7 fails to load: "unknown container 7"). `CONTAINER_COUNT` (8) is for the models and names only.
+* Size: a third of the chest's footprint was a sliver from the game's camera; the bundle is about a chest wide
+  (scale 10), its rim bunched up and its corners folded back so it reads from the side.
+* The cursed mimic's chest goes through `dropLoot` too (look `Chest`, cursed), as it went through `dropChest`.
+* A drop never lands on a cell with a treasure or an open (emptied) container, the first one included.
+* `ChestCount` counts a bundle with its item (as it counted a kill's chest); no run stat counts treasures.
+* Draft map: no change, a drop shows the treasure mark, an emptied one "treasure, taken", as a kill's chest did.
+* Scenario `killdrops N` sets the kill's weapon drop chance (for the play script and the tests).
+
 ## Play-test
 
-* `bin/game --play tests/play/kill-drop-bundle.txt`: a few monsters with a sure drop (`give` or a cheat that sets
-  the drop rate), a Chest of Seth and a Jar of Seth.
-* Kill them: each drop lies on a linen bundle, the item turning above it; pick it up as before.
-* The Chest of Seth still leaves a chest, the Jar of Seth broken shards.
-* The draft map shows the drop.
+* `bin/game --play tests/play/kill-drop-bundle.txt`: three rats that always drop a weapon (`killdrops 100`), a chest
+  and a jar for scale, a Chest of Seth and a Jar of Seth further right.
+* Kill the rats: each drop lies on a scrap of linen, the weapon turning over it; walk up and take it (`E`).
+* The linen stays once emptied; a second drop never lands on it or on the chest or jar.
+* Hit the Chest of Seth and the Jar of Seth, kill them: a chest and broken shards, no linen.
+* The draft map (`M`) marks each drop as a treasure.

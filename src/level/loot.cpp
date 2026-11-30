@@ -154,12 +154,13 @@ ItemKind RollCursedMimicLoot(const OwnedWeapons& owned, int level, Rng& rng, int
 	return RollMimicLoot(owned, rng);
 }
 
-std::optional<ItemKind> RollKillDrop(bool boss, const OwnedWeapons& owned, int level, Rng& rng, int ringPercent) {
+std::optional<ItemKind>
+RollKillDrop(bool boss, const OwnedWeapons& owned, int level, Rng& rng, int ringPercent, int dropPercent) {
 	if (boss)
 		return RollBossAmulet(level, rng);
 	if (ringPercent > 0 && rng.percent(ringPercent))
 		return RollRing(level, rng);
-	if (!rng.percent(KILL_DROP_CHANCE))
+	if (!rng.percent(dropPercent))
 		return std::nullopt;
 	return pickOwned(owned, WEAPON_KIND_COUNT, rng);
 }

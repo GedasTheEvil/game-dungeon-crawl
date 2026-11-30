@@ -65,7 +65,7 @@ void Monster::Spawn(const MonsterType& kind, int spawnCol, int spawnRow, const M
 	rangedReadyMs = 0;
 	throws = 0;
 	rangedReleased = true;
-	drop.reset();
+	drop.clear();
 	vitals.Clear(); // the poison, the fire, the trap carry, the stun
 	dripPuddled = dripDropped = false;
 	reelReadyMs = 0;
@@ -85,7 +85,7 @@ void Monster::Clear() {
 	spawnRow = -1;
 	row = -1;
 	vitals.hp = 0;
-	drop.reset();
+	drop.clear();
 }
 
 void Monster::MakeMinion(Summon how, float fromMapX) {
@@ -187,12 +187,10 @@ bool Monster::LeavesChest() const {
 	return ambushes(type->locomotion) && !Alive() && state == ModelState::Die && type->model.Finished(state, playback);
 }
 
-std::optional<ItemKind> Monster::TakeDrop() {
-	if (!drop || Alive() || state != ModelState::Die || !type->model.Finished(state, playback))
-		return std::nullopt;
-	std::optional<ItemKind> d = drop;
-	drop.reset();
-	return d;
+std::vector<ItemKind> Monster::TakeDrop() {
+	if (drop.empty() || Alive() || state != ModelState::Die || !type->model.Finished(state, playback))
+		return {};
+	return std::exchange(drop, {});
 }
 
 bool Monster::Rising() const {

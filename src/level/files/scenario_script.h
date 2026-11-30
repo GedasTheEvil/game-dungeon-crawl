@@ -76,6 +76,7 @@ enum class CommandType : unsigned char {
 	Click,
 	KillBoss,
 	KillMonster,
+	KillDrops,
 	HurtBoss,
 	MonsterHp,
 	BossHp,

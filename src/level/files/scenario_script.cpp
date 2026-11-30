@@ -368,6 +368,11 @@ bool parsePoison(const Args& args, Command& cmd) {
 	return false;
 }
 
+// A percent, 0 to 100 (a).
+bool parsePercent(const Args& args, Command& cmd) {
+	return args.size() == 1 && parseFloat(args[0], cmd.a) && cmd.a >= 0.f && cmd.a <= 100.f;
+}
+
 // killmonster: nothing, or `all` (a = 1).
 bool parseKillMonster(const Args& args, Command& cmd) {
 	cmd.a = 0.f;
@@ -437,7 +442,7 @@ bool parseContainer(const Args& args, Command& cmd) {
 		cmd.arg = "inscribed";
 		return true;
 	}
-	for (int k = 0; k < CONTAINER_COUNT; k++)
+	for (int k = 0; k < PLACED_CONTAINER_COUNT; k++)
 		if (args[1] == CONTAINER_NAMES[k]) {
 			cmd.ticks = k;
 			return true;
@@ -538,6 +543,7 @@ bool isPlaySetupCommand(CommandType type) {
 	case CommandType::Gifts:
 	case CommandType::KillBoss:
 	case CommandType::KillMonster:
+	case CommandType::KillDrops:
 	case CommandType::HurtBoss:
 	case CommandType::MonsterHp:
 	case CommandType::BossHp:
@@ -638,6 +644,7 @@ const std::vector<CommandDef>& commandDefs() {
 		{"click", CommandType::Click, twoNumbers, "<x%> <y%> (0..100, y from the bottom)"},
 		{"killboss", CommandType::KillBoss, noArgs, ""},
 		{"killmonster", CommandType::KillMonster, parseKillMonster, "[all]"},
+		{"killdrops", CommandType::KillDrops, parsePercent, "<percent 0-100>: a kill's weapon drop chance"},
 		{"hurtboss", CommandType::HurtBoss, numberAtLeast<1>, "<hp>"},
 		{"monsterhp", CommandType::MonsterHp, numberAtLeast<1>, "<hp>"},
 		{"bosshp", CommandType::BossHp, numberAtLeast<1>, "<hp>"},

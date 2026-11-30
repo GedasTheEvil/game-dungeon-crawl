@@ -1,0 +1,5 @@
+; A rat (col 6) between two pairs of treasures (cols 3, 4 and 8, 9): three free floor cells for its drops
+; (tests/unit/kill_drop_bundle_test.cpp, plan kill-drop-bundle).
+################
+#S.$$.t.$$..E.##
+################

@@ -587,6 +587,10 @@ void runMonsterCommand(const Command& cmd) {
 			killed = DungeonCheats(Game().dungeon).KillNearestMonster();
 		return;
 	}
+	case CommandType::KillDrops: // plan kill-drop-bundle: sure drops for a play-test
+		DungeonCheats(Game().dungeon).SetKillDropPercent(static_cast<int>(cmd.a));
+		report(cmd, true, "");
+		return;
 	case CommandType::HurtBoss:
 		report(cmd, Game().dungeon.BossHealth() > 0, "");
 		DungeonCheats(Game().dungeon).HurtBoss(static_cast<int>(cmd.a));
@@ -910,6 +914,7 @@ bool runInstant(const Command& cmd) {
 		return true;
 	case CommandType::KillBoss:
 	case CommandType::KillMonster:
+	case CommandType::KillDrops:
 	case CommandType::HurtBoss:
 	case CommandType::MonsterHp:
 	case CommandType::BossHp:

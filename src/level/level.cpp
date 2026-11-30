@@ -163,7 +163,7 @@ std::string readContainers(std::istream& in, Tile* cells) {
 			return "file ends early";
 		if (!LevelGrid::inBounds(col, row))
 			return "container outside the level" + where(col, row);
-		if (kind < 0 || kind >= CONTAINER_COUNT)
+		if (kind < 0 || kind >= PLACED_CONTAINER_COUNT)
 			return "unknown container " + std::to_string(kind) + where(col, row);
 		if (lid < 0 || lid >= COFFIN_LID_COUNT)
 			return "unknown lid " + std::to_string(lid) + where(col, row);

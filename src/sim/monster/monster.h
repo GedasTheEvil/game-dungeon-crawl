@@ -27,6 +27,7 @@
 #include <array>
 #include <memory>
 #include <optional>
+#include <vector>
 
 // One kind of monster (level tile attribute, MonsterTypeId in level.h): its row (monster_kinds.h) and what the sim
 // reads of its model, loaded once, shared by its monsters. The app draws it with its CharacterModel (Assets).
@@ -120,7 +121,7 @@ class Monster {
 	int rangedReadyMs = 0; // ranged attackers: no new shot before this GameClock time
 	bool rangedReleased = true; // the ranged clip's shot has left (TakeShot)
 	int throws = 0; // ranged attacks begun since the spawn: every VolleyRules::bigEvery-th is a big coal
-	std::optional<ItemKind> drop; // the weapon chest it leaves once its die clip has played (RollKillDrop)
+	std::vector<ItemKind> drop; // what it leaves once its die clip has played (Dungeon::rollKillDrops); empty: nothing
 	bool dripPuddled = false, dripDropped = false; // a poison drip's puddle, its drop took this entry
 	int reelReadyMs = 0; // a boss: no new stun before this GameClock time
 
@@ -259,9 +260,10 @@ class Monster {
 	[[nodiscard]] bool Rising() const;
 	// A dead ambusher whose die clip has played: its tile turns into a treasure chest.
 	[[nodiscard]] bool LeavesChest() const;
-	// A killed monster's weapon chest (RollKillDrop), once its die clip has played; nullopt before and after.
-	[[nodiscard]] std::optional<ItemKind> TakeDrop();
-	void SetDrop(std::optional<ItemKind> weapon) { drop = weapon; } // the player killed it (Dungeon::rewardKill)
+	// A killed monster's drops (Dungeon::rollKillDrops, plan kill-drop-bundle), once its die clip has played; empty
+	// before and after.
+	[[nodiscard]] std::vector<ItemKind> TakeDrop();
+	void SetDrop(std::vector<ItemKind> items) { drop = std::move(items); } // the player killed it (Dungeon::rewardKill)
 	[[nodiscard]] bool climbs() const { return type->climbs; }
 	[[nodiscard]] bool Climbing() const { return climb.toRow >= 0; }
 	[[nodiscard]] bool Falling() const { return climb.falls; }

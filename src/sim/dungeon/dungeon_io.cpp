@@ -6,12 +6,14 @@
 #include "../../level/campaign.h"
 
 namespace {
-// The containers in a save: one character per cell after the tag. An opened container is saved as open, its clip
-// played. A dropped one: the chest, a dead mimic jar's jar (plan tomb-curse-containers), or a dead cursed mimic's chest
-// (plan cursed-mimic-chest-look).
+// The containers in a save: one character per cell after the tag, what was done to it. An opened container is saved
+// as open, its clip played. A dropped one's look (plan kill-drop-bundle) follows in DROPPED_TAG: their count, then cell
+// (map index), kind (Container) and cursed (0 / 1) each. Saves from before it: one character per look (a dead mimic
+// jar's jar, a dead cursed mimic's chest), still read.
 constexpr std::string_view CONTAINERS_TAG = "containers:";
-constexpr char CLOSED = '.', OPENED = 'o', EMPTIED = 'e', DROPPED = 'd', DROPPED_EMPTIED = 'x', DROPPED_JAR = 'j',
-			   DROPPED_JAR_EMPTIED = 'k', DROPPED_CURSED = 'c', DROPPED_CURSED_EMPTIED = 'y';
+constexpr std::string_view DROPPED_TAG = "dropped:";
+constexpr char CLOSED = '.', OPENED = 'o', EMPTIED = 'e', DROPPED = 'd', DROPPED_EMPTIED = 'x', OLD_DROPPED_JAR = 'j',
+			   OLD_DROPPED_JAR_EMPTIED = 'k', OLD_DROPPED_CURSED = 'c', OLD_DROPPED_CURSED_EMPTIED = 'y';
 // The hurt monsters in a save (plan save-live-monsters): the tag, their count, then col row hp each; the boss fight's
 // counters after BOSS_TAG, if one runs. Saves from before have neither.
 constexpr std::string_view MONSTERS_TAG = "monsters:";
@@ -21,25 +23,53 @@ constexpr std::string_view BOSS_TAG = "boss:";
 char Dungeon::containerChar(const ContainerCell& c) {
 	if (!c.opened)
 		return CLOSED;
-	if (c.dropped && c.droppedKind == Container::Jar)
-		return c.emptied ? DROPPED_JAR_EMPTIED : DROPPED_JAR;
-	if (c.dropped && c.cursed)
-		return c.emptied ? DROPPED_CURSED_EMPTIED : DROPPED_CURSED;
 	if (c.dropped)
 		return c.emptied ? DROPPED_EMPTIED : DROPPED;
 	return c.emptied ? EMPTIED : OPENED;
 }
 Dungeon::ContainerCell Dungeon::containerFromChar(char c) {
 	ContainerCell cell;
-	const bool jar = c == DROPPED_JAR || c == DROPPED_JAR_EMPTIED;
-	const bool cursed = c == DROPPED_CURSED || c == DROPPED_CURSED_EMPTIED;
+	const bool jar = c == OLD_DROPPED_JAR || c == OLD_DROPPED_JAR_EMPTIED;
+	const bool cursed = c == OLD_DROPPED_CURSED || c == OLD_DROPPED_CURSED_EMPTIED;
 	cell.opened = c == OPENED || c == EMPTIED || c == DROPPED || c == DROPPED_EMPTIED || jar || cursed;
-	cell.emptied = c == EMPTIED || c == DROPPED_EMPTIED || c == DROPPED_JAR_EMPTIED || c == DROPPED_CURSED_EMPTIED;
+	cell.emptied = c == EMPTIED || c == DROPPED_EMPTIED || c == OLD_DROPPED_JAR_EMPTIED ||
+				   c == OLD_DROPPED_CURSED_EMPTIED;
 	cell.dropped = c == DROPPED || c == DROPPED_EMPTIED || jar || cursed;
 	cell.droppedKind = jar ? Container::Jar : Container::Chest;
 	cell.cursed = cursed;
 	cell.openedMs = GameClock::now() - CONTAINER_OPENED_LONG_AGO_MS;
 	return cell;
+}
+void Dungeon::dumpDropped(std::ostream& f) const {
+	int count = 0;
+	for (const ContainerCell& c : containers)
+		count += c.dropped ? 1 : 0;
+	f << DROPPED_TAG << ' ' << count;
+	for (int l = 0; l < MAP_CELL_COUNT; l++)
+		if (containers[l].dropped)
+			f << ' ' << l << ' ' << static_cast<int>(containers[l].droppedKind) << ' '
+			  << (containers[l].cursed ? 1 : 0);
+	f << ' ';
+}
+// A broken list keeps the looks read so far; the rest stay as their characters said.
+void Dungeon::loadDropped(std::istream& f) {
+	const std::streampos before = f.tellg();
+	std::string tag;
+	int count = 0;
+	if (!(f >> tag) || tag != DROPPED_TAG || !(f >> count)) {
+		f.clear();
+		f.seekg(before);
+		return;
+	}
+	for (int k = 0; k < count; k++) {
+		int cell = 0, kind = 0, cursed = 0;
+		if (!(f >> cell >> kind >> cursed))
+			return;
+		if (cell < 0 || cell >= MAP_CELL_COUNT || !containers[cell].dropped || kind < 0 || kind >= CONTAINER_COUNT)
+			continue;
+		containers[cell].droppedKind = static_cast<Container>(kind);
+		containers[cell].cursed = cursed != 0;
+	}
 }
 bool Dungeon::Load(const char* filename, int depth) {
 	LevelGrid grid;
@@ -124,6 +154,7 @@ bool Dungeon::LoadDump(std::istream& f) {
 		opened.starts_with(CONTAINERS_TAG)) {
 		for (int l = 0; l < MAP_CELL_COUNT; l++)
 			containers[l] = containerFromChar(opened[CONTAINERS_TAG.size() + static_cast<size_t>(l)]);
+		loadDropped(f);
 	} else {
 		f.clear();
 		f.seekg(before);
@@ -187,5 +218,6 @@ void Dungeon::Dump(std::ostream& f) {
 	for (const ContainerCell& c : containers)
 		f << containerChar(c);
 	f << " ";
+	dumpDropped(f);
 	dumpMonsters(f);
 }

@@ -77,6 +77,7 @@ const std::map<std::string, std::string> EXAMPLES = {
 	{"click", "click 10 90"},
 	{"killboss", "killboss"},
 	{"killmonster", "killmonster all"},
+	{"killdrops", "killdrops 100"},
 	{"hurtboss", "hurtboss 100"},
 	{"monsterhp", "monsterhp 1000"},
 	{"bosshp", "bosshp 1000"},

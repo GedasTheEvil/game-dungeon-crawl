@@ -432,9 +432,9 @@ const char* lookLabel(int brush) {
 		return "Plain coffin";
 	if (brush == INSCRIBED_COFFIN_BRUSH)
 		return "Cursed coffin";
-	static constexpr const char* LABELS[CONTAINER_COUNT] =
+	static constexpr const char* LABELS[PLACED_CONTAINER_COUNT] =
 		{"Chest", "Coffer", "Basket", "Canopic", "Jar", "Table", "Coffin"};
-	return brush >= 0 && brush < CONTAINER_COUNT ? LABELS[brush] : "?";
+	return brush >= 0 && brush < PLACED_CONTAINER_COUNT ? LABELS[brush] : "?";
 }
 
 CellHint describeLook(int brush) {
@@ -465,7 +465,7 @@ CellHint describeLook(int brush) {
 	default:
 		break;
 	}
-	if (brush < 0 || brush >= CONTAINER_COUNT)
+	if (brush < 0 || brush >= PLACED_CONTAINER_COUNT)
 		return dressingHint("Unknown container", "");
 	std::string text = std::string("The treasure lies in a ") + CONTAINER_NAMES[brush] + ", whatever the depth.";
 	if (static_cast<Container>(brush) == Container::Coffin)

@@ -65,7 +65,14 @@ constexpr int KILL_DROP_CHANCE = 5;
 // The chest a killed monster on level `level` leaves, if any: a boss's amulet (RollBossAmulet), else ringPercent
 // (MonsterKind::ringDropPercent) a ring (RollRing), else a copy of a weapon the player already has (`owned`, by
 // itemIndex), never a new one, so the found weapons keep their place in the campaign.
-std::optional<ItemKind> RollKillDrop(bool boss, const OwnedWeapons& owned, int level, Rng& rng, int ringPercent = 0);
+std::optional<ItemKind> RollKillDrop(
+	bool boss,
+	const OwnedWeapons& owned,
+	int level,
+	Rng& rng,
+	int ringPercent = 0,
+	int dropPercent = KILL_DROP_CHANCE
+);
 
 // Trapped chests (plan trapped-chests): a TrappedTreasure's opening sets off one of these.
 enum class ChestTrap : std::uint8_t {

@@ -1,0 +1,6 @@
+; Kill drops (plan kill-drop-bundle): the player (col 1), a chest (col 4) and a jar (col 7) for scale, three rats
+; (cols 10, 11, 13), a Chest of Seth (col 18) and a Jar of Seth (col 22) (tests/unit/kill_drop_bundle_test.cpp,
+; tests/scenarios/kill-drop-bundle.txt, tests/play/kill-drop-bundle.txt).
+################################
+#S..$..$..tt.t....M...}....E.###
+################################

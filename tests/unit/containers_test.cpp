@@ -36,16 +36,16 @@ TEST_CASE("the containers by depth: wooden chests in every tier, a third or more
 	for (int tier = 0; tier < DECOR_TIER_COUNT; tier++) {
 		CAPTURE(tier);
 		int total = 0;
-		for (int k = 0; k < CONTAINER_COUNT; k++)
+		for (int k = 0; k < PLACED_CONTAINER_COUNT; k++)
 			total += CONTAINER_PERCENT[tier][k];
 		CHECK(total == 100);
 		CHECK(CONTAINER_PERCENT[tier][static_cast<int>(Container::Chest)] >= 40); // the mimic hides among them
-		for (int k = 0; tier > 0 && k < CONTAINER_COUNT; k++) // the tiers add up, as the decorations
+		for (int k = 0; tier > 0 && k < PLACED_CONTAINER_COUNT; k++) // the tiers add up, as the decorations
 			CHECK((CONTAINER_PERCENT[tier - 1][k] == 0 || CONTAINER_PERCENT[tier][k] > 0));
 	}
 	CHECK(CONTAINER_PERCENT[0][static_cast<int>(Container::Table)] == 0); // a cave has no offering tables
-	for (const ContainerDef& def : CONTAINER_DEFS)
-		CHECK(def.openMs > 0);
+	for (int k = 0; k < PLACED_CONTAINER_COUNT; k++) // the bundle is placed open (plan kill-drop-bundle)
+		CHECK(CONTAINER_DEFS[k].openMs > 0);
 }
 
 TEST_CASE("a treasure's look is the same on every load, from its tier, against a side wall only where there is one") {
@@ -122,7 +122,7 @@ TEST_CASE("the scenario's container command gives a cell any look; a stance inde
 	SimWorld world;
 	load(world);
 	CHECK(world.dungeon.PlaceContainer(CHEST_COL, ROW, static_cast<int>(Container::Jar), 0));
-	CHECK_FALSE(world.dungeon.PlaceContainer(CHEST_COL, ROW, CONTAINER_COUNT, 0));
+	CHECK_FALSE(world.dungeon.PlaceContainer(CHEST_COL, ROW, PLACED_CONTAINER_COUNT, 0));
 	CHECK_FALSE(world.dungeon.PlaceContainer(CHEST_COL, ROW, 0, STANCE_COUNT));
 	CHECK_FALSE(world.dungeon.PlaceContainer(-1, ROW, 0, 0));
 }

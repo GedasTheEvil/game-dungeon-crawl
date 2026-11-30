@@ -8,6 +8,7 @@
 #include "dungeon_darts.h"
 #include "../../level/rules/interaction.h"
 #include "../../level/rules/items.h"
+#include "../../level/loot.h"
 #include "../../level/rules/journal.h"
 #include "../../level/level.h"
 #include "../../level/rules/run_stats.h"
@@ -76,6 +77,7 @@ class Dungeon {
 	int levelNumber = 1; // the campaign level loaded (campaign.h); a level loaded by path keeps the last number
 	bool won = false; // the ankh was taken
 	bool peace = false; // scenario `peace`: the monsters leave the player alone (SetPeace)
+	int killDropPercent = KILL_DROP_CHANCE; // scenario `killdrops` (DungeonCheats): a kill's weapon drop chance
 	// The monsters stand down: no attack, no step, no shot, no summon (after the win, or in peace).
 	[[nodiscard]] bool monstersStandDown() const { return won || peace; }
 	// Solid rock for the drawing: a wall, or outside the level.
@@ -105,8 +107,8 @@ class Dungeon {
 	struct ContainerCell {
 		bool opened = false; // its clip started at openedMs: the item shows once it has played
 		bool emptied = false; // the item was taken: the open container stays
-		bool dropped = false; // a kill's or a dead mimic's chest: droppedLook(droppedKind), open from the start
-		Container droppedKind = Container::Chest; // the chest, or a dead mimic jar's smashed jar
+		bool dropped = false; // a kill's bundle or a dead mimic's chest: droppedLook(droppedKind), open from the start
+		Container droppedKind = Container::Chest; // the bundle, a dead mimic's chest or a dead mimic jar's smashed jar
 		int openedMs = 0; // GameClock
 		bool cursed = false; // a dead cursed mimic's chest: its look (plan cursed-mimic-chest-look)
 	};
@@ -114,9 +116,11 @@ class Dungeon {
 	static constexpr int CONTAINER_OPENED_LONG_AGO_MS = 1000000; // a loaded open container's clip has played
 	static char containerChar(const ContainerCell& c); // in a save (dungeon_io.cpp)
 	static ContainerCell containerFromChar(char c);
+	void dumpDropped(std::ostream& f) const; // the dropped containers' looks (plan kill-drop-bundle)
+	void loadDropped(std::istream& f);
 	void openContainer(); // Interact Open on a closed treasure: its clip starts
-	// A chest a kill or a dead mimic leaves on cell (map index): open, its item showing. kind: a mimic jar's jar;
-	// cursed: a cursed mimic's chest, drawn in its colours.
+	// A container a kill or a dead mimic leaves on cell (map index): open, its item showing. kind: a kill's bundle, a
+	// mimic's chest, a mimic jar's jar; cursed: a cursed mimic's chest, drawn in its colours.
 	void placeDroppedChest(int cell, ItemFileId item, Container kind = Container::Chest, bool cursed = false);
 	// Trapped chests (plan trapped-chests, dungeon_chest_traps.cpp): openContainer on a TrappedTreasure rolls its
 	// contents and its trap (loot.h), the trap goes off unless the trap ward stops it.
@@ -371,7 +375,7 @@ class Dungeon {
 	// The Bleed skill's roll after a weapon hit that did not kill (plan skill-bleed), the same way; with Arrows of
 	// Satet a bow's hit rolls its bleed in the same pass, the higher chance of each tier counts.
 	void bleedRoll(Monster& mon, const DamageMix& mix, HitBy by);
-	void rewardKill(Monster& mon); // the player killed it: journal, XP, maybe a weapon chest
+	void rewardKill(Monster& mon); // the player killed it: journal, XP, its drops (rollKillDrops)
 	// A killed monster's spawn tile turns into its slain marker (slainObject): it does not come back, not after a load
 	// nor when its slot is reused. Not a minion's (it has no tile), not a mimic's (its tile turns into its chest; the
 	// cursed mimic's chest is where it died).
@@ -577,7 +581,20 @@ class Dungeon {
 	void updateBalls();
 	void breakBall(DungBall& ball, bool inWater);
 
-	void dropChest(const Monster& mon, ItemKind weapon, bool cursed = false); // RollKillDrop; cursed: placeDroppedChest
+	// A kill's drops (plan kill-drop-bundle): one open container per item (a container holds one), the first on the
+	// floor under where it died, the rest on the free floor cells beside it; an item with no free cell is lost. look:
+	// the bundle, a dead cursed mimic's chest (cursed: placeDroppedChest).
+	void dropLoot(
+		const Monster& mon,
+		const std::vector<ItemKind>& items,
+		Container look = Container::Bundle,
+		bool cursed = false
+	);
+	// The free floor cell (map index) a drop lands on: under (col, row), down to the floor (a flyer's falls), else the
+	// nearest beside it; -1 if none. Not one that already holds a treasure or an open container.
+	[[nodiscard]] int lootCell(int col, int row) const;
+	// What a kill leaves (plan kill-drop-bundle): each roll with its own rule on which kills it applies to.
+	[[nodiscard]] std::vector<ItemKind> rollKillDrops(const Monster& mon);
 	void updateTraps();
 	void updateMonsterPoison(); // the running poison of each monster; the player's poison kill is theirs
 	void updateBurning(); // the player's and each monster's fire (plan fire-damage); a monster's burning kill rewards
@@ -898,7 +915,7 @@ class Dungeon {
 	[[nodiscard]] int NearestMonsterPoison() const; // its running poison tiers (Poison::Mask), 0 if none
 	[[nodiscard]] int NearestMonsterBleed() const; // its running bleed tiers (Bleeding::Mask), 0 if none
 	[[nodiscard]] bool NearestMonsterBurns() const; // it is on fire (plan fire-damage)
-	[[nodiscard]] int ChestCount() const; // treasure chests not opened yet
+	[[nodiscard]] int ChestCount() const; // treasures not taken yet (a kill's bundle too: its item still lies there)
 	[[nodiscard]] int CoffinCount() const; // coffins standing on the level (decorations)
 	// A wall torch on (col, row) or none, over whatever the scatter picked (the scenario command torch). False: out of
 	// the level.

@@ -30,6 +30,14 @@ class DungeonCheats {
 	bool PlaceBlaze(int col, int row, int ms);
 	// Scenario `mirror`: the mirror in (col, row) points dir (BeamDir), at once. False: no mirror there.
 	bool SetMirror(int col, int row, int dir);
+	// Scenario `killdrops` (plan kill-drop-bundle): a kill's weapon drop chance in percent (RollKillDrop), kept over
+	// level loads.
+	void SetKillDropPercent(int percent) { d.killDropPercent = percent; }
+	// A kill's drops, as dropLoot leaves them once its die clip has played, and what a kill of mon would roll (plan
+	// kill-drop-bundle).
+	void DropLoot(const Monster& mon, const std::vector<ItemKind>& items) { d.dropLoot(mon, items); }
+	[[nodiscard]] std::vector<ItemKind> RollKillDrops(const Monster& mon) { return d.rollKillDrops(mon); }
+	[[nodiscard]] Monster& MonsterAt(int slot) { return d.monsters[slot]; } // to make one a minion
 
   private:
 	Dungeon& d;

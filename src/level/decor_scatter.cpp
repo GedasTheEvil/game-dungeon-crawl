@@ -267,12 +267,13 @@ int scatterTreasures(const Tile* cells, uint32_t seed, int tier, TreasureLook* t
 				continue;
 			}
 			uint32_t h = cellHash(seed, cellIndex(i, j));
-			uint32_t kinds[CONTAINER_COUNT];
-			for (int k = 0; k < CONTAINER_COUNT; k++)
+			uint32_t kinds[PLACED_CONTAINER_COUNT];
+			for (int k = 0; k < PLACED_CONTAINER_COUNT; k++)
 				kinds[k] = static_cast<uint32_t>(CONTAINER_PERCENT[tier][k]);
 			// A placed look (plan placed-container-looks) beats the roll of the kind and the lid, not the stance.
 			const Dressing placed = cells[cellIndex(i, j)].dressing;
-			const int kind = hasPlacedContainer(placed) ? placed.container : weightedPick(kinds, CONTAINER_COUNT, h);
+			const int kind = hasPlacedContainer(placed) ? placed.container
+														: weightedPick(kinds, PLACED_CONTAINER_COUNT, h);
 			uint32_t stances[STANCE_COUNT];
 			containerStances(cells, i, j, static_cast<Container>(kind), stances);
 			const int pick = weightedPick(stances, STANCE_COUNT, mix(h));

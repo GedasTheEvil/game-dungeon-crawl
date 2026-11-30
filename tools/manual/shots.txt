@@ -1,5 +1,5 @@
 # The player manual's screenshots (plan player-manual): the HUD in play, the inventory (potions), the Heka
-# screen. Run: tools/manual/images.py screens (crops them into docs/manual/images/).
+# screen, a kill's drop. Run: tools/manual/images.py screens (crops them into docs/manual/images/).
 resolution 1280 800
 god
 level 1
@@ -26,3 +26,17 @@ key k
 mouse 21.6 68.5
 wait 10
 screenshot heka
+key esc
+# A kill's drop on its linen bundle (plan kill-drop-bundle).
+level tests/levels/kill_drop_bundle
+killdrops 100
+torch 11 on
+walk to 9
+wait 10
+killmonster
+killmonster
+killmonster
+wait 3s
+walk to 9.4
+wait 10
+screenshot kill_drop

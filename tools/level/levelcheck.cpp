@@ -220,7 +220,7 @@ void printLegend() {
 		std::println("prop {} {} {}", decorGlyph(d), d, DECOR_NAMES[d]);
 	for (int d = 0; d < DECAL_COUNT; d++)
 		std::println("decal {} {} {}", decalLetter(d), d, DECAL_DEFS[d].name);
-	for (int c = 0; c < CONTAINER_COUNT; c++) // the --map containers drawing (plan placed-container-looks)
+	for (int c = 0; c < PLACED_CONTAINER_COUNT; c++) // the --map containers drawing (plan placed-container-looks)
 		std::println("container {} {} {}", CONTAINER_GLYPHS[c], c, CONTAINER_NAMES[c]);
 	std::println("container {} coffin, plain lid", PLAIN_COFFIN_GLYPH);
 	std::println("container {} coffin, inscribed lid", INSCRIBED_COFFIN_GLYPH);

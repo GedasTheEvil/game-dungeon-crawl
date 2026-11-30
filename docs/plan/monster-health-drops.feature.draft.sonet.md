@@ -1,6 +1,6 @@
 # Every monster may drop a potion: health by size, antidote from the venomous, Might or Armor from bosses
 
-Status: draft 2026-11-30, size M, needs [fire-ward-potion](fire-ward-potion.feature.draft.opus.md), [kill-drop-bundle](kill-drop-bundle.feature.draft.opus.md) first.
+Status: draft 2026-11-30, size M, needs [fire-ward-potion](fire-ward-potion.feature.draft.opus.md), [kill-drop-bundle](kill-drop-bundle.feature.md) first.
 
 ## Idea
 
@@ -53,7 +53,7 @@ Summoned monsters (minions) roll too: the user named the summoned scarabs, and "
   `potionDropPercent`, from the table. A boss's comes from its kin (the boss rule in AGENTS.md: the same, a grade
   stronger), not set twice by hand. `monster_kinds.cpp`'s check: every non-boss kind has a potion drop above 0.
 * `BOSS_STRENGTH_POTION_PERCENT = 50` (`src/level/loot.h`): a boss's extra roll, `Might` or `Armor` at even odds.
-* The rolls go where plan [kill-drop-bundle](kill-drop-bundle.feature.draft.opus.md) put the kill's rolls (apart
+* The rolls go where plan [kill-drop-bundle](kill-drop-bundle.feature.md) put the kill's rolls (apart
   from `rewardKill`'s early returns), on their own after `RollKillDrop`, which stays as it is (boss amulet, ring,
   weapon copy). Minions roll the potion (their other drops stay off). Mimics roll it too, on top of their own loot.
 * The drop goes through kill-drop-bundle's path: append the potion (and a boss's Might or Armor) to the kill's

@@ -1,6 +1,6 @@
 """Procedural treasure containers (plan treasure-containers), besides the wooden chest (items.py, the mimic copies it):
 a painted coffer with a gabled lid, a reed basket, a set of four canopic jars, a large sealed pottery jar and an offering
-table with the item under a linen cover.
+table with the item under a linen cover; and a kill's linen bundle (plan kill-drop-bundle), only ever dropped.
 
     MCP:  p = ".../tools/blender/models/containers.py"; g = {"__file__": p, "__name__": "containers"}
           exec(open(p).read(), g); g["build"](bake=False)      # then g["export"](objs)
@@ -15,7 +15,7 @@ the last frame open (the item shows, the engine draws it standing at the cell's 
 table: ITEM_LIFT). The coffer's lid swings back on its hinge like the chest's, the basket's lifts off and leans against
 its side, the canopic jars' heads lift off one after the other and stand on the floor in front, the jar smashes (shards fly and
 lie on the floor round its foot, the mud stopper drops; the engine adds the dust), the table's linen cover slides off
-backwards to the floor.
+backwards to the floor. The bundle has no clip (the engine places it open): two equal frames.
 
 Textures: one 512 PNG per container (media/textures/items/container_<name>.png), albedo x ambient occlusion like the
 items, baked on BAKE_POSE (the closed jar and table: their outsides; the coffer, basket and jars open: their insides).
@@ -44,10 +44,10 @@ from common import REPO, Builder, ellipsoid, lathe, smoothstep, transform, tube 
 from decor import arc_len, box, place, prism, rot  # noqa: E402
 
 COLL = "containers_new"
-CONTAINERS = ["coffer", "basket", "canopic", "jar", "table", "coffin"]
+CONTAINERS = ["coffer", "basket", "canopic", "jar", "table", "coffin", "bundle"]
 # Frames of the opening clip, over CONTAINER_DEFS' openMs (~17 a second).
-FRAMES = {"coffer": 12, "basket": 11, "canopic": 16, "jar": 10, "table": 14, "coffin": 16}
-BAKE_POSE = {"coffer": 1.0, "basket": 1.0, "canopic": 1.0, "jar": 0.0, "table": 0.0, "coffin": 1.0}
+FRAMES = {"coffer": 12, "basket": 11, "canopic": 16, "jar": 10, "table": 14, "coffin": 16, "bundle": 2}
+BAKE_POSE = {"coffer": 1.0, "basket": 1.0, "canopic": 1.0, "jar": 0.0, "table": 0.0, "coffin": 1.0, "bundle": 1.0}
 UNITS_PER_M = 8.0 / 0.834  # the chest: 8 world units over its 0.834 m width (items.py)
 TEX_SIZE = 512
 SPACING = 1.6  # containers are spread along X in the scene (bake only; export is at the origin)
@@ -79,6 +79,10 @@ COL = {
     "limestone_dark": (0.56, 0.50, 0.39),
     "linen": (0.86, 0.82, 0.70),
     "linen_dark": (0.70, 0.64, 0.50),
+    "linen_old": (0.80, 0.75, 0.62),
+    "linen_stain": (0.52, 0.40, 0.25),
+    "cord": (0.48, 0.36, 0.20),
+    "cord_dark": (0.30, 0.21, 0.11),
     "bread": (0.62, 0.38, 0.14),
     "fig": (0.30, 0.12, 0.16),
     "varnish": (0.74, 0.52, 0.16),
@@ -120,6 +124,9 @@ def materials():
         "carving": st("u", 0.05, [(2, "limestone"), (1, "limestone_dark")]),
         "linen": st("u", 0.03, [(4, "linen"), (1, "linen_dark")], "LINEAR"),
         "linen_hem": st("v", 0.01, [(2, "linen"), (1, "blue")]),
+        # The bundle's old linen: the weave, a brown stain soaked in across it, the dust in its creases.
+        "bundle_linen": st("u", 0.09, [(5, "linen_old"), (2, "linen_dark"), (1, "linen_stain"), (3, "linen_old"), (2, "linen")], "LINEAR"),
+        "cord": st("u", 0.02, [(1, "cord"), (1, "cord_dark")]),
         "bread": ("solid", "bread"),
         "fig": ("solid", "fig"),
         "varnish": ("solid", "varnish"),
@@ -679,8 +686,63 @@ def build_coffin(b, M, opening=1.0, cursed=False):
     merge_moved(b, coffin_lid(M, cursed), coffin_lid_motion(opening))
 
 
+# ---------------------------------------------------------------- linen bundle (plan kill-drop-bundle)
+
+BUNDLE_HALF = 0.24  # half the side of the square of cloth, unfolded, before BUNDLE_SCALE
+BUNDLE_SCALE = 1.0
+
+
+def bundle_cloth():
+    """A square of old linen lying open on the floor, crumpled: low ridges, its four corners folded back up (still
+    over the cloth, so the upper side stays up), a dip in the middle where the item stands. Returns (verts, faces, uvs)."""
+    n = 16
+    rnd = random.Random(11)
+    bump = [[rnd.uniform(-1, 1) for _ in range(n + 1)] for _ in range(n + 1)]
+    turn = math.radians(17)  # the square lies a little askew
+    verts, faces, fuv = [], [], []
+    for j in range(n + 1):
+        for i in range(n + 1):
+            u, v = 2 * i / n - 1, 2 * j / n - 1
+            # A ragged edge: the square shrinks or grows a little along its rim.
+            rim = 1 + 0.06 * math.sin(5 * math.atan2(v, u) + 1.3) + 0.03 * bump[j][i] * max(abs(u), abs(v))
+            x, y = u * BUNDLE_HALF * rim, v * BUNDLE_HALF * rim
+            r = math.hypot(u, v)
+            # Creases: a few soft ridges running across, stronger towards the rim.
+            z = 0.014 + 0.016 * math.sin(6.5 * u + 2.0 * v) * smoothstep(0.2, 0.9, r) + 0.008 * bump[j][i]
+            z += 0.045 * smoothstep(0.55, 1.0, r)  # the rim bunched up, as it lay knotted round the item
+            z -= 0.008 * (1 - smoothstep(0.0, 0.35, r))  # the dip under the item
+            # The corners: beyond the fold line (|u| + |v| > 1.3) the cloth rises and leans back over itself.
+            over = max(0.0, abs(u) + abs(v) - 1.3) / 0.7
+            if over > 0:
+                lift = math.sin(min(over, 1.0) * math.pi * 0.55)
+                x *= 1 - 0.28 * over
+                y *= 1 - 0.28 * over
+                z += 0.1 * lift
+            c, s_ = math.cos(turn), math.sin(turn)
+            verts.append(V((c * x - s_ * y, s_ * x + c * y, max(z, 0.004))))
+    for j in range(n):
+        for i in range(n):
+            a = j * (n + 1) + i
+            faces.append([a, a + 1, a + n + 2, a + n + 1])  # counter-clockwise from above: the normal points up
+            fuv.append([(i / n, j / n), ((i + 1) / n, j / n), ((i + 1) / n, (j + 1) / n), (i / n, (j + 1) / n)])
+    return verts, faces, fuv
+
+
+def build_bundle(b, M, opening=1.0):
+    """A kill's drop (plan kill-drop-bundle): a crumpled scrap of off-white, stained linen lying open on the floor, its
+    corners folded back, the cord that tied it loose across it and trailing off one side. The item stands on it. No
+    clip: opening is ignored."""
+    p = part()
+    p.add(bundle_cloth(), M["bundle_linen"], "root")
+    cord = [((-0.05, -0.17, 0.02), 0.007, 0.007), ((0.06, -0.09, 0.024), 0.007, 0.007), ((0.15, -0.02, 0.02), 0.007, 0.007),
+            ((0.24, 0.02, 0.01), 0.007, 0.007), ((0.31, -0.03, 0.006), 0.007, 0.007), ((0.35, 0.04, 0.006), 0.006, 0.006)]
+    p.add(tube(cord, sub=3, n=6, ref=V((0, 0, 1))), M["cord"], "root")
+    p.add(ellipsoid((0.15, -0.02, 0.024), (0.016, 0.013, 0.011), n=8, rings=4), M["cord"], "root")  # the knot
+    merge_moved(b, p, Matrix.Diagonal(V((BUNDLE_SCALE, BUNDLE_SCALE, 1.0, 1.0))))  # about a third of the chest's footprint
+
+
 BUILDERS = {"coffer": build_coffer, "basket": build_basket, "canopic": build_canopic, "jar": build_jar, "table": build_table,
-            "coffin": build_coffin}
+            "coffin": build_coffin, "bundle": build_bundle}
 _MATS = {}
 
 

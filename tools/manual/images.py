@@ -5,7 +5,8 @@
 
 * Monsters and the player characters (plan character-select): one frame of each model in bin/model-viewer
   (headless), the viewer's flat backdrop keyed out to transparency, cropped to the model.
-* Screens: tools/manual/shots.txt run through bin/game (the HUD, the inventory, the Heka screen), cropped.
+* Screens: tools/manual/shots.txt run through bin/game (the HUD, the inventory, the Heka screen, a kill's drop),
+  cropped.
 * Textures: the menus' backdrop and the papyrus.
 * Icons: cells of the skill and HUD icon atlases (media/textures/ui/), conditions and curses on their status cards.
 
@@ -52,6 +53,7 @@ SHOTS = [
     ("001_hud.png", "hud", (0, 630, 520, 800), 520),
     ("002_inventory_potions.png", "inventory_potions", None, 800),
     ("003_heka.png", "heka", None, 800),
+    ("004_kill_drop.png", "kill_drop", (950, 450, 1170, 610), 330),  # plan kill-drop-bundle
 ]
 
 # skill_icons.png: 4 columns of 128 px, the heka mark, then the skills in SkillId order (src/level/rules/skills.h).

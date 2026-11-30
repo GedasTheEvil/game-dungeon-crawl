@@ -20,13 +20,20 @@ enum class Container : uint8_t {
 	// An anthropoid coffin lying on the floor, a tomb-curse object (plan tomb-curse-containers): its lid is pushed off.
 	// Some carry an execration text on the lid (TreasureLook::inscribed): opening one curses (Dungeon::coffinCurse).
 	Coffin,
+	// A kill's drop (plan kill-drop-bundle): a scrap of old linen lying open on the floor, the item standing on it.
+	// Only dropped (Dungeon::dropLoot), never in a level: past PLACED_CONTAINER_COUNT, so no level file, editor brush,
+	// scenario or decoration roll can place one.
+	Bundle,
 };
-constexpr int CONTAINER_COUNT = 7;
+constexpr int CONTAINER_COUNT = 8;
+// The looks a level places or rolls (the decoration tiers, the level files' looks layer, the editor): all but the
+// bundle.
+constexpr int PLACED_CONTAINER_COUNT = 7;
 constexpr const char* CONTAINER_NAMES[CONTAINER_COUNT] =
-	{"chest", "coffer", "basket", "canopic", "jar", "table", "coffin"};
+	{"chest", "coffer", "basket", "canopic", "jar", "table", "coffin", "bundle"};
 // A placed look's glyph in `levelcheck --map`'s "containers" drawing (plan placed-container-looks), by Container; a
 // coffin with a plain lid 'p', with an inscribed one 'i'.
-constexpr char CONTAINER_GLYPHS[CONTAINER_COUNT + 1] = "cfbnjtm";
+constexpr char CONTAINER_GLYPHS[PLACED_CONTAINER_COUNT + 1] = "cfbnjtm";
 constexpr char PLAIN_COFFIN_GLYPH = 'p';
 constexpr char INSCRIBED_COFFIN_GLYPH = 'i';
 
@@ -46,6 +53,7 @@ constexpr ContainerDef CONTAINER_DEFS[CONTAINER_COUNT] = {
 	{"container_jar", 7.5f, 500, 0.f, true},
 	{"container_table", 7.1f, 800, 4.f, false},
 	{"container_coffin", 17.3f, 900, 0.5f, false, true}, // the item lies on the coffin's floor
+	{"container_bundle", 10.f, 0, 0.2f, false}, // placed open: no opening clip
 };
 constexpr const ContainerDef& containerDef(Container c) { return CONTAINER_DEFS[static_cast<int>(c)]; }
 // The longest opening clip.
@@ -60,7 +68,7 @@ constexpr int containerOpenMsMax() {
 // jars; the painted coffers and the canopic jars come with the worked tunnels, the offering tables and the coffins
 // with the tombs. The wooden chests stay at 40 % or more, so a mimic among them is not given away; the jars at 10 %
 // from the tombs on, where the mimic jars lie among them.
-constexpr int CONTAINER_PERCENT[DECOR_TIER_COUNT][CONTAINER_COUNT] = {
+constexpr int CONTAINER_PERCENT[DECOR_TIER_COUNT][PLACED_CONTAINER_COUNT] = {
 	{60, 0, 20, 0, 20, 0, 0}, // cave
 	{45, 15, 15, 10, 15, 0, 0}, // worked tunnel
 	{40, 12, 8, 15, 10, 8, 7}, // tomb
@@ -100,9 +108,9 @@ constexpr StanceDef STANCES[STANCE_COUNT] = {
 	{-90, 0.3f, 0.f, 3, 1}, // the right wall
 };
 
-// A kill's chest and the one a dead mimic leaves (plan treasure-containers): a plain wooden chest facing the camera
-// where the mimic stood, open from the start. A dead mimic jar leaves its smashed jar (plan tomb-curse-containers), a
-// dead cursed mimic a chest in its colours (plan cursed-mimic-chest-look).
+// A kill's bundle (plan kill-drop-bundle) and the chest a dead mimic leaves (plan treasure-containers): facing the
+// camera, open from the start. A dead mimic jar leaves its smashed jar (plan tomb-curse-containers), a dead cursed
+// mimic a chest in its colours (plan cursed-mimic-chest-look).
 constexpr TreasureLook droppedLook(Container kind = Container::Chest, bool cursed = false) {
 	return TreasureLook{.kind = kind, .cursed = cursed};
 }

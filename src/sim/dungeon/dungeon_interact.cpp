@@ -204,6 +204,8 @@ void Dungeon::openContainer() {
 		sim.events->Play(WorldSound::LidCoffin);
 		sim.events->Note(FieldNote::Coffins);
 		break;
+	case Container::Bundle: // placed open (dropLoot): never closed
+		break;
 	}
 	if (map[cell].type == TrappedTreasure)
 		springChestTrap(cell);
@@ -226,7 +228,7 @@ TreasureLook Dungeon::treasureLook(int cell) const {
 	return c.dropped ? droppedLook(c.droppedKind, c.cursed) : decoration.treasure[cell];
 }
 bool Dungeon::PlaceContainer(int col, int row, int kind, int stance, bool inscribed) {
-	if (!IsInBounds(col, row) || kind < 0 || kind >= CONTAINER_COUNT || stance < 0 || stance >= STANCE_COUNT)
+	if (!IsInBounds(col, row) || kind < 0 || kind >= PLACED_CONTAINER_COUNT || stance < 0 || stance >= STANCE_COUNT)
 		return false;
 	const StanceDef& st = STANCES[stance];
 	const auto container = static_cast<Container>(kind);

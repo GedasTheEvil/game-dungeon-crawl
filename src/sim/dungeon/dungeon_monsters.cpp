@@ -33,8 +33,8 @@ void Dungeon::noteMonsterEvents(Monster& mon) {
 		callPack(mon);
 	if (!mon.Alive())
 		markSlain(mon); // also a trap's or the poison's kill
-	if (std::optional<ItemKind> drop = mon.TakeDrop())
-		dropChest(mon, *drop);
+	if (const std::vector<ItemKind> drops = mon.TakeDrop(); !drops.empty())
+		dropLoot(mon, drops);
 }
 void Dungeon::updateMonsterTerrain(Monster& mon) {
 	// On a step (plan subcell-monsters): up out of the water basin, as the player.
@@ -105,9 +105,10 @@ bool Dungeon::updateMimicChest(Monster& mon) {
 	// died (its spawn tile is slain), on the floor under it.
 	const OwnedWeapons& owned = sim.items->Owned();
 	if (mon.Type()->locomotion == Locomotion::AmbushHop)
-		dropChest(
+		dropLoot(
 			mon,
-			RollCursedMimicLoot(owned, levelNumber, sim.random->gameplay, mon.Type()->ringDropPercent),
+			{RollCursedMimicLoot(owned, levelNumber, sim.random->gameplay, mon.Type()->ringDropPercent)},
+			Container::Chest,
 			true
 		);
 	else if (mon.Type()->disguise == Container::Jar) // its die clip ends in the container's smashed jar
@@ -198,31 +199,38 @@ bool Dungeon::PlayerInDanger() const {
 	return player.stats.vitals.poison.Any() || player.stats.vitals.burning.Any() || PlayerHeldBy() != nullptr ||
 		   PlayerOnLadder() || player.jump.jumping || player.jump.falling || Travelling() || PlayerInQuicksand();
 }
-// A killed monster's weapon chest: on the floor under where it died (a flyer's falls down to it), else on the nearest
-// free floor cell beside it; lost if there is none (a kill over a pit or a trap).
-void Dungeon::dropChest(const Monster& mon, ItemKind weapon, bool cursed) {
+int Dungeon::lootCell(int col, int row) const {
 	constexpr int MAX_FALL = 12;
 	constexpr int MAX_SIDE = 3;
-	const auto deathCol = static_cast<int>(std::floor(mon.CentreX()));
-	auto floorCell = [this](int col, int row) {
-		for (int fall = 0; fall < MAX_FALL && IsInBounds(col, row - 1); fall++) {
-			if (MapAt(col, row).type != NoObject || isSolidTile(MapAt(col, row)))
+	auto floorCell = [this](int c, int r) {
+		for (int fall = 0; fall < MAX_FALL && IsInBounds(c, r - 1); fall++) {
+			const int cell = MapIndex(c, r);
+			if (map[cell].type != NoObject || isSolidTile(map[cell]) || containers[cell].opened)
 				return -1;
-			if (isFloor(MapAt(col, row - 1)))
-				return row;
-			row--;
+			if (isFloor(MapAt(c, r - 1)))
+				return cell;
+			r--;
 		}
 		return -1;
 	};
 	for (int side = 0; side <= MAX_SIDE; side++)
 		for (int dir : {1, -1}) {
-			const int col = deathCol + side * dir;
-			const int row = IsInBounds(col, mon.Row()) ? floorCell(col, mon.Row()) : -1;
-			if (row < 0)
-				continue;
-			placeDroppedChest(MapIndex(col, row), fileIdOf(weapon), Container::Chest, cursed); // open: its item shows
-			return;
+			const int c = col + side * dir;
+			if (const int cell = IsInBounds(c, row) ? floorCell(c, row) : -1; cell >= 0)
+				return cell;
 		}
+	return -1;
+}
+void Dungeon::dropLoot(const Monster& mon, const std::vector<ItemKind>& items, Container look, bool cursed) {
+	int col = static_cast<int>(std::floor(mon.CentreX()));
+	for (size_t k = 0; k < items.size(); k++) {
+		const int cell = lootCell(col, mon.Row());
+		if (cell < 0)
+			return; // a kill over a pit or a trap, or no room left beside: the rest is lost
+		placeDroppedChest(cell, fileIdOf(items[k]), look, cursed); // open: its item shows
+		if (k == 0)
+			col = cell % MAP_WIDTH; // the rest beside the first
+	}
 }
 int Dungeon::ChestCount() const {
 	int n = 0;
@@ -503,9 +511,21 @@ void Dungeon::rewardKill(Monster& mon) {
 	if (type.id == MonsterUshabti && !mon.Minion() && sim.random->gameplay.percent(TOMB_CURSE_PERCENT) &&
 		!sim.random->gameplay.percent(sim.player->stats.TrapWardPercent()))
 		tombCurse(Curse::Fatigue, "Its back is written over: who breaks this servant does its work.");
-	if (mon.Minion() || ambushes(type.locomotion))
-		return; // a mimic leaves its own chest
-	mon.SetDrop(
-		RollKillDrop(type.isBoss(), sim.items->Owned(), levelNumber, sim.random->gameplay, type.ringDropPercent)
-	);
+	mon.SetDrop(rollKillDrops(mon));
+}
+std::vector<ItemKind> Dungeon::rollKillDrops(const Monster& mon) {
+	const MonsterType& type = *mon.Type();
+	std::vector<ItemKind> items;
+	// The weapon, a boss's amulet or ring: not a minion's, not a mimic's (it leaves its own chest, updateMimicChest).
+	if (!mon.Minion() && !ambushes(type.locomotion))
+		if (const std::optional<ItemKind> weapon = RollKillDrop(
+				type.isBoss(),
+				sim.items->Owned(),
+				levelNumber,
+				sim.random->gameplay,
+				type.ringDropPercent,
+				killDropPercent
+			))
+			items.push_back(*weapon);
+	return items;
 }

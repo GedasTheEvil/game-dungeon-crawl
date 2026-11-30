@@ -1,5 +1,5 @@
 # Render snapshots (plan render-snapshots): the UI screens of docs/ui.md: the in-game and main menus, options' tabs,
-# credits, how to play, Hall of Records, load, inventory tabs with a tooltip, riddle, draft map, journal and its page
+# credits, how to play, Hall of Records, recordings, load, inventory tabs with a tooltip, riddle, draft map, journal and its page
 # curl, Heka screen, HUD states, status lines stacked over the banner, the confirm box.
 resolution 640 360
 seed 1
@@ -37,20 +37,30 @@ wait 2
 screenshot how_to_play
 key esc
 wait 2
-# The main menu, its credits and the (empty) Hall of Records.
+# The main menu; Extras, its credits, the (empty) Hall of Records and the recordings (plan recording-playback).
 click 50 15.6
 wait 2
 mouse 50 48
 wait 2
 screenshot main_menu
-click 50 27.6
+click 50 39.5
+wait 2
+screenshot extras
+click 50 39.5
 wait 2
 screenshot credits
 key esc
 wait 2
-click 50 58.2
+click 50 74
 wait 2
 screenshot hall_of_records
+key esc
+wait 2
+click 50 62.5
+wait 2
+screenshot recordings
+key esc
+wait 2
 key esc
 wait 2
 # Inventory: weapons, potions, amulets (the turntable), the tooltip of a hovered screen tab.

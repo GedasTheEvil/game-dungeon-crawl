@@ -16,6 +16,8 @@ void update(bool on, int nowMs);
 [[nodiscard]] float strength();
 // How far a cut-scene's look is in this frame, 0 (none) .. 1 (CutShot::look).
 void cinema(float amount);
+// A recording played back (plan recording-playback), 0 (none) .. 1: a sepia tint only; its bars are the playback's.
+void tint(float amount);
 // How blind the player is this frame (plan giant-cobra-blinding-spit), 0 .. 1: green-black edges round a small clear
 // spot, blurred and tinted green. Not an option: it is the game's, not a look.
 void blind(float amount);

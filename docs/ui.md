@@ -7,6 +7,7 @@ parts below instead of drawing their own.
 | Screen | Code | Canvas |
 |---|---|---|
 | Main / in-game menu, Save, Load, Options, How to Play, Credits | `src/ui/menu/menu.cpp` (`MainMenu`), its Options `menu_options.cpp`, How to Play `menu_help.cpp`, Save / Load slots `menu_slots.cpp`, icons `menu_icons.cpp`, shared layout `menu_internal.h` | 160 x 100 |
+| Extras (start menu sub-menu: Hall of Records, Recordings, How to Play, Credits) and Recordings ([recording-playback](plan/recording-playback.feature.md)) | `src/ui/menu/menu.cpp` (`extrasD`), the list `menu_recordings.cpp` (data: `src/level/files/recording_info.h`); the playback's bars and captions `src/game/playback.cpp` | 160 x 100 |
 | Hall of Records (menu sub-screen) | `src/ui/menu/records_view.cpp` (`RecordsView`, data: `src/level/files/leaderboard.h`) | 160 x 100 |
 | Ending choice (using the ankh asks first: take it or break it; then the win entry) | `src/ui/ending_screen.cpp` (`EndingScreen`, [ending-choice](plan/solved/ending-choice.feature.md)) | 160 x 100, over the dimmed game |
 | Win entry (name for the leaderboard; then the epilogue in the journal, then the Hall of Records) | `src/ui/menu/win_entry.cpp` (`WinEntry`, [win-ending-flow](plan/solved/win-ending-flow.md)) | 160 x 100, over the dimmed won game |
@@ -106,8 +107,9 @@ screens with tabs (inventory, journal, Heka).
 
 * Menu buttons: `{46, 19, 68, 64}`
 * Save slots: `{12, 22, 136, 62}`; Load: `{12, 20, 136, 65}` (the autosave and the quick save side by side across the top, the slots 12.5 high under them)
-* Seven buttons (main menu, in-game menu): `{46, 10, 68, 74}`; the main menu with Continue (eight, 8 high): `{46, 7, 68, 78}`
+* Seven buttons (in-game menu): `{46, 10, 68, 74}`; the main menu (five, six with Continue) and Extras (five) use the menu buttons' rect
 * How to Play: `{6, 20, 148, 64}`, as Options
+* Recordings: `{6, 20, 148, 64}`, as Options: a `small` header line, then up to ten stone rows 4.8 high, 5.3 apart (date, length, how it ended, the build mark)
 * Death screen: `{46, 28, 68, 38}`, two 56 x 9 buttons
 * Options: `{6, 20, 148, 64}`
 * Inventory items `{4, 13, 92, 72}` + details `{100, 13, 56, 72}`
@@ -411,7 +413,7 @@ why in the toast.
 ### How to Play
 
 The keys as bound now ([controls-help](plan/solved/controls-help.feature.md)), a main and in-game menu
-sub-screen (`helpD`, `menu_help.cpp`). Panel as Options; three columns 44 wide, 2 apart: Move and Saves, Fight and
+sub-screen (`helpD`, `menu_help.cpp`; on the start menu under Extras, and Esc goes back there). Panel as Options; three columns 44 wide, 2 apart: Move and Saves, Fight and
 Items, Screens (`controlsHelp`, `src/level/ui/controls_help.h`). Each group a `body` `GOLD` heading over a `BRONZE`
 rule, then striped rows 3.4 high: the action in `small` `LABEL` left, its key caps in `small` `GOLD` right. At the
 right column's foot two tiles 6 high: Change keys (stone, opens Options > Controls) over the first hints' switch
@@ -419,7 +421,8 @@ right column's foot two tiles 6 high: Change keys (stone, opens Options > Contro
 
 ### Hall of Records
 
-The leaderboard ([plan/leaderboard.md](plan/solved/leaderboard.md)), a main menu sub-screen (`recordsD`). List: panel
+The leaderboard ([plan/leaderboard.md](plan/solved/leaderboard.md)), a main menu sub-screen under Extras (`recordsD`; Esc back to
+Extras, after a won run's name back to the main menu). List: panel
 `{12, 20, 136, 64}`, three sort tiles 26 x 7 (Time, XP, Explored; the open order lapis), a table of rank, name and
 score in the open order (`small` header, striped `body` rows 4.3 high, ten visible, the wheel or Up / Down scroll).
 The run just recorded breathes lapis; the selected or hovered row has a gold frame. A click or Enter opens the run's

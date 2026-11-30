@@ -8,6 +8,7 @@
 #include "../../render/font.h"
 #include "../../render/textures.h"
 #include "../../level/input/bindings.h"
+#include "../../level/files/recording_info.h"
 #include "../../level/ui/credits_text.h"
 #include "confirm_box.h"
 #include "../../level/ui/pointer.h"
@@ -40,6 +41,7 @@ class MainMenu {
 	static constexpr int PAD_BASE = 500; // Options > Gamepad: a pad button's label, + PadButton
 	static constexpr int RECORDS_BASE = 600; // Hall of Records: its own targets (RecordsView)
 	static constexpr int DELETE_BASE = 700; // Save / Load Game: a used slot's delete button, + slot
+	static constexpr int RECORDING_BASE = 800; // Extras > Recordings: a row, + its index (plan recording-playback)
 
 	ui::Pointer<int> pointer{NONE};
 
@@ -61,6 +63,8 @@ class MainMenu {
 	int creditsScroll = 0; // the first row of the text shown
 	ui::ScrollDrag creditsDrag; // its bar's thumb held (plan scrollbar-mouse-drag)
 	ConfirmBox confirm; // "Overwrite slot 2?" over the screen (plan save-load-safety)
+	std::vector<RecordingInfo> recordings; // Extras > Recordings, read when it opens
+	bool fromExtras = false; // the open sub-screen came from Extras: Esc goes back there
 
 	void LoadAssets();
 	void BeginCanvas();
@@ -93,6 +97,8 @@ class MainMenu {
 	bool CreditsBarButton(bool down, int x, int y);
 	bool RecordsBarButton(bool down, int x, int y); // a run's details' scroll bar (plan endgame-stats-skills-weapon)
 	void DrawHelp(); // How to Play (plan controls-help, menu_help.cpp)
+	void DrawRecordings(); // Extras > Recordings (plan recording-playback, menu_recordings.cpp)
+	void PlayRecording(int row);
 	void DrawBackButton();
 	void DrawFooter(const char* hint);
 	int TargetAt(int x, int y);
@@ -125,6 +131,8 @@ class MainMenu {
 	bool creditsD = false;
 	bool recordsD = false;
 	bool helpD = false; // How to Play (plan controls-help)
+	bool extrasD = false; // the start menu's Extras: Hall of Records, Recordings, How to Play, Credits
+	bool recordingsD = false; // Extras > Recordings (plan recording-playback)
 	void Draw();
 	void MouseFunction(int button, int state, int x, int y);
 	void MousePassiveMotion(int x, int y);
@@ -134,15 +142,17 @@ class MainMenu {
 	void CaptureKey(const InputKey& key); // Esc cancels, Delete clears the binding
 	// A sub-screen or the confirm box is open: Esc backs out of it.
 	[[nodiscard]] bool InSubScreen() const {
-		return saveD || loadD || optionsD || creditsD || recordsD || helpD || confirm.Open();
+		return saveD || loadD || optionsD || creditsD || recordsD || helpD || extrasD || recordingsD || confirm.Open();
 	}
 	void ResetSubScreens();
-	// Esc or Back: the confirm box says no, a run's details back to the Hall of Records' list, any other sub-screen
-	// closes.
+	// Esc or Back: the confirm box says no, a run's details back to the Hall of Records' list, a screen opened from
+	// Extras back to Extras, any other sub-screen closes.
 	void BackOut();
 	// The Hall of Records, with the run just recorded marked (an index into the board's records, or
 	// RecordsView::NONE).
 	void OpenRecords(int marked);
+	// Extras > Recordings, read afresh (also after a playback ends).
+	void OpenRecordings();
 	// The arrows (and the bound move keys) move the focus, Enter activates, Left / Right on an Options row change it,
 	// on the tabs switch them; the Hall of Records has its own keys. Esc is input.cpp's (BackOut).
 	void KeyPressed(unsigned char key);

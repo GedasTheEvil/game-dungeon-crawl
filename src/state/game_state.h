@@ -33,8 +33,12 @@
 
 struct Camera {
 	float rotW = -110.f; // the player's yaw: 70 walking right, -110 left
-	float rotM = 0.f;
-	float rotN = 0.f;
+	float rotM = 0.f; // the peek left / right (the look keys, the mouse, the right stick)
+	float rotN = 0.f; // and up / down
+	// A recording's viewer looking round (plan recording-playback): added to the peek when drawn, never read by the
+	// rules (rotW is the player's facing, rotM / rotN the recorded look), so the replay does not drift.
+	float viewM = 0.f;
+	float viewN = 0.f;
 	[[nodiscard]] int Facing() const { return rotW > 0 ? 1 : -1; } // +1 right, -1 left
 };
 

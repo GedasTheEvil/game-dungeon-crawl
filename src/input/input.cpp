@@ -8,6 +8,7 @@
 #include <utility>
 #include <vector>
 #include "../game/window.h"
+#include "../game/playback.h"
 #include "input_events.h"
 #include "recording.h"
 #include "keymap.h"
@@ -759,6 +760,10 @@ void applyInputOp(const InputOp& op) {
 }
 
 void takeInput(const InputOp& op) {
+	if (Playback::active()) { // a recording plays: only the viewer's keys (plan recording-playback)
+		Playback::viewerInput(op);
+		return;
+	}
 	Recording::record(op);
 	applyInputOp(op);
 }

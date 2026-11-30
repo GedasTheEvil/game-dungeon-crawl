@@ -23,8 +23,6 @@ constexpr float CENTRE = CANVAS_W / 2;
 
 constexpr Rect MENU_PANEL = {46, 19, 68, 64};
 constexpr Rect TALL_MENU_PANEL = {46, 10, 68, 74}; // seven buttons (plan autosave)
-constexpr Rect FULL_MENU_PANEL = {46, 7, 68, 78}; // the main menu with Continue: eight buttons (plan controls-help)
-constexpr float FULL_BUTTON_H = 8.f; // eight buttons are a little lower
 constexpr float BUTTON_W = 56.f;
 constexpr float BUTTON_H = 9.f;
 constexpr float BUTTON_STEP = 11.5f;
@@ -90,6 +88,13 @@ constexpr Rect CREDITS_PAGE_BUTTON = {BACK_BUTTON.x + BACK_BUTTON.w + 4, BACK_BU
 constexpr float CREDITS_ROW_H = 3.4f;
 constexpr int CREDITS_VISIBLE_ROWS = 16;
 constexpr float CREDITS_AUTHOR_X = 60.f; // from the panel's inner left edge
+
+// Extras > Recordings (plan recording-playback): a row per recording under a header line, newest first.
+constexpr Rect RECORDINGS_PANEL = OPTIONS_PANEL;
+constexpr float RECORDING_ROW_H = 4.8f;
+constexpr float RECORDING_ROW_STEP = 5.3f;
+constexpr int RECORDING_ROWS = 10; // Recording::KEEP
+Rect recordingRow(int row);
 
 // How to Play (plan controls-help): the bound keys in three columns of groups, the hints switch and a button to
 // Options > Controls at the foot of the right column.

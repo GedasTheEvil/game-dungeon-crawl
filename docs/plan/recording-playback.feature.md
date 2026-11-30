@@ -1,6 +1,6 @@
 # Play the recordings in the game: Extras > Recordings, a playback speed, the camera free
 
-Status: draft 2026-11-30, size L, needs nothing first.
+Status: implemented 2026-11-30, waiting for the user's play-test. Was: draft 2026-11-30, size L, needs nothing first.
 
 ## Problem
 
@@ -60,6 +60,56 @@ Continue), so the list goes in a new Extras sub-menu, with the start menu's rare
 * Tests: a unit test of the speed stepping and the row text (the parse of a recording's head and tail), a scenario
   that opens the tab and shows the rows (screenshot), and one that plays a short committed recording at 5x and
   checks the end state. `tools/recording_check.sh` stays the end-to-end check of the recording itself.
+
+## Done
+
+What the implementation changed against the plan above:
+
+* Extras as planned: the start menu is Continue, New Game, Load Game, Options, Extras, Exit; `FULL_MENU_PANEL` and the
+  lower buttons are gone. Esc from Hall of Records, Recordings, How to Play or Credits opened there goes back to Extras
+  (`MainMenu::fromExtras`); the win flow's Hall of Records still goes back to the main menu. Icons: Extras the book,
+  Recordings the play triangle.
+* Recordings: up to ten rows (`Recording::KEEP`), date, length ("cut short" without an end line), "Level N" / "Level N,
+  dead" / "Main menu", and "other build: may drift". The whole file is read (`readRecordingInfo`,
+  `src/level/files/recording_info.*`). A recording of another build plays without asking.
+* `Playback` (`src/game/playback.*`) feeds the lines on their ticks in `Window::run`, as the scenario runner's replay
+  does; the `--play` setup lines run through `Scenario::runCommand` (the runner's seed, god and peace kept aside). The
+  replay's start (`startReplay`) is now `Recording::replayStart`, shared. The menu is reset at the first update, not
+  in the click that starts it.
+* The player's state: saves and leaderboard in `saves/recordings/.playing/` (removed at the end), `SettingsFile` off
+  meanwhile, the recorded settings with the player's window, sound and (for the viewer) keys and mouse feel. A playback
+  ends the session's own recording (`Recording::stop`): none is made of it, and none again that session.
+  The recorded window size stays the game's (the clicks are in its pixels); a different window stretches the picture.
+* Speed (`PlaybackSpeed`, `src/level/input/playback_speed.h`): 0.5x..5x, Space (pad North) pauses. The effects are
+  muted above 2x, the music plays on. The recording's own Exit (`Window::quit`) ends the playback instead of the game.
+  On a menu, a frame is drawn between two updates of one real tick when an input comes next, so the menus see what
+  they saw at play speed.
+* The look: a light sepia (`MotionFx::tint`), no vignette, the bars drawn over every screen by the playback with the
+  captions; the HUD stays. The viewer's look is `Camera::viewM` / `viewN`, added when drawn, eased back as the
+  recentre does.
+* The end: "End of recording" in the top bar for 3 s on the last frame, then Extras > Recordings. Esc and Yes stop at
+  once.
+* Tests: `tests/unit/recording_playback_test.cpp` (speed steps, updates per tick, the rows), the scenario
+  `tests/scenarios/recording-playback.txt` (the screens, a 5x playback of `tests/recordings/`'s hand-written recording
+  with its end state, a held move key that does not move the player, Esc and Yes). The scenario runner drives a
+  playback too (`playbackTick`), its `input` lines then the viewer's. By hand under Xvfb: a session recorded with this
+  build (Continue, walks, jumps, swings, the inventory; 2256 ticks) played back in the game at 5x with no drift.
+* Updated: `snap_ui` (and its references: also the HUD, inventory and Options > Display pictures, stale since earlier
+  plans), `leaderboard_empty`, `ui_font_setting`. `controls_help_test` and `ending_choice_test` do not walk the menu:
+  unchanged. The older recordings walked the old start menu: they drift (they are marked).
+* Left out: seeking, the "skip the menus" start.
+
+## Play-test
+
+Play command: `bin/game --level 1`
+
+* Play half a minute, Esc > Main Menu: the start menu has Extras instead of Hall of Records, How to Play and Credits;
+  Extras holds those and Recordings, Esc goes back up one step.
+* Quit, start the game again, Extras > Recordings: the newest row is that session; Enter plays it from the start
+  menu with bars, a light sepia and its date on top.
+* `+` / `-` change the speed (shown top right), Space pauses, the mouse looks round and drifts back; your keys do not
+  move the player. No "drifted" message.
+* Esc asks "Stop playback?": Yes goes back to the list; let another one play out: "End of recording", then the list.
 
 ## Open questions
 

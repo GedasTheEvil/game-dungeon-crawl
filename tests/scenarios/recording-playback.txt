@@ -1,0 +1,50 @@
+# Plan recording-playback: Extras > Recordings lists tests/recordings (a scenario's), a click plays one in the game at
+# 5x with the bars, only the viewer's keys reach it (a held move key does not move the player), the end goes back to the
+# list with the recording's last state; Esc and Yes stop a playback at once.
+resolution 640 360
+seed 1
+level tests/levels/classic1
+wait 10
+key esc
+click 50 16.5
+wait 2
+screenshot main_menu
+click 50 39.5
+wait 2
+screenshot extras
+click 50 62.5
+wait 2
+screenshot recordings
+click 50 73.6
+input key 61 down
+input key 61 up
+input key 61 down
+input key 61 up
+input key 61 down
+input key 61 up
+input key 61 down
+input key 61 up
+input key 97 down
+wait 10
+screenshot playing
+input key 97 up
+wait 30
+dump
+expect level == 1
+expect x == 26.928
+expect y == 35
+screenshot end_of_recording
+wait 200
+screenshot back_to_list
+# Again, stopped by Esc and Yes: the list at once.
+click 50 73.6
+wait 20
+input key 27 down
+input key 27 up
+wait 2
+screenshot stop_box
+input key 13 down
+input key 13 up
+wait 2
+screenshot stopped
+quit

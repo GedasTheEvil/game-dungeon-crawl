@@ -8,6 +8,7 @@
 #include <vector>
 
 namespace Scenario {
+struct Command;
 constexpr int TICK_MS = UPDATE_TICK_MS;
 
 // Parses the script. Prints errors and returns false on a parse error.
@@ -41,6 +42,16 @@ std::vector<std::string> playSetupLines();
 
 // The window was closed or the game quit (a replayed recording's last input): the result, then the process ends.
 void end();
+
+// The game's playback of a recording (plan recording-playback) runs a `--play` setup's lines (level, god, give, ...)
+// as the scenario commands they are. beginCommands puts what they read of the runner aside (a --play run's seed, god,
+// output folder) for the recording's seed and its scratch folder for the saves; runCommand runs one (not wait, walk or
+// hold); endCommands brings the runner's own back.
+void beginCommands(unsigned int seed, const std::string& outDir);
+void runCommand(const Command& cmd);
+void endCommands();
+// An `expect` line holds now.
+[[nodiscard]] bool expectHolds(const Command& cmd);
 
 // Where a scenario or a play run writes its files (tests/out/<name>); empty for the plain game.
 std::string outputDir();

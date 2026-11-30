@@ -13,6 +13,7 @@
 #include "frame_rate.h"
 #include "../input/input_events.h"
 #include "../input/recording.h"
+#include "playback.h"
 #include "../core/timer.h"
 #include "../level/tuning/gameplay_shared.h"
 #include "../level/input/keys.h"
@@ -104,6 +105,22 @@ bool open(int width, int height, bool fullscreen) {
 
 void close() { gGl.close(); }
 
+// One update of the game, with what goes round it: a recording's lines (written or played back), a --play setup,
+// the game's clock.
+void update() {
+	// The game's clock moves a tick per update once loaded, as a scenario's (plan input-journal): the updates and the
+	// inputs between them see the same times when a recording replays.
+	const bool loaded = Game().cacheLoaded;
+	Recording::beforeUpdate();
+	Playback::beforeUpdate();
+	Update();
+	Scenario::runPlaySetup();
+	if (loaded)
+		GameClock::advance(UPDATE_TICK_MS);
+	Recording::afterUpdate();
+	Playback::afterUpdate();
+}
+
 void run() {
 	Uint64 nextUpdate = SDL_GetTicksNS();
 	Uint64 lastUpdate = nextUpdate;
@@ -115,18 +132,16 @@ void run() {
 				nextUpdate = SDL_GetTicksNS() + UPDATE_TICK_NS;
 				break;
 			}
-			// The game's clock moves a tick per update once loaded, as a scenario's (plan input-journal): the
-			// updates and the inputs between them see the same times when a recording replays.
-			const bool loaded = Game().cacheLoaded;
-			Recording::beforeUpdate();
-			Update();
-			Scenario::runPlaySetup();
-			if (loaded)
-				GameClock::advance(UPDATE_TICK_MS);
-			Recording::afterUpdate();
+			// A real tick: one update, or a playback's speed of them (plan recording-playback).
+			const int due = Playback::updatesDue();
+			for (int i = 0; i < due && !gQuit; i++) {
+				if (i > 0 && Playback::drawBetween())
+					Draw();
+				update();
+				updated = true;
+			}
 			nextUpdate += UPDATE_TICK_NS;
 			lastUpdate = SDL_GetTicksNS();
-			updated = true;
 		}
 		if (gQuit)
 			break;
@@ -134,7 +149,8 @@ void run() {
 		// the real time since the last update (at most a tick on), so the figures move smoothly between ticks.
 		if (FrameRate::due() || updated) {
 			const Uint64 since = (SDL_GetTicksNS() - lastUpdate) / SDL_NS_PER_MS;
-			GameClock::setLead(static_cast<int>(std::min<Uint64>(since, UPDATE_TICK_MS)));
+			const int lead = Playback::frameLead(static_cast<int>(since));
+			GameClock::setLead(std::min(lead, UPDATE_TICK_MS));
 			Draw();
 			GameClock::setLead(0);
 		} else
@@ -151,7 +167,10 @@ void runScenario() {
 	}
 }
 
-void quit() { gQuit = true; }
+void quit() {
+	if (!Playback::quitRequested())
+		gQuit = true;
+}
 
 void swap() { gGl.swap(); }
 
@@ -161,6 +180,13 @@ void setFullscreen(bool on) {
 }
 
 void resize(int width, int height) { SDL_SetWindowSize(gGl.window, width, height); }
+
+Size pixelSize() {
+	int width = 0;
+	int height = 0;
+	SDL_GetWindowSizeInPixels(gGl.window, &width, &height);
+	return {width, std::max(height, 1)};
+}
 
 Size desktopSize() {
 	const SDL_DisplayMode* mode = SDL_GetDesktopDisplayMode(SDL_GetDisplayForWindow(gGl.window));
@@ -172,6 +198,8 @@ Size desktopSize() {
 bool setSwapInterval(int interval) { return SDL_GL_SetSwapInterval(interval); }
 
 void holdPointer(bool held) {
+	if (Playback::active()) // the viewer's look (plan recording-playback), free for the stop box
+		held = Playback::pointerHeld();
 	if (Scenario::active() || held == gHeld) // a script has no pointer
 		return;
 	gHeld = held;

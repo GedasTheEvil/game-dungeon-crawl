@@ -1,13 +1,15 @@
-# Plan leaderboard: the main menu's Hall of Records button, the empty board's placeholder row and its details.
+# Plan leaderboard: Extras' Hall of Records button (plan recording-playback moved it there from the main menu), the
+# empty board's placeholder row and its details.
 seed 1
 level tests/levels/win_run
 wait 30
 key esc
-click 50 25.5
+click 50 16.5
 screenshot main_menu
-mouse 50 56.1
-screenshot main_menu_hover
-click 50 56.1
+click 50 39.5
+mouse 50 74
+screenshot extras_hover
+click 50 74
 expect records == 0
 screenshot empty_board
 click 50 65.5
@@ -15,5 +17,5 @@ screenshot placeholder_detail
 key esc
 screenshot back_to_list
 key esc
-screenshot main_menu_again
+screenshot extras_again
 quit

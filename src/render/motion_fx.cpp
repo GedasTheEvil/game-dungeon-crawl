@@ -83,6 +83,7 @@ float gLevel = 0.f; // linear 0..1, eased on the way out (strength())
 int gLastMs = -1;
 float gCinema = 0.f; // a cut-scene's look, 0..1
 float gBlind = 0.f; // the player's blindness, 0..1
+float gTint = 0.f; // a playback's sepia, 0..1
 bool gToonBlurFirst = false; // toon mode: blur the scene before the ink lines (true) or the finished picture (false)
 float gCentreX = 0.5f, gCentreY = 0.5f;
 
@@ -116,7 +117,7 @@ void ensurePrograms() {
 void fullScreenQuad(const Program& p, float centreX, float centreY, float amount) {
 	glUseProgram(p.id);
 	if (p.sepia >= 0)
-		glUniform1f(p.sepia, CINEMA_SEPIA * gCinema);
+		glUniform1f(p.sepia, std::max(CINEMA_SEPIA * gCinema, gTint));
 	if (p.blind >= 0)
 		glUniform1f(p.blind, gBlind);
 	glUniform2f(p.centre, centreX, centreY);
@@ -152,8 +153,8 @@ void bars(float share) {
 	gMv.pop();
 	gProj.pop();
 }
-// Any of the looks is on this frame: the sprint's, a cut-scene's, a blind.
-bool anyLook() { return MotionFx::strength() > 0.f || gCinema > 0.f || gBlind > 0.f; }
+// Any of the looks is on this frame: the sprint's, a cut-scene's, a blind, a playback's tint.
+bool anyLook() { return MotionFx::strength() > 0.f || gCinema > 0.f || gBlind > 0.f || gTint > 0.f; }
 
 // The blur's reach this frame: the sprint's or the blind's, the larger.
 float blurReach() { return std::max(BLUR_REACH * MotionFx::strength(), BLIND_REACH * gBlind); }
@@ -169,6 +170,8 @@ void MotionFx::update(bool on, int nowMs) {
 float MotionFx::strength() { return gLevel * gLevel * (3.f - 2.f * gLevel); }
 
 void MotionFx::cinema(float amount) { gCinema = std::clamp(amount, 0.f, 1.f); }
+
+void MotionFx::tint(float amount) { gTint = std::clamp(amount, 0.f, 1.f); }
 
 void MotionFx::blind(float amount) { gBlind = std::clamp(amount, 0.f, 1.f); }
 

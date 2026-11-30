@@ -8,6 +8,7 @@
 namespace SettingsFile {
 // Off: Load and Save do nothing (a scenario run; plan game-code-without-scenario).
 void SetEnabled(bool on);
+[[nodiscard]] bool Enabled();
 // A missing file keeps the defaults; a bad line logs a warning. An old saves/settings.txt is read once and replaced.
 void Load(Settings& settings);
 // Rewrites the file when the settings differ from what it holds.

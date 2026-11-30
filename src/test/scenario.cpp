@@ -6,6 +6,7 @@
 #include "../render/gl/gl_includes.h"
 #include "../level/input/keys.h"
 #include "../game/draw.h"
+#include "../game/playback.h"
 #include "../state/game_loop.h"
 #include "../input/input_actions.h"
 #include "../input/recording.h"
@@ -98,6 +99,22 @@ struct Runner {
 
 Runner gRunner;
 
+// What the setup commands read of the runner, kept aside while a game's playback runs its own (beginCommands). The
+// rest stays: a scenario that plays a recording goes on round it.
+struct SetupState {
+	unsigned int seed = 1;
+	bool god = false;
+	bool infiniteStamina = false;
+	bool peace = false;
+};
+std::optional<SetupState> gSavedSetup;
+std::string gPlaybackDir; // a playback's scratch folder: its setup's saves go there
+
+// Where `savegame` and `loadgame` put a file without a folder: the output directory, a playback's scratch folder.
+std::string filesDir() { return gPlaybackDir.empty() ? gRunner.outDir : gPlaybackDir; }
+
+bool gQuiet = false; // a playback's setup command runs: no result line, the scenario's own result stays its own
+
 GameplayAction moveAction(Move move) {
 	switch (move) {
 	case Move::Left:
@@ -173,6 +190,8 @@ std::string stateLine() {
 // ---- reporting -------------------------------------------------------------
 
 void report(const Command& cmd, bool ok, const std::string& detail) {
+	if (gQuiet)
+		return;
 	char head[64];
 	snprintf(head, sizeof(head), "tick %05d L%d ", gRunner.tick, cmd.line);
 	std::string line = std::string(head) + cmd.text + " -> " + (ok ? "OK" : "FAIL");
@@ -318,19 +337,15 @@ void startReplay(const Command& cmd) {
 	if (cmd.arg != Recording::build())
 		reportEvent("recorded on build " + cmd.arg + ", replayed on " + Recording::build() + ": it may drift");
 	GameClock::resetVirtual(cmd.ticks);
-	const std::filesystem::path files = std::filesystem::path(gRunner.scriptPath).replace_extension();
-	if (!std::filesystem::is_directory(files)) {
-		report(cmd, false, "no folder " + files.string());
+	std::optional<Settings> settings = Recording::replayStart(gRunner.scriptPath, gRunner.outDir);
+	if (!settings) {
+		report(cmd, false, "no folder " + std::filesystem::path(gRunner.scriptPath).replace_extension().string());
 		return;
 	}
-	Recording::copyFiles(files.string(), gRunner.outDir);
-	std::ifstream in(gRunner.outDir + "/settings.ini");
-	std::vector<std::string> warnings;
-	Settings settings = parseSettings(in, warnings);
-	settings.display.width = Game().settings.display.width;
-	settings.display.height = Game().settings.display.height;
-	settings.display.fullscreen = Game().settings.display.fullscreen;
-	Game().settings = settings;
+	settings->display.width = Game().settings.display.width;
+	settings->display.height = Game().settings.display.height;
+	settings->display.fullscreen = Game().settings.display.fullscreen;
+	Game().settings = *settings;
 	Game().ApplySettings(false);
 	Game().leaderboard.Load();
 	report(cmd, true, "");
@@ -463,8 +478,12 @@ void runInputCommand(const Command& cmd) {
 		report(cmd, true, std::string("screen=") + screenName());
 		return;
 	case CommandType::Input: // plan input-journal: no result line each, a recording has many
-		if (const std::optional<InputOp> op = parseInputOp(cmd.arg)) // checked at the parse
-			applyInputOp(*op);
+		if (const std::optional<InputOp> op = parseInputOp(cmd.arg)) { // checked at the parse
+			if (Playback::active()) // the window's input while a recording plays (plan recording-playback)
+				Playback::viewerInput(*op);
+			else
+				applyInputOp(*op);
+		}
 		gRunner.executed++;
 		return;
 	case CommandType::Pad: // plan sdl3-gamepad
@@ -803,10 +822,10 @@ void runDataCommand(const Command& cmd) {
 		return;
 	}
 	case CommandType::SaveGame: // relative paths land in the output directory
-		report(cmd, Game().saves.Write(!cmd.arg.contains('/') ? gRunner.outDir + "/" + cmd.arg : cmd.arg), "");
+		report(cmd, Game().saves.Write(!cmd.arg.contains('/') ? filesDir() + "/" + cmd.arg : cmd.arg), "");
 		return;
 	case CommandType::LoadGame: {
-		std::string path = !cmd.arg.contains('/') ? gRunner.outDir + "/" + cmd.arg : cmd.arg;
+		std::string path = !cmd.arg.contains('/') ? filesDir() + "/" + cmd.arg : cmd.arg;
 		if (!std::filesystem::exists(path)) {
 			report(cmd, false, "no such file");
 			return;
@@ -1170,6 +1189,37 @@ void Scenario::runPlaySetup() {
 		fprintf(stderr, "play setup: %s\n", failure.c_str());
 }
 
+void Scenario::beginCommands(unsigned int seed, const std::string& outDir) {
+	gSavedSetup = {gRunner.script.seed, gRunner.god, gRunner.infiniteStamina, gRunner.peace};
+	gRunner.script.seed = seed;
+	gRunner.god = false;
+	gRunner.infiniteStamina = false;
+	gRunner.peace = false;
+	gPlaybackDir = outDir;
+}
+
+void Scenario::runCommand(const Command& cmd) {
+	if (cmd.type == CommandType::Quit) // would end the process
+		return;
+	gQuiet = true;
+	runInstant(cmd);
+	gQuiet = false;
+	Game().ApplyWorldEvents(); // as runCommands does
+}
+
+void Scenario::endCommands() {
+	if (gSavedSetup) {
+		gRunner.script.seed = gSavedSetup->seed;
+		gRunner.god = gSavedSetup->god;
+		gRunner.infiniteStamina = gSavedSetup->infiniteStamina;
+		gRunner.peace = gSavedSetup->peace;
+		gSavedSetup.reset();
+	}
+	gPlaybackDir.clear();
+}
+
+bool Scenario::expectHolds(const Command& cmd) { return compare(fieldValue(cmd), cmd.op, cmd.a); }
+
 bool Scenario::active() { return gRunner.active; }
 
 int Scenario::resolutionX() { return gRunner.script.resX; }
@@ -1179,10 +1229,22 @@ int Scenario::resolutionY() { return gRunner.script.resY; }
 int Scenario::tickDelayMs() { return gRunner.drawAll ? TICK_MS : 0; }
 
 namespace {
+// A recording played back in the game (plan recording-playback): its updates of this tick, as Window::run runs them.
+void playbackTick() {
+	const int due = Playback::updatesDue();
+	for (int i = 0; i < due && Playback::active(); i++) {
+		Playback::beforeUpdate();
+		Update();
+		GameClock::advance(TICK_MS);
+		Playback::afterUpdate();
+	}
+}
+
 // One game tick of a script, after the assets are loaded.
 void step() {
 	try {
-		GameClock::advance(TICK_MS);
+		if (!Playback::active()) // a playback moves the clock itself
+			GameClock::advance(TICK_MS);
 		gRunner.tick++;
 		if (gRunner.tick > MAX_TICKS && !gRunner.replay) {
 			gRunner.failures.push_back("hard time limit reached");
@@ -1190,7 +1252,10 @@ void step() {
 		}
 
 		runCommands();
-		Update();
+		if (Playback::active())
+			playbackTick();
+		else
+			Update();
 		// Frames without a screenshot ("blind") of a script that takes none (the path scripts) on the gameplay screens
 		// skip Draw: the world moves in Update, and software GL under Xvfb transforms every animated model even with
 		// the fill cut (plan scenario-skip-world-draw). Scripts with a screenshot keep the draw (particles and

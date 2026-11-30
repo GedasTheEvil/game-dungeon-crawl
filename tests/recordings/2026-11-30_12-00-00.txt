@@ -1,0 +1,24 @@
+# A short session's recording for the playback's tests (plan recording-playback), written by hand in the format of
+# plan input-journal: level 1, a walk right and a jump.
+resolution 640 360
+recording test 0
+seed 1
+level 1
+autosave
+start 42
+wait 20
+input key 100 down
+wait 60
+input key 32 down
+wait 2
+input key 32 up
+wait 40
+input key 100 up
+wait 28
+# the end at tick 150
+expect level == 1
+expect x == 26.928
+expect y == 35.000
+expect hp == 50
+expect xp == 0
+expect alive == 1

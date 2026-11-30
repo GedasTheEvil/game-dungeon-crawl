@@ -96,6 +96,7 @@ int main(int argc, char* argv[]) {
 			// The runner's hooks (plan game-code-without-scenario): saves in its tests/out/<name>/, no settings
 			// file, the screenshot after each frame.
 			Game().saves.folder.dir = Scenario::outputDir();
+			Recording::setListDir("tests/recordings"); // Extras > Recordings (plan recording-playback)
 			SettingsFile::SetEnabled(false);
 			setFrameHook(&Scenario::onFrameRendered);
 			Game().render.resX = Scenario::resolutionX();

@@ -44,6 +44,7 @@ struct Recorder {
 };
 
 Recorder gRec;
+std::string gListDir = Recording::DIR;
 
 std::string stamp() {
 	const time_t t = time(nullptr);
@@ -177,6 +178,20 @@ void Recording::copyFiles(const std::string& from, const std::string& to) {
 		if (entry.is_regular_file())
 			copyKeepingTime(entry.path(), fs::path(to) / entry.path().filename());
 }
+
+std::optional<Settings> Recording::replayStart(const std::string& script, const std::string& into) {
+	const fs::path files = fs::path(script).replace_extension();
+	if (!fs::is_directory(files))
+		return std::nullopt;
+	copyFiles(files.string(), into);
+	std::ifstream in(fs::path(into) / "settings.ini");
+	std::vector<std::string> warnings;
+	return parseSettings(in, warnings);
+}
+
+void Recording::setListDir(const std::string& dir) { gListDir = dir; }
+
+const std::string& Recording::listDir() { return gListDir; }
 
 void Recording::enable(bool on) { gRec.enabled = on; }
 

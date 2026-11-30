@@ -103,6 +103,9 @@ screenshot main_menu_dejavu
 key down
 key down
 key down
+key enter
+wait 2
+key down
 key down
 key down
 key enter

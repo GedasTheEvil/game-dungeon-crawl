@@ -16,7 +16,7 @@ void run();
 // A scenario's loop: only the window's events (its resize, the close button) and Scenario::tick every
 // Scenario::tickDelayMs; the script draws its own frames and ends the process.
 void runScenario();
-// The loop ends after this pass (Quit in the menu).
+// The loop ends after this pass (Quit in the menu). A recording played back ends instead (its own Exit).
 void quit();
 
 void swap(); // the drawn frame on screen
@@ -28,6 +28,7 @@ struct Size {
 	int h;
 };
 [[nodiscard]] Size desktopSize(); // the display the window is on
+[[nodiscard]] Size pixelSize(); // the window's drawing size in pixels
 // Vsync on (1) or off (0). False: the driver keeps its own.
 bool setSwapInterval(int interval);
 

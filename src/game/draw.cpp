@@ -17,6 +17,8 @@
 #include "../render/motion_fx.h"
 #include "../graphics/fire.h"
 #include "frame_rate.h"
+#include "playback.h"
+#include "../level/input/camera_look.h"
 #include "../render/gl/gl_includes.h"
 #include "../render/gl/mat4.h"
 #include "../render/gl/matrix_stack.h"
@@ -199,6 +201,7 @@ void Draw() {
 		break;
 	}
 	drawTooltip();
+	Playback::drawOverlay(); // its bars and captions over every screen
 	Brightness::apply(Game().render.resX, Game().render.resY); // plan settings-extras
 	glFlush();
 	if (gFrameHook != nullptr)
@@ -217,6 +220,7 @@ void drawGameplay() {
 	const CutShot shot = Game().dungeon.CutSceneShot();
 	const bool cutScene = Game().dungeon.CutScenePlaying();
 	MotionFx::cinema(shot.look);
+	MotionFx::tint(Playback::sepia()); // a recording played back (plan recording-playback)
 	MotionFx::blind(Game().player->Blindness());
 	const float playerX = -shot.dx * RenderConfig::TILE_SIZE, playerY = -shot.dy * RenderConfig::TILE_SIZE;
 	MotionFx::begin(resX, resY, Ink::toon());
@@ -250,8 +254,10 @@ void drawGameplay() {
 		}
 	}
 
-	gMv.rotate(Game().camera.rotM, 0, 1, 0);
-	gMv.rotate(Game().camera.rotN, 1, 0, 0);
+	const Camera& camera = Game().camera;
+	const CameraLook::Angles view = CameraLook::Clamp({camera.rotM + camera.viewM, camera.rotN + camera.viewN});
+	gMv.rotate(view.m, 0, 1, 0);
+	gMv.rotate(view.n, 1, 0, 0);
 	// The player stays sharp in the blur; the vignette of a cut-scene stays on the middle.
 	const ScreenPoint chest = cutScene ? ScreenPoint{0.5f, 0.5f} : toScreen(0, 16, -22);
 

@@ -6,6 +6,7 @@
 #include <vector>
 #include "../../render/gl/gl_includes.h"
 #include "../../game/window.h"
+#include "../../input/recording.h"
 #include "../../state/game_state.h"
 #include "../../state/ui_context.h"
 #include "../../level/input/keys.h"
@@ -16,12 +17,12 @@
 namespace menu_internal {
 // ---- layout ----------------------------------------------------------------
 
-Rect menuPanel(int count) { return count > 7 ? FULL_MENU_PANEL : count > 6 ? TALL_MENU_PANEL : MENU_PANEL; }
+Rect menuPanel(int count) { return count > 6 ? TALL_MENU_PANEL : MENU_PANEL; }
 
-// The buttons sit in the middle of the panel; more of them are closer together, eight a little lower too.
+// The buttons sit in the middle of the panel; more of them are closer together.
 Rect buttonRect(int index, int count) {
 	const Rect panel = menuPanel(count);
-	const float h = count > 7 ? FULL_BUTTON_H : BUTTON_H;
+	const float h = BUTTON_H;
 	float step = std::min(BUTTON_STEP, (panel.h - 2 * BUTTON_MARGIN - h) / static_cast<float>(count - 1));
 	float first = panel.cy() + step * static_cast<float>(count - 1) / 2 - h / 2;
 	return {CENTRE - BUTTON_W / 2, first - static_cast<float>(index) * step, BUTTON_W, h};
@@ -67,6 +68,9 @@ enum class MenuAction : std::uint8_t {
 	Options,
 	Help,
 	Credits,
+	Extras, // plan recording-playback
+	Recordings,
+	Back,
 	MainMenu,
 	Quit
 };
@@ -78,25 +82,29 @@ struct MenuButton {
 	bool primary;
 };
 
-constexpr std::array<MenuButton, 7> MAIN_BUTTONS = {{
+// The start menu's rarely used entries are under Extras (plan recording-playback).
+constexpr std::array<MenuButton, 5> MAIN_BUTTONS = {{
 	{"New Game", Icon::Play, MenuAction::NewGame, true},
 	{"Load Game", Icon::Load, MenuAction::Load, false},
-	{"Hall of Records", Icon::Podium, MenuAction::Records, false},
 	{"Options", Icon::Gear, MenuAction::Options, false},
-	{"How to Play", Icon::KeyCap, MenuAction::Help, false},
-	{"Credits", Icon::Ankh, MenuAction::Credits, false},
+	{"Extras", Icon::Book, MenuAction::Extras, false},
 	{"Exit", Icon::Exit, MenuAction::Quit, false},
 }};
 // With a save (plan autosave, retry-latest-save): Continue (the newest save) first, New Game under it.
-constexpr std::array<MenuButton, 8> CONTINUE_BUTTONS = {{
+constexpr std::array<MenuButton, 6> CONTINUE_BUTTONS = {{
 	{"Continue", Icon::Play, MenuAction::Continue, true},
 	{"New Game", Icon::Pyramid, MenuAction::NewGame, false},
 	{"Load Game", Icon::Load, MenuAction::Load, false},
-	{"Hall of Records", Icon::Podium, MenuAction::Records, false},
 	{"Options", Icon::Gear, MenuAction::Options, false},
+	{"Extras", Icon::Book, MenuAction::Extras, false},
+	{"Exit", Icon::Exit, MenuAction::Quit, false},
+}};
+constexpr std::array<MenuButton, 5> EXTRAS_BUTTONS = {{
+	{"Hall of Records", Icon::Podium, MenuAction::Records, true},
+	{"Recordings", Icon::Play, MenuAction::Recordings, false},
 	{"How to Play", Icon::KeyCap, MenuAction::Help, false},
 	{"Credits", Icon::Ankh, MenuAction::Credits, false},
-	{"Exit", Icon::Exit, MenuAction::Quit, false},
+	{"Back", Icon::Back, MenuAction::Back, false},
 }};
 constexpr std::array<MenuButton, 7> IN_GAME_BUTTONS = {{
 	{"Return to Game", Icon::Play, MenuAction::Resume, true},
@@ -114,7 +122,9 @@ struct ButtonList {
 	[[nodiscard]] const MenuButton& operator[](int i) const { return buttons[i]; }
 };
 
-ButtonList menuButtons(const ScreenWorld& world, bool inGame) {
+ButtonList menuButtons(const ScreenWorld& world, bool inGame, bool extras) {
+	if (extras)
+		return {EXTRAS_BUTTONS.data(), static_cast<int>(EXTRAS_BUTTONS.size())};
 	if (inGame)
 		return {IN_GAME_BUTTONS.data(), static_cast<int>(IN_GAME_BUTTONS.size())};
 	if (world.saves.folder.Latest())
@@ -174,6 +184,11 @@ void MainMenu::Draw() {
 		DrawOptions();
 		DrawBackButton();
 		DrawFooterHint();
+	} else if (recordingsD) {
+		DrawBackground("Recordings");
+		DrawRecordings();
+		DrawBackButton();
+		DrawFooter("Click or Enter: play    Esc: back");
 	} else if (saveD || loadD) {
 		DrawBackground(saveD ? "Save Game" : "Load Game");
 		DrawSlots();
@@ -183,9 +198,13 @@ void MainMenu::Draw() {
 				  : "Click or Enter: load a slot    Delete: delete    Esc: back"
 		);
 	} else {
-		DrawBackground("Dungeon Crawl");
+		DrawBackground(extrasD ? "Extras" : "Dungeon Crawl");
 		DrawButtons();
-		DrawFooter(inGame ? "Arrows: move    Enter: pick    Esc: return to game" : "Arrows: move    Enter: pick");
+		DrawFooter(
+			inGame	  ? "Arrows: move    Enter: pick    Esc: return to game"
+			: extrasD ? "Arrows: move    Enter: pick    Esc: back"
+					  : "Arrows: move    Enter: pick"
+		);
 	}
 	if (confirm.Open())
 		confirm.Draw(heading, body, small, visibleArea(world.render));
@@ -202,23 +221,24 @@ void MainMenu::BeginCanvas() {
 void MainMenu::EndFrame() { endScreen(); }
 
 void MainMenu::DrawBackground(const char* caption) {
-	bool wide = saveD || loadD || optionsD || recordsD || helpD || (creditsD && creditsText);
+	bool wide = saveD || loadD || optionsD || recordsD || helpD || recordingsD || (creditsD && creditsText);
 	backdrop(visibleArea(world.render), world.assets.textures.loadingBackground.ID());
 	titleBar(title, CENTRE, caption, wide ? 58.f : 44.f);
 	panel(
-		recordsD   ? records.Panel()
-		: helpD	   ? HELP_PANEL
-		: creditsD ? (creditsText ? CREDITS_TEXT_PANEL : CREDITS_PANEL)
-		: optionsD ? OPTIONS_PANEL
-		: loadD	   ? LOAD_PANEL
-		: saveD	   ? SLOT_PANEL
-				   : menuPanel(menuButtons(world, inGame).count),
+		recordsD	  ? records.Panel()
+		: helpD		  ? HELP_PANEL
+		: recordingsD ? RECORDINGS_PANEL
+		: creditsD	  ? (creditsText ? CREDITS_TEXT_PANEL : CREDITS_PANEL)
+		: optionsD	  ? OPTIONS_PANEL
+		: loadD		  ? LOAD_PANEL
+		: saveD		  ? SLOT_PANEL
+					  : menuPanel(menuButtons(world, inGame, extrasD).count),
 		0.9f
 	);
 }
 
 void MainMenu::DrawButtons() {
-	ButtonList buttons = menuButtons(world, inGame);
+	ButtonList buttons = menuButtons(world, inGame, extrasD);
 	for (int i = 0; i < buttons.count; i++) {
 		const MenuButton& b = buttons[i];
 		bool isHovered = pointer.hovered == i;
@@ -266,7 +286,7 @@ void MainMenu::DrawBackButton() {
 
 void MainMenu::DrawFooter(const char* hint) {
 	beginText();
-	const bool subScreen = saveD || loadD || optionsD || creditsD || recordsD || helpD;
+	const bool subScreen = saveD || loadD || optionsD || creditsD || recordsD || helpD || recordingsD;
 	const float alpha = toast.Alpha(GameClock::now());
 	// Under the Back button on a sub-screen. The main page's panel reaches down to y 7, so there the toast takes the
 	// hint's line while it shows (plan menu-toast-over-buttons).
@@ -283,6 +303,12 @@ std::vector<MainMenu::Placed> MainMenu::Targets() const {
 	if (creditsD)
 		targets.push_back({CREDITS_PAGE, CREDITS_PAGE_BUTTON});
 	if (recordsD || creditsD) {
+		targets.push_back({BACK, BACK_BUTTON});
+		return targets;
+	}
+	if (recordingsD) {
+		for (int row = 0; row < static_cast<int>(recordings.size()); row++)
+			targets.push_back({RECORDING_BASE + row, recordingRow(row)});
 		targets.push_back({BACK, BACK_BUTTON});
 		return targets;
 	}
@@ -332,7 +358,7 @@ std::vector<MainMenu::Placed> MainMenu::Targets() const {
 		targets.push_back({BACK, BACK_BUTTON});
 		return targets;
 	}
-	int count = menuButtons(world, inGame).count;
+	int count = menuButtons(world, inGame, extrasD).count;
 	for (int i = 0; i < count; i++)
 		targets.push_back({i, buttonRect(i, count)});
 	return targets;
@@ -353,7 +379,7 @@ int MainMenu::TargetAt(int x, int y) {
 
 int MainMenu::SubScreen() const {
 	return (inGame ? 1 : 0) | (saveD ? 2 : 0) | (loadD ? 4 : 0) | (optionsD ? 8 : 0) | (creditsD ? 16 : 0) |
-		   (recordsD ? 32 : 0) | (helpD ? 64 : 0);
+		   (recordsD ? 32 : 0) | (helpD ? 64 : 0) | (extrasD ? 128 : 0) | (recordingsD ? 256 : 0);
 }
 
 // A key moves the focus (pointer.hovered) to the next target that way, or picks it like a click. With no focus yet,
@@ -432,6 +458,11 @@ void MainMenu::Activate(int target) {
 		records.Activate(target - RECORDS_BASE);
 		return;
 	}
+	if (recordingsD) {
+		if (target >= RECORDING_BASE)
+			PlayRecording(target - RECORDING_BASE);
+		return;
+	}
 	if (creditsD) {
 		if (target == CREDITS_PAGE)
 			creditsText = !creditsText;
@@ -493,7 +524,7 @@ void MainMenu::Activate(int target) {
 		return;
 	}
 
-	switch (menuButtons(world, inGame)[target].action) {
+	switch (menuButtons(world, inGame, extrasD)[target].action) {
 	case MenuAction::Continue:
 		if (!world.saves.LoadLatest())
 			ShowToast("Could not load the newest save");
@@ -524,15 +555,29 @@ void MainMenu::Activate(int target) {
 		break;
 	case MenuAction::Records:
 		OpenRecords(RecordsView::NONE);
+		fromExtras = !inGame;
 		break;
 	case MenuAction::Options:
 		optionsD = true;
 		break;
 	case MenuAction::Help:
+		fromExtras = extrasD;
+		extrasD = false;
 		helpD = true;
 		break;
 	case MenuAction::Credits:
+		extrasD = false;
+		fromExtras = true;
 		creditsD = true;
+		break;
+	case MenuAction::Extras:
+		extrasD = true;
+		break;
+	case MenuAction::Recordings:
+		OpenRecordings();
+		break;
+	case MenuAction::Back:
+		BackOut();
 		break;
 	case MenuAction::MainMenu:
 		AskOrDo(world.saves.UnsavedProgress(), std::string("Leave for the main menu?") + LOST, [this] {
@@ -696,13 +741,22 @@ void MainMenu::BackOut() {
 		pointer.Move(NONE);
 		return;
 	}
+	const bool toExtras = fromExtras && !extrasD;
 	ResetSubScreens();
+	extrasD = toExtras;
 }
 
 void MainMenu::OpenRecords(int marked) {
 	ResetSubScreens();
 	recordsD = true;
 	records.Open(marked);
+}
+
+void MainMenu::OpenRecordings() {
+	ResetSubScreens();
+	recordingsD = true;
+	fromExtras = true;
+	recordings = listRecordings(Recording::listDir(), RECORDING_ROWS);
 }
 
 void MainMenu::KeyPressed(unsigned char key) {
@@ -739,6 +793,9 @@ void MainMenu::ResetSubScreens() {
 	creditsDrag.Up();
 	helpD = false;
 	recordsD = false;
+	extrasD = false;
+	recordingsD = false;
+	fromExtras = false;
 	saveD = false;
 	loadD = false;
 	optionsD = false;

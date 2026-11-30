@@ -27,6 +27,8 @@ bool loadOld(Settings& settings) {
 
 void SettingsFile::SetEnabled(bool on) { gEnabled = on; }
 
+bool SettingsFile::Enabled() { return gEnabled; }
+
 void SettingsFile::Load(Settings& settings) {
 	if (!gEnabled)
 		return;

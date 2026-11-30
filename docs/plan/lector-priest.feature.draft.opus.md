@@ -1,6 +1,6 @@
 # Lector priest: an unlockable character with a staff that grows at shrines
 
-Status: draft 2026-11-30, size L, needs first: [character-select](character-select.feature.draft.opus.md),
+Status: draft 2026-11-30, size L, needs first: [character-select](character-select.feature.md),
 [unique-skills](unique-skills.feature.draft.opus.md).
 
 ## Idea

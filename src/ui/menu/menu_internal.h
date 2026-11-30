@@ -5,6 +5,7 @@
 #include <string>
 #include "../../level/input/bindings.h"
 #include "../../level/files/save_slots.h"
+#include "../../level/ui/character_select_layout.h"
 #include "../../render/ui_draw.h"
 
 /// @file menu_internal.h

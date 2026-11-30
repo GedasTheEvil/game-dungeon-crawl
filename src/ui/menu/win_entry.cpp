@@ -59,6 +59,10 @@ void WinEntry::Follow() {
 
 void WinEntry::openEpilogue(int row) {
 	marked = row;
+	if (!world.player.stats.Character().journal) { // plan character-select: no diary page, straight on
+		finish();
+		return;
+	}
 	state = State::Epilogue;
 	world.journal.WriteEpilogue(world.player.stats.run.ending);
 	ui.journal.OpenDiary(world.player.stats.run.campaign ? "goes to the Hall of Records" : "goes to the main menu");

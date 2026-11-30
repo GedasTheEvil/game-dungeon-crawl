@@ -152,7 +152,8 @@ void hideTooltip();
 // ---- screen tabs (their layout: ui_layout.h) ----
 // hovered / held: a tab index or -1. The hovered tab's name shows in a tooltip under it. The journal's tab has a
 // newMark while `journalNew`.
-void screenTabs(Font& small, ScreenTab open, int hovered, int held, bool journalNew);
+// journalShut (plan character-select): a character without the journal; its tab dimmed, "Archeologist only".
+void screenTabs(Font& small, ScreenTab open, int hovered, int held, bool journalNew, bool journalShut = false);
 // A tab's flat icon centred on (cx, cy), `size` its half width; the HUD's journal mark uses the book.
 void tabIcon(ScreenTab tab, float cx, float cy, float size, Color c);
 

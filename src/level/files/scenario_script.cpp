@@ -3,6 +3,7 @@
 #include "../input/bindings.h"
 #include "../input/keys.h"
 #include "../input/input_op.h"
+#include "../rules/characters.h"
 #include "../rules/curses.h"
 #include "../containers.h"
 #include "../decor.h"
@@ -466,6 +467,14 @@ bool parseSkill(const Args& args, Command& cmd) {
 }
 
 // The curse (ticks) by its name in lower case, `greater` after it for the greater grade (a = 1).
+bool parseCharacter(const Args& args, Command& cmd) { // plan character-select: an id of characters()
+	if (args.size() != 1)
+		return false;
+	const std::optional<int> index = characterIndex(args[0]);
+	cmd.ticks = index.value_or(0);
+	return index.has_value();
+}
+
 bool parseCurse(const Args& args, Command& cmd) {
 	if (args.empty() || args.size() > 2 || (args.size() == 2 && args[1] != "greater"))
 		return false;
@@ -502,6 +511,7 @@ bool isPlaySetupCommand(CommandType type) {
 	case CommandType::Learn:
 	case CommandType::Curse:
 	case CommandType::Campaign:
+	case CommandType::Character:
 	case CommandType::Poison:
 	case CommandType::Hurt:
 	case CommandType::Tire:
@@ -545,6 +555,7 @@ bool isPlaySetupCommand(CommandType type) {
 } // namespace
 
 const std::vector<CommandDef>& commandDefs() {
+	static const std::string CHARACTER_USAGE = "<id>: " + characterIds(); // plan character-select
 	static const std::vector<CommandDef> DEFS = {
 		{"resolution", CommandType::Resolution, parseResolution, "<width> <height>"},
 		{"seed", CommandType::Seed, numberAtLeast<0>, "<non-negative integer>"},
@@ -638,6 +649,7 @@ const std::vector<CommandDef>& commandDefs() {
 		 parseSkill,
 		 "<skill> [2]: stun, eye_of_horus, serkets_favour, ... (its name, _ for spaces); 2: learn it and rank II"},
 		{"curse", CommandType::Curse, parseCurse, "<weakness|clumsiness|...|insanity> [greater]"},
+		{"character", CommandType::Character, parseCharacter, CHARACTER_USAGE.c_str()},
 		{"campaign", CommandType::Campaign, noArgs, ""},
 		{"speakname", CommandType::SpeakName, noArgs, ""},
 		{"autosave", CommandType::Autosave, noArgs, ""},

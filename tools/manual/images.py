@@ -3,8 +3,8 @@
 
     tools/manual/images.py
 
-* Monsters: one frame of each model in bin/model-viewer (headless), the viewer's flat backdrop keyed out to
-  transparency, cropped to the model.
+* Monsters and the player characters (plan character-select): one frame of each model in bin/model-viewer
+  (headless), the viewer's flat backdrop keyed out to transparency, cropped to the model.
 * Screens: tools/manual/shots.txt run through bin/game (the HUD, the inventory, the Heka screen), cropped.
 * Textures: the menus' backdrop and the papyrus.
 * Icons: cells of the skill and HUD icon atlases (media/textures/ui/), conditions and curses on their status cards.
@@ -37,6 +37,14 @@ MONSTERS = [
     ("giant_cobra", "cobra", "cobra_giant", 60, 10),
     ("khepri", "scarab", "scarab_boss", 60, 25),
     ("mimic", "mimic", "mimic", 60, 15),
+]
+
+# The player characters (plan character-select): (file name, model, yaw, pitch); media/models/characters/.
+CHARACTERS = [
+    ("archeologist", "archeologist", 20, 10),
+    ("guard", "guard", 20, 10),
+    ("hunter", "hunter", 20, 10),
+    ("guide", "guide", 20, 10),
 ]
 
 # The screenshots of shots.txt (1280 x 800) and the parts kept: (shot, file name, box or None for all, width).
@@ -77,10 +85,10 @@ def run(command):
     subprocess.run(command, check=True, capture_output=True, cwd=ROOT)
 
 
-def render_monster(model, texture, yaw, pitch, tmp):
+def render_monster(model, texture, yaw, pitch, tmp, category="monsters"):
     run(
         ["xvfb-run", "-a", "-s", "-screen 0 1280x1024x24", "timeout", "-k", "5", "60", "bin/model-viewer",
-         f"media/models/monsters/{model}.md3", "--shot", tmp, "--frames", "0", "--yaw", str(yaw),
+         f"media/models/{category}/{model}.md3", "--shot", tmp, "--frames", "0", "--yaw", str(yaw),
          "--pitch", str(pitch), "--texture", texture, "--size", "512x512"]
     )  # fmt: skip
     return os.path.join(tmp, model + "_00.png")
@@ -112,6 +120,12 @@ def monsters():
     for name, model, texture, yaw, pitch in MONSTERS:
         with tempfile.TemporaryDirectory() as tmp:
             save(cut_out(render_monster(model, texture, yaw, pitch, tmp)), f"monster_{name}")
+
+
+def characters():
+    for name, model, yaw, pitch in CHARACTERS:
+        with tempfile.TemporaryDirectory() as tmp:
+            save(cut_out(render_monster(model, model, yaw, pitch, tmp, "characters")), f"character_{name}")
 
 
 def screens():
@@ -225,9 +239,9 @@ def prune():
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    parts = sys.argv[1:] or ["monsters", "screens", "icons", "textures"]
+    parts = sys.argv[1:] or ["monsters", "characters", "screens", "icons", "textures"]
     for part in parts:
-        {"monsters": monsters, "screens": screens, "icons": icons, "textures": textures}[part]()
+        {"monsters": monsters, "characters": characters, "screens": screens, "icons": icons, "textures": textures}[part]()
     prune()
 
 

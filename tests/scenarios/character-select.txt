@@ -1,0 +1,43 @@
+# The character select (plan character-select): New Game opens it; the carousel, the picked one turning, its lines;
+# Left / Right and the wheel choose, a click on a card picks it, Enter starts the run as the picked one.
+level tests/levels/classic1
+wait 10
+key esc
+wait 2
+click 50 15.3
+wait 2
+screenshot main_menu
+click 50 74
+wait 5
+mouse 50 50
+wait 2
+screenshot select_archeologist
+key right
+wait 20
+screenshot select_guard
+key right
+wait 2
+key right
+wait 10
+screenshot select_guide
+mouse 50 13
+wait 2
+screenshot hover_back
+mouse 50 50
+key left
+wait 5
+key enter
+wait 20
+dump
+expect level == 1
+screenshot started_as_hunter
+expect journal == 0
+heka 1
+key k
+wait 10
+mouse 87.6 91.5
+wait 5
+screenshot heka_hunter_journal_tab
+key j
+wait 5
+expect skills == 1

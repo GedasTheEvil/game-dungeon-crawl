@@ -71,6 +71,10 @@ bool readField(RunRecord& r, const std::string& key, const std::string& value) {
 		r.skills = splitList(value);
 		return true;
 	}
+	if (key == "character") { // plan character-select
+		r.character = value;
+		return true;
+	}
 	if (key == "favorite_weapon") { // plan endgame-stats-skills-weapon
 		r.favoriteWeapon = value;
 		return true;
@@ -92,7 +96,7 @@ bool readField(RunRecord& r, const std::string& key, const std::string& value) {
 		r.slain.emplace_back(key.substr(std::string(SLAIN_KEY).size()), number);
 	else if (key.starts_with(POTION_KEY))
 		r.potions.emplace_back(key.substr(std::string(POTION_KEY).size()), number);
-	const std::array<std::pair<const char*, int*>, 18> ints = {{
+	const std::array<std::pair<const char*, int*>, 19> ints = {{
 		{"time_ms", &r.playMs},
 		{"xp", &r.xp},
 		{"player_level", &r.playerLevel},
@@ -110,6 +114,7 @@ bool readField(RunRecord& r, const std::string& key, const std::string& value) {
 		{"cursed", &r.cursed},
 		{"secrets", &r.secrets},
 		{"deaths", &r.deaths},
+		{"looks", &r.looks},
 		{"favorite_weapon_dealt", &r.favoriteWeaponDealt},
 	}};
 	for (const auto& [name, field] : ints)
@@ -157,6 +162,8 @@ RunRecord recordOf(const PlayerStats& stats, std::string name, std::string date,
 	r.cursed = run.cursed;
 	r.secrets = run.secrets;
 	r.deaths = run.deaths;
+	r.looks = run.looks;
+	r.character = stats.Character().id;
 	r.ending = run.ending; // plan ending-choice
 	if (const std::optional<ItemKind> weapon = run.FavoriteWeapon()) { // plan endgame-stats-skills-weapon
 		r.favoriteWeapon = itemText(*weapon).name;
@@ -167,7 +174,19 @@ RunRecord recordOf(const PlayerStats& stats, std::string name, std::string date,
 
 int explorationScore(const RunRecord& r) {
 	return r.inscriptions * EXPLORE_INSCRIPTION_POINTS + r.treasures * EXPLORE_TREASURE_POINTS +
-		   r.riddles * EXPLORE_RIDDLE_POINTS + r.secrets * EXPLORE_SECRET_POINTS;
+		   r.riddles * EXPLORE_RIDDLE_POINTS + r.secrets * EXPLORE_SECRET_POINTS + r.looks * EXPLORE_LOOK_POINTS;
+}
+
+bool characterUnlocked(Unlock unlock, const std::vector<RunRecord>& records) {
+	switch (unlock) {
+	case Unlock::None:
+		return true;
+	case Unlock::WinAsArcheologist:
+		return std::ranges::any_of(records, [](const RunRecord& r) {
+			return !r.placeholder && r.character == "archeologist";
+		});
+	}
+	return false;
 }
 
 int campaignSecretTotal() {
@@ -290,6 +309,8 @@ void writeRecord(std::ostream& out, const RunRecord& r) {
 		<< "cursed=" << r.cursed << '\n'
 		<< "secrets=" << r.secrets << '\n'
 		<< "deaths=" << r.deaths << '\n'
+		<< "looks=" << r.looks << '\n'
+		<< "character=" << r.character << '\n'
 		<< "ending=" << (r.ending == RunEnding::Renounced ? ENDING_RENOUNCED : ENDING_IMMORTAL) << '\n'
 		<< "level_ms=" << list(r.levelMs, [](int ms) { return std::to_string(ms); }) << '\n';
 	for (const auto& [kind, count] : r.slain)

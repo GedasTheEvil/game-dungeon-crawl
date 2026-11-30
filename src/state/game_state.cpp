@@ -51,8 +51,9 @@ GameState::GameState()
 			  saves,
 			  messages,
 			  inscriptions,
+			  playerView,
 			  [this](bool save) { ApplySettings(save); },
-			  [this] { NewGame(); },
+			  [this](int character) { NewGame(character); },
 			  alwaysGift,
 			  caps,
 			  padFamily
@@ -94,9 +95,7 @@ void GameState::Load() {
 	ui.riddle = std::make_unique<Riddle>(ui.world, ui);
 	ui.inventory = std::make_unique<Inventory>(ui.world, ui);
 
-	Texture playerTexture;
-	playerTexture.LoadPNG(MEDIA_DIR "textures/characters/archeologist.png");
-	playerView.Load("characters/archeologist", std::move(playerTexture), *player);
+	playerView.Load(*player); // every character's (plan character-select)
 	player->scale = PLAYER_SCALE;
 	for (const std::string& message : inscriptions.Load(CONTENT_DIR "inscriptions"))
 		LOG_WARNINGF("game", "Inscriptions: %s", message.c_str());
@@ -178,13 +177,20 @@ void GameState::ApplyWorldEvents() {
 			break;
 		}
 }
-void GameState::NewGame() {
+void GameState::SyncCharacterModel() { playerView.Use(player->stats.CharacterIndex(), *player); }
+
+void GameState::NewGame(int character) {
 	PlayerHud::reset();
 	messages.Clear();
-	player->stats = PlayerStats{};
+	itemCommands.Reset();
+	startAs(
+		character,
+		player->stats,
+		bag
+	); // the stats and the bag fresh, the character's start (plan character-select)
+	SyncCharacterModel();
 	player->stats.run.campaign = true; // from New Game on level 1: the win goes on the leaderboard
 	player->stats.run.nameSeed = random.gameplay.next(); // each level's royal name (plan secret-name-gates)
-	itemCommands.Reset();
 	ui.inventory->Reset();
 	journal.Begin();
 	ApplyViewState(UiViewState{}); // facing right, the first tabs and pages
@@ -192,8 +198,9 @@ void GameState::NewGame() {
 	dungeon.ClearWin();
 	player->Reanimate();
 	saves.Autosave(AutosaveMoment::LevelStart);
-	// The story starts in the notebook: the prologue, open before the first frame of play (plan journal-intro).
-	if (journal.TakeIntro()) {
+	// The story starts in the notebook: the prologue, open before the first frame of play (plan journal-intro). Only
+	// the archeologist keeps one (plan character-select): the others start straight in the level.
+	if (journal.TakeIntro() && player->stats.Character().journal) {
 		ui.journal.OpenDiary("closes the journal");
 		ui.screen = Screen::Journal;
 	}

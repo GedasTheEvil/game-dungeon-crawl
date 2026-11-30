@@ -111,6 +111,7 @@ void RunStats::Dump(std::ostream& out) const {
 	out << "WEAPONS";
 	dumpByFile(out, weaponDealt);
 	out << '\n';
+	out << "LOOKS " << looks << '\n'; // plan character-select
 }
 
 void RunStats::LoadDump(std::istream& in) {
@@ -189,6 +190,14 @@ void RunStats::LoadDump(std::istream& in) {
 		in.clear();
 		in.seekg(weaponsAt);
 		weaponDealt = {};
+		return;
+	}
+	// From the characters on (plan character-select).
+	const auto looksAt = in.tellg();
+	if (!(in >> tag) || tag != "LOOKS" || !(in >> looks)) {
+		in.clear();
+		in.seekg(looksAt);
+		looks = 0;
 	}
 }
 

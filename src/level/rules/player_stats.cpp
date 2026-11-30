@@ -29,6 +29,21 @@ void PlayerStats::AddXP(int xp, WorldEvents& events) {
 		;
 }
 
+int PlayerStats::GainXP(int xp, WorldEvents& events) {
+	const int gain = XPGain(xp);
+	AddXP(gain, events);
+	return gain;
+}
+
+void PlayerStats::SetCharacter(int index) {
+	character = index >= 0 && std::cmp_less(index, characters().size()) ? index : DEFAULT_CHARACTER;
+	heka.ClearBars();
+	if (!Character().journal)
+		for (int i = 0; i < SKILL_COUNT; i++)
+			if (needsJournal(static_cast<SkillId>(i)))
+				heka.Bar(static_cast<SkillId>(i));
+}
+
 void PlayerStats::UpdateStamina(WorldEvents& events) {
 	const bool moved = std::exchange(walked, false);
 	const bool cheap = std::exchange(walked_cheap, false);
@@ -521,6 +536,7 @@ void PlayerStats::Dump(std::ostream& f) const {
 	f << "\n";
 	f << "BOONS " << max_stamina_percent << "\n";
 	f << "ARMOR " << Armor[0] << " " << Armor[1] << " " << Armor[2] << "\n"; // per type (plan armor-split)
+	f << "CHARACTER " << Character().id << "\n"; // plan character-select
 	heka.Dump(f);
 	curses.Dump(f);
 	run.Dump(f);
@@ -591,6 +607,14 @@ void PlayerStats::LoadDump(std::istream& f) {
 		f.seekg(split);
 	} else
 		f >> Armor[0] >> Armor[1] >> Armor[2];
+	const auto who = f.tellg();
+	std::string id;
+	if (!(f >> tag) || tag != "CHARACTER" || !(f >> id)) { // a save from before the characters: the archeologist
+		f.clear();
+		f.seekg(who);
+		id.clear();
+	}
+	SetCharacter(characterIndex(id).value_or(DEFAULT_CHARACTER)); // before the heka: it keeps the bars
 	heka.LoadDump(f);
 	SetStamina(loadedStamina); // clamped to the max, which needs the boons and the skills
 	curses.LoadDump(f);

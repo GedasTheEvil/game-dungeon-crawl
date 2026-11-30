@@ -38,6 +38,13 @@ constexpr float LADDER_GRIP_X = 0.45f;
 // climb too (Dungeon::ClimbPhase, Monster::showClimb).
 constexpr float CLIMB_SIDE_RATE = 0.5f;
 
+// The characters' starting bonuses (plan character-select, level/rules/characters.cpp): the guard's max health and
+// the local guide's XP, percent on top. A start: tuned so no character makes the first levels trivial.
+constexpr int GUARD_MAX_HP_PERCENT = 20;
+constexpr int GUIDE_XP_PERCENT = 20;
+// What a look at an inscription gives a character without the journal: this share of a read's XP (at least 1).
+constexpr int INSCRIPTION_LOOK_XP_PERCENT = 20;
+
 constexpr float JUMP_FORWARD_SPEED = 0.054f;
 constexpr float JUMP_INITIAL_VELOCITY = 0.085f;
 constexpr float JUMP_GRAVITY_STEP = 0.01f;

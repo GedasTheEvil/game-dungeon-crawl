@@ -1,6 +1,6 @@
 # Character select: the archeologist is one of four, each with a starting bonus
 
-Status: draft 2026-11-30, size L, needs nothing first.
+Status: implemented 2026-11-30, waiting for the user's play-test. Was: draft 2026-11-30, size L, needs nothing first.
 
 ## Idea
 
@@ -127,6 +127,35 @@ learnt at the start: the archeologist learns it with a heka as now).
   screen; no `character` command means the archeologist.
 * Boss abilities: no monster changes, no boss changes.
 
+## Implementation notes
+
+* Models: `tools/blender/models/humanoid_player.py` holds the rig, poses, clips, build and export; `archeologist.py`,
+  `guard.py`, `hunter.py`, `guide.py` give a `Look` each (parts in `player_parts.py`). The archeologist's export
+  stayed byte-identical through the refactor. The new looks' headwear stays on in the death (`hat_drops=False`).
+* Table: `src/level/rules/characters.*` (`CharacterDef`, `startAs`), texts `content/texts/characters.txt` (who, bonus,
+  three look lines and a gate line each), the numbers in `gameplay_player.h`. Start skills are granted (`Heka::Grant`,
+  no heka spent, saved in the HEKA line); Words of Thoth and Wisdom of Seshat are barred for the others
+  (`Heka::Bar`, from the character, not saved). XP: `PlayerStats::XPGain` at every gain in play (kills,
+  inscriptions, riddles, offerings, Stargate, the Thoth translation); the scenario `xp` stays as given.
+* Words of Thoth is the archeologist's start skill only on a New Game (and `character archeologist`); a script
+  without `character` plays as before, without it.
+* Journal users that change for the others: the screen tab (disabled, "Archeologist only", no click), the journal key
+  (a status line), the in-game menu's Journal button (disabled, tooltip, toast), the HUD's "new in the journal" tile,
+  the diary prologue (`GameState::NewGame`) and epilogue (`WinEntry::openEpilogue` goes straight on), the "Journal: ..."
+  toasts (resistances, poison, the kill's photo) and the torn page's "(journal)". Unchanged underneath: `Journal` itself
+  (field notes, creatures, riddles, `ReadInscription` as the once-record of a look, the run's log, the save). The
+  inscription glint still marks an inscription not looked at yet.
+* Inscriptions and name gates: `Interaction::Look` (`Dungeon::lookAtInscription`, `RunStats::looks`, leaderboard
+  `looks`, `EXPLORE_LOOK_POINTS` 5); a name gate for them says the gate line and stays shut (no `AskName`).
+* Leaderboard: `RunRecord::character` (who won), `characterUnlocked` reads the records; `Unlock::WinAsArcheologist`
+  is there for the first locked character, unused yet.
+* Level checker: it models no player stats, skills or start weapon, and nothing on an exit path needs an inscription
+  read or a name gate (sealed name gates are closed to it already), so no change.
+* Texts naming the archeologist outside the journal: only the journal's own lines and the riddles about Daniel Jackson
+  and Indiana Jones; none changed. The manual's opening line now fits anyone; its new Characters section has renders
+  (`tools/manual/images.py characters`).
+* Recordings of a New Game made before this go through the select screen now and may drift.
+
 ## Play-test
 
 * New game: the select screen shows all four with their model, line and bonus; pick each in turn. Scrolling works
@@ -142,6 +171,6 @@ learnt at the start: the archeologist learns it with a heka as now).
   has the bow.
 * Save, quit, load: still the same character.
 * `bin/game --play tests/play/character-select.txt`: a small level with a ladder, a mirror, an inscription and a name
-  gate, its first line `character guard`; the run starts as the guard with no select screen. Change the line to
+  gate, its line after `level` is `character guard`; the run starts as the guard with no select screen. Change the line to
   `hunter`, `guide`, or remove it (the archeologist) and run again.
 * `tests/out/character-clips/`: every character's screenshots look right next to each other.

@@ -1,0 +1,32 @@
+# The player characters (plan character-select): [character.<id>], the id of its row in src/level/rules/characters.cpp.
+# who: one line on the select screen; bonus: the starting bonus in plain words. A character without the journal also
+# has look1, look2, ... (one is picked at an inscription: what they say instead of reading it) and gate (at a name gate,
+# which stays shut for them).
+
+[character.archeologist]
+who: Came for the statue, stayed for the curse. Keeps a journal of everything.
+bonus: Keeps a journal, reads hieroglyphs
+
+[character.guard]
+who: Hired to keep the dig safe. Has kept worse places safe.
+bonus: Starts with a khopesh in hand and a sling, health +20%
+look1: Bird, eye, bird, snake. Means nothing to me. Looks like it took someone a long time.
+look2: Pictures and more pictures. Whoever carved this had more patience than sense.
+look3: Could be a warning, could be a shopping list. I will keep my eyes open either way.
+gate: Sealed. No lever, no lock, nothing to force.
+
+[character.hunter]
+who: Tracks game along the river. These halls have game of their own.
+bonus: Starts with a knife in hand, a bow and the Arrows of Satet
+look1: No tracks I know. But whoever cut this had a steady hand.
+look2: The animals on this wall I know. The rest I leave to the scholars.
+look3: A hunt carved in stone. Ours are shorter, and they feed you.
+gate: A door without a seam. Whatever is behind it was never meant to come out.
+
+[character.guide]
+who: Knows every path to the dig, and most of the stories about it.
+bonus: Learns quickly: XP +20%
+look1: My grandfather could read these. I only know they are worth looking at.
+look2: The old ones wrote on every wall. I remember the stories, not the words.
+look3: Pretty. The tourists would pay to see this, and I would tell them it says something wise.
+gate: The old ones sealed this for good. Only the right words would open it, and I never learnt them.

@@ -11,6 +11,7 @@
 #include "dungeon_rules.h"
 #include "../../level/rules/world_events.h"
 #include "../../level/tuning/gameplay_skills.h"
+#include "../../level/tuning/gameplay_player.h"
 #include "../../level/tuning/gameplay_world.h"
 #include <algorithm>
 #include <cctype>
@@ -68,6 +69,12 @@ void Dungeon::Interact() {
 	case Interaction::Read:
 	case Interaction::Copy:
 		readInscription();
+		break;
+	case Interaction::Look:
+		if (Map(mapX, mapY).fixture.type == Inscription)
+			lookAtInscription();
+		else
+			useGate(); // a name gate, shut for them
 		break;
 	case Interaction::Light:
 		lightArrows();
@@ -128,6 +135,8 @@ Interaction Dungeon::InteractVerb() const {
 	if (here.fixture.type == Lever && isLockColour(here.fixture.attr) && !leverPulled(here.fixture))
 		return Interaction::Pull;
 	if (here.fixture.type == Inscription) {
+		if (!sim.player->stats.Character().journal) // plan character-select
+			return Interaction::Look;
 		const bool worn = !inscriptionPage(here.fixture);
 		return worn || sim.player->stats.heka.Has(SkillId::Hieroglyphs) ? Interaction::Read : Interaction::Copy;
 	}
@@ -158,8 +167,8 @@ Interaction Dungeon::InteractVerb() const {
 	case GateExit:
 		return Interaction::Enter;
 	case GateTeleport:
-		if (isNameGate(here))
-			return Interaction::Answer;
+		if (isNameGate(here)) // only the archeologist speaks a royal name (plan character-select)
+			return sim.player->stats.Character().journal ? Interaction::Answer : Interaction::Look;
 		return !sim.player->jump.jumping && !sim.player->jump.falling && teleportPartner(map, MapIndex(col, row)) >= 0
 				   ? Interaction::Enter
 				   : Interaction::None;
@@ -299,7 +308,7 @@ bool Dungeon::readInscription() {
 	if (!first)
 		sim.events->Status("Already seen. In the journal.");
 	else if (reads) {
-		const int xp = sim.player->stats.InscriptionXP(); // plan inscription-xp
+		const int xp = sim.player->stats.XPGain(sim.player->stats.InscriptionXP()); // plan inscription-xp
 		const std::string boon = sim.player->stats.Grant(page->boon); // plan inscription-boons
 		sim.events->Status(
 			"Deciphered the hieroglyphs. Journal updated. +%d XP%s%s",
@@ -310,6 +319,32 @@ bool Dungeon::readInscription() {
 		sim.player->stats.AddXP(xp, *sim.events);
 	} else
 		sim.events->Status("Cannot understand this. Copied the hieroglyphs to the journal.");
+	return true;
+}
+bool Dungeon::KeepsJournal() const { return sim.player->stats.Character().journal; }
+// Plan character-select: a character without the journal cannot read; their own line, and the first look at each
+// inscription a share of a read's XP (INSCRIPTION_LOOK_XP_PERCENT). The journal keeps the page underneath (unshown):
+// it is the record of what was looked at, once.
+bool Dungeon::lookAtInscription() {
+	const Fixture here = Map(mapX, mapY).fixture;
+	if (here.type != Inscription)
+		return false;
+	const CharacterDef& who = sim.player->stats.Character();
+	const std::string& line = characterLookLine(
+		who,
+		static_cast<unsigned>(here.attr) + static_cast<unsigned>(levelNumber)
+	);
+	const std::optional<JournalInscription> page = inscriptionPage(here);
+	if (!page || !sim.journal->ReadInscription(*page)) { // worn, or looked at before: the line alone
+		sim.events->Status("%s", line.c_str());
+		return true;
+	}
+	sim.player->stats.run.looks++;
+	const int xp = sim.player->stats.XPGain(
+		std::max(1, sim.player->stats.InscriptionXP() * INSCRIPTION_LOOK_XP_PERCENT / 100)
+	);
+	sim.events->Status("%s +%d XP", line.c_str(), xp);
+	sim.player->stats.AddXP(xp, *sim.events);
 	return true;
 }
 void Dungeon::Win(RunEnding ending) {
@@ -344,7 +379,9 @@ void Dungeon::useGate() {
 		startTravel(true);
 		break;
 	case GateTeleport:
-		if (isNameGate(here)) { // plan secret-name-gates
+		if (isNameGate(here) && !sim.player->stats.Character().journal) // plan character-select: shut for good
+			sim.events->Status("%s", characterGateLine(sim.player->stats.Character()).c_str());
+		else if (isNameGate(here)) { // plan secret-name-gates
 			// The Wisdom of Seshat (plan heka-surplus) knows the name: the journal gets the cartouche's page, the
 			// scroll shows it (Riddle::AskName).
 			if (sim.player->stats.heka.Has(SkillId::WisdomOfSeshat))

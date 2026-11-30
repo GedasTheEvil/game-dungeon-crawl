@@ -55,6 +55,7 @@ void tick() {
 		return;
 	}
 
+	Game().SyncCharacterModel(); // a load or a script may have changed who the player is (plan character-select)
 	playMusic();
 	if (Game().ui.screen != Screen::Gameplay)
 		return;

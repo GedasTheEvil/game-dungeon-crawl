@@ -154,6 +154,10 @@ class Dungeon {
 	[[nodiscard]] TreasureLook treasureLook(int cell) const;
 	bool PullLever(); // interact on a lever cell; false if there is none
 	bool readInscription(); // interact on an inscription: into the journal; false if there is none
+	bool lookAtInscription();
+	// The player keeps the journal (plan character-select): its toasts ("Journal: ...") are the archeologist's.
+	[[nodiscard]] bool
+	KeepsJournal() const; // the same without the journal (plan character-select): a line, a little XP once
 	// The journal page of the inscription fixture f, translated if the player has the hieroglyph skill; a name
 	// cartouche's holds the level's name (plan secret-name-gates). None: too worn to read (no text, no name).
 	[[nodiscard]] std::optional<JournalInscription> inscriptionPage(const Fixture& f) const;

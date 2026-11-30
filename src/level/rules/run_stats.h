@@ -34,6 +34,7 @@ class RunStats {
 	int poisoned = 0; // poisonings that took (a warded one does not count)
 	int cursed = 0; // curses laid, also one laid again while it runs
 	int secrets = 0; // name gates opened, each once (plan leaderboard-secrets)
+	int looks = 0; // inscriptions looked at by a character without the journal, each once (plan character-select)
 	int deaths = 0; // counted at the death, also written into the autosave then (plan autosave)
 	// Picks each level's royal name and its cartouche picture (plan secret-name-gates, names.h); New Game rolls it.
 	uint32_t nameSeed = 0;

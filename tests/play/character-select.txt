@@ -1,0 +1,5 @@
+# Plan character-select: the test room with an inscription (col 4), the name cartouche (col 7), a ladder (col 10), a
+# mirror to drag (col 13, key R) and the name gate (col 17). The character line picks who plays (no select screen):
+# guard, hunter, guide, or archeologist (no line: the archeologist as in every script, without Words of Thoth).
+level tests/levels/character_select
+character guard

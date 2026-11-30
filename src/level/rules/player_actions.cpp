@@ -39,7 +39,7 @@ void addItem(PlayerActor& actor, ItemKind kind) { actor.bag.Find(kind, actor.jou
 ActionResult offerItem(PlayerActor& actor, ItemKind kind, God god, int level, bool alwaysGift) {
 	if (!actor.bag.Offer(kind, actor.user.alive, AtShrine::Yes))
 		return {};
-	const int xp = offerXP(kind, actor.stats.CurrentXP());
+	const int xp = actor.stats.XPGain(offerXP(kind, actor.stats.CurrentXP()));
 	actor.stats.Offered(god);
 	actor.events.Play(prayerSound(god));
 	actor.stats.AddXP(xp, actor.events);
@@ -151,7 +151,7 @@ learnSkill(PlayerStats& stats, Journal& journal, WorldEvents& events, SkillId id
 		const int copies = static_cast<int>(boons.size());
 		if (copies > 0) {
 			// Every copy gives the full XP at the level now, no penalty for learning late (plan inscription-xp).
-			const int xp = copies * stats.InscriptionXP();
+			const int xp = stats.XPGain(copies * stats.InscriptionXP());
 			learnt += ". " + std::to_string(copies) + (copies == 1 ? " inscription" : " inscriptions") +
 					  " translated, +" + std::to_string(xp) + " XP";
 			for (const Boon& b : boons) // plan inscription-boons

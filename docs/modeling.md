@@ -137,6 +137,8 @@ Start from the one closest to the new model. Details per model: its docstring an
 |---|---|---|
 | `anubis.py` | Anubis, its boss | humanoid: primitive parts, Euler key poses, rigid props, dropped prop bone; ranged clip, climb |
 | `archeologist.py` | the player | humanoid turned 180 by the rig, root height from the lowest point, climb on IK targets |
+| `humanoid_player.py` | the player characters' shared rig, poses and clips | a `Look` (materials, body, gear, head, headwear) on one skeleton: every clip for free (plan character-select) |
+| `guard.py`, `hunter.py`, `guide.py` | the other player characters | a look of `player_parts.py` parts on the shared joints; headwear that stays on in the death |
 | `mummy.py` | mummy | humanoid with cloth strips (verlet), idle in a coffin and a rise clip |
 | `mummy_priest.py` | mummy priest (mummy boss) | a subclass of `mummy.py`'s `Mummy`: own head, props and poses; staff bone keyed per clip; ranged clip `--measure` |
 | `worm.py` | worm, Rerek | surface of revolution, spine posed from a curve, hinged jaws |

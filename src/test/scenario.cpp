@@ -670,6 +670,16 @@ void runPlayerCommand(const Command& cmd) {
 		Game().player->stats.run.campaign = true;
 		report(cmd, true, stateLine());
 		return;
+	case CommandType::Character: { // plan character-select: the start as on the select screen, the run kept
+		PlayerStats& stats = Game().player->stats;
+		const RunStats run = stats.run;
+		Game().itemCommands.Reset();
+		startAs(cmd.ticks, stats, Game().bag);
+		stats.run = run;
+		Game().SyncCharacterModel();
+		report(cmd, true, stateLine());
+		return;
+	}
 	case CommandType::Curse: // as from a cursing hit: the status line and the field note
 	{ // always lands (no resist roll), so scripts stay deterministic (plan skill-god-resist)
 		PlayerStats& stats = Game().player->stats;
@@ -919,6 +929,7 @@ bool runInstant(const Command& cmd) {
 	case CommandType::Blind:
 	case CommandType::Daze:
 	case CommandType::Campaign:
+	case CommandType::Character:
 	case CommandType::Curse:
 	case CommandType::Poison:
 	case CommandType::Bleed:

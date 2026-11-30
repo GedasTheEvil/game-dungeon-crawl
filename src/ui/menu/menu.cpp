@@ -116,6 +116,11 @@ constexpr std::array<MenuButton, 7> IN_GAME_BUTTONS = {{
 	{"Main Menu", Icon::Pyramid, MenuAction::MainMenu, false},
 }};
 
+// A button greyed out: the journal of a character without one (plan character-select).
+bool journalShut(const ScreenWorld& world, MenuAction action) {
+	return action == MenuAction::Journal && !world.player.stats.Character().journal;
+}
+
 struct ButtonList {
 	const MenuButton* buttons;
 	int count;
@@ -136,7 +141,8 @@ constexpr const char* LOST = " The play since the last save is lost.";
 } // namespace menu_internal
 using namespace menu_internal;
 
-MainMenu::MainMenu(const ScreenWorld& world, UIContext& ui) : world(world), ui(ui), records(world) {
+MainMenu::MainMenu(const ScreenWorld& world, UIContext& ui)
+	: world(world), ui(ui), records(world), characterSelect(world) {
 	inGame = false;
 	saveD = false;
 	loadD = false;
@@ -166,6 +172,11 @@ void MainMenu::Draw() {
 		records.Draw(heading, body, small, pointer.hovered - RECORDS_BASE, pointer.pressed - RECORDS_BASE);
 		DrawBackButton();
 		DrawFooter(records.Hint().c_str());
+	} else if (charactersD) {
+		DrawBackground("Who goes down?");
+		characterSelect.Draw(heading, body, small, pointer.hovered - CHARACTER_BASE, pointer.pressed - CHARACTER_BASE);
+		DrawBackButton();
+		DrawFooter("Left / Right: choose    Enter: start    Esc: back");
 	} else if (helpD) {
 		DrawBackground("How to Play");
 		DrawHelp();
@@ -221,11 +232,13 @@ void MainMenu::BeginCanvas() {
 void MainMenu::EndFrame() { endScreen(); }
 
 void MainMenu::DrawBackground(const char* caption) {
-	bool wide = saveD || loadD || optionsD || recordsD || helpD || recordingsD || (creditsD && creditsText);
+	bool wide = saveD || loadD || optionsD || recordsD || helpD || recordingsD || charactersD ||
+				(creditsD && creditsText);
 	backdrop(visibleArea(world.render), world.assets.textures.loadingBackground.ID());
 	titleBar(title, CENTRE, caption, wide ? 58.f : 44.f);
 	panel(
-		recordsD	  ? records.Panel()
+		charactersD	  ? CHARACTER_PANEL
+		: recordsD	  ? records.Panel()
 		: helpD		  ? HELP_PANEL
 		: recordingsD ? RECORDINGS_PANEL
 		: creditsD	  ? (creditsText ? CREDITS_TEXT_PANEL : CREDITS_PANEL)
@@ -241,19 +254,24 @@ void MainMenu::DrawButtons() {
 	ButtonList buttons = menuButtons(world, inGame, extrasD);
 	for (int i = 0; i < buttons.count; i++) {
 		const MenuButton& b = buttons[i];
+		const bool shut = journalShut(world, b.action);
 		bool isHovered = pointer.hovered == i;
 		bool held = pointer.Held(i);
-		Rect r = tile(buttonRect(i, buttons.count), b.primary ? TileStyle::Lapis : TileStyle::Stone, isHovered, held);
+		const TileStyle style = shut ? TileStyle::Disabled : (b.primary ? TileStyle::Lapis : TileStyle::Stone);
+		Rect r = tile(buttonRect(i, buttons.count), style, isHovered && !shut, held && !shut);
 
 		Rect well = iconWell(r, 1.3f);
 		fillRect(well, b.primary ? LAPIS_DARK : WELL, b.primary ? LAPIS_HELD_BOTTOM : WELL, 0.9f);
-		strokeRect(well, isHovered ? GOLD : GOLD_DIM, 0.8f, 1.f);
-		drawIcon(b.icon, well.cx(), well.cy(), well.h * 0.3f, isHovered ? GOLD_BRIGHT : GOLD);
+		strokeRect(well, isHovered && !shut ? GOLD : GOLD_DIM, 0.8f, 1.f);
+		constexpr Color SHUT = {0.36f, 0.29f, 0.20f};
+		drawIcon(b.icon, well.cx(), well.cy(), well.h * 0.3f, shut ? SHUT : (isHovered ? GOLD_BRIGHT : GOLD));
 
 		beginText();
-		Color c = isHovered ? TEXT_HOVER : (b.primary ? GOLD : LABEL);
+		Color c = shut ? SHUT : (isHovered ? TEXT_HOVER : (b.primary ? GOLD : LABEL));
 		textMiddle(heading, well.x + well.w + 4.f, r.cy(), b.label, c);
 		beginShapes();
+		if (shut && isHovered)
+			tooltip(r, "Archeologist only");
 	}
 }
 
@@ -286,7 +304,7 @@ void MainMenu::DrawBackButton() {
 
 void MainMenu::DrawFooter(const char* hint) {
 	beginText();
-	const bool subScreen = saveD || loadD || optionsD || creditsD || recordsD || helpD || recordingsD;
+	const bool subScreen = saveD || loadD || optionsD || creditsD || recordsD || helpD || recordingsD || charactersD;
 	const float alpha = toast.Alpha(GameClock::now());
 	// Under the Back button on a sub-screen. The main page's panel reaches down to y 7, so there the toast takes the
 	// hint's line while it shows (plan menu-toast-over-buttons).
@@ -303,6 +321,11 @@ std::vector<MainMenu::Placed> MainMenu::Targets() const {
 	if (creditsD)
 		targets.push_back({CREDITS_PAGE, CREDITS_PAGE_BUTTON});
 	if (recordsD || creditsD) {
+		targets.push_back({BACK, BACK_BUTTON});
+		return targets;
+	}
+	if (charactersD) { // the carousel's keys are its own (KeyPressed); Enter starts, Esc backs out
+		targets.push_back({CHARACTER_BASE + CharacterSelect::START, CharacterSelect::StartButton()});
 		targets.push_back({BACK, BACK_BUTTON});
 		return targets;
 	}
@@ -371,6 +394,9 @@ int MainMenu::TargetAt(int x, int y) {
 	if (recordsD)
 		if (const int target = records.TargetAt(cx, cy); target != RecordsView::NONE)
 			return RECORDS_BASE + target;
+	if (charactersD)
+		if (const int target = characterSelect.TargetAt(cx, cy); target != CharacterSelect::NONE)
+			return CHARACTER_BASE + target;
 	for (const Placed& p : Targets())
 		if (p.rect.contains(cx, cy))
 			return p.target;
@@ -379,7 +405,8 @@ int MainMenu::TargetAt(int x, int y) {
 
 int MainMenu::SubScreen() const {
 	return (inGame ? 1 : 0) | (saveD ? 2 : 0) | (loadD ? 4 : 0) | (optionsD ? 8 : 0) | (creditsD ? 16 : 0) |
-		   (recordsD ? 32 : 0) | (helpD ? 64 : 0) | (extrasD ? 128 : 0) | (recordingsD ? 256 : 0);
+		   (recordsD ? 32 : 0) | (helpD ? 64 : 0) | (extrasD ? 128 : 0) | (recordingsD ? 256 : 0) |
+		   (charactersD ? 512 : 0);
 }
 
 // A key moves the focus (pointer.hovered) to the next target that way, or picks it like a click. With no focus yet,
@@ -458,6 +485,14 @@ void MainMenu::Activate(int target) {
 		records.Activate(target - RECORDS_BASE);
 		return;
 	}
+	if (charactersD) {
+		std::string refused;
+		if (const std::optional<int> pick = characterSelect.Activate(target - CHARACTER_BASE, refused))
+			StartAs(*pick);
+		else if (!refused.empty())
+			ShowToast(refused);
+		return;
+	}
 	if (recordingsD) {
 		if (target >= RECORDING_BASE)
 			PlayRecording(target - RECORDING_BASE);
@@ -534,9 +569,9 @@ void MainMenu::Activate(int target) {
 			world.saves.folder.HasAutosave(),
 			"Start a new game? The autosave of the last run is replaced.",
 			[this] {
-				ui.screen = Screen::Gameplay;
-				world.newGame();
-				inGame = true;
+				ResetSubScreens();
+				charactersD = true; // who goes down first (plan character-select)
+				characterSelect.Open();
 			}
 		);
 		break;
@@ -544,6 +579,10 @@ void MainMenu::Activate(int target) {
 		ui.screen = Screen::Gameplay;
 		break;
 	case MenuAction::Journal:
+		if (journalShut(world, MenuAction::Journal)) {
+			ShowToast("Archeologist only: no journal to open");
+			break;
+		}
 		ui.screen = Screen::Journal;
 		openedJournal = true;
 		break;
@@ -636,6 +675,11 @@ void MainMenu::MouseFunction(int button, int state, int x, int y) {
 			if (option.id == OptionId::Effects || option.id == OptionId::Master)
 				world.assets.sounds.lever.Play(); // a sample at the new volume
 		}
+		return;
+	}
+	if (charactersD && state == MOUSE_DOWN && (button == MOUSE_WHEEL_UP || button == MOUSE_WHEEL_DOWN)) {
+		characterSelect.Step(button == MOUSE_WHEEL_UP ? -1 : 1);
+		pointer.Move(TargetAt(x, y));
 		return;
 	}
 	if (recordsD && state == MOUSE_DOWN && (button == MOUSE_WHEEL_UP || button == MOUSE_WHEEL_DOWN)) {
@@ -746,6 +790,13 @@ void MainMenu::BackOut() {
 	extrasD = toExtras;
 }
 
+void MainMenu::StartAs(int character) {
+	ResetSubScreens();
+	ui.screen = Screen::Gameplay;
+	world.newGame(character);
+	inGame = true;
+}
+
 void MainMenu::OpenRecords(int marked) {
 	ResetSubScreens();
 	recordsD = true;
@@ -768,6 +819,8 @@ void MainMenu::KeyPressed(unsigned char key) {
 		ClearPad(pointer.hovered - PAD_BASE);
 	else if (recordsD)
 		records.Key(key);
+	else if (charactersD)
+		CharacterKey(navKeyOf(InputKey::Char(key), world.settings.controls));
 	else
 		Navigate(navKeyOf(InputKey::Char(key), world.settings.controls));
 }
@@ -781,8 +834,28 @@ void MainMenu::SpecialKeyPressed(int key) {
 		ClearPad(pointer.hovered - PAD_BASE);
 	else if (recordsD)
 		records.SpecialKey(key);
+	else if (charactersD)
+		CharacterKey(navKeyOf(InputKey::Special(key), world.settings.controls));
 	else
 		Navigate(navKeyOf(InputKey::Special(key), world.settings.controls));
+}
+
+// The character select (plan character-select): Left / Right choose, Enter starts as the picked one (on the Back
+// button: backs out), Up / Down move between Start and Back.
+void MainMenu::CharacterKey(NavKey key) {
+	if (key == NavKey::Left || key == NavKey::Right) {
+		characterSelect.Step(key == NavKey::Left ? -1 : 1);
+		return;
+	}
+	if (key == NavKey::Activate && pointer.hovered != BACK) {
+		std::string refused;
+		if (const std::optional<int> pick = characterSelect.Pick(refused))
+			StartAs(*pick);
+		else
+			ShowToast(refused);
+		return;
+	}
+	Navigate(key);
 }
 
 void MainMenu::ResetSubScreens() {
@@ -795,6 +868,7 @@ void MainMenu::ResetSubScreens() {
 	recordsD = false;
 	extrasD = false;
 	recordingsD = false;
+	charactersD = false;
 	fromExtras = false;
 	saveD = false;
 	loadD = false;

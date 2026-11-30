@@ -60,7 +60,10 @@ void Dungeon::updateMechanisms() {
 	if (here.type == Page && here.value == 0 && sim.player->Alive()) {
 		map[MapIndex(col, row)].value = 1;
 		if (sim.journal->FindPage(here.attr, levelNumber))
-			sim.events->Status("A torn notebook page. Someone came here before me (journal)");
+			sim.events->Status(
+				KeepsJournal() ? "A torn notebook page. Someone came here before me (journal)"
+							   : "A torn notebook page. Someone came here before me."
+			);
 		sim.events->Play(WorldSound::PagePickup);
 	}
 

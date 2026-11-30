@@ -119,7 +119,12 @@ void SkillsScreen::PressLearn() {
 		return;
 	}
 	if (!points.CanLearn(id)) {
-		toast.Show(def.sealed ? "Its heka sleeps: not in this tomb yet" : "No heka to spend: slay a guardian", now);
+		toast.Show(
+			def.sealed			? "Its heka sleeps: not in this tomb yet"
+			: points.Barred(id) ? "Archeologist only: it needs the journal" // plan character-select
+								: "No heka to spend: slay a guardian",
+			now
+		);
 		return;
 	}
 	if (!confirming) {
@@ -319,7 +324,9 @@ void SkillsScreen::DrawCard(int card) {
 	const auto id = static_cast<SkillId>(card);
 	const SkillDef& def = skillDef(id);
 	const bool learnt = heka(world).Has(id);
-	const bool sealed = def.sealed && !learnt; // a scenario's `learn` can learn a sealed one
+	// A scenario's `learn` can learn a sealed one; a skill barred for the character (plan character-select) looks
+	// sealed.
+	const bool sealed = (def.sealed || heka(world).Barred(id)) && !learnt;
 	const bool isSelected = card == selected;
 	const Pick pick = {Target::Card, card};
 	const bool hovered = !sealed && pointer.hovered == pick;
@@ -394,7 +401,8 @@ void SkillsScreen::DrawDetails() {
 	const Rect& p = DETAIL_PANEL;
 
 	papyrus(world, p);
-	skillIconAt(world, DETAIL_ICON, skillIcon(id), def.sealed && !learnt ? DIM_ICON : Color{1, 1, 1});
+	const bool barred = heka(world).Barred(id) && !learnt; // plan character-select
+	skillIconAt(world, DETAIL_ICON, skillIcon(id), (def.sealed || barred) && !learnt ? DIM_ICON : Color{1, 1, 1});
 	line(p.x + DETAIL_PAD, DETAIL_RULE_Y, p.x + p.w - DETAIL_PAD, DETAIL_RULE_Y, INK_FADED, 1.f, 1.f);
 	diamond(p.cx(), DETAIL_RULE_Y, 0.8f, INK_RED, 1.f);
 
@@ -424,12 +432,14 @@ void SkillsScreen::DrawDetails() {
 	const char* status = rank == 2				 ? "Rank II learnt"
 						 : done					 ? "Learnt"
 						 : def.sealed && !learnt ? "Sealed: not in this tomb yet"
+						 : barred				 ? "Archeologist only: it needs the journal"
 						 : !canLearn
 							 ? (learnt ? "Rank I learnt. Rank II needs 1 heka" : "Needs 1 heka: slay a guardian")
 						 : confirming ? "For good: no unlearning"
 									  : (learnt ? "Rank I learnt. Rank II costs 1 heka" : "Costs 1 heka");
 	const Color statusColor = done ? INK_GREEN
-								   : (def.sealed && !learnt ? INK_FADED : (!canLearn || confirming ? INK_RED : INK));
+								   : ((def.sealed || barred) && !learnt ? INK_FADED
+																		: (!canLearn || confirming ? INK_RED : INK));
 	textCentered(small, p.cx(), DETAIL_STATUS_Y, status, statusColor);
 	beginShapes();
 	if (done)

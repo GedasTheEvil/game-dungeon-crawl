@@ -11,6 +11,7 @@
 #include "vitals.h"
 #include "run_stats.h"
 #include "../shrines.h"
+#include "characters.h"
 #include "../terrain.h"
 #include "skills.h"
 #include "world_events.h"
@@ -36,6 +37,7 @@ class PlayerStats {
 	int stamina = 100;
 	int max_stamina_percent = 0; // inscription boons' (plan inscription-boons), on top of the level's max
 	AmuletBonus amulet; // the worn amulet's (Wear); Armor, MaxHP and Might above are without it
+	int character = DEFAULT_CHARACTER; // plan character-select: the row in characters(), saved
 	int regen_carry_ms = 0; // regeneration time not yet turned into HP
 	RingBonus rings; // the worn rings' (WearRings)
 	int ring_regen_carry = 0; // the garnets' ms x HP an hour not yet turned into HP
@@ -116,7 +118,7 @@ class PlayerStats {
 
 	[[nodiscard]] int CurrentHP() const { return vitals.hp; }
 	[[nodiscard]] int CurrentMaxHP() const {
-		const int percent = amulet.maxHpPercent +
+		const int percent = amulet.maxHpPercent + Character().maxHpPercent +
 							heka.ByRank(SkillId::KaOfOsiris, SKILL_HEALTH_PERCENT, SKILL_HEALTH_PERCENT_2) +
 							(Blessed(God::Amun) ? AMUN_MAX_HP_PERCENT : 0);
 		return cursedMaxHP(MaxHP + MaxHP * percent / 100, curses);
@@ -141,6 +143,14 @@ class PlayerStats {
 	[[nodiscard]] int InscriptionXP() const; // an inscription translated: a part of a riddle's reward
 	void AddMight(int ns = 1);
 	void AddXP(int xp, WorldEvents& events); // a level up shows its status line and writes the levels note
+	// XP earned in play (kills, inscriptions, riddles, offerings): AddXP of XPGain(xp). Returns what was added.
+	int GainXP(int xp, WorldEvents& events);
+	// xp with the character's XP gain on top (plan character-select), rounded down; the status lines show it.
+	[[nodiscard]] int XPGain(int xp) const { return xp * (100 + Character().xpPercent) / 100; }
+	// Plan character-select: who the player is. SetCharacter also bars the skills the character cannot learn.
+	void SetCharacter(int index);
+	[[nodiscard]] int CharacterIndex() const { return character; }
+	[[nodiscard]] const CharacterDef& Character() const { return characterDef(character); }
 	void Heal(int hpPart); // percent of max HP
 	void HealFully() { // any heal stops the bleeding (plan bleeding)
 		vitals.hp = CurrentMaxHP();

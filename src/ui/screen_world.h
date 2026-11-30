@@ -19,6 +19,7 @@ class Leaderboard;
 class SaveService;
 class MessageLog;
 class InscriptionBook;
+class PlayerView;
 
 // What the screens read and change of the game (plan game-state-split): handed to each screen instead of Game().
 // GameState builds it once; the screens over each other come with UIContext.
@@ -37,8 +38,9 @@ struct ScreenWorld {
 	SaveService& saves;
 	MessageLog& messages;
 	InscriptionBook& inscriptions;
+	const PlayerView& playerView; // every character's model (the character select's previews)
 	std::function<void(bool save)> applySettings; // GameState::ApplySettings: the graphics and sound choices
-	std::function<void()> newGame; // GameState::NewGame
+	std::function<void(int)> newGame; // GameState::NewGame, with the characters() row
 	const bool& alwaysGift; // every offering brings a gift (GameState::alwaysGift, scenario `gifts on`)
 	const Caps& caps; // the key caps' names: the keyboard's or the last used gamepad's (GameState::caps)
 	const Caps& padFamily; // the last used gamepad's family (GameState::padFamily)

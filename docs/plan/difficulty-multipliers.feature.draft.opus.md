@@ -1,6 +1,6 @@
 # Difficulty setting: multipliers for player health, monster health, XP and drops
 
-Status: draft 2026-11-30, size M, needs [character-select](character-select.feature.draft.opus.md) first.
+Status: draft 2026-11-30, size M, needs [character-select](character-select.feature.md) first.
 
 ## Idea
 

@@ -99,7 +99,10 @@ class GameState {
 	void Load();
 	[[nodiscard]] UiViewState ViewState() const; // what a save keeps of the screens and the look (UiViewState)
 	void ApplyViewState(const UiViewState& view);
-	void NewGame();
+	// A new campaign run as the characters() row (plan character-select).
+	void NewGame(int character = DEFAULT_CHARACTER);
+	// The drawn model follows the stats' character (a New Game, a load, the scenario `character`).
+	void SyncCharacterModel();
 	// Hands the graphics and sound choices to the renderer and the mixer; with `save`, writes the file too.
 	void ApplySettings(bool save);
 	[[gnu::format(printf, 2, 3)]] void ShowStatus(const char* format, ...);

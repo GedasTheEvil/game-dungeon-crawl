@@ -14,6 +14,7 @@
 #include "../../level/ui/pointer.h"
 #include "../../level/ui/scroll_bar.h"
 #include "records_view.h"
+#include "character_select.h"
 #include "../../render/ui_draw.h"
 #include "../screen_world.h"
 
@@ -42,6 +43,7 @@ class MainMenu {
 	static constexpr int RECORDS_BASE = 600; // Hall of Records: its own targets (RecordsView)
 	static constexpr int DELETE_BASE = 700; // Save / Load Game: a used slot's delete button, + slot
 	static constexpr int RECORDING_BASE = 800; // Extras > Recordings: a row, + its index (plan recording-playback)
+	static constexpr int CHARACTER_BASE = 900; // New Game > the character select: its own targets (CharacterSelect)
 
 	ui::Pointer<int> pointer{NONE};
 
@@ -58,6 +60,9 @@ class MainMenu {
 	int padStepping = NONE;
 	std::array<InputKey, BIND_ACTION_COUNT> padBefore{};
 	RecordsView records;
+	CharacterSelect characterSelect; // plan character-select
+	void StartAs(int character); // the run starts as the picked character
+	void CharacterKey(NavKey key);
 	std::vector<CreditsGroup> credits; // content/credits, the second page (plan credits-second-section)
 	bool creditsText = false; // the credits page shown: the text, not the sheet
 	int creditsScroll = 0; // the first row of the text shown
@@ -133,6 +138,7 @@ class MainMenu {
 	bool helpD = false; // How to Play (plan controls-help)
 	bool extrasD = false; // the start menu's Extras: Hall of Records, Recordings, How to Play, Credits
 	bool recordingsD = false; // Extras > Recordings (plan recording-playback)
+	bool charactersD = false; // New Game > the character select (plan character-select)
 	void Draw();
 	void MouseFunction(int button, int state, int x, int y);
 	void MousePassiveMotion(int x, int y);
@@ -142,7 +148,8 @@ class MainMenu {
 	void CaptureKey(const InputKey& key); // Esc cancels, Delete clears the binding
 	// A sub-screen or the confirm box is open: Esc backs out of it.
 	[[nodiscard]] bool InSubScreen() const {
-		return saveD || loadD || optionsD || creditsD || recordsD || helpD || extrasD || recordingsD || confirm.Open();
+		return saveD || loadD || optionsD || creditsD || recordsD || helpD || extrasD || recordingsD || charactersD ||
+			   confirm.Open();
 	}
 	void ResetSubScreens();
 	// Esc or Back: the confirm box says no, a run's details back to the Hall of Records' list, a screen opened from

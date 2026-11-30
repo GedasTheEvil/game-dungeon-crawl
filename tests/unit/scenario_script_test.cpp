@@ -85,6 +85,7 @@ const std::map<std::string, std::string> EXAMPLES = {
 	{"page", "page 24"},
 	{"learn", "learn eye_of_horus"},
 	{"curse", "curse weakness greater"},
+	{"character", "character guard"},
 	{"campaign", "campaign"},
 	{"speakname", "speakname"},
 	{"autosave", "autosave"},

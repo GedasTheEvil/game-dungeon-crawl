@@ -126,19 +126,31 @@ class Heka {
 	}
 	// One that the stamina-skill toggle switches: flaming arrows, power hit.
 	[[nodiscard]] bool HasStaminaSkill() const { return Has(SkillId::FlamingArrows) || Has(SkillId::PowerHit); }
-	// Not learnt yet, not sealed, and a heka free.
+	// Not learnt yet, not sealed, not barred, and a heka free.
 	[[nodiscard]] bool CanLearn(SkillId id) const;
+	// Plan character-select: a character's start skill, learnt for free (no heka spent; its rank II costs one).
+	void Grant(SkillId id) {
+		learned |= bit(id);
+		granted |= bit(id);
+	}
+	[[nodiscard]] bool Granted(SkillId id) const { return (granted & bit(id)) != 0; }
+	// Plan character-select: skills this character cannot learn (the journal keeper's, needsJournal); set with the
+	// character, not saved.
+	void Bar(SkillId id) { barred |= bit(id); }
+	void ClearBars() { barred = 0; }
+	[[nodiscard]] bool Barred(SkillId id) const { return (barred & bit(id)) != 0; }
 	// Learnt, upgradable, not upgraded yet, and a heka free.
 	[[nodiscard]] bool CanUpgrade(SkillId id) const;
 	// A heka free and a skill to learn or upgrade (the HUD tile pulses).
 	[[nodiscard]] bool Waiting() const;
-	// Spends a heka on it; false (nothing spent) unless CanLearn. Force: also a sealed one (scenario `learn`).
+	// Spends a heka on it; false (nothing spent) unless CanLearn. Force: also a sealed one (scenario `learn`); a barred
+	// one never.
 	bool Learn(SkillId id, bool force = false);
 	// Spends a heka on rank II; false (nothing spent) unless CanUpgrade.
 	bool Upgrade(SkillId id);
 
-	// "HEKA n level... learnt upgraded"; LoadDump reads it when the tag is there (saves from before the skills have
-	// none).
+	// "HEKA n level... learnt upgraded granted"; LoadDump reads it when the tag is there (saves from before the skills
+	// have none).
 	void Dump(std::ostream& out) const;
 	void LoadDump(std::istream& in);
 
@@ -146,6 +158,8 @@ class Heka {
 	std::vector<int> levels; // campaign levels whose boss gave a heka
 	unsigned learned = 0; // bit per SkillId
 	unsigned upgraded = 0; // bit per SkillId: rank II, a subset of learned
+	unsigned granted = 0; // bit per SkillId: the character's start skills, no heka spent, a subset of learned
+	unsigned barred = 0; // bit per SkillId: not for this character (Bar)
 
 	static constexpr unsigned bit(SkillId id) { return 1U << static_cast<unsigned>(id); }
 };

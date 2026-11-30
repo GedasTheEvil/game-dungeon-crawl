@@ -1,0 +1,11 @@
+; Plan character-select: an inscription (col 4), the name cartouche (col 7), a ladder up to an upper floor (col 10), a
+; mirror to drag (col 13), the name gate (col 17), the exit (col 20) on the bottom row; the sealed room above the upper
+; floor (its teleporter at col 4, a chest at col 7). Built with tools/level/ascii2level.py.
+def ! 2 5 265
+def T 2 5 9
+def i 15 1 0
+####T..$..##########
+####################
+#.........H........#
+##########H#########
+#S..i..:..H..(...!..E#

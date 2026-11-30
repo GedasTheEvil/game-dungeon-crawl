@@ -25,7 +25,7 @@ void Dungeon::pressDialDevice() {
 	sim.events->Play(WorldSound::DialPress);
 	const auto& notes = sim.journal->Notes();
 	if (!std::ranges::contains(notes, FieldNote::DialDevice)) {
-		const int xp = stargateXP(sim.player->stats); // the first press
+		const int xp = sim.player->stats.XPGain(stargateXP(sim.player->stats)); // the first press
 		sim.events->Status("The red dome sinks with a dull clunk. Nothing happens. +%d XP", xp);
 		sim.player->stats.AddXP(xp, *sim.events);
 	} else
@@ -43,7 +43,7 @@ void Dungeon::updateDial() {
 			break;
 		case StargateDial::Step::Failed:
 			if (!std::ranges::contains(sim.journal->Notes(), FieldNote::Stargate)) {
-				const int xp = stargateXP(sim.player->stats); // the first dial
+				const int xp = sim.player->stats.XPGain(stargateXP(sim.player->stats)); // the first dial
 				sim.events->Status("Chevron seven... will not lock. +%d XP", xp);
 				sim.player->stats.AddXP(xp, *sim.events);
 			} else

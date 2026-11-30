@@ -1,0 +1,150 @@
+# Plan character-select (tests/levels/character_select): every character in turn, a screenshot per clip (idle, walk,
+# jump, crouch, crouch walk, climb a ladder, drag the mirror, die) into tests/out/character-clips/, to check the clips
+# of each look side by side. A later character: add its id to the list.
+seed 1
+god
+resolution 1024 768
+level tests/levels/character_select at 3 1
+character archeologist
+wait 20
+screenshot archeologist_idle
+hold right 300ms
+screenshot archeologist_walk
+jump
+wait 5
+screenshot archeologist_jump
+wait 30
+crouch on
+wait 20
+screenshot archeologist_crouch
+hold right 400ms
+screenshot archeologist_crouch_walk
+crouch off
+wait 20
+walk to 10.5
+walk up 1
+wait 5
+screenshot archeologist_climb
+hold down 600ms
+wait 10
+walk to 12.7
+key r
+wait 30
+expect crouched == 1
+screenshot archeologist_drag
+hold left 500ms
+screenshot archeologist_drag_pull
+key r
+wait 20
+hurt 9999
+wait 55
+screenshot archeologist_die
+expect alive == 0
+level tests/levels/character_select at 3 1
+character guard
+wait 20
+screenshot guard_idle
+hold right 300ms
+screenshot guard_walk
+jump
+wait 5
+screenshot guard_jump
+wait 30
+crouch on
+wait 20
+screenshot guard_crouch
+hold right 400ms
+screenshot guard_crouch_walk
+crouch off
+wait 20
+walk to 10.5
+walk up 1
+wait 5
+screenshot guard_climb
+hold down 600ms
+wait 10
+walk to 12.7
+key r
+wait 30
+expect crouched == 1
+screenshot guard_drag
+hold left 500ms
+screenshot guard_drag_pull
+key r
+wait 20
+hurt 9999
+wait 55
+screenshot guard_die
+expect alive == 0
+level tests/levels/character_select at 3 1
+character hunter
+wait 20
+screenshot hunter_idle
+hold right 300ms
+screenshot hunter_walk
+jump
+wait 5
+screenshot hunter_jump
+wait 30
+crouch on
+wait 20
+screenshot hunter_crouch
+hold right 400ms
+screenshot hunter_crouch_walk
+crouch off
+wait 20
+walk to 10.5
+walk up 1
+wait 5
+screenshot hunter_climb
+hold down 600ms
+wait 10
+walk to 12.7
+key r
+wait 30
+expect crouched == 1
+screenshot hunter_drag
+hold left 500ms
+screenshot hunter_drag_pull
+key r
+wait 20
+hurt 9999
+wait 55
+screenshot hunter_die
+expect alive == 0
+level tests/levels/character_select at 3 1
+character guide
+wait 20
+screenshot guide_idle
+hold right 300ms
+screenshot guide_walk
+jump
+wait 5
+screenshot guide_jump
+wait 30
+crouch on
+wait 20
+screenshot guide_crouch
+hold right 400ms
+screenshot guide_crouch_walk
+crouch off
+wait 20
+walk to 10.5
+walk up 1
+wait 5
+screenshot guide_climb
+hold down 600ms
+wait 10
+walk to 12.7
+key r
+wait 30
+expect crouched == 1
+screenshot guide_drag
+hold left 500ms
+screenshot guide_drag_pull
+key r
+wait 20
+hurt 9999
+wait 55
+screenshot guide_die
+expect alive == 0

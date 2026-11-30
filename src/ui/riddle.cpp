@@ -117,7 +117,7 @@ void Riddle::Ask() {
 		deck.pop_back();
 	}
 	shown = riddles[selected];
-	reward = world.player.stats.RiddleXP();
+	reward = world.player.stats.XPGain(world.player.stats.RiddleXP()); // plan character-select: the guide's share
 	late = false;
 	nameGate = false;
 	JournalRiddle note;
@@ -140,7 +140,7 @@ void Riddle::Ask() {
 void Riddle::AskLate(size_t index) {
 	const JournalRiddle& note = world.journal.Riddles().at(index);
 	shown = RiddleEntry{note.theme, note.question, note.answers, note.hint, "journal"};
-	reward = note.lateXP;
+	reward = world.player.stats.XPGain(note.lateXP);
 	late = true;
 	nameGate = false;
 	journalIndex = index;

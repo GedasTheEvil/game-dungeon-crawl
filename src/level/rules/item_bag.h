@@ -103,6 +103,11 @@ class ItemBag {
   public:
 	ItemBag() { Reset(); }
 	void Reset(); // a new game: only the club, in hand
+	// Plan character-select: a held weapon is the one in hand at the start (no BagUser: nothing to refuse yet).
+	void StartInHand(ItemKind weapon) {
+		if (isWeapon(weapon) && Count(weapon) > 0)
+			equipped = weapon;
+	}
 	void Add(ItemKind kind) {
 		counts[itemIndex(kind)]++;
 		found[itemIndex(kind)] = true;

@@ -21,6 +21,8 @@ enum class Interaction : std::uint8_t {
 	Press, // its dial device
 	Pray, // a god's shrine (plans shrine-of-isis, shrines-of-the-gods)
 	Weigh, // the scales of the judgment, not weighed yet (plan weighing-of-the-heart)
+	// Plan character-select: a character without the journal at an inscription or a name gate; their own line.
+	Look,
 };
 
 // The prompt's verb: "Open", "Pull", ...; empty for None.
@@ -54,6 +56,8 @@ constexpr const char* interactionVerb(Interaction verb) {
 		return "Pray";
 	case Interaction::Weigh:
 		return "Be weighed";
+	case Interaction::Look:
+		return "Look";
 	}
 	std::unreachable();
 }

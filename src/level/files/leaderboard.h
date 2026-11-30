@@ -5,6 +5,7 @@
 // game. The file is append only, one block per record ("[run]", then key=value lines), so old records stay readable
 // when new statistics arrive. GL-free: the Hall of Records screen (ui/menu/records_view.cpp) draws it.
 
+#include "../rules/characters.h"
 #include "../rules/run_stats.h"
 #include <array>
 #include <cstdint>
@@ -46,6 +47,8 @@ struct RunRecord {
 	int cursed = 0;
 	int secrets = 0; // name gates opened (plan leaderboard-secrets); 0 in a record from before it
 	int deaths = 0; // plan autosave; 0 in a record from before it
+	int looks = 0; // inscriptions looked at without the journal (plan character-select)
+	std::string character = "archeologist"; // plan character-select: who won; the archeologist before it
 	RunEnding ending = RunEnding::Immortal; // plan ending-choice; Immortal in a record from before it
 	bool placeholder = false; // the empty board's "Spirit of Exploration", never written
 
@@ -66,6 +69,7 @@ constexpr int EXPLORE_INSCRIPTION_POINTS = 10;
 constexpr int EXPLORE_TREASURE_POINTS = 10;
 constexpr int EXPLORE_RIDDLE_POINTS = 30;
 constexpr int EXPLORE_SECRET_POINTS = 30; // plan leaderboard-secrets: a name gate needs the cartouche and the scroll
+constexpr int EXPLORE_LOOK_POINTS = 5; // plan character-select: a look at an inscription counts half a read
 [[nodiscard]] int explorationScore(const RunRecord& r);
 
 // The secrets of the whole campaign: the name gates in content/levels/lvl1 .. lvl<CAMPAIGN_LEVELS> (read once).
@@ -76,6 +80,9 @@ constexpr int EXPLORE_SECRET_POINTS = 30; // plan leaderboard-secrets: a name ga
 [[nodiscard]] std::string scoreText(const RunRecord& r, RecordOrder order);
 // Indexes into `records`, best first: time ascending; XP and exploration descending, ties the faster run first.
 [[nodiscard]] std::vector<int> rankRecords(const std::vector<RunRecord>& records, RecordOrder order);
+
+// Plan character-select: what a character's row needs to be picked is done (a won run as the archeologist, ...).
+[[nodiscard]] bool characterUnlocked(Unlock unlock, const std::vector<RunRecord>& records);
 
 // The empty board's row: shown while no run has won, never written.
 [[nodiscard]] RunRecord placeholderRecord();

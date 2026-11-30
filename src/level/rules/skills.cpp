@@ -55,9 +55,9 @@ bool Heka::Earn(int level) {
 
 int Heka::Learnt() const { return std::popcount(learned); }
 
-int Heka::Spent() const { return std::popcount(learned) + std::popcount(upgraded); }
+int Heka::Spent() const { return std::popcount(learned & ~granted) + std::popcount(upgraded); }
 
-bool Heka::CanLearn(SkillId id) const { return !skillDef(id).sealed && !Has(id) && Free() > 0; }
+bool Heka::CanLearn(SkillId id) const { return !skillDef(id).sealed && !Barred(id) && !Has(id) && Free() > 0; }
 
 bool Heka::CanUpgrade(SkillId id) const { return Has(id) && upgradable(id) && (upgraded & bit(id)) == 0 && Free() > 0; }
 
@@ -71,7 +71,7 @@ bool Heka::Waiting() const {
 }
 
 bool Heka::Learn(SkillId id, bool force) {
-	if (Has(id) || Free() <= 0 || (skillDef(id).sealed && !force))
+	if (Has(id) || Barred(id) || Free() <= 0 || (skillDef(id).sealed && !force))
 		return false;
 	learned |= bit(id);
 	return true;
@@ -88,11 +88,13 @@ void Heka::Dump(std::ostream& out) const {
 	out << "HEKA " << levels.size();
 	for (int level : levels)
 		out << ' ' << level;
-	out << ' ' << learned << ' ' << upgraded << '\n';
+	out << ' ' << learned << ' ' << upgraded << ' ' << granted << '\n';
 }
 
 void Heka::LoadDump(std::istream& in) {
+	const unsigned keepBarred = barred; // the character's, set before the load
 	*this = Heka{};
+	barred = keepBarred;
 	const auto start = in.tellg();
 	std::string tag;
 	size_t count = 0;
@@ -107,12 +109,15 @@ void Heka::LoadDump(std::istream& in) {
 			return;
 		levels.push_back(level);
 	}
-	// The rest of the line: learnt, then upgraded (a save from before plan skill-upgrades has none).
+	// The rest of the line: learnt, then upgraded (a save from before plan skill-upgrades has none), then granted (none
+	// before plan character-select).
 	std::string rest;
 	std::getline(in, rest);
 	std::istringstream fields(rest);
 	fields >> learned;
 	fields >> upgraded;
+	fields >> granted;
 	learned &= (1U << SKILL_COUNT) - 1;
 	upgraded &= learned;
+	granted &= learned;
 }

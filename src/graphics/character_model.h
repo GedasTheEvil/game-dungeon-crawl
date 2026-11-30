@@ -48,6 +48,9 @@ class CharacterModel {
 	// The clips (and measures) of `other`, loaded from the same model files, with its own texture and the sounds of
 	// name.
 	void Share(const CharacterModel& other, const char* name, Texture&& tex);
+	// The sounds of another name (plan character-select: every player character has the archeologist's); a file it
+	// lacks keeps the sound loaded before.
+	void LoadSounds(const char* name) { loadSounds(name); }
 	// The clips' frame counts and loop flags, the frame 0 extents: what the sim reads.
 	[[nodiscard]] const ModelInfo& Info() const { return info; }
 	[[nodiscard]] AnimatedModel* Clip(ModelState state) const { return shape->clips[static_cast<int>(state)].get(); }

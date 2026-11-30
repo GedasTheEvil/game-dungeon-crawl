@@ -20,6 +20,11 @@ that is free: `tools/blender/models/archeologist.py` keeps the rig and all the p
 look (`build_body`, `build_gear`, `build_head`, `build_hat`, `materials`). A new character is a new body, gear, head
 and headwear on the same rig with the same joints: every clip comes for free.
 
+Decided with the user (2026-11-30): the hunter starts with Arrows of Satet; +20 % health (guard) and XP (guide) as
+the start values; no log or riddle screen for the others (no journal means none); the characters go by their role
+names (Archeologist, Guard, Hunter, Local guide); the few lines outside the journal that name the archeologist are
+reworded to fit anyone; no locked character in this plan (the first one comes with a later plan).
+
 ## Plan
 
 * Character table: data in `src/level/tuning/` (next to `gameplay_player.h`), one row a character (any count): id, name, one line
@@ -29,8 +34,7 @@ and headwear on the same rig with the same joints: every clip comes for free.
     the rest.
   * Archeologist: journal, Words of Thoth (rank I) learnt. Club only.
   * Guard: `ItemKind::Khopesh` (in hand) and a sling, max health +20 %.
-  * Hunter: a self-bow and a knife (the knife in hand, the bow its ranged twin); one archer skill at rank I. Default Arrows of Satet (sharp arrows); the
-    implementer may pick Quiver of Neith instead if Satet is too strong on level 1, and says so here.
+  * Hunter: a self-bow and a knife (the knife in hand, the bow its ranged twin); one archer skill at rank I. Arrows of Satet (sharp arrows).
   * Local guide: XP gain +20 %. Club only.
   Numbers are a start: tune them so no character makes the first levels trivial.
 * The journal is the archeologist's alone. For the others:

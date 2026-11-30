@@ -10,8 +10,8 @@ user's picks, 2026-11-30):
 | Character | Bonus |
 |---|---|
 | Archeologist | the journal (only the archeologist has one) and Words of Thoth learnt (reads hieroglyphs) |
-| Guard | a khopesh in the bag (and in hand), max health up |
-| Hunter | a self-bow in the bag, one archer skill learnt |
+| Guard | a khopesh (in hand) and a sling, max health up |
+| Hunter | a self-bow and a knife, one archer skill learnt |
 | Local guide | XP gain up |
 
 The fear was that every new character means modelling and animating everything the archeologist does again. Most of
@@ -25,20 +25,23 @@ and headwear on the same rig with the same joints: every clip comes for free.
 * Character table: data in `src/level/tuning/` (next to `gameplay_player.h`), one row a character (any count): id, name, one line
   of who they are, model base name, has journal, max health multiplier, XP gain multiplier, start skills, start items
   (and which one is in hand), unlock condition. No `if (character == ...)` in the rules beyond the journal flag.
-  * Archeologist: journal, Words of Thoth (rank I) learnt.
-  * Guard: `ItemKind::Khopesh` in hand, max health +20 %.
-  * Hunter: a self-bow in the bag; one archer skill at rank I. Default Arrows of Satet (sharp arrows); the
+  * Everyone starts with the spare club (as now, `item_bag.cpp`, "everyone starts with the club"); the table adds
+    the rest.
+  * Archeologist: journal, Words of Thoth (rank I) learnt. Club only.
+  * Guard: `ItemKind::Khopesh` (in hand) and a sling, max health +20 %.
+  * Hunter: a self-bow and a knife (the knife in hand, the bow its ranged twin); one archer skill at rank I. Default Arrows of Satet (sharp arrows); the
     implementer may pick Quiver of Neith instead if Satet is too strong on level 1, and says so here.
-  * Local guide: XP gain +20 %.
+  * Local guide: XP gain +20 %. Club only.
   Numbers are a start: tune them so no character makes the first levels trivial.
 * The journal is the archeologist's alone. For the others:
-  * No journal screen: the journal key and the menu entry do nothing / are hidden; no "added to the journal" toasts.
+  * No journal screen: the journal button (HUD and menu) is shown disabled, tooltip "Archeologist only"; the journal
+    key does nothing (or shows the same hint); no "added to the journal" toasts.
   * The `Journal` data keeps working underneath where rules need it (the riddle deck deals riddles "while not in the
     journal", the run's log, counters): only the screen and what it shows go. Check every `Journal` user
     (`src/level/rules/journal.cpp`, `src/ui/journal/`) and list in this plan which ones change.
-  * New game: the archeologist opens on the diary prologue as now; the others get a short intro of their own (a
-    few lines on one card in the shared UI look, `content/texts/`), the same for the win: the archeologist's epilogue
-    stays, the others get a short epilogue card each (`win_entry.cpp`).
+  * Intro and outro: the diary prologue (new game) and epilogue (win) are the archeologist's only. The others start
+    straight in the level and, at the win, go straight on to the Hall of Records (or the main menu) without a
+    diary page (`game_state.cpp` `OpenDiary`, `win_entry.cpp`). The ending choice (Renounced) keeps working for them.
   * Inscriptions: the archeologist reads them as now (and with Words of Thoth learnt from the start, the copy
     mechanic is never needed by the archeologist). The others (user's decision, 2026-11-30):
     * Interact on an inscription (the same prompt, "Look" or similar instead of "Read") shows a short line in that
@@ -52,7 +55,7 @@ and headwear on the same rig with the same joints: every clip comes for free.
       inscription like a read. No bonus stats, nothing into the journal.
     * Words of Thoth is disabled for them: not offered, not learnable (skill list, Heka, any item or reward that
       grants it).
-    * Exploration score (inscriptions read x10): implementer's choice whether a "pretty" look counts; say which here.
+    * Exploration score: a look counts half a read (x5 instead of x10, `explorationScore`).
   * Things that only point to the journal (monster notes, field notes, the creature pages) are simply missing for the
     others: that is the archeologist's advantage.
   * The few texts outside the journal that name the archeologist (`content/riddles/stargate.txt`, `pop.txt`,
@@ -100,7 +103,9 @@ and headwear on the same rig with the same joints: every clip comes for free.
   rungs or the mirror.
 * The bonus is there: guard holds the khopesh and has more health; hunter has the bow and the skill in the skill
   list; guide levels up faster; the archeologist opens the diary and reads an inscription translated.
-* With a non-archeologist: the journal key does nothing; an inscription shows that character's own line
-  and gives a little XP once (not twice); Words of Thoth is not offered; the intro and the win show that character's
-  card.
+* With a non-archeologist: the journal button is greyed with the tooltip "Archeologist only"; a new game starts in
+  the level with no diary; an inscription shows that character's own line and gives a little XP once (not twice) and
+  half the exploration score; Words of Thoth is not offered; the win goes on with no epilogue page.
+* Start bags: everyone has the club; the guard holds the khopesh and has the sling; the hunter holds the knife and
+  has the bow.
 * Save, quit, load: still the same character.

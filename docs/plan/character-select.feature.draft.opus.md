@@ -22,9 +22,9 @@ and headwear on the same rig with the same joints: every clip comes for free.
 
 ## Plan
 
-* Character table: data in `src/level/tuning/` (next to `gameplay_player.h`), one row a character: id, name, one line
+* Character table: data in `src/level/tuning/` (next to `gameplay_player.h`), one row a character (any count): id, name, one line
   of who they are, model base name, has journal, max health multiplier, XP gain multiplier, start skills, start items
-  (and which one is in hand). No `if (character == ...)` in the rules beyond the journal flag.
+  (and which one is in hand), unlock condition. No `if (character == ...)` in the rules beyond the journal flag.
   * Archeologist: journal, Words of Thoth (rank I) learnt.
   * Guard: `ItemKind::Khopesh` in hand, max health +20 %.
   * Hunter: a self-bow in the bag; one archer skill at rank I. Default Arrows of Satet (sharp arrows); the
@@ -59,9 +59,16 @@ and headwear on the same rig with the same joints: every clip comes for free.
   walk, drag.
 * Engine: the player model base name comes from the character, not the hard-coded `archeologist`
   (`src/graphics/assets.cpp`, `src/state/game_state.cpp`, `src/state/game_loop.cpp`). The jump sound stays shared.
-* Select screen: a menu sub-screen after "New game" (docs/ui.md, the shared look): the four side by side as turning
-  model previews, name, one line of who they are, the bonus in plain words ("Keeps a journal, reads hieroglyphs").
-  Keys and mouse like the other screens.
+* Select screen: a menu sub-screen after "New game" (docs/ui.md, the shared look): turning model previews, name, one
+  line of who they are, the bonus in plain words ("Keeps a journal, reads hieroglyphs"). Keys and mouse like the other
+  screens.
+  * Room for more: more characters will come later (unlocked by finishing the game one way or another). The screen
+    must take any number of rows from the table, not a fixed four: a scrolling carousel or row (left/right, mouse
+    wheel, arrows at the edges when more are off screen), the picked one centred. Test it with a dummy table of 8+.
+  * Unlocks: each row has an unlock condition (none for the first four). Locked characters show as a dark silhouette
+    with the condition ("Finish the campaign as the guard") and cannot be picked. Unlocks are kept per install (the
+    same place as other cross-run progress, e.g. the Hall of Records), not in a save game. This plan adds the field
+    and the locked look only; no locked character yet.
 * Save and load: the character id in the save. Old saves load as the archeologist.
 * Level checker: it must stay right for the weakest character. If it models the player's stats or skills, it uses the
   base ones (no bonus, no start weapon beyond the archeologist's), so no level gets easier in the checker than in play.
@@ -76,7 +83,8 @@ and headwear on the same rig with the same joints: every clip comes for free.
 
 ## Play-test
 
-* New game: the select screen shows all four with their model, line and bonus; pick each in turn.
+* New game: the select screen shows all four with their model, line and bonus; pick each in turn. Scrolling works
+  (keys, wheel, mouse) even with only four.
 * With each one: walk, jump, crouch, climb a ladder, drag a mirror, die. Every clip looks right, no clipping hands on
   rungs or the mirror.
 * The bonus is there: guard holds the khopesh and has more health; hunter has the bow and the skill in the skill

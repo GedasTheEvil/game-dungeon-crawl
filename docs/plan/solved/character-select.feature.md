@@ -1,6 +1,6 @@
 # Character select: the archeologist is one of four, each with a starting bonus
 
-Status: implemented 2026-11-30, waiting for the user's play-test. Was: draft 2026-11-30, size L, needs nothing first.
+Status: solved 2026-12-01 (play-tested by the user). Was: implemented 2026-11-30, waiting for the user's play-test. Was: draft 2026-11-30, size L, needs nothing first.
 
 ## Idea
 
@@ -112,7 +112,7 @@ learnt at the start: the archeologist learns it with a heka as now).
     after them, it resets the player, and the docs say so. An unknown id fails the scenario with the list of ids.
   * `--play` with a `character` line skips the select screen (the script picked); without one, also no select
     screen: the archeologist, as now.
-  * A scenario `tests/scenarios/character-clips.txt`: each character in turn on a small level, a screenshot per state
+  * A scenario `tests/scenarios/solved/character-clips.txt`: each character in turn on a small level, a screenshot per state
     (idle, walk, jump, climb a ladder, crouch, crouch walk, drag a mirror, die) into `tests/out/character-clips/`, so
     the clips of every character (and of later ones: add a row) can be checked side by side without playing.
 * Level checker: it must stay right for the weakest character. If it models the player's stats or skills, it uses the

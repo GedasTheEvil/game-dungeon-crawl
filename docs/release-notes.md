@@ -84,3 +84,12 @@ Features:
 * `gamepad-options-tab`: Gamepad tab in Options: a drawing of the pad with its bindings
 * `input-journal`: Record a play session as tick-stamped input and replay it headless
 * `recording-playback`: Play the recordings in the game: Extras > Recordings, a playback speed, the camera free
+
+## 1.10.0 (2026-12-01)
+
+Features:
+
+* `character-select`: Character select: the archeologist is one of four, each with a starting bonus
+* `fire-burn-tiers`: Burning in three tiers like poison: a weak coal and a fire trap look different
+* `fire-ward-potion`: Fire ward potions: Dew of Tefnut, lesser and greater, in a new vessel
+* `kill-drop-bundle`: Kill drops lie on a bundle, not in a treasure chest

@@ -12,7 +12,7 @@ that asks for its key.
 | `expedition.txt` | `[page.<n>]` the earlier expedition's notebook (`heading`, `text`), n the Page tile's value | `expeditionPageText` |
 | `monsters.txt` | `[monster.<label>]` `note`: the journal description after the first kill | `monsterNote` |
 | `skills.txt` | `[skill.<name>]` `lore`: the Heka card's details under the effect; `rank2`: the same for rank II | `skillLore`, `skillRankTwoLore` (`level/rules/skills.cpp`) |
-| `characters.txt` | `[character.<id>]` (plan [character-select](plan/character-select.feature.md)) `who`, `bonus`: the select screen's lines; `look1`..: what a character without the journal says at an inscription; `gate`: at a name gate | `characterWho`, `characterBonus`, `characterLookLine`, `characterGateLine` (`level/rules/characters.cpp`) |
+| `characters.txt` | `[character.<id>]` (plan [character-select](plan/solved/character-select.feature.md)) `who`, `bonus`: the select screen's lines; `look1`..: what a character without the journal says at an inscription; `gate`: at a name gate | `characterWho`, `characterBonus`, `characterLookLine`, `characterGateLine` (`level/rules/characters.cpp`) |
 | `items.txt` | `[item.<label>]` (an amulet: `[item.<model>]`; a ring: `[item.ring-<gem>]`, sky iron `[item.ring-sky-iron]`) `lore1`, `lore2`: the inventory card's two lines | `itemText` (`level/rules/items.cpp`) |
 
 Rows whose names are in code (monsters, skills, items) are keyed by their name as `textSlug` writes it: lower case,

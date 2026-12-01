@@ -1,6 +1,6 @@
 # Difficulty setting: multipliers for player health, monster health, XP and drops
 
-Status: draft 2026-11-30, size M, needs [character-select](character-select.feature.md) first.
+Status: draft 2026-11-30, size M, needs [character-select](solved/character-select.feature.md) first.
 
 ## Idea
 
@@ -30,7 +30,7 @@ potions and traps. This plan uses other knobs and puts the pick on the select sc
   * XP gain: one place, `PlayerStats::AddXP` (`level/rules/player_stats.cpp`), on top of the character's XP multiplier
     (the guide's). Every source goes through it (kills, riddles, inscriptions, offerings, stargate).
   * Drop rate: the chances in `RollKillDrop` (`level/loot.cpp`: the weapon drop, the boss drop, `ringDropPercent`),
-    clamped to 100 %. If [kill-drop-bundle](kill-drop-bundle.feature.md) or
+    clamped to 100 %. If [kill-drop-bundle](solved/kill-drop-bundle.feature.md) or
     [monster-health-drops](monster-health-drops.feature.draft.sonet.md) is solved by then, their rolls get it too.
     Containers placed in level files stay as they are: the level files are the source of truth.
 * Select screen (character-select): a difficulty row under the character carousel, left/right or a click to change,

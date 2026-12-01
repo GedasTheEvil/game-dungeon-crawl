@@ -1,6 +1,6 @@
 # Unique skills: one Heka skill per character only they can learn
 
-Status: draft 2026-11-30, size L, needs first: [character-select](character-select.feature.md).
+Status: draft 2026-11-30, size L, needs first: [character-select](solved/character-select.feature.md).
 
 ## Idea
 

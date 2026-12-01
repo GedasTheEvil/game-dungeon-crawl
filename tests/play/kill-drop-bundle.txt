@@ -1,9 +1,0 @@
-# Plan kill-drop-bundle: a chest (col 4) and a jar (col 7) for scale, three rats (cols 10, 11, 13) that always drop a
-# weapon, a Chest of Seth (col 18) and a Jar of Seth (col 22). god: nothing hurts.
-god
-level tests/levels/kill_drop_bundle
-killdrops 100
-container 4 chest 0
-container 7 jar 0
-torch 6 on
-torch 11 on

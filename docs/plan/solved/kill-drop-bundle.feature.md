@@ -1,6 +1,6 @@
 # Kill drops lie on a bundle, not in a treasure chest
 
-Status: implemented 2026-11-30, waiting for the user's play-test. Was: draft 2026-11-30, size L, needs nothing first.
+Status: solved 2026-12-01 (play-tested by the user). Was: implemented 2026-11-30, waiting for the user's play-test. Was: draft 2026-11-30, size L, needs nothing first.
 
 ## Idea
 
@@ -10,8 +10,8 @@ could drop, not a treasure chest.
 Now: `Dungeon::dropChest` (`src/sim/dungeon/dungeon_monsters.cpp`) puts the kill's weapon (or a boss's amulet, a
 ring) in a wooden chest (`Container::Chest`), already open, the item turning above it (`placeDroppedChest`,
 `src/sim/dungeon/dungeon_interact.cpp`). A rat leaving a wooden chest looks odd, and more kill drops are coming
-(potions: [monster-health-drops](monster-health-drops.feature.draft.sonet.md); meat and stingers:
-[hunter-onuris](hunter-onuris.feature.draft.opus.md), [hunter-stingers](hunter-stingers.feature.draft.sonet.md)).
+(potions: [monster-health-drops](../monster-health-drops.feature.draft.sonet.md); meat and stingers:
+[hunter-onuris](../hunter-onuris.feature.draft.opus.md), [hunter-stingers](../hunter-stingers.feature.draft.sonet.md)).
 
 The agent's pick: a linen bundle, a scrap of old wrapped cloth lying open on the floor, the item above it. It fits
 every kind (whatever the beast carried or swallowed; the tombs are full of linen) and reads as "loot" without
@@ -30,8 +30,8 @@ file). Only the kill drop (`dropChest`) changes.
 * `dropChest` places a `Container::Bundle` instead of `Container::Chest` (the cursed flag as now). Rename it
   `dropLoot` (and its comment, `dungeon.h`), since it no longer drops a chest.
 * Groundwork for the drop plans after this one (architecture review, 2026-11-30): plans
-  [monster-health-drops](monster-health-drops.feature.draft.sonet.md), [hunter-onuris](hunter-onuris.feature.draft.opus.md)
-  and [hunter-stingers](hunter-stingers.feature.draft.sonet.md) add more drops to a kill. They need this first, so
+  [monster-health-drops](../monster-health-drops.feature.draft.sonet.md), [hunter-onuris](../hunter-onuris.feature.draft.opus.md)
+  and [hunter-stingers](../hunter-stingers.feature.draft.sonet.md) add more drops to a kill. They need this first, so
   none of them widens the path on its own. No new drop and no change to any drop rate here: the game plays as before
   apart from the bundle.
   * A kill leaves a list: `Monster::drop` (`monster.h`, now one `std::optional<ItemKind>`) and `SetDrop` /

@@ -8,7 +8,7 @@ parts below instead of drawing their own.
 |---|---|---|
 | Main / in-game menu, Save, Load, Options, How to Play, Credits | `src/ui/menu/menu.cpp` (`MainMenu`), its Options `menu_options.cpp`, How to Play `menu_help.cpp`, Save / Load slots `menu_slots.cpp`, icons `menu_icons.cpp`, shared layout `menu_internal.h` | 160 x 100 |
 | Extras (start menu sub-menu: Hall of Records, Recordings, How to Play, Credits) and Recordings ([recording-playback](plan/solved/recording-playback.feature.md)) | `src/ui/menu/menu.cpp` (`extrasD`), the list `menu_recordings.cpp` (data: `src/level/files/recording_info.h`); the playback's bars and captions `src/game/playback.cpp` | 160 x 100 |
-| Character select (menu sub-screen after New Game, [character-select](plan/character-select.feature.md)) | `src/ui/menu/character_select.cpp` (`CharacterSelect`, layout `src/level/ui/character_select_layout.h`, data `src/level/rules/characters.h`) | 160 x 100 |
+| Character select (menu sub-screen after New Game, [character-select](plan/solved/character-select.feature.md)) | `src/ui/menu/character_select.cpp` (`CharacterSelect`, layout `src/level/ui/character_select_layout.h`, data `src/level/rules/characters.h`) | 160 x 100 |
 | Hall of Records (menu sub-screen) | `src/ui/menu/records_view.cpp` (`RecordsView`, data: `src/level/files/leaderboard.h`) | 160 x 100 |
 | Ending choice (using the ankh asks first: take it or break it; then the win entry) | `src/ui/ending_screen.cpp` (`EndingScreen`, [ending-choice](plan/solved/ending-choice.feature.md)) | 160 x 100, over the dimmed game |
 | Win entry (name for the leaderboard; then the epilogue in the journal, then the Hall of Records) | `src/ui/menu/win_entry.cpp` (`WinEntry`, [win-ending-flow](plan/solved/win-ending-flow.md)) | 160 x 100, over the dimmed won game |
@@ -295,7 +295,7 @@ open book, the ka's raised arms) and the key (I, M, J, K) in `small` `GOLD`. The
 shows the screen's name in a [tooltip](#tooltip). Screens with the strip keep their title rule short
 (`SCREEN_TABS_TITLE_REACH`, 33). The strip is always drawn in the 160 x 100 canvas, also over the draft map's
 window-wide one, so it stays in the same place. Its clicks are handled before the screen's own (`ScreenTabs::Mouse`).
-For a character without the journal ([character-select](plan/character-select.feature.md)) the journal's
+For a character without the journal ([character-select](plan/solved/character-select.feature.md)) the journal's
 tile is `TileStyle::Disabled`, its icon and key dimmed, its tooltip "Archeologist only", and it takes no click; the
 in-game menu's Journal button is drawn the same way (a toast on a click), the journal key only says so in the status
 line, and the HUD shows no "new in the journal" tile.
@@ -426,7 +426,7 @@ right column's foot two tiles 6 high: Change keys (stone, opens Options > Contro
 
 ### Character select
 
-After New Game (and its confirm box), "Who goes down?" ([character-select](plan/character-select.feature.md),
+After New Game (and its confirm box), "Who goes down?" ([character-select](plan/solved/character-select.feature.md),
 `charactersD`, `CharacterSelect`): panel `{6, 20, 148, 64}` (`CHARACTER_PANEL`), a carousel of tiles 25 x 46, 2
 apart, the picked one centred, lapis with the gold frame and the breathing halo of a selection, the others stone. Each
 tile holds its character's model (the idle clip, 33 high, the picked one turning, the others standing turned towards

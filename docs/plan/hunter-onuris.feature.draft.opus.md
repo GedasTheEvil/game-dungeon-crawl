@@ -1,6 +1,6 @@
 # Hunt of Onuris: the hunter's skill, meat from kills, eaten raw or cooked at a flame
 
-Status: draft 2026-11-30, size L, needs first: [unique-skills](unique-skills.feature.draft.opus.md). Needs first: [kill-drop-bundle](kill-drop-bundle.feature.md).
+Status: draft 2026-11-30, size L, needs first: [unique-skills](unique-skills.feature.draft.opus.md). Needs first: [kill-drop-bundle](solved/kill-drop-bundle.feature.md).
 
 ## Idea
 
@@ -29,7 +29,7 @@ later on the same table.
   * a boss leaves its kin's part every time (100 %), two pieces of meat (Sobek, Bat of Shezmu, Apep, Babi, ...).
   * Minions (a boss's summoned bats, scarabs) leave nothing: no farming an endless summoner.
 * The drop: on its own roll in `Dungeon::rewardKill`, after the other drops, only while the player has the skill.
-  Use the kill-drop path of plan [kill-drop-bundle](kill-drop-bundle.feature.md): add the roll where
+  Use the kill-drop path of plan [kill-drop-bundle](solved/kill-drop-bundle.feature.md): add the roll where
   that plan put the kill's rolls (no minions: the rule above), append the part to the kill's drop list; `dropLoot`
   lays it on a linen bundle (a boss's two pieces: two bundles side by side).
 * Items: `ItemKind::RawMeat`, `ItemKind::CookedMeat` (`src/level/rules/items.*`), a new "food" use like the potions

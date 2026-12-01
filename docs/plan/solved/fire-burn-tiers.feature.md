@@ -1,6 +1,6 @@
 # Burning in three tiers like poison: a weak coal and a fire trap look different
 
-Status: implemented 2026-12-01, waiting for the user's play-test. Was: draft 2026-11-30, size M, needs nothing first.
+Status: solved 2026-12-01 (play-tested by the user). Was: implemented 2026-12-01, waiting for the user's play-test. Was: draft 2026-11-30, size M, needs nothing first.
 
 ## Idea
 

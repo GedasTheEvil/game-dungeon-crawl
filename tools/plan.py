@@ -276,7 +276,8 @@ def sentences(text):
 
 
 def blockers(plan, index):
-    """Plans its status says it needs first that are not solved yet (a won't-do one is marked: it never will be)."""
+    """Plans its status says it needs first that are still drafts (a won't-do one is marked: it never will be).
+    An implemented plan no longer blocks: plans are often easier to play-test together."""
     out = []
     for sentence in sentences(plan.head()):
         if not re.search(r"\bneeds?\b", sentence, re.I) or re.search(r"needs nothing|does not need", sentence, re.I):
@@ -285,7 +286,7 @@ def blockers(plan, index):
             continue
         for target, _ in LINK.findall(sentence):
             slug = slug_of(target)
-            if slug in index and index[slug].stage != "solved" and index[slug].path != plan.path:
+            if slug in index and index[slug].stage in ("draft", "wont-do") and index[slug].path != plan.path:
                 out.append(f"{slug} (won't do)" if index[slug].stage == "wont-do" else slug)
     return sorted(set(out))
 

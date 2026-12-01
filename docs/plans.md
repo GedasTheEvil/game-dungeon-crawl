@@ -76,8 +76,9 @@ without reading the whole file. `tools/plan.py status` reads them:
 
 * `Status: draft <date>, size S|M|L[, prio high|low], needs nothing first.` The first date is its age. The size is
   required (`lint`): S an hour or less, M a few hours, L a day or more. No prio: normal.
-* A sentence with "needs" and a link to an unsolved plan blocks it ("Needs first:" and the link; "needs nothing
-  first" does not). Set it with `plan.py needs <slug> <other>` (`unneed` drops it).
+* A sentence with "needs" and a link to a draft plan blocks it ("Needs first:" and the link; "needs nothing
+  first" does not). Once the needed plan is implemented, it no longer blocks: plans are often easier to play-test
+  together. Set it with `plan.py needs <slug> <other>` (`unneed` drops it).
 * "On hold" holds it: `plan.py hold <slug> <reason>`, `unhold <slug>`.
 
 After a grill or a refine with the user, write every decision into the draft before the task ends, and resize it.

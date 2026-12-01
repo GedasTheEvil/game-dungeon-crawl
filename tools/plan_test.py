@@ -108,6 +108,7 @@ class Repo(unittest.TestCase):
             f.write("\n## Play-test\n\n* Look at x.\n")
         self.run_tool("move", "fix-x", "implemented")
         self.assertIn("Status: implemented ", self.read("docs/plan/fix-x.bug.md"))
+        self.assertNotIn("needs fix-x", self.run_tool("status"))  # implemented: no longer blocks feat-y
         self.assertIn("plan/fix-x.bug.md", self.read("docs/notes.md"))
         self.assertIn("bin/game --play tests/play/fix-x.txt", self.run_tool("playtest"))
         self.assertIn("bin/game --play tests/play/fix-x.guard.txt", self.run_tool("playtest"))  # an extra start

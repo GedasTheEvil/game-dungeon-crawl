@@ -14,7 +14,7 @@ with the same input is skipped); fix what it finds first. Never from inside a wo
 
 Parallel tasks may run in a git worktree on a short-lived task branch, without asking. Start it from the local
 `master` (`git worktree add -b <task> ../<task> master`), never `origin/master`: that can be commits behind, and a
-plan it needs can look unsolved there. When the task is done:
+plan it needs can look unimplemented there. When the task is done:
 1. Rebase the task branch onto `master` (no need to ask), fix conflicts, rerun `make`, the style checks and the
    tests there.
 2. Merge it into `master` in this main folder, not in the worktree: the user play-tests here. If the merge would

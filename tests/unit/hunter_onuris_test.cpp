@@ -1,6 +1,6 @@
 // The Hunt of Onuris (plan hunter-onuris): the hunter's own skill. A kill of a flesh-and-blood kind leaves raw meat at
-// 60 % (80 % at rank II), a boss two pieces always, a minion or a bloodless kind none, and nothing without the skill.
-// Meat is eaten like a potion (its own sound, 10 % raw, 20 % cooked, 25 % at rank II), cooked at a flame within a cell,
+// 60 % (one rank), a boss two pieces always, a minion or a bloodless kind none, and nothing without the skill.
+// Meat is eaten like a potion (its own sound, 10 % raw, 20 % cooked), cooked at a flame within a cell,
 // all at once; H eats it for a scratch; the save keeps it.
 
 #include "../../external/doctest/doctest.h"
@@ -39,12 +39,10 @@ int pocketRat(SimWorld& world) {
 	return slot;
 }
 
-void hunt(Heka& heka, int rank) {
+void hunt(Heka& heka) {
 	heka.Earn(1);
 	heka.Earn(2);
 	REQUIRE(heka.Learn(SkillId::HuntOfOnuris, true));
-	if (rank == 2)
-		REQUIRE(heka.Upgrade(SkillId::HuntOfOnuris));
 }
 
 // Of ROLLS rolls of the monster in slot's drops, the raw meat.
@@ -83,7 +81,7 @@ struct Eater {
 TEST_CASE("hunter-onuris: the hunter's own skill, meat from flesh and blood only, a boss's from its kin") {
 	REQUIRE(characterIndex("hunter").has_value());
 	CHECK(std::ranges::contains(characterDef(*characterIndex("hunter")).unique, SkillId::HuntOfOnuris));
-	CHECK(upgradable(SkillId::HuntOfOnuris));
+	CHECK_FALSE(upgradable(SkillId::HuntOfOnuris)); // one rank (the user's play-test)
 	CHECK(skillNote(SkillId::HuntOfOnuris) == FieldNote::HuntOfOnuris);
 	for (int type :
 		 {MonsterRat,
@@ -116,19 +114,19 @@ TEST_CASE("hunter-onuris: the hunter's own skill, meat from flesh and blood only
 	}
 }
 
-TEST_CASE("hunter-onuris: no meat without the skill, 60 percent with it, 80 at rank II, none from a minion") {
-	for (int rank : {0, 1, 2}) {
-		CAPTURE(rank);
+TEST_CASE("hunter-onuris: no meat without the skill, 60 percent with it, none from a minion") {
+	for (const bool skill : {false, true}) {
+		CAPTURE(skill);
 		SimWorld world;
 		const int slot = pocketRat(world);
-		if (rank > 0)
-			hunt(world.player.stats.heka, rank);
+		if (skill)
+			hunt(world.player.stats.heka);
 		const int got = rolledMeat(world, slot);
-		if (rank == 0) {
+		if (!skill) {
 			CHECK(got == 0);
 			continue;
 		}
-		const int expected = ROLLS * (rank == 2 ? HUNT_PART_PERCENT_2 : HUNT_PART_PERCENT) / 100;
+		const int expected = ROLLS * HUNT_PART_PERCENT / 100;
 		CHECK(got > expected * 9 / 10);
 		CHECK(got < expected * 11 / 10);
 		DungeonCheats(world.dungeon).MonsterAt(slot).MakeMinion(Summon::DigOut);
@@ -141,7 +139,7 @@ TEST_CASE("hunter-onuris: a boss leaves two pieces every time, laid on two bundl
 	REQUIRE(world.Load("tests/levels/apep"));
 	world.player.god = true;
 	world.dungeon.SetPeace(true);
-	hunt(world.player.stats.heka, 1);
+	hunt(world.player.stats.heka);
 	REQUIRE(world.dungeon.SpawnMonster(14, 2)); // tests/levels/apep: Apep in col 14 of the hall (row 2)
 	world.WaitTicks(2);
 	const int slot = slotOf(world, MonsterApep);
@@ -155,17 +153,14 @@ TEST_CASE("hunter-onuris: a boss leaves two pieces every time, laid on two bundl
 	CHECK(world.dungeon.FloorDrops()[0].x != world.dungeon.FloorDrops()[1].x);
 }
 
-TEST_CASE("hunter-onuris: meat is eaten with its own sound: raw 10 percent, cooked 20, 25 at rank II") {
+TEST_CASE("hunter-onuris: meat is eaten with its own sound: raw 10 percent, cooked 20") {
 	Eater e;
 	const int max = e.stats.CurrentMaxHP();
 	CHECK(e.Heals(ItemKind::RawMeat) == max * PotionEffect::RAW_MEAT_HEAL_PERCENT / 100);
 	CHECK(e.Played(WorldSound::Eat));
 	CHECK(e.Heals(ItemKind::CookedMeat) == max * PotionEffect::COOKED_MEAT_HEAL_PERCENT / 100);
 	CHECK_FALSE(e.Played(WorldSound::Drink));
-	hunt(e.stats.heka, 2);
-	CHECK(e.Heals(ItemKind::CookedMeat) == max * PotionEffect::COOKED_MEAT_HEAL_PERCENT_2 / 100);
-	CHECK(e.Heals(ItemKind::RawMeat) == max * PotionEffect::RAW_MEAT_HEAL_PERCENT / 100); // raw stays raw
-	CHECK(e.stats.run.EatenTotal() == 4);
+	CHECK(e.stats.run.EatenTotal() == 2);
 	CHECK(e.stats.run.DrunkTotal() == 0); // not a potion drunk
 	CHECK(e.bag.Block(ItemKind::RawMeat, BagUser{true, 10, 10, 100, 100}) == UseBlock::NoneLeft);
 	e.bag.Add(ItemKind::RawMeat);

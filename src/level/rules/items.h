@@ -388,20 +388,10 @@ constexpr int WATER_BLESSING_MS = 120000; // the Blessing of Hapi; twice as long
 constexpr int LESSER_FIRE_WARD_PERCENT = 50;
 constexpr int GREATER_FIRE_WARD_PERCENT = 90;
 constexpr int FIRE_WARD_FLOOR = 10;
-// Meat (plan hunter-onuris): raw heals this share of max health, cooked more; the Hunt of Onuris's rank II cooks it
-// better.
+// Meat (plan hunter-onuris): raw heals this share of max health, cooked more.
 constexpr int RAW_MEAT_HEAL_PERCENT = 10;
 constexpr int COOKED_MEAT_HEAL_PERCENT = 20;
-constexpr int COOKED_MEAT_HEAL_PERCENT_2 = 25;
 } // namespace PotionEffect
-
-// What eating the food gives (plan hunter-onuris): its potionGain, cooked meat more at the Hunt of Onuris's rank II.
-[[nodiscard]] inline PotionGain foodGain(ItemKind food, const Heka& heka) {
-	PotionGain gain = potionGain(food);
-	if (food == ItemKind::CookedMeat && heka.Rank(SkillId::HuntOfOnuris) == 2)
-		gain.healPercent = PotionEffect::COOKED_MEAT_HEAL_PERCENT_2;
-	return gain;
-}
 
 // One amulet is worn at a time; it gives its bonus while it is on. All tiers of a type share the model.
 enum class AmuletType : std::uint8_t {

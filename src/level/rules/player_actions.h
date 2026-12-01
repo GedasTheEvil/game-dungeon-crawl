@@ -48,7 +48,7 @@ ActionResult upgradeItem(PlayerActor& actor, ItemKind kind, AtShrine shrine);
 ActionResult useItem(PlayerActor& actor, ItemKind kind);
 // The potion drunk: its gain to the player and the run's count; returns the feedback line. Food is eaten instead.
 std::string drinkPotion(PlayerActor& actor, ItemKind potion);
-// Plan hunter-onuris: the food eaten (its bite and chew, foodGain, counted as eaten); returns the feedback line.
+// Plan hunter-onuris: the food eaten (its bite and chew, potionGain, counted as eaten); returns the feedback line.
 std::string eatFood(PlayerActor& actor, ItemKind food);
 // All the raw meat cooked at once (ItemBag::Cook), with a sizzle; the line, empty when there was none. The caller
 // checks for the flame (Dungeon::CookMeat).

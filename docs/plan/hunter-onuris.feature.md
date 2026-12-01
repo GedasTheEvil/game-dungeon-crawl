@@ -18,8 +18,8 @@ later on the same table.
 
 ## Plan
 
-* Skill `SkillId::HuntOfOnuris` ("Hunt of Onuris", short line "Slain beasts leave meat", rank II line), listed as the
-  hunter's unique skill in the character table. Rank II: parts drop at 80 % and cooked meat heals 25 %.
+* Skill `SkillId::HuntOfOnuris` ("Hunt of Onuris", short line "Slain beasts leave meat"), listed as the
+  hunter's unique skill in the character table. One rank (play-test round 1: no rank II).
 * Parts per kind: a `part` field on `MonsterKind` (`src/level/rules/monster_kinds.cpp`, next to `ringDropPercent`),
   an `ItemKind` or none. Flesh and blood only: no part from a `bloodless` kind (mummies, statues, ushabti, lotus,
   chests), none from insects and spiders bar the scorpions (their stinger, plan hunter-stingers). Start table
@@ -52,8 +52,8 @@ later on the same table.
   (it comes only from kills with the skill).
 * Glossary rows: Hunt of Onuris, part (body part), raw meat, cooked meat, cook. `tools/where.py` row: parts and food.
 * Player manual: the hunter's skill, meat and cooking, a render of both.
-* Unit tests (`tests/unit/`, naming the plan): no part without the skill; the drop rate per rank over seeded kills;
-  no part from bloodless kinds and minions; a boss's two pieces; eating heals 10 % / 20 % (25 % at rank II) and plays
+* Unit tests (`tests/unit/`, naming the plan): no part without the skill; the drop rate over seeded kills;
+  no part from bloodless kinds and minions; a boss's two pieces; eating heals 10 % / 20 % and plays
   the eat sound; cooking needs a flame within 1 cell and turns every raw piece; save and load keep the meat.
 * Boss abilities: no monster gets an ability.
 
@@ -71,7 +71,7 @@ Open points (implementer's choice, report them):
   [hunter-stingers](hunter-stingers.feature.draft.sonet.md).
 * Meat is two potion kinds at the end of the potions' group (`ItemKind::RawMeat`, `CookedMeat`, file ids potion 13
   and 14, `isFood`): the bag, the save, the inventory's tab and slots come with it. Eat (not Drink), its own card line
-  ("Food, raw / cooked"), rank II's 25 % on the card; no offering (the gods want no scraps); not found yet, its slot
+  ("Food, raw / cooked"); no offering (the gods want no scraps); not found yet, its slot
   says "Only a hunter's kill leaves it". Chests, levels, the editor, mimics and `bin/balance` never hand it out
   (weight 0, `mimicLoot` false, no chest bonuses round a kill's meat).
 * The quick key: no new binding. H eats meat (cooked first) while health is over 60 %, a potion below, meat when no
@@ -80,16 +80,22 @@ Open points (implementer's choice, report them):
   meat" comes before the brazier's "Light arrows": a hunter with a bow cooks, then lights. Sizzle, a puff of grey
   smoke over the flame (`Fire::COOK_SMOKE`, 1.2 s), the status line.
 * The run's stats count food apart (`RunStats::EatenTotal`, the Hall of Records' "Food" list).
-* Open points: the rates stay as asked (60 %, 80 %); no spoiling. Play-test the early levels for too much healing.
+* Open points: the rate stays as asked (60 %); no spoiling. Play-test the early levels for too much healing.
 * Assets: `build_meat` (`tools/blender/models/items.py`, textures `meat_raw`, `meat_cooked`), the HUD's meat cell and
   the skill icon (`tools/textures/hud_icons.py`, `skill_icons.py`), `tools/audio/meat_sounds.py` (eat, sizzle).
 * Tests: `tests/unit/hunter_onuris_test.cpp`, the screenshot scenario `tests/scenarios/hunter_onuris.txt`.
 
 ## Play-test
 
-* `bin/game --play tests/play/hunter-onuris.txt`: the hunter with the skill (a heka left for rank II), a little hurt.
+* `bin/game --play tests/play/hunter-onuris.txt`: the hunter with the skill, a little hurt.
 * Kill the rats and the bat: more than half leave raw meat on a bundle; the scarab and the mummy leave none.
 * Eat raw meat (inventory: Eat, or H): a chewing sound, 10 % of health back; away from a flame its Cook button is greyed.
 * Walk to the brazier (col 18): "Cook meat" shows; cook: all raw meat turns cooked, a sizzle and a puff of smoke; eat
   one: twice the health back.
-* Kill the cobra, the crocodile and the giants: meat again; learn rank II on the Heka screen: 80 %, cooked heals 25 %.
+* Kill the cobra, the crocodile and the giants: meat again. The Heka screen's card has no rank II.
+
+## Play-test feedback
+
+### Round 1 (2026-12-01)
+
+- [x] The skill should only have tier 1 (no rank II)

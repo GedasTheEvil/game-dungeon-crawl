@@ -126,7 +126,7 @@ std::string eatFood(PlayerActor& actor, ItemKind food) {
 	actor.events.Play(WorldSound::Eat);
 	actor.bag.Use(food, actor.user);
 	actor.stats.run.Eat(food);
-	return actor.stats.Drink(foodGain(food, actor.stats.heka));
+	return actor.stats.Drink(potionGain(food));
 }
 
 std::string cookMeat(ItemBag& bag, Journal& journal, WorldEvents& events) {

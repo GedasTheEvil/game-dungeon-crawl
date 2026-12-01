@@ -859,10 +859,7 @@ std::string Inventory::DetailKind() const {
 }
 
 void Inventory::DrawPotionDetails(const ItemText& info) {
-	std::string effect = info.effect;
-	if (const ItemKind kind = kindOf(selectedSlot); isFood(kind)) // the Hunt of Onuris's rank II cooks it better
-		effect = "Heals " + std::to_string(foodGain(kind, world.player.stats.heka).healPercent) + "% of max health";
-	textCentered(body, DETAIL_PANEL.cx(), STAT_Y, effect.c_str(), INK);
+	textCentered(body, DETAIL_PANEL.cx(), STAT_Y, info.effect, INK);
 }
 
 void Inventory::DrawRingDetails(const ItemText& info) {

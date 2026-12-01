@@ -109,4 +109,3 @@ lore: Onuris, the divine huntsman who brought the lioness home from the desert, 
 	flesh and blood leaves a piece of raw meat 6 times in 10: rats, bats, snakes, crocodiles, hippos and baboons. Their
 	kings leave two, always; a guardian's summoned brood leaves nothing. Eat it raw for 10% of your health, or cook it
 	at a brazier, torch or lamp for 20%. Only the hunter can learn it: "Nothing that bleeds goes to waste."
-rank2: Rank II: the master's cut. Meat 8 times in 10, and cooked meat heals 25%.

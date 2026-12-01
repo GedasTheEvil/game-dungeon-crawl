@@ -44,7 +44,7 @@ const std::array<SkillDef, SKILL_COUNT> SKILLS = {{
 	{"Wrath of Sekhmet", "Hit by a foe: next blow +50% for 3 s", "Next blow +80% for 4 s", false},
 	{"Charm of Bes", "Snakes, scorpions, spiders: attack only if hurt", nullptr, false},
 	// Plan hunter-onuris: the hunter's own.
-	{"Hunt of Onuris", "Slain beasts leave meat (60%)", "Meat 80%, cooked meat heals 25%", false},
+	{"Hunt of Onuris", "Slain beasts leave meat (60%)", nullptr, false}, // one rank
 }};
 
 const char* skillLore(SkillId id) { return gameText("skill." + textSlug(skillDef(id).name) + ".lore").c_str(); }

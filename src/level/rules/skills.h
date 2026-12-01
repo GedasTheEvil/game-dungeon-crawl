@@ -76,9 +76,8 @@ constexpr int WRATH_BONUS_PERCENT_2 = 80;
 constexpr int BES_POISON_PERCENT = 25;
 
 // Hunt of Onuris (plan hunter-onuris): a kill of a kind with a part (MonsterKind::part) leaves it at this percent; a
-// boss leaves HUNT_BOSS_PARTS of its kin's, always. Cooked meat heals more at rank II (PotionEffect).
+// boss leaves HUNT_BOSS_PARTS of its kin's, always. One rank (the user's play-test).
 constexpr int HUNT_PART_PERCENT = 60;
-constexpr int HUNT_PART_PERCENT_2 = 80;
 constexpr int HUNT_BOSS_PARTS = 2;
 
 // Rank II (plan skill-upgrades): a second heka on a learnt skill adds 75%..125% of rank I. The values per rank are

@@ -581,8 +581,7 @@ std::vector<ItemKind> Dungeon::rollKillDrops(const Monster& mon) {
 	const Heka& heka = sim.player->stats.heka;
 	if (const std::optional<ItemKind> part = monsterPart(type);
 		part && heka.Has(SkillId::HuntOfOnuris) && !mon.Minion()) {
-		const int percent = heka.ByRank(SkillId::HuntOfOnuris, HUNT_PART_PERCENT, HUNT_PART_PERCENT_2);
-		const int pieces = type.isBoss() ? HUNT_BOSS_PARTS : (sim.random->gameplay.percent(percent) ? 1 : 0);
+		const int pieces = type.isBoss() ? HUNT_BOSS_PARTS : (sim.random->gameplay.percent(HUNT_PART_PERCENT) ? 1 : 0);
 		items.insert(items.end(), static_cast<size_t>(pieces), *part);
 	}
 	return items;

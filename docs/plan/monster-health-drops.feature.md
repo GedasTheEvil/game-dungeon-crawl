@@ -1,6 +1,6 @@
 # Every monster may drop a potion: health by size, antidote from the venomous, Might or Armor from bosses
 
-Status: draft 2026-11-30, size M, needs [fire-ward-potion](solved/fire-ward-potion.feature.md), [kill-drop-bundle](solved/kill-drop-bundle.feature.md) first.
+Status: implemented 2026-12-01, waiting for the user's play-test. Was: draft 2026-11-30, size M, needs [fire-ward-potion](solved/fire-ward-potion.feature.md), [kill-drop-bundle](solved/kill-drop-bundle.feature.md) first.
 
 ## Idea
 
@@ -71,8 +71,7 @@ Open points (implementer's choice; mention them when reporting):
 
 ## Play-test
 
-* A play script with many rats, scarabs (and a scarab swarm) and bats: kill 20 or so. A few leave a small health
-  potion; rats most often.
-* Giants (rat, scarab, bat, a mummy): about 1 in 10 leaves a large health potion.
-* Scorpions and cobras: now and then an antidote.
-* A boss: about every other kill also leaves a potion of Might or Armor.
+`bin/game --play tests/play/monster-health-drops.txt`: one hall of monsters, you are a god with strong gear.
+* Kill the rats, scarabs and bats: a few leave a small health potion on a linen bundle (rats about 1 in 10, bats 1 in 20).
+* The giant rat, scarab and bat, now and then: large health. The scorpion and cobra: an antidote.
+* Khepri: about every other kill also leaves a potion of Might or Armor, besides his amulet; his summoned scarabs roll too.

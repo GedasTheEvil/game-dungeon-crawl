@@ -1,0 +1,5 @@
+; Monster potion drops (plan monster-health-drops, tests/play/monster-health-drops.txt): the player (col 1), then rats,
+; scarabs and bats (cols 5-24), giants (rat, scarab, bat), a scorpion and a cobra for the antidote, Khepri at the end.
+########################################
+#S...tttttt.ssssss.fffff..T.k.F.j.c.K.E#
+########################################

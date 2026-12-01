@@ -283,6 +283,8 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .damage = 4,
 	 .attackMs = 600,
 	 .xp = 300,
+	 .potionDrop = ItemKind::SmallHealth,
+	 .potionDropPercent = 8,
 	 .attackMix = SCARAB_MIX,
 	 .melee = LOW_BITE,
 	 .resist = SCARAB_RESIST,
@@ -306,6 +308,8 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .damage = 14,
 	 .attackMs = 1000,
 	 .xp = 1200,
+	 .potionDrop = ItemKind::SmallHealth,
+	 .potionDropPercent = 8,
 	 .attackMix = WORM_MIX,
 	 .melee = LOW_BITE,
 	 .resist = WORM_RESIST,
@@ -332,6 +336,8 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .damage = 4,
 	 .attackMs = 800,
 	 .xp = 500,
+	 .potionDrop = ItemKind::Antidote,
+	 .potionDropPercent = 10,
 	 .attackMix = PLANT_MIX,
 	 .resist = PLANT_RESIST,
 	 .locomotion = Locomotion::Stationary,
@@ -360,6 +366,8 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .damage = 280,
 	 .attackMs = 1100,
 	 .xp = 25000,
+	 .potionDrop = ItemKind::LargeHealth,
+	 .potionDropPercent = 10,
 	 .attackMix = ANUBIS_MIX,
 	 .melee = HIGH_BLOW,
 	 .resist = ANUBIS_RESIST,
@@ -405,6 +413,8 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .damage = 2,
 	 .attackMs = 400,
 	 .xp = 300,
+	 .potionDrop = ItemKind::SmallHealth,
+	 .potionDropPercent = 10,
 	 .attackMix = RAT_MIX,
 	 .melee = LOW_BITE,
 	 .weight = 1,
@@ -432,6 +442,8 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .damage = 5,
 	 .attackMs = 700,
 	 .xp = 2000,
+	 .potionDrop = ItemKind::LargeHealth,
+	 .potionDropPercent = 10,
 	 .attackMix = RAT_MIX,
 	 .melee = LOW_BITE,
 	 .locomotion = Locomotion::WalkJump,
@@ -462,6 +474,8 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .damage = 4,
 	 .attackMs = 800,
 	 .xp = 400,
+	 .potionDrop = ItemKind::SmallHealth,
+	 .potionDropPercent = 5,
 	 .attackMix = BAT_MIX,
 	 .resist = BAT_RESIST,
 	 .locomotion = Locomotion::Fly,
@@ -486,6 +500,8 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .damage = 28,
 	 .attackMs = 800,
 	 .xp = 1800,
+	 .potionDrop = ItemKind::LargeHealth,
+	 .potionDropPercent = 10,
 	 .attackMix = BAT_MIX,
 	 .resist = BAT_RESIST,
 	 .locomotion = Locomotion::Fly,
@@ -513,6 +529,8 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .damage = 6,
 	 .attackMs = 800,
 	 .xp = 900,
+	 .potionDrop = ItemKind::LargeHealth,
+	 .potionDropPercent = 10,
 	 .attackMix = MIMIC_MIX,
 	 .resist = MIMIC_RESIST,
 	 .locomotion = Locomotion::Ambush,
@@ -534,6 +552,8 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .damage = 15,
 	 .attackMs = 1000,
 	 .xp = 2500,
+	 .potionDrop = ItemKind::LargeHealth,
+	 .potionDropPercent = 10,
 	 .attackMix = SCARAB_MIX,
 	 .melee = LOW_BITE,
 	 .resist = SCARAB_RESIST,
@@ -621,6 +641,8 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .damage = 100,
 	 .attackMs = 1600,
 	 .xp = 2500,
+	 .potionDrop = ItemKind::LargeHealth,
+	 .potionDropPercent = 10,
 	 .attackMix = MUMMY_MIX,
 	 .melee = HIGH_BLOW,
 	 .resist = MUMMY_RESIST,
@@ -719,6 +741,8 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .damage = 50,
 	 .attackMs = 1100,
 	 .xp = 2400,
+	 .potionDrop = ItemKind::LargeHealth,
+	 .potionDropPercent = 10,
 	 .attackMix = CROCODILE_MIX,
 	 .melee = LOW_BITE,
 	 .resist = CROCODILE_RESIST,
@@ -745,6 +769,8 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .damage = 30,
 	 .attackMs = 900,
 	 .xp = 450,
+	 .potionDrop = ItemKind::Antidote,
+	 .potionDropPercent = 10,
 	 .attackMix = SCORPION_MIX,
 	 .melee = LOW_BITE,
 	 .resist = SCORPION_RESIST,
@@ -774,6 +800,8 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .damage = 50,
 	 .attackMs = 1100,
 	 .xp = 1200,
+	 .potionDrop = ItemKind::Antidote,
+	 .potionDropPercent = 15,
 	 .attackMix = COBRA_MIX,
 	 .resist = COBRA_RESIST,
 	 .locomotion = Locomotion::Coiled,
@@ -801,6 +829,8 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .damage = 85,
 	 .attackMs = 1300,
 	 .xp = 2600,
+	 .potionDrop = ItemKind::Antidote,
+	 .potionDropPercent = 15,
 	 .attackMix = COBRA_MIX,
 	 .resist = COBRA_RESIST,
 	 .locomotion = Locomotion::Coiled,
@@ -839,6 +869,8 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .damage = 44,
 	 .attackMs = 1000,
 	 .xp = 2000,
+	 .potionDrop = ItemKind::Antidote,
+	 .potionDropPercent = 15,
 	 .attackMix = SCORPION_MIX,
 	 .melee = LOW_BITE,
 	 .resist = SCORPION_RESIST,
@@ -869,6 +901,8 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .damage = 0,
 	 .attackMs = 1000,
 	 .xp = 300,
+	 .potionDrop = ItemKind::SmallHealth,
+	 .potionDropPercent = 3,
 	 .attackMix = EGG_CLUSTER_MIX,
 	 .melee = LOW_BITE,
 	 .resist = EGG_CLUSTER_RESIST,
@@ -1007,6 +1041,8 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .damage = 90,
 	 .attackMs = 900,
 	 .xp = 1300,
+	 .potionDrop = ItemKind::SmallHealth,
+	 .potionDropPercent = 8,
 	 .attackMix = LOTUS_MIX,
 	 .melee = LOW_BITE,
 	 .resist = LOTUS_RESIST,
@@ -1097,6 +1133,8 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .damage = 5,
 	 .attackMs = 550,
 	 .xp = 1100,
+	 .potionDrop = ItemKind::SmallHealth,
+	 .potionDropPercent = 8,
 	 .attackMix = CAMEL_SPIDER_MIX,
 	 .melee = LOW_BITE,
 	 .resist = CAMEL_SPIDER_RESIST,
@@ -1129,6 +1167,8 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .damage = 91,
 	 .attackMs = 1500,
 	 .xp = 3600,
+	 .potionDrop = ItemKind::LargeHealth,
+	 .potionDropPercent = 10,
 	 .attackMix = HIPPO_MIX,
 	 .resist = HIPPO_RESIST,
 	 .locomotion = Locomotion::Submerged,
@@ -1159,6 +1199,8 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .damage = 55,
 	 .attackMs = 1300,
 	 .xp = 900,
+	 .potionDrop = ItemKind::SmallHealth,
+	 .potionDropPercent = 8,
 	 .attackMix = USHABTI_MIX,
 	 .melee = HIGH_BLOW,
 	 .resist = USHABTI_RESIST,
@@ -1189,6 +1231,8 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .damage = 90,
 	 .attackMs = 900,
 	 .xp = 3500,
+	 .potionDrop = ItemKind::LargeHealth,
+	 .potionDropPercent = 10,
 	 .attackMix = MIMIC_MIX,
 	 .resist = MIMIC_RESIST,
 	 .locomotion = Locomotion::AmbushHop,
@@ -1254,6 +1298,8 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .damage = 22,
 	 .attackMs = 900,
 	 .xp = 3200,
+	 .potionDrop = ItemKind::LesserFireWard,
+	 .potionDropPercent = 10,
 	 .attackMix = BABOON_MIX,
 	 .resist = BABOON_RESIST,
 	 .native = Terrains{Terrain::Fire},
@@ -1433,6 +1479,8 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .damage = 45,
 	 .attackMs = 800,
 	 .xp = 1100,
+	 .potionDrop = ItemKind::SmallHealth,
+	 .potionDropPercent = 8,
 	 .attackMix = MIMIC_JAR_MIX,
 	 .resist = MIMIC_JAR_RESIST,
 	 .locomotion = Locomotion::Ambush,
@@ -1459,6 +1507,8 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .damage = 1,
 	 .attackMs = 500,
 	 .xp = 250,
+	 .potionDrop = ItemKind::SmallHealth,
+	 .potionDropPercent = 3,
 	 .attackMix = CAMEL_SPIDER_MIX,
 	 .melee = LOW_BITE,
 	 .resist = CAMEL_SPIDER_RESIST,
@@ -1492,6 +1542,8 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .damage = 105,
 	 .attackMs = 1100,
 	 .xp = 6000,
+	 .potionDrop = ItemKind::LargeHealth,
+	 .potionDropPercent = 10,
 	 .attackMix = ANUBIS_MIX,
 	 .melee = LESSER_ANUBIS_BLOW,
 	 .resist = ANUBIS_RESIST,
@@ -1543,6 +1595,8 @@ constexpr bool validKinds() {
 			return false; // and its kiting
 		if (kind.isBoss() && KINDS[static_cast<size_t>(kind.kin - 1)].climbs && !kind.climbs)
 			return false; // and its climbing
+		if (kind.isBoss() ? kind.potionDropPercent != 0 : kind.potionDropPercent <= 0 || kind.potionDropPercent > 100)
+			return false; // a common kind has a potion drop, a boss gets its kin's
 		if (kind.group < 1)
 			return false;
 		if (kind.ranged && kind.ranged->volley &&
@@ -1573,12 +1627,25 @@ static_assert(
 	"bosses with a kin (its sand burrowing, light shunning, terrain affinity, kiting and climbing too), sane terrain "
 	"affinities, swimmers native to water, no immunity but a boss's, no weakness and no resistance "
 	"worse "
-	"than the kin's, poison included, a reach no shorter than the kin's, volleys of at least one shot"
+	"than the kin's, poison included, a reach no shorter than the kin's, volleys of at least one shot, "
+	"a potion drop on every common kind and none set on a boss"
 );
 } // namespace
 
 const MonsterKind* monsterKind(int type) {
 	return type >= 1 && type <= MONSTER_TYPE_MAX ? &KINDS[static_cast<size_t>(type - 1)] : nullptr;
+}
+
+PotionDrop monsterPotionDrop(const MonsterKind& kind) {
+	if (!kind.isBoss())
+		return {kind.potionDrop, kind.potionDropPercent};
+	const MonsterKind& kin = KINDS[static_cast<size_t>(kind.kin - 1)];
+	ItemKind item = kin.potionDrop;
+	if (item == ItemKind::SmallHealth)
+		item = ItemKind::LargeHealth;
+	else if (item == ItemKind::LesserFireWard)
+		item = ItemKind::GreaterFireWard;
+	return {item, kin.potionDropPercent};
 }
 
 bool playsSound(const MonsterKind& kind, CharacterSound sound) {

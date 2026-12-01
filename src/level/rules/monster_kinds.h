@@ -9,6 +9,7 @@
 #include "../containers.h"
 #include "curses.h"
 #include "damage.h"
+#include "items.h"
 #include "../level.h"
 #include "bleeding.h"
 #include "poison.h"
@@ -313,6 +314,11 @@ struct MonsterKind {
 	int damage = 1;
 	int attackMs = 800; // between bites
 	int xp = 0; // gained for the kill
+	// The potion its kill may leave on top of its other drops (plan monster-health-drops), at this percent: a small
+	// health potion from small ones, a large one from giants, an antidote from the venomous, a lesser Dew of Tefnut
+	// from the fire thrower. Every common kind has one; a boss's is its kin's, a grade stronger (monsterPotionDrop).
+	ItemKind potionDrop = ItemKind::SmallHealth;
+	int potionDropPercent = 0;
 	DamageMix attackMix{}; // what its bite deals; shared by a model's group
 	MeleeReach melee{}; // where its bite reaches; a boss's is bigger (Monster::Reach)
 	Resistances resist = NO_RESISTANCES; // how it takes each type of a weapon's damage
@@ -402,6 +408,14 @@ struct MonsterKind {
 
 // nullptr for an unknown type.
 [[nodiscard]] const MonsterKind* monsterKind(int type);
+
+// The potion a kill of `kind` may leave and its chance in percent: its own, or for a boss its kin's one grade stronger
+// (small health to large, the lesser Dew to the greater; an antidote stays).
+struct PotionDrop {
+	ItemKind item;
+	int percent;
+};
+[[nodiscard]] PotionDrop monsterPotionDrop(const MonsterKind& kind);
 [[nodiscard]] inline bool isBossMonster(int type) {
 	const MonsterKind* kind = monsterKind(type);
 	return kind != nullptr && kind->isBoss();

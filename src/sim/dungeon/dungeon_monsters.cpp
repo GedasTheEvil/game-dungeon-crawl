@@ -544,5 +544,10 @@ std::vector<ItemKind> Dungeon::rollKillDrops(const Monster& mon) {
 				killDropPercent
 			))
 			items.push_back(*weapon);
+	// The potion: every kill, a minion's and a mimic's too (plan monster-health-drops). A boss's summons are capped
+	// (BossRules::summonCap), so they cannot farm it.
+	const PotionDrop potion = monsterPotionDrop(type);
+	for (const ItemKind item : RollKillPotions(potion.item, potion.percent, type.isBoss(), sim.random->gameplay))
+		items.push_back(item);
 	return items;
 }

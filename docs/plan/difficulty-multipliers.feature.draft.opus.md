@@ -31,7 +31,7 @@ potions and traps. This plan uses other knobs and puts the pick on the select sc
     (the guide's). Every source goes through it (kills, riddles, inscriptions, offerings, stargate).
   * Drop rate: the chances in `RollKillDrop` (`level/loot.cpp`: the weapon drop, the boss drop, `ringDropPercent`),
     clamped to 100 %. If [kill-drop-bundle](solved/kill-drop-bundle.feature.md) or
-    [monster-health-drops](monster-health-drops.feature.draft.sonet.md) is solved by then, their rolls get it too.
+    [monster-health-drops](monster-health-drops.feature.md) is solved by then, their rolls get it too.
     Containers placed in level files stay as they are: the level files are the source of truth.
 * Select screen (character-select): a difficulty row under the character carousel, left/right or a click to change,
   Normal shown first. Its line in plain words ("More health, more drops, weaker monsters"). Keys, mouse and pad like

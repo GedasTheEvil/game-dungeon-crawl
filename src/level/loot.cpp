@@ -165,6 +165,15 @@ RollKillDrop(bool boss, const OwnedWeapons& owned, int level, Rng& rng, int ring
 	return pickOwned(owned, WEAPON_KIND_COUNT, rng);
 }
 
+std::vector<ItemKind> RollKillPotions(ItemKind potion, int percent, bool boss, Rng& rng) {
+	std::vector<ItemKind> potions;
+	if (rng.percent(percent))
+		potions.push_back(potion);
+	if (boss && rng.percent(BOSS_STRENGTH_POTION_PERCENT))
+		potions.push_back(rng.percent(50) ? ItemKind::Might : ItemKind::Armor);
+	return potions;
+}
+
 ChestTrap RollChestTrap(Container kind, int level, Rng& rng) {
 	if (kind == Container::Canopic || kind == Container::Jar || kind == Container::Coffin)
 		return ChestTrap::Curse;

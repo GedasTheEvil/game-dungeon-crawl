@@ -34,6 +34,11 @@ int untaken(const SimWorld& world) {
 	}));
 }
 
+// The weapons among a kill's drops (its potion, plan monster-health-drops, comes on top).
+int weapons(const std::vector<ItemKind>& items) {
+	return static_cast<int>(std::ranges::count_if(items, [](ItemKind item) { return isWeapon(item); }));
+}
+
 // tests/levels/kill_drop_pocket: the player in col 1, a rat in col 6 between treasures in cols 3, 4 and 8, 9. The
 // monsters stand still (peace), so the rat dies in col 6 (its drops lie round it), with no drop of its own.
 const Monster& pocketRat(SimWorld& world) {
@@ -201,12 +206,12 @@ TEST_CASE("only a kill that is not a minion's or a mimic's rolls the weapon drop
 	DungeonCheats cheats(world.dungeon);
 	cheats.SetKillDropPercent(100);
 	Monster& rat = cheats.MonsterAt(slotOf(world, MonsterRat, 6));
-	CHECK(cheats.RollKillDrops(rat).size() == 1);
+	CHECK(weapons(cheats.RollKillDrops(rat)) == 1);
 	cheats.SetKillDropPercent(0);
-	CHECK(cheats.RollKillDrops(rat).empty());
+	CHECK(weapons(cheats.RollKillDrops(rat)) == 0);
 	cheats.SetKillDropPercent(100);
 	rat.MakeMinion(Summon::DigOut);
-	CHECK(cheats.RollKillDrops(rat).empty());
+	CHECK(weapons(cheats.RollKillDrops(rat)) == 0);
 
 	SimWorld mimics;
 	REQUIRE(mimics.Load("tests/levels/kill_drop_bundle"));
@@ -220,7 +225,7 @@ TEST_CASE("only a kill that is not a minion's or a mimic's rolls the weapon drop
 		CAPTURE(type);
 		const int slot = slotOf(mimics, type, type == MonsterMimic ? 18 : 22);
 		REQUIRE(slot >= 0);
-		CHECK(mimicCheats.RollKillDrops(mimics.dungeon.Monsters()[slot]).empty());
+		CHECK(weapons(mimicCheats.RollKillDrops(mimics.dungeon.Monsters()[slot])) == 0);
 	}
 }
 

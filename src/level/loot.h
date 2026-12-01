@@ -60,7 +60,15 @@ constexpr int CURSED_MIMIC_AMULET_CHANCE = 50;
 ItemKind RollCursedMimicLoot(const OwnedWeapons& owned, int level, Rng& rng, int ringPercent = 0);
 
 // Percent of the kills (minions and mimics excepted) that leave a weapon chest; a boss always leaves an amulet chest.
+// The potion every kill may leave besides (RollKillPotions) is its own roll, MonsterKind::potionDropPercent.
 constexpr int KILL_DROP_CHANCE = 5;
+
+// A boss's extra potion of Might or Armor (even odds) at this percent, on top of its kin's potion (plan
+// monster-health-drops).
+constexpr int BOSS_STRENGTH_POTION_PERCENT = 50;
+// The potions a kill leaves (plan monster-health-drops), minions and mimics too: `potion` at `percent`
+// (monsterPotionDrop), then for a boss Might or Armor at BOSS_STRENGTH_POTION_PERCENT.
+std::vector<ItemKind> RollKillPotions(ItemKind potion, int percent, bool boss, Rng& rng);
 
 // The chest a killed monster on level `level` leaves, if any: a boss's amulet (RollBossAmulet), else ringPercent
 // (MonsterKind::ringDropPercent) a ring (RollRing), else a copy of a weapon the player already has (`owned`, by

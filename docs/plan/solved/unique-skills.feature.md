@@ -1,12 +1,12 @@
 # Unique skills: one Heka skill per character only they can learn
 
-Status: implemented 2026-12-01, waiting for the user's play-test. Was: draft 2026-11-30, size L, needs first: [character-select](solved/character-select.feature.md).
+Status: solved 2026-12-01 (play-tested by the user). Was: implemented 2026-12-01, waiting for the user's play-test. Was: draft 2026-11-30, size L, needs first: [character-select](character-select.feature.md).
 
 ## Idea
 
 The archeologist has two skills no one else can learn: Words of Thoth and Wisdom of Seshat (character-select turns
 them off for the others). The
-guard and the local guide get one here, the hunter in [hunter-onuris](hunter-onuris.feature.draft.opus.md): a Heka
+guard and the local guide get one here, the hunter in [hunter-onuris](../hunter-onuris.feature.draft.opus.md): a Heka
 skill only that character sees and can learn, named for a god like the other skills.
 
 New skills or a rank III of an old one? New skills (the agent's proposal, 2026-11-30):
@@ -29,7 +29,7 @@ Learnt with a heka like any skill. Not given at the start (the archeologist star
 journal needs it; the others already have their start bonus). The implementer may change the numbers below; the
 gist stays.
 
-The hunter's skill is its own plan, [hunter-onuris](hunter-onuris.feature.draft.opus.md) (the user's idea,
+The hunter's skill is its own plan, [hunter-onuris](../hunter-onuris.feature.draft.opus.md) (the user's idea,
 2026-11-30; it replaced the agent's Eyes of Wepwawet). This plan builds the unique-skill rule, the guard's and the
 guide's skills.
 

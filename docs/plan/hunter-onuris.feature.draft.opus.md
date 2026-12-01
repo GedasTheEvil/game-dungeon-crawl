@@ -1,10 +1,10 @@
 # Hunt of Onuris: the hunter's skill, meat from kills, eaten raw or cooked at a flame
 
-Status: draft 2026-11-30, size L, needs first: [unique-skills](unique-skills.feature.md). Needs first: [kill-drop-bundle](solved/kill-drop-bundle.feature.md).
+Status: draft 2026-11-30, size L, needs first: [unique-skills](solved/unique-skills.feature.md). Needs first: [kill-drop-bundle](solved/kill-drop-bundle.feature.md).
 
 ## Idea
 
-The hunter's unique skill (plan [unique-skills](unique-skills.feature.md): only the hunter sees and learns
+The hunter's unique skill (plan [unique-skills](solved/unique-skills.feature.md): only the hunter sees and learns
 it). The user's idea (2026-11-30, working name "hunting"): slain monsters leave body parts the hunter can use. Named
 for Onuris (Anhur), the divine huntsman. This plan does the skill, the drop rule and meat; scorpion stingers (a
 weapon coating) are the next plan, [hunter-stingers](hunter-stingers.feature.draft.sonet.md). More parts can come

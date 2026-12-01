@@ -409,7 +409,7 @@ Skills bought with heka ([plan/skills.md](plan/solved/skills.md)). Title "Heka" 
 the cards, "Learnt n of m" (`small` `LABEL_DIM`) right. Cards 45 x 11, two a row (the list scrolls: five rows show, a thin bar at the right, the wheel or the arrows past the last row), in `SkillId` order: an icon well
 with the baked icon (`media/textures/ui/skill_icons.png`, `tools/textures/skill_icons.py`; `ui::atlasIcon`), the name in
 `body`, its one line in `small`. Learnt: lapis tile, `GOLD` name, a `GOLD_BRIGHT` diamond top right. Sealed (rules not
-in yet): `Disabled` tile, dim icon and text, a red wax dot. No heka left: the icons dimmed. Another character's unique skill ([unique-skills](plan/unique-skills.feature.md)) is a `Disabled` card with a
+in yet): `Disabled` tile, dim icon and text, a red wax dot. No heka left: the icons dimmed. Another character's unique skill ([unique-skills](plan/solved/unique-skills.feature.md)) is a `Disabled` card with a
 red wax dot: no selection, no click, the arrows step over it, and on hover the [tooltip](#tooltip) "Skill not available
 for Guard" (the player's character). The character's own has a faience frame inside the tile (`OWN_FRAME`), and its
 papyrus ends with "Guard's own: no one else can learn it". "Learnt n of m" counts the character's skills

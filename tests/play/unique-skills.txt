@@ -1,9 +1,0 @@
-# Plan unique-skills, for `bin/game --play tests/play/unique-skills.txt`: the local guide on tests/levels/unique_skills
-# with 1 heka (Charm of Bes, one rank) and a strong player (xp, gear), no god mode. The scorpion, cobra, spiders and
-# giant kin stand still with Bes's face over them, however close the guide comes, until the guide hurts one; the rats, the giant rat and the scorpion queen come as usual. The guard's start: unique-skills.guard.txt.
-seed 1
-level tests/levels/unique_skills
-character guide
-heka 1
-xp 200000
-gear 100 100 0

@@ -14,7 +14,8 @@ New skills or a rank III of an old one? New skills (the agent's proposal, 2026-1
 * A rank III would cost three of the ten heka in one skill: late in a run, and easy to miss. A new skill can be
   learnt with the first heka and changes how the character plays from the start.
 * A rank III means a third rank everywhere (Heka screen, save, `Heka::Rank`, `SkillDef`) for one row per character.
-* Each unique skill has a rank II like the other upgradable skills, so it is still worth more heka later.
+* Each unique skill has a rank II like the other upgradable skills, so it is still worth more heka later (not Charm
+  of Bes: one rank, play-test round 2).
 
 The skills, each matching what the character is:
 
@@ -54,10 +55,10 @@ guide's skills.
   * Charmed kinds: scorpion, giant scorpion, cobra, giant cobra, camel spider (a `charmable` flag on
     `MonsterKind`, `src/level/rules/monster_kinds.cpp`; not a boss, never Apep or the scorpion queen, not the egg
     cluster).
-  * A charmed kind does not notice the guide (no chase, no attack) until the guide comes within 1.5 tiles (rank II:
-    never by nearness, the user's play-test round 1) or hurts it, or it is hurt by anything of the guide's (a trap the guide sprang counts). Once roused it
+  * A charmed kind does not notice the guide (no chase, no attack), however near (play-test round 2: one rank, the
+    first round's rank II), until the guide hurts it, or it is hurt by anything of the guide's (a trap the guide sprang counts). Once roused it
     stays roused for the level. Another monster's alarm does not rouse it.
-  * Their poison lands at half the chance on the guide (rank II: a quarter), also once roused.
+  * Their poison lands at a quarter of its chance on the guide, also once roused. No rank II.
   * Mark: charmed and calm monsters show a small Bes sign over their head when the guide is near (so the player can
     tell why they stand still).
 * Field notes: each skill gets its field note on learning, like the archer skills (only the archeologist has the
@@ -83,9 +84,10 @@ guide's skills.
 
 * The rule: `CharacterDef::unique` (`characters.cpp`), `isUniqueSkill` / `mayLearn`; `PlayerStats::SetCharacter` bars
   every unique skill not in the row (`needsJournal` is gone). `Heka::LoadDump` drops a barred learnt skill.
-* Heka screen: the cards are `Heka::Shown` (the barred left out), the layout takes the card count
-  (`SkillsLayout::rows`, `maxScroll`); an own card has a faience frame inside, its papyrus ends "Guard's own: no one
-  else can learn it". The "Archeologist only" refusal is gone (a barred skill is never a card).
+* Heka screen: every skill is a card; another character's unique skill a disabled one (play-test round 2): no
+  selection, no click, the arrows step over it, the tooltip "Skill not available for <character>". An own card has a
+  faience frame inside, its papyrus ends "Guard's own: no one else can learn it". "Learnt n of m" counts
+  `Heka::Learnable`.
 * Wrath: `Player::TakeMonsterHit` (every monster's bite, sting, grab, charge, shot, screech, roar, dung ball) lights
   `PlayerStats::LightWrath`; `Player::MeleeDamage` (was `PowerDamage`) adds it to the power hit's bonus;
   `Dungeon::AttackNearest` spends it on a hit that finds a monster (red spark, the thump). Not saved. HUD card: a
@@ -100,17 +102,16 @@ guide's skills.
 * Field notes `FieldNote::WrathOfSekhmet`, `CharmOfBes` (no journal for these characters: data only), texts in
   `skills.txt` and `journal.txt`, icons in `skill_icons.py` and `hud_icons.py`, manual, glossary, where-is-x.
 * Tooling: `tools/plan.py` lists and removes extra play scripts `tests/play/<slug>.<variant>.txt` (here the guard's).
-* Note: the view shows about 1.7 tiles each side of the player, so at rank I (1.5 tiles) a calm one is at the screen's
-  edge when it wakes.
 
 ## Play-test
 
-* `bin/game --play tests/play/unique-skills.txt` (the guide, 2 heka): open Heka (K): Charm of Bes is the last card,
-  framed; no Wrath of Sekhmet, Words of Thoth or Wisdom of Seshat. New Game as the archeologist: Thoth and Seshat
+* `bin/game --play tests/play/unique-skills.txt` (the guide, 1 heka): open Heka (K): Charm of Bes is the last card,
+  framed; Wrath of Sekhmet, Words of Thoth and Wisdom of Seshat greyed out, no click, the arrows skip them, hover:
+  "Skill not available for Local guide". New Game as the archeologist: Thoth and Seshat
   there, neither Wrath nor Bes.
 * Guide: learn Charm of Bes, walk right: the scorpion, cobra and spiders stand still with Bes's face over them until
-  the guide comes within about 1.5 tiles or hits one; then they fight. The scorpion queen at the end is not charmed.
-  Learn rank II (the second heka): walk right up to a calm one and stand there: it never attacks until you hit it.
+  the guide hits one, however close the guide stands; then it fights. No Rank II button. The scorpion queen at the end
+  is not charmed.
 * `bin/game --play tests/play/unique-skills.guard.txt` (the guard): learn Wrath of Sekhmet, let a rat bite, strike back
   at once: a red spark and the lioness card; the card is gone 3 s after the bite.
 
@@ -119,3 +120,8 @@ guide's skills.
 ### Round 1 (2026-12-01)
 
 - [x] Charm of Bes rank II is useless next to other skills: at rank II snakes and scorpions should not attack the guide unless attacked
+
+### Round 2 (2026-12-01)
+
+- [x] Charm of Bes: the rank II effect is rank I, no rank II (2 heka to avoid some snakes and scorpions is never worth it)
+- [x] Other characters' unique skills: in the list, greyed out (disabled), not clickable, tooltip "Skill not available for <character name>"

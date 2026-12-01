@@ -42,7 +42,7 @@ const std::array<SkillDef, SKILL_COUNT> SKILLS = {{
 	{"Touch of Imhotep", "Heal 1 health every 5 s", "Heal 0.25% max health every second", false},
 	// Plan unique-skills: the guard's and the guide's own.
 	{"Wrath of Sekhmet", "Hit by a foe: next blow +50% for 3 s", "Next blow +80% for 4 s", false},
-	{"Charm of Bes", "Snakes, scorpions, spiders ignore you", "They attack only when attacked, venom 1 in 4", false},
+	{"Charm of Bes", "Snakes, scorpions, spiders: attack only if hurt", nullptr, false},
 }};
 
 const char* skillLore(SkillId id) { return gameText("skill." + textSlug(skillDef(id).name) + ".lore").c_str(); }
@@ -50,7 +50,7 @@ const char* skillLore(SkillId id) { return gameText("skill." + textSlug(skillDef
 const char* skillRankTwoLore(SkillId id) { return gameText("skill." + textSlug(skillDef(id).name) + ".rank2").c_str(); }
 
 int besPoisonPercent(const Heka& heka, bool charmable) {
-	return charmable ? heka.ByRank(SkillId::CharmOfBes, BES_POISON_PERCENT, BES_POISON_PERCENT_2, 100) : 100;
+	return charmable && heka.Has(SkillId::CharmOfBes) ? BES_POISON_PERCENT : 100;
 }
 
 bool Heka::Earn(int level) {
@@ -66,7 +66,7 @@ int Heka::Spent() const { return std::popcount(learned & ~granted) + std::popcou
 
 bool Heka::CanLearn(SkillId id) const { return !skillDef(id).sealed && !Barred(id) && !Has(id) && Free() > 0; }
 
-std::vector<SkillId> Heka::Shown() const {
+std::vector<SkillId> Heka::Learnable() const {
 	std::vector<SkillId> shown;
 	for (int i = 0; i < SKILL_COUNT; i++)
 		if (!Barred(static_cast<SkillId>(i)))

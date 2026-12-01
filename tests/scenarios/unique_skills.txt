@@ -1,6 +1,7 @@
-# Plan unique-skills: the guard's Heka screen ends with Wrath of Sekhmet in its faience frame (no Words of Thoth,
-# Wisdom of Seshat or Charm of Bes), the guide's with Charm of Bes; a rat's bite lights the lioness card; a scorpion
-# calmed by Bes (rank II: nearness never wakes it) wears his face where its health bar would be.
+# Plan unique-skills: the guard's Heka screen: the arrows go down to Wrath of Sekhmet in its faience frame, stepping
+# over Wisdom of Seshat, and right does not reach Charm of Bes (greyed out, "Skill not available for Guard" on hover);
+# the guide's ends with Charm of Bes; a rat's bite lights the lioness card; a scorpion
+# calmed by Bes (nearness never wakes it) wears his face where its health bar would be.
 level tests/levels/unique_skills
 character guard
 heka 1
@@ -16,8 +17,13 @@ key down
 key down
 key down
 key down
+key down
+key right
 wait 2
 screenshot heka_guard
+mouse 48.1 20.7
+wait 30
+screenshot heka_guard_tooltip
 key k
 learn wrath_of_sekhmet
 xp 200000
@@ -27,8 +33,8 @@ screenshot wrath_card
 level tests/levels/unique_skills
 character guide
 god
-heka 2
-learn charm_of_bes 2
+heka 1
+learn charm_of_bes
 key k
 wait 2
 key down

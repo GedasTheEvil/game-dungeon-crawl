@@ -68,12 +68,10 @@ constexpr int WRATH_MS = 3000;
 constexpr int WRATH_MS_2 = 4000;
 constexpr int WRATH_BONUS_PERCENT = 50;
 constexpr int WRATH_BONUS_PERCENT_2 = 80;
-// Charm of Bes (plan unique-skills): a charmable kind stays calm until the guide comes within this gap (tiles, body to
-// body, on its row), or it is hurt; at rank II only a hurt rouses it, however near the guide (the user's play-test:
-// rank II must be worth its heka). Its poison lands at this percent of its chance on the guide.
-constexpr float BES_ROUSE_GAP = 1.5f;
-constexpr int BES_POISON_PERCENT = 50;
-constexpr int BES_POISON_PERCENT_2 = 25;
+// Charm of Bes (plan unique-skills): a charmable kind stays calm until it is hurt, however near the guide comes; its
+// poison lands at this percent of its chance on the guide. One rank (the user's play-test: two heka to avoid some
+// snakes and scorpions is never worth it).
+constexpr int BES_POISON_PERCENT = 25;
 
 // Rank II (plan skill-upgrades): a second heka on a learnt skill adds 75%..125% of rank I. The values per rank are
 // here; a chance's rank II gain is a share of the failure left (rankTwoChance), so nothing becomes sure.
@@ -160,13 +158,13 @@ class Heka {
 		granted |= bit(id);
 	}
 	[[nodiscard]] bool Granted(SkillId id) const { return (granted & bit(id)) != 0; }
-	// Plan unique-skills: skills this character cannot learn and does not see (another character's unique skill,
-	// CharacterDef::unique); set with the character, not saved.
+	// Plan unique-skills: skills this character cannot learn (another character's unique skill, CharacterDef::unique;
+	// a disabled card on the Heka screen); set with the character, not saved.
 	void Bar(SkillId id) { barred |= bit(id); }
 	void ClearBars() { barred = 0; }
 	[[nodiscard]] bool Barred(SkillId id) const { return (barred & bit(id)) != 0; }
-	// The skills the Heka screen shows, in SkillId order: all but the barred (plan unique-skills).
-	[[nodiscard]] std::vector<SkillId> Shown() const;
+	// The skills this character may learn, in SkillId order: all but the barred (plan unique-skills).
+	[[nodiscard]] std::vector<SkillId> Learnable() const;
 	// Learnt, upgradable, not upgraded yet, and a heka free.
 	[[nodiscard]] bool CanUpgrade(SkillId id) const;
 	// A heka free and a skill to learn or upgrade (the HUD tile pulses).

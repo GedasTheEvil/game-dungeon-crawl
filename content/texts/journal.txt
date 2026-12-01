@@ -545,7 +545,7 @@ text: Every blow I take, she gives back. For a few seconds after a beast hurts m
 [note.charm-of-bes]
 title: Charm of Bes
 text: Bes keeps the crawling things off me, as he kept them off my grandmother's door. Scorpions, snakes and spiders
-	let me pass until I come too close or hurt them, and their venom bites me less often.
+	let me pass, close as I like, until I hurt them, and their venom seldom takes.
 
 [note.shrine-of-montu]
 title: The Shrine of Montu

@@ -39,7 +39,7 @@ class SkillsScreen final : public UiScreen {
 		bool operator==(const Pick&) const = default;
 	};
 
-	int selected = 0; // a card: an index into Cards()
+	int selected = 0; // a card: an index into Cards(), never a barred one
 	int scroll = 0; // the first card row shown (plan heka-surplus): follows the selection, the wheel moves it
 	ui::Pointer<Pick> pointer;
 	ui::ScrollDrag scrollDrag; // the bar's thumb held (plan scrollbar-mouse-drag)
@@ -51,8 +51,10 @@ class SkillsScreen final : public UiScreen {
 	int fontGeneration = -1; // ensureScreenFonts
 
 	void LoadFonts();
-	// The cards (plan unique-skills): the skills the character sees, Heka::Shown.
+	// The cards: every skill in SkillId order. Another character's unique skill (plan unique-skills, the user's
+	// play-test) is a disabled card: no selection, no click, the arrows step over it, a tooltip says why.
 	[[nodiscard]] std::vector<SkillId> Cards() const;
+	[[nodiscard]] bool BarredCard(int card) const;
 	[[nodiscard]] int CardCount() const { return static_cast<int>(Cards().size()); }
 	[[nodiscard]] SkillId SelectedSkill() const;
 	std::vector<std::string> EffectLines(SkillId id, bool rankTwo);

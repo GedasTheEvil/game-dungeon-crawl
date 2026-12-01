@@ -213,8 +213,8 @@ class Dungeon {
 	bool updateMonsterAirborne(Monster& mon); // killed on the rungs (it falls), a flyer, a leap
 	bool updateMimicChest(Monster& mon); // a dead mimic leaves its chest (or jar) and is cleared
 	// Charm of Bes (plan unique-skills, the guide's): a charmable kind, not a boss or a minion, stays calm (it stands,
-	// no chase, bite or shot) until the player comes within BES_ROUSE_GAP on its row (rank I only), or it is hurt (by
-	// anything) or hit; then it is roused for good. True: calm this tick.
+	// no chase, bite or shot) however near the player comes, until it is hurt (by anything) or
+	// hit; then it is roused for good. True: calm this tick.
 	bool updateCharm(Monster& mon);
 	bool updateMonsterAttack(Monster& mon); // lurk, stun, the bite, the hold, the locomotions, the shot, the kite
 	bool updateMonsterBite(Monster& mon); // the bite's wind-up and the hold; true while either runs

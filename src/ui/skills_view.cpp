@@ -81,7 +81,17 @@ void papyrus(const ScreenWorld& world, const Rect& r) {
 
 // ---- input -----------------------------------------------------------------
 
-std::vector<SkillId> SkillsScreen::Cards() const { return heka(world).Shown(); }
+std::vector<SkillId> SkillsScreen::Cards() const {
+	std::vector<SkillId> cards;
+	cards.reserve(SKILL_COUNT);
+	for (int i = 0; i < SKILL_COUNT; i++)
+		cards.push_back(static_cast<SkillId>(i));
+	return cards;
+}
+
+bool SkillsScreen::BarredCard(int card) const {
+	return card >= 0 && card < CardCount() && heka(world).Barred(Cards()[static_cast<size_t>(card)]);
+}
 
 SkillId SkillsScreen::SelectedSkill() const {
 	const std::vector<SkillId> cards = Cards();
@@ -89,6 +99,8 @@ SkillId SkillsScreen::SelectedSkill() const {
 }
 
 void SkillsScreen::Select(int card) {
+	if (BarredCard(card)) // another character's (plan unique-skills): not clickable
+		return;
 	if (card != selected)
 		confirming = false;
 	const int was = selected;
@@ -104,12 +116,21 @@ void SkillsScreen::ScrollDetail(int lines) {
 	detailScroll = std::clamp(detailScroll + lines, 0, DetailBar().MaxScroll());
 }
 
+// Over another character's cards (plan unique-skills) to the next open one that way; none: it stays.
 void SkillsScreen::MoveSelection(int dx, int dy) {
-	const int column = selected % COLUMNS + dx;
-	const int row = selected / COLUMNS - dy; // up is the row before
-	if (column < 0 || column >= COLUMNS || row < 0 || row >= rows(CardCount()) || row * COLUMNS + column >= CardCount())
-		return;
-	Select(row * COLUMNS + column);
+	int column = selected % COLUMNS;
+	int row = selected / COLUMNS;
+	while (true) {
+		column += dx;
+		row -= dy; // up is the row before
+		if (column < 0 || column >= COLUMNS || row < 0 || row >= rows(CardCount()) ||
+			row * COLUMNS + column >= CardCount())
+			return;
+		if (!BarredCard(row * COLUMNS + column)) {
+			Select(row * COLUMNS + column);
+			return;
+		}
+	}
 }
 
 // Learn, or on a learnt upgradable skill its rank II (plan skill-upgrades): the first press asks, the second spends.
@@ -318,6 +339,12 @@ void SkillsScreen::Draw() {
 	titleBar(title, CANVAS_W / 2, "Heka", SCREEN_TABS_TITLE_REACH);
 	panel(CARDS_PANEL, 0.9f);
 	DrawPoints();
+	if (BarredCard(selected)) // the character changed: the first open card
+		for (int card = 0; card < CardCount(); card++)
+			if (!BarredCard(card)) {
+				selected = card;
+				break;
+			}
 	for (int card = 0; card < CardCount(); card++)
 		if (cardVisible(card, scroll, CardCount()))
 			DrawCard(card);
@@ -334,7 +361,13 @@ void SkillsScreen::DrawPoints() {
 	const int free = heka(world).Free();
 	skillIconAt(world, POINTS_ICON, HEKA_ICON, free > 0 ? Color{1, 1, 1} : POOR_ICON);
 	char learnt[32];
-	snprintf(learnt, sizeof(learnt), "Learnt %d of %d", heka(world).Learnt(), CardCount());
+	snprintf(
+		learnt,
+		sizeof(learnt),
+		"Learnt %d of %d",
+		heka(world).Learnt(),
+		static_cast<int>(heka(world).Learnable().size())
+	);
 	const std::string points = free > 0 ? "Heka to spend: " + std::to_string(free) : "No heka to spend";
 	beginText();
 	text(heading, POINTS_TEXT_X, POINTS_BASELINE, points.c_str(), free > 0 ? GOLD : LABEL_DIM);
@@ -343,15 +376,22 @@ void SkillsScreen::DrawPoints() {
 	beginShapes();
 }
 
-// Lapis once learnt, stone while it can be, a dark disabled tile while sealed (still readable). The selected one
-// breathes a gold halo; the character's own skill (plan unique-skills) has a faience frame inside.
+// Lapis once learnt, stone while it can be, a dark disabled tile while sealed or another character's (still
+// readable; plan unique-skills: a tooltip says whose it is not). The selected one breathes a gold halo; the
+// character's own unique skill has a faience frame inside.
 void SkillsScreen::DrawCard(int card) {
 	const SkillId id = Cards()[static_cast<size_t>(card)];
 	const SkillDef& def = skillDef(id);
 	const bool learnt = heka(world).Has(id);
-	const bool sealed = def.sealed && !learnt; // a scenario's `learn` can learn a sealed one
+	const bool barred = heka(world).Barred(id);
+	const bool sealed = (def.sealed || barred) && !learnt; // a scenario's `learn` can learn a sealed one
 	const bool isSelected = card == selected;
 	const Pick pick = {Target::Card, card};
+	if (barred && pointer.hovered == pick)
+		ui::tooltip(
+			cardRect(card, scroll),
+			std::string("Skill not available for ") + world.player.stats.Character().name
+		);
 	const bool hovered = !sealed && pointer.hovered == pick;
 	const bool held = hovered && pointer.Held(pick);
 	const TileStyle style = learnt ? TileStyle::Lapis : (sealed ? TileStyle::Disabled : TileStyle::Stone);
@@ -363,7 +403,7 @@ void SkillsScreen::DrawCard(int card) {
 		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	}
 	const Rect r = tile(cardRect(card, scroll), style, hovered, held);
-	if (isUniqueSkill(id))
+	if (isUniqueSkill(id) && !barred)
 		strokeRect(r.inset(OWN_FRAME_INSET), OWN_FRAME, 0.9f, 1.5f);
 	if (isSelected)
 		strokeRect(r, GOLD, 1.f, 3.f);

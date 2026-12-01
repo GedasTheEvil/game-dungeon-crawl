@@ -24,7 +24,7 @@ struct Started {
 	explicit Started(const char* id) { startAs(indexOf(id), stats, bag); }
 };
 
-bool shows(const Heka& heka, SkillId id) { return std::ranges::contains(heka.Shown(), id); }
+bool learnable(const Heka& heka, SkillId id) { return std::ranges::contains(heka.Learnable(), id); }
 
 // Row 1, cols 1 to 15: the entrance at 1, a monster of `type` at `at`, the exit at 15.
 LevelGrid corridor(int type, int at) {
@@ -88,26 +88,26 @@ TEST_CASE("unique-skills: each unique skill is learnt only by the character that
 	CHECK_FALSE(isUniqueSkill(SkillId::SharpArrows)); // the hunter's start skill, everyone's to learn
 }
 
-TEST_CASE("unique-skills: the Heka screen shows a character's own unique skills, never the others'") {
+TEST_CASE("unique-skills: a character may learn its own unique skills, never the others'") {
 	const Started archeologist("archeologist");
-	CHECK(archeologist.stats.heka.Shown().size() == 22);
-	CHECK(shows(archeologist.stats.heka, SkillId::Hieroglyphs));
-	CHECK(shows(archeologist.stats.heka, SkillId::WisdomOfSeshat));
-	CHECK_FALSE(shows(archeologist.stats.heka, SkillId::WrathOfSekhmet));
-	CHECK_FALSE(shows(archeologist.stats.heka, SkillId::CharmOfBes));
+	CHECK(archeologist.stats.heka.Learnable().size() == 22);
+	CHECK(learnable(archeologist.stats.heka, SkillId::Hieroglyphs));
+	CHECK(learnable(archeologist.stats.heka, SkillId::WisdomOfSeshat));
+	CHECK_FALSE(learnable(archeologist.stats.heka, SkillId::WrathOfSekhmet));
+	CHECK_FALSE(learnable(archeologist.stats.heka, SkillId::CharmOfBes));
 	const Started guard("guard");
-	CHECK(guard.stats.heka.Shown().size() == 21);
-	CHECK(shows(guard.stats.heka, SkillId::WrathOfSekhmet));
-	CHECK_FALSE(shows(guard.stats.heka, SkillId::CharmOfBes));
-	CHECK_FALSE(shows(guard.stats.heka, SkillId::Hieroglyphs));
+	CHECK(guard.stats.heka.Learnable().size() == 21);
+	CHECK(learnable(guard.stats.heka, SkillId::WrathOfSekhmet));
+	CHECK_FALSE(learnable(guard.stats.heka, SkillId::CharmOfBes));
+	CHECK_FALSE(learnable(guard.stats.heka, SkillId::Hieroglyphs));
 	const Started guide("guide");
-	CHECK(guide.stats.heka.Shown().size() == 21);
-	CHECK(shows(guide.stats.heka, SkillId::CharmOfBes));
-	CHECK_FALSE(shows(guide.stats.heka, SkillId::WrathOfSekhmet));
+	CHECK(guide.stats.heka.Learnable().size() == 21);
+	CHECK(learnable(guide.stats.heka, SkillId::CharmOfBes));
+	CHECK_FALSE(learnable(guide.stats.heka, SkillId::WrathOfSekhmet));
 	const Started hunter("hunter"); // the hunter's own comes with plan hunter-onuris
-	CHECK(hunter.stats.heka.Shown().size() == 20);
+	CHECK(hunter.stats.heka.Learnable().size() == 20);
 	for (const Started* s : {&archeologist, &guard, &guide, &hunter})
-		CHECK(std::ranges::is_sorted(s->stats.heka.Shown()));
+		CHECK(std::ranges::is_sorted(s->stats.heka.Learnable()));
 }
 
 TEST_CASE("unique-skills: Wrath of Sekhmet lights on a monster's blow, not a trap or poison, for 3 s, 4 at rank II") {
@@ -160,8 +160,8 @@ TEST_CASE("unique-skills: the wrath's blow is the next melee hit that lands, the
 	CHECK(world.player.stats.WrathLeftMs() == 0);
 }
 
-TEST_CASE("unique-skills: the Charm of Bes keeps a scorpion calm until the guide comes close, at rank II until hurt") {
-	for (int rank = 0; rank <= 2; rank++) {
+TEST_CASE("unique-skills: the Charm of Bes keeps a scorpion calm however close the guide comes, until hit") {
+	for (int rank = 0; rank <= 1; rank++) {
 		CAPTURE(rank);
 		SimWorld world;
 		world.player.god = true;
@@ -179,19 +179,13 @@ TEST_CASE("unique-skills: the Charm of Bes keeps a scorpion calm until the guide
 		CHECK(scorpion.Statuses().count >= 1);
 		CHECK(scorpion.Statuses().items[0].icon == PlayerHud::Icon::BesCharm);
 		CHECK(world.dungeon.PlayerSafe()); // it is no threat
-		REQUIRE(world.WalkTo(scorpion.Left() - world.player.HalfWidth() - BES_ROUSE_GAP - 0.3f));
+		// The user's play-test: nearness never rouses it, only a hurt.
+		REQUIRE(world.WalkTo(scorpion.Left() - world.player.HalfWidth() - 0.05f));
+		world.Wait(2000);
+		CHECK(scorpion.CharmCalm());
+		CHECK_FALSE(scorpion.Alerted()); // no chase, no bite
+		scorpion.Provoke(); // the guide's blow
 		world.WaitTicks(2);
-		CHECK(scorpion.CharmCalm()); // just out of the gap
-		REQUIRE(world.WalkTo(world.X() + 0.4f));
-		world.WaitTicks(2);
-		if (rank == 2) { // the user's play-test: nearness never rouses it, only a hurt
-			REQUIRE(world.WalkTo(scorpion.Left() - world.player.HalfWidth() - 0.05f));
-			world.Wait(2000);
-			CHECK(scorpion.CharmCalm());
-			CHECK_FALSE(scorpion.Alerted()); // no chase, no bite
-			scorpion.Provoke(); // the guide's blow
-			world.WaitTicks(2);
-		}
 		CHECK_FALSE(scorpion.CharmCalm());
 		CHECK(scorpion.CharmRoused());
 		REQUIRE(world.WalkTo(2.5f)); // roused for good
@@ -228,7 +222,7 @@ TEST_CASE("unique-skills: a charmed kind wakes when hurt or hit, not at another'
 	CHECK_FALSE(monsterKind(MonsterRat)->charmable);
 }
 
-TEST_CASE("unique-skills: the charm thins a charmable kind's venom on the guide, half and a quarter") {
+TEST_CASE("unique-skills: the charm thins a charmable kind's venom on the guide to a quarter; one rank") {
 	Started guide("guide");
 	Heka& heka = guide.stats.heka;
 	CHECK(besPoisonPercent(heka, true) == 100);
@@ -236,9 +230,10 @@ TEST_CASE("unique-skills: the charm thins a charmable kind's venom on the guide,
 	REQUIRE(heka.Learn(SkillId::CharmOfBes));
 	CHECK(besPoisonPercent(heka, true) == BES_POISON_PERCENT);
 	CHECK(besPoisonPercent(heka, false) == 100); // a rat's, a plant's: as before
+	CHECK(BES_POISON_PERCENT == 25);
+	CHECK_FALSE(upgradable(SkillId::CharmOfBes)); // the user's play-test: no rank II
 	heka.Earn(6);
-	REQUIRE(heka.Upgrade(SkillId::CharmOfBes));
-	CHECK(besPoisonPercent(heka, true) == BES_POISON_PERCENT_2);
+	CHECK_FALSE(heka.Upgrade(SkillId::CharmOfBes));
 }
 
 TEST_CASE("unique-skills: a save with another character's unique skill loads with it dropped, its heka back") {

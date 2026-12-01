@@ -37,8 +37,9 @@ Either way:
   on water a faint one or none.
 * Fits the look: dark and soft, a little cool like the toon's dark band; in toon mode a hard edged one; ink outlines
   do not outline it.
-* An option to turn it off (or a quality level) in Options ([settings.md](../settings.md), [ui.md](../ui.md)) if the
-  cost shows on slow machines.
+* A Shadows on/off option in Options, required (user, 2026-12-01): saved with the other settings
+  ([settings.md](../settings.md)), the screen per [ui.md](../ui.md). Off: no shadow draw at all (no cost). Default on.
+  A quality level on top is the implementer's choice.
 * A scenario with screenshots: a monster by a torch, the player mid-jump, a statue, a flyer, a climber on a wall.
 
 ## Play-test
@@ -46,4 +47,5 @@ Either way:
 * `bin/game --level 3` (or a play script by a torch-lit room with a monster and a statue).
 * Walk past a torch: the player and the monsters have a shadow on the floor under them; a jump shrinks and fades it.
 * Statues, jars and chests sit on the floor with a shadow; flames and beams have none.
-* F1 toon mode: the shadows still fit the look. 
+* F1 toon mode: the shadows still fit the look.
+* Options: turn Shadows off, they are gone; on again, back. The choice stays after a restart. 

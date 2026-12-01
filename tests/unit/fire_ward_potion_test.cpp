@@ -169,3 +169,18 @@ TEST_CASE("Dew of Tefnut: the fire users the level generator puts a dew before")
 	CHECK_FALSE(isFireUser(MonsterRat));
 	CHECK_FALSE(isFireUser(MonsterScorpion));
 }
+
+TEST_CASE("Dew of Tefnut: a warded fire burns a lower tier (plan fire-burn-tiers)") {
+	auto tierAfter = [](std::optional<ItemKind> dew) {
+		Player player;
+		WorldEvents events;
+		player.stats.AddMaxHP(10000);
+		if (dew)
+			player.stats.Drink(potionGain(*dew));
+		player.TakeHit(300, DamageMix{0, 0, 0, 100}, events);
+		REQUIRE(player.stats.vitals.burning.Any());
+		return player.stats.vitals.burning.Tier();
+	};
+	CHECK(tierAfter(std::nullopt) == BurnTier::Strong);
+	CHECK(tierAfter(ItemKind::GreaterFireWard) < BurnTier::Strong);
+}

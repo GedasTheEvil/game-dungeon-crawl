@@ -69,9 +69,9 @@ constexpr int WRATH_MS_2 = 4000;
 constexpr int WRATH_BONUS_PERCENT = 50;
 constexpr int WRATH_BONUS_PERCENT_2 = 80;
 // Charm of Bes (plan unique-skills): a charmable kind stays calm until the guide comes within this gap (tiles, body to
-// body, on its row), or it is hurt; its poison lands at this percent of its chance on the guide.
+// body, on its row), or it is hurt; at rank II only a hurt rouses it, however near the guide (the user's play-test:
+// rank II must be worth its heka). Its poison lands at this percent of its chance on the guide.
 constexpr float BES_ROUSE_GAP = 1.5f;
-constexpr float BES_ROUSE_GAP_2 = 1.f;
 constexpr int BES_POISON_PERCENT = 50;
 constexpr int BES_POISON_PERCENT_2 = 25;
 

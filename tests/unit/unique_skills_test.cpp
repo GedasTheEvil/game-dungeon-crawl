@@ -160,7 +160,7 @@ TEST_CASE("unique-skills: the wrath's blow is the next melee hit that lands, the
 	CHECK(world.player.stats.WrathLeftMs() == 0);
 }
 
-TEST_CASE("unique-skills: the Charm of Bes keeps a scorpion calm until the guide comes close, at rank II closer") {
+TEST_CASE("unique-skills: the Charm of Bes keeps a scorpion calm until the guide comes close, at rank II until hurt") {
 	for (int rank = 0; rank <= 2; rank++) {
 		CAPTURE(rank);
 		SimWorld world;
@@ -179,12 +179,19 @@ TEST_CASE("unique-skills: the Charm of Bes keeps a scorpion calm until the guide
 		CHECK(scorpion.Statuses().count >= 1);
 		CHECK(scorpion.Statuses().items[0].icon == PlayerHud::Icon::BesCharm);
 		CHECK(world.dungeon.PlayerSafe()); // it is no threat
-		const float gap = rank == 2 ? BES_ROUSE_GAP_2 : BES_ROUSE_GAP;
-		REQUIRE(world.WalkTo(scorpion.Left() - world.player.HalfWidth() - gap - 0.3f));
+		REQUIRE(world.WalkTo(scorpion.Left() - world.player.HalfWidth() - BES_ROUSE_GAP - 0.3f));
 		world.WaitTicks(2);
 		CHECK(scorpion.CharmCalm()); // just out of the gap
 		REQUIRE(world.WalkTo(world.X() + 0.4f));
 		world.WaitTicks(2);
+		if (rank == 2) { // the user's play-test: nearness never rouses it, only a hurt
+			REQUIRE(world.WalkTo(scorpion.Left() - world.player.HalfWidth() - 0.05f));
+			world.Wait(2000);
+			CHECK(scorpion.CharmCalm());
+			CHECK_FALSE(scorpion.Alerted()); // no chase, no bite
+			scorpion.Provoke(); // the guide's blow
+			world.WaitTicks(2);
+		}
 		CHECK_FALSE(scorpion.CharmCalm());
 		CHECK(scorpion.CharmRoused());
 		REQUIRE(world.WalkTo(2.5f)); // roused for good

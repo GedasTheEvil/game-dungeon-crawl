@@ -103,4 +103,5 @@ lore: Bes, the bearded dwarf who guards homes from snakes and scorpions, walks w
 	and tiny spiders take no notice of you until you come within a tile and a half, or until anything hurts them; then
 	they wake for good. Their venom lands half as often. Not their queens and kings, nor the ones a guardian calls.
 	Only the local guide can learn it: "My grandmother hung his face over the door. Nothing ever crawled in."
-rank2: Rank II: Bes dances. They let you come within a tile, and their venom lands 1 time in 4.
+rank2: Rank II: Bes dances. However close you come, they leave you alone until something hurts them, and their
+	venom lands 1 time in 4.

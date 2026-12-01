@@ -42,7 +42,7 @@ const std::array<SkillDef, SKILL_COUNT> SKILLS = {{
 	{"Touch of Imhotep", "Heal 1 health every 5 s", "Heal 0.25% max health every second", false},
 	// Plan unique-skills: the guard's and the guide's own.
 	{"Wrath of Sekhmet", "Hit by a foe: next blow +50% for 3 s", "Next blow +80% for 4 s", false},
-	{"Charm of Bes", "Snakes, scorpions, spiders ignore you", "They let you come closer, venom 1 in 4", false},
+	{"Charm of Bes", "Snakes, scorpions, spiders ignore you", "They attack only when attacked, venom 1 in 4", false},
 }};
 
 const char* skillLore(SkillId id) { return gameText("skill." + textSlug(skillDef(id).name) + ".lore").c_str(); }

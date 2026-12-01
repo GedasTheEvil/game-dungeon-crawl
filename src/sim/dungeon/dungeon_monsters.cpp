@@ -125,8 +125,8 @@ bool Dungeon::updateCharm(Monster& mon) {
 		mon.SetCharmCalm(false);
 		return false;
 	}
-	const float gap = heka.ByRank(SkillId::CharmOfBes, BES_ROUSE_GAP, BES_ROUSE_GAP_2);
-	const bool near = mon.sameRow(mapY) && mon.PlayerGap(mapX) <= gap;
+	// Rank II: nearness never rouses it, only a hurt (the user's play-test).
+	const bool near = heka.Rank(SkillId::CharmOfBes) == 1 && mon.sameRow(mapY) && mon.PlayerGap(mapX) <= BES_ROUSE_GAP;
 	if (near || mon.Provoked() || mon.Health() < mon.MaxHealth() || mon.Biting() || mon.Grabbing()) {
 		mon.RouseFromCharm();
 		return false;

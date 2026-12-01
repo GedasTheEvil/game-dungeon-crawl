@@ -55,7 +55,7 @@ guide's skills.
     `MonsterKind`, `src/level/rules/monster_kinds.cpp`; not a boss, never Apep or the scorpion queen, not the egg
     cluster).
   * A charmed kind does not notice the guide (no chase, no attack) until the guide comes within 1.5 tiles (rank II:
-    1 tile) or hurts it, or it is hurt by anything of the guide's (a trap the guide sprang counts). Once roused it
+    never by nearness, the user's play-test round 1) or hurts it, or it is hurt by anything of the guide's (a trap the guide sprang counts). Once roused it
     stays roused for the level. Another monster's alarm does not rouse it.
   * Their poison lands at half the chance on the guide (rank II: a quarter), also once roused.
   * Mark: charmed and calm monsters show a small Bes sign over their head when the guide is near (so the player can
@@ -110,5 +110,12 @@ guide's skills.
   there, neither Wrath nor Bes.
 * Guide: learn Charm of Bes, walk right: the scorpion, cobra and spiders stand still with Bes's face over them until
   the guide comes within about 1.5 tiles or hits one; then they fight. The scorpion queen at the end is not charmed.
+  Learn rank II (the second heka): walk right up to a calm one and stand there: it never attacks until you hit it.
 * `bin/game --play tests/play/unique-skills.guard.txt` (the guard): learn Wrath of Sekhmet, let a rat bite, strike back
   at once: a red spark and the lioness card; the card is gone 3 s after the bite.
+
+## Play-test feedback
+
+### Round 1 (2026-12-01)
+
+- [x] Charm of Bes rank II is useless next to other skills: at rank II snakes and scorpions should not attack the guide unless attacked

@@ -96,6 +96,10 @@ class Monster {
 	bool alerted = false;
 	// Hit by the player (plan hit-wakes-monster): it has noticed them for good on this level, wherever they are.
 	bool provoked = false;
+	// Charm of Bes (plan unique-skills): calm this tick (Dungeon::updateCharm sets it), and roused for good (the guide
+	// came close, or it was hurt).
+	bool charmCalm = false;
+	bool charmRoused = false;
 	bool called = false; // its pack call is made (CallRules): once per spawn
 	bool callDue = false; // made in a hit, not yet taken by the dungeon (TakeCall)
 	bool minion = false; // summoned by a boss: its XP depends on the boss (Dungeon::MinionXP)
@@ -216,6 +220,14 @@ class Monster {
 	[[nodiscard]] bool Alerted() const { return alerted; }
 	void Provoke() { provoked = true; } // the player hit it (Dungeon::playerHit), not a trap
 	[[nodiscard]] bool Provoked() const { return provoked; }
+	// Charm of Bes (plan unique-skills): left calm by it this tick; no longer (roused, for this spawn).
+	void SetCharmCalm(bool calm) { charmCalm = calm; }
+	[[nodiscard]] bool CharmCalm() const { return Alive() && charmCalm; }
+	void RouseFromCharm() {
+		charmRoused = true;
+		charmCalm = false;
+	}
+	[[nodiscard]] bool CharmRoused() const { return charmRoused; }
 	[[nodiscard]] bool flies() const { return type->locomotion == Locomotion::Fly; }
 	[[nodiscard]] bool rooted() const {
 		return type->locomotion == Locomotion::Stationary || type->locomotion == Locomotion::Ambush || floats();
@@ -547,8 +559,11 @@ class Monster {
 	// that woke it), rising, hidden, in a leap, a charge or a roll, or climbing. True: it took.
 	bool StunHit(int ms, bool wasLurking);
 	[[nodiscard]] bool Reeling() const { return Alive() && vitals.Out(); }
-	// Its status cards (plan monster-status-icons): poison, burning, stunned, its terrain's mood (monsterStatuses).
-	[[nodiscard]] StatusList Statuses() const { return monsterStatuses(vitals, Alive() ? mood : TerrainMood::Neutral); }
+	// Its status cards (plan monster-status-icons): poison, burning, stunned, its terrain's mood, the Charm of Bes's
+	// calm (monsterStatuses).
+	[[nodiscard]] StatusList Statuses() const {
+		return monsterStatuses(vitals, Alive() ? mood : TerrainMood::Neutral, CharmCalm());
+	}
 	// Once a tick: the pose for its state, the facing, the blood, the clip frame (DrawMonster only shows them).
 	void Animate(float px, float py);
 

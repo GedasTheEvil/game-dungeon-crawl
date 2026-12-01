@@ -34,8 +34,10 @@ void addConditions(StatusList& list, const Vitals& vitals, TerrainMood mood) {
 		list.Add({StatusKind::Condition, Icon::TerrainHostile, WHITE, 0, 0});
 }
 
-StatusList monsterStatuses(const Vitals& vitals, TerrainMood mood) {
+StatusList monsterStatuses(const Vitals& vitals, TerrainMood mood, bool charmed) {
 	StatusList list;
+	if (charmed)
+		list.Add({StatusKind::Blessing, PlayerHud::Icon::BesCharm, WHITE, 0, 0});
 	addConditions(list, vitals, mood);
 	return list;
 }
@@ -65,6 +67,8 @@ StatusList statusList(const PlayerStats& stats, TerrainMood mood) {
 	for (int g = 0; g < GOD_COUNT; g++)
 		if (const int left = stats.BlessingLeftMs(static_cast<God>(g)); left > 0)
 			list.Add({StatusKind::Blessing, GOD_ICONS[g], WHITE, 0, left});
+	if (const int left = stats.WrathLeftMs(); left > 0) // plan unique-skills
+		list.Add({StatusKind::Blessing, Icon::SekhmetWrath, WHITE, 0, left});
 	addConditions(list, stats.vitals, mood);
 	for (int c = 0; c < CURSE_COUNT; c++) {
 		const auto curse = static_cast<Curse>(c);

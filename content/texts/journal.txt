@@ -537,6 +537,16 @@ title: Touch of Imhotep
 text: Imhotep's hand is on my shoulder. While nothing has hurt me for 5 seconds, and no fire, poison or bleeding runs,
 	I heal 1 health every 5 seconds, a chasing beast or not. It adds to the lotus and the garnets.
 
+[note.wrath-of-sekhmet]
+title: Wrath of Sekhmet
+text: Every blow I take, she gives back. For a few seconds after a beast hurts me, my next swing lands half again as
+	hard. Traps and fire do not wake her, only teeth and claws and stings.
+
+[note.charm-of-bes]
+title: Charm of Bes
+text: Bes keeps the crawling things off me, as he kept them off my grandmother's door. Scorpions, snakes and spiders
+	let me pass until I come too close or hurt them, and their venom bites me less often.
+
 [note.shrine-of-montu]
 title: The Shrine of Montu
 text: Another little naos, this one painted red. Montu stands in it with a falcon's head and the sun on it, his

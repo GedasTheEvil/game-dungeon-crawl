@@ -38,10 +38,9 @@ int PlayerStats::GainXP(int xp, WorldEvents& events) {
 void PlayerStats::SetCharacter(int index) {
 	character = index >= 0 && std::cmp_less(index, characters().size()) ? index : DEFAULT_CHARACTER;
 	heka.ClearBars();
-	if (!Character().journal)
-		for (int i = 0; i < SKILL_COUNT; i++)
-			if (needsJournal(static_cast<SkillId>(i)))
-				heka.Bar(static_cast<SkillId>(i));
+	for (int i = 0; i < SKILL_COUNT; i++) // plan unique-skills: the other characters' own
+		if (!mayLearn(Character(), static_cast<SkillId>(i)))
+			heka.Bar(static_cast<SkillId>(i));
 }
 
 void PlayerStats::UpdateStamina(WorldEvents& events) {
@@ -498,6 +497,7 @@ void PlayerStats::AdvanceBlessings(int ms, WorldEvents& events) {
 
 void PlayerStats::EndBlessings() {
 	blessing_left_ms = {};
+	EndWrath();
 	if (vitals.hp > 0)
 		vitals.hp = std::clamp(vitals.hp, 1, CurrentMaxHP());
 }

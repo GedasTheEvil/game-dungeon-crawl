@@ -34,7 +34,7 @@ void Dungeon::sandBurst(const Monster& mon, const RoarRules& roar) {
 	ShovePlayer(mapX < mon.CentreX() ? -1 : 1, roar.shove);
 	if (roar.damage <= 0 || sim.player->Dodges(*sim.events, sim.random->gameplay))
 		return;
-	sim.player->TakeHit(roar.damage, ROAR_MIX, *sim.events);
+	sim.player->TakeMonsterHit(roar.damage, ROAR_MIX, *sim.events);
 	sim.journal->HitByCreature(mon.Type()->id, levelNumber);
 }
 void Dungeon::ShovePlayer(int dir, float tiles) {

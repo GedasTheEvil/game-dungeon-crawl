@@ -33,6 +33,8 @@ enum class Icon : std::uint8_t {
 	// the ground it hates.
 	TerrainNative,
 	TerrainHostile,
+	SekhmetWrath, // the Wrath of Sekhmet lit (plan unique-skills): a lioness under the sun disc
+	BesCharm, // a monster calmed by the Charm of Bes (plan unique-skills): his face
 	None = 0xff
 };
 // The cells hold the real weapons only (no cell per test weapon: plan hud-ranged-weapon-icons), so a kind maps by a

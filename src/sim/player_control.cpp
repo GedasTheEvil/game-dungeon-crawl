@@ -77,9 +77,9 @@ bool PlayerControl::UpdateAttack(int facing, float handHeight) {
 				return false;
 			}
 			struck = true;
-		} else // with a power hit's bonus (plan skill-power-hit)
+		} else // with a power hit's bonus (plan skill-power-hit) and the Wrath of Sekhmet's (plan unique-skills)
 			struck = dungeon.AttackNearest(
-				player.PowerDamage(damage),
+				player.MeleeDamage(damage),
 				def.mix,
 				reach,
 				facing,

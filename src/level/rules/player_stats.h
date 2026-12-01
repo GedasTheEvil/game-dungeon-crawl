@@ -49,6 +49,7 @@ class PlayerStats {
 	int fire_ward_left_ms = 0;
 	// Each god's blessing's time left, by God (plans shrine-of-isis, shrines-of-the-gods); Isis's is her ward.
 	std::array<int, GOD_COUNT> blessing_left_ms{};
+	int wrath_left_ms = 0; // Wrath of Sekhmet lit (plan unique-skills): its time left; not saved
 
 	Timer stamina_regen_timer{1000};
 	Timer stamina_sprint_drain_timer{1000};
@@ -150,7 +151,8 @@ class PlayerStats {
 	int GainXP(int xp, WorldEvents& events);
 	// xp with the character's XP gain on top (plan character-select), rounded down; the status lines show it.
 	[[nodiscard]] int XPGain(int xp) const { return xp * (100 + Character().xpPercent) / 100; }
-	// Plan character-select: who the player is. SetCharacter also bars the skills the character cannot learn.
+	// Plan character-select: who the player is. SetCharacter also bars the other characters' unique skills
+	// (plan unique-skills).
 	void SetCharacter(int index);
 	[[nodiscard]] int CharacterIndex() const { return character; }
 	[[nodiscard]] const CharacterDef& Character() const { return characterDef(character); }
@@ -210,7 +212,17 @@ class PlayerStats {
 	void Offered(God g);
 	// The blessings' time runs out; the status box says when one ends. Amun's end keeps the HP within the max, >= 1.
 	void AdvanceBlessings(int ms, WorldEvents& events);
-	void EndBlessings(); // death or a new game: all gone
+	void EndBlessings(); // death or a new game: all gone, Sekhmet's wrath too
+	// Wrath of Sekhmet (plan unique-skills, the guard's): a monster's blow that took HP lights it (with the skill) for
+	// WRATH_MS (rank II WRATH_MS_2), a new blow restarts the time; the next melee hit that lands deals
+	// WrathBonusPercent more and spends it (Dungeon::AttackNearest).
+	void LightWrath() { wrath_left_ms = heka.ByRank(SkillId::WrathOfSekhmet, WRATH_MS, WRATH_MS_2); }
+	[[nodiscard]] int WrathLeftMs() const { return wrath_left_ms; }
+	[[nodiscard]] int WrathBonusPercent() const {
+		return wrath_left_ms > 0 ? heka.ByRank(SkillId::WrathOfSekhmet, WRATH_BONUS_PERCENT, WRATH_BONUS_PERCENT_2) : 0;
+	}
+	void AdvanceWrath(int ms) { wrath_left_ms = std::max(0, wrath_left_ms - ms); }
+	void EndWrath() { wrath_left_ms = 0; }
 	// The venom amulet: the chance a weapon hit poisons the monster, and with which tier.
 	[[nodiscard]] int VenomPercent() const { return amulet.venomPercent; }
 	[[nodiscard]] PoisonTier VenomTier() const { return amulet.venomTier; }

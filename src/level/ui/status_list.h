@@ -35,9 +35,9 @@ struct Status {
 	int leftMs = 0; // the seconds shown under the card
 };
 
-// Fixed size, no allocation per frame: all the blessings, poison and bleed tiers, burning, daze, terrain and curses at
-// once.
-constexpr int MAX_STATUSES = 3 + GOD_COUNT + POISON_TIER_COUNT + DRAIN_TIER_COUNT + 3 + CURSE_COUNT;
+// Fixed size, no allocation per frame: all the blessings (Sekhmet's wrath too), poison and bleed tiers, burning, daze,
+// terrain and curses at once.
+constexpr int MAX_STATUSES = 4 + GOD_COUNT + POISON_TIER_COUNT + DRAIN_TIER_COUNT + 3 + CURSE_COUNT;
 struct StatusList {
 	std::array<Status, MAX_STATUSES> items{};
 	int count = 0;
@@ -53,12 +53,14 @@ struct StatusList {
 // PlayerStats::TerrainHostile). One place for the next condition both can have.
 void addConditions(StatusList& list, const Vitals& vitals, TerrainMood mood = TerrainMood::Neutral);
 
-// The player's running effects in display order: blessings (resistance, Hapi, the gods in God order), then the
+// The player's running effects in display order: blessings (resistance, Hapi, the gods in God order, Sekhmet's wrath),
+// then the
 // conditions (addConditions; mood: the player's terrain, Dungeon::PlayerTerrainMood, plan same-hazards-for-all),
 // then curses in Curse order, so the row reads by colour.
 [[nodiscard]] StatusList statusList(const PlayerStats& stats, TerrainMood mood = TerrainMood::Neutral);
 
-// A monster's (plan monster-status-icons): its conditions only, no blessings or curses (it prays at no shrine).
-[[nodiscard]] StatusList monsterStatuses(const Vitals& vitals, TerrainMood mood);
+// A monster's (plan monster-status-icons): its conditions only, no blessings or curses (it prays at no shrine); calmed
+// by the Charm of Bes (plan unique-skills): his card first.
+[[nodiscard]] StatusList monsterStatuses(const Vitals& vitals, TerrainMood mood, bool charmed = false);
 
 #endif

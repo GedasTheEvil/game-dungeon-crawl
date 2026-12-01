@@ -3,6 +3,7 @@
 #include "../core/timer.h"
 #include "../render/gl/gl_includes.h"
 #include "../level/input/keys.h"
+#include "../level/rules/characters.h"
 #include "../level/rules/player_actions.h"
 #include "../state/game_state.h"
 #include "../state/ui_context.h"
@@ -44,6 +45,8 @@ constexpr Color DIM_ICON = {0.35f, 0.30f, 0.25f};
 constexpr Color POOR_ICON = {0.62f, 0.56f, 0.50f}; // no heka to learn it
 constexpr Color WAX = {0.62f, 0.17f, 0.08f};
 constexpr Color TOAST = {1.f, 0.9f, 0.6f};
+constexpr Color OWN_FRAME = {0.25f, 0.70f, 0.66f}; // faience: a character's own skill (plan unique-skills)
+constexpr float OWN_FRAME_INSET = 0.7f;
 constexpr float PULSE_RATE = 0.004f; // radians per ms
 
 Rect visibleArea(const RenderSettings& render) { return ui::visibleArea(CANVAS_W, CANVAS_H, render.resX, render.resY); }
@@ -53,6 +56,14 @@ void toCanvas(const RenderSettings& render, int mouseX, int mouseY, float& x, fl
 }
 
 const Heka& heka(const ScreenWorld& world) { return world.player.stats.heka; }
+
+// Plan unique-skills: the character whose own skill it is, by name ("Guard"); none for everyone's.
+const char* ownerName(SkillId id) {
+	for (const CharacterDef& def : characters())
+		if (std::ranges::contains(def.unique, id))
+			return def.name;
+	return nullptr;
+}
 
 void skillIconAt(const ScreenWorld& world, const Rect& r, int cell, Color tint) {
 	atlasIcon(r, world.assets.textures.skillIcons.ID(), cell, SKILL_ICON_COLUMNS, SKILL_ICON_ROWS, tint);
@@ -70,12 +81,19 @@ void papyrus(const ScreenWorld& world, const Rect& r) {
 
 // ---- input -----------------------------------------------------------------
 
+std::vector<SkillId> SkillsScreen::Cards() const { return heka(world).Shown(); }
+
+SkillId SkillsScreen::SelectedSkill() const {
+	const std::vector<SkillId> cards = Cards();
+	return cards[static_cast<size_t>(std::clamp(selected, 0, static_cast<int>(cards.size()) - 1))];
+}
+
 void SkillsScreen::Select(int card) {
 	if (card != selected)
 		confirming = false;
 	const int was = selected;
-	selected = std::clamp(card, 0, SKILL_COUNT - 1);
-	scroll = scrollTo(selected, scroll);
+	selected = std::clamp(card, 0, CardCount() - 1);
+	scroll = scrollTo(selected, scroll, CardCount());
 	if (selected != was) {
 		detailScroll = 0;
 		detailDrag.Up();
@@ -89,7 +107,7 @@ void SkillsScreen::ScrollDetail(int lines) {
 void SkillsScreen::MoveSelection(int dx, int dy) {
 	const int column = selected % COLUMNS + dx;
 	const int row = selected / COLUMNS - dy; // up is the row before
-	if (column < 0 || column >= COLUMNS || row < 0 || row >= ROWS || row * COLUMNS + column >= SKILL_COUNT)
+	if (column < 0 || column >= COLUMNS || row < 0 || row >= rows(CardCount()) || row * COLUMNS + column >= CardCount())
 		return;
 	Select(row * COLUMNS + column);
 }
@@ -97,7 +115,7 @@ void SkillsScreen::MoveSelection(int dx, int dy) {
 // Learn, or on a learnt upgradable skill its rank II (plan skill-upgrades): the first press asks, the second spends.
 // Refused (sealed, no heka): the toast tells why.
 void SkillsScreen::PressLearn() {
-	const auto id = static_cast<SkillId>(selected);
+	const SkillId id = SelectedSkill();
 	const SkillDef& def = skillDef(id);
 	Heka& points = world.player.stats.heka;
 	const int now = GameClock::now();
@@ -119,12 +137,7 @@ void SkillsScreen::PressLearn() {
 		return;
 	}
 	if (!points.CanLearn(id)) {
-		toast.Show(
-			def.sealed			? "Its heka sleeps: not in this tomb yet"
-			: points.Barred(id) ? "Archeologist only: it needs the journal" // plan character-select
-								: "No heka to spend: slay a guardian",
-			now
-		);
+		toast.Show(def.sealed ? "Its heka sleeps: not in this tomb yet" : "No heka to spend: slay a guardian", now);
 		return;
 	}
 	if (!confirming) {
@@ -137,7 +150,7 @@ void SkillsScreen::PressLearn() {
 }
 
 void SkillsScreen::UpdateHover(float x, float y) {
-	const int card = cardAt(x, y, scroll);
+	const int card = cardAt(x, y, scroll, CardCount());
 	pointer.Move(
 		card >= 0					  ? Pick{Target::Card, card}
 		: LEARN_BUTTON.contains(x, y) ? Pick{Target::LearnButton}
@@ -149,7 +162,7 @@ void SkillsScreen::MouseMotion(int x, int y) {
 	float cx = 0.f;
 	float cy = 0.f;
 	toCanvas(world.render, x, y, cx, cy);
-	scrollDrag.Move(scrollBar(), cy, scroll);
+	scrollDrag.Move(scrollBar(CardCount()), cy, scroll);
 	detailDrag.Move(DetailBar(), cy, detailScroll);
 	UpdateHover(cx, cy);
 }
@@ -165,7 +178,7 @@ void SkillsScreen::MouseFunction(int button, int state, int x, int y) {
 		if (state == MOUSE_DOWN && DETAIL_PANEL.contains(cx, cy))
 			ScrollDetail(step);
 		else if (state == MOUSE_DOWN)
-			scroll = std::clamp(scroll + step, 0, MAX_SCROLL);
+			scroll = std::clamp(scroll + step, 0, maxScroll(CardCount()));
 		UpdateHover(cx, cy);
 		return;
 	}
@@ -174,7 +187,8 @@ void SkillsScreen::MouseFunction(int button, int state, int x, int y) {
 	UpdateHover(cx, cy);
 	const Pick at = pointer.hovered;
 	if (state == MOUSE_DOWN) {
-		if (scrollDrag.Down(scrollBar(), cx, cy, scroll) || detailDrag.Down(DetailBar(), cx, cy, detailScroll)) {
+		if (scrollDrag.Down(scrollBar(CardCount()), cx, cy, scroll) ||
+			detailDrag.Down(DetailBar(), cx, cy, detailScroll)) {
 			pointer.Down(Pick{}, button);
 			UpdateHover(cx, cy);
 			return;
@@ -232,11 +246,11 @@ void SkillsScreen::LoadFonts() { ensureScreenFonts(title, heading, body, small, 
 
 // The effect under a card's name (plan heka-card-effect-two-lines), rank II's once upgraded (plan skill-upgrades):
 // wrapped to the card's text width, from the icon well to the right edge.
-std::vector<std::string> SkillsScreen::EffectLines(int card, bool rankTwo) {
+std::vector<std::string> SkillsScreen::EffectLines(SkillId id, bool rankTwo) {
 	LoadFonts();
-	const Rect r = cardRect(card, scroll);
+	const Rect r = cardRect(0);
 	const Rect well = iconWell(r, CARD_WELL_INSET);
-	const SkillDef& def = skillDef(static_cast<SkillId>(card));
+	const SkillDef& def = skillDef(id);
 	return wrap(
 		small,
 		rankTwo && def.rankTwo != nullptr ? def.rankTwo : def.effect,
@@ -246,14 +260,18 @@ std::vector<std::string> SkillsScreen::EffectLines(int card, bool rankTwo) {
 
 int SkillsScreen::MostEffectLines() {
 	size_t most = 0;
-	for (int card = 0; card < SKILL_COUNT; card++)
-		most = std::max({most, EffectLines(card, false).size(), EffectLines(card, true).size()});
+	for (int i = 0; i < SKILL_COUNT; i++) // every character's cards
+		most = std::max(
+			{most,
+			 EffectLines(static_cast<SkillId>(i), false).size(),
+			 EffectLines(static_cast<SkillId>(i), true).size()}
+		);
 	return static_cast<int>(most);
 }
 
 std::vector<SkillsScreen::DetailLine> SkillsScreen::DetailLines() {
 	LoadFonts();
-	const auto id = static_cast<SkillId>(selected);
+	const SkillId id = SelectedSkill();
 	const SkillDef& def = skillDef(id);
 	const bool deepen = heka(world).Has(id) && upgradable(id); // rank II is shown
 	const float width = DETAIL_PANEL.w - 2 * DETAIL_PAD;
@@ -268,6 +286,13 @@ std::vector<SkillsScreen::DetailLine> SkillsScreen::DetailLines() {
 	for (std::string& l : wrap(small, deepen ? skillRankTwoLore(id) : skillLore(id), width)) {
 		lines.push_back({std::move(l), true, drop});
 		drop += DETAIL_LORE_STEP;
+	}
+	if (const char* owner = ownerName(id)) { // plan unique-skills
+		drop += 1.f;
+		for (std::string& l : wrap(small, std::string(owner) + "'s own: no one else can learn it", width)) {
+			lines.push_back({std::move(l), true, drop});
+			drop += DETAIL_LORE_STEP;
+		}
 	}
 	return lines;
 }
@@ -293,8 +318,8 @@ void SkillsScreen::Draw() {
 	titleBar(title, CANVAS_W / 2, "Heka", SCREEN_TABS_TITLE_REACH);
 	panel(CARDS_PANEL, 0.9f);
 	DrawPoints();
-	for (int card = 0; card < SKILL_COUNT; card++)
-		if (cardVisible(card, scroll))
+	for (int card = 0; card < CardCount(); card++)
+		if (cardVisible(card, scroll, CardCount()))
 			DrawCard(card);
 	DrawScrollBar();
 	DrawDetails();
@@ -309,7 +334,7 @@ void SkillsScreen::DrawPoints() {
 	const int free = heka(world).Free();
 	skillIconAt(world, POINTS_ICON, HEKA_ICON, free > 0 ? Color{1, 1, 1} : POOR_ICON);
 	char learnt[32];
-	snprintf(learnt, sizeof(learnt), "Learnt %d of %d", heka(world).Learnt(), SKILL_COUNT);
+	snprintf(learnt, sizeof(learnt), "Learnt %d of %d", heka(world).Learnt(), CardCount());
 	const std::string points = free > 0 ? "Heka to spend: " + std::to_string(free) : "No heka to spend";
 	beginText();
 	text(heading, POINTS_TEXT_X, POINTS_BASELINE, points.c_str(), free > 0 ? GOLD : LABEL_DIM);
@@ -319,14 +344,12 @@ void SkillsScreen::DrawPoints() {
 }
 
 // Lapis once learnt, stone while it can be, a dark disabled tile while sealed (still readable). The selected one
-// breathes a gold halo.
+// breathes a gold halo; the character's own skill (plan unique-skills) has a faience frame inside.
 void SkillsScreen::DrawCard(int card) {
-	const auto id = static_cast<SkillId>(card);
+	const SkillId id = Cards()[static_cast<size_t>(card)];
 	const SkillDef& def = skillDef(id);
 	const bool learnt = heka(world).Has(id);
-	// A scenario's `learn` can learn a sealed one; a skill barred for the character (plan character-select) looks
-	// sealed.
-	const bool sealed = (def.sealed || heka(world).Barred(id)) && !learnt;
+	const bool sealed = def.sealed && !learnt; // a scenario's `learn` can learn a sealed one
 	const bool isSelected = card == selected;
 	const Pick pick = {Target::Card, card};
 	const bool hovered = !sealed && pointer.hovered == pick;
@@ -340,6 +363,8 @@ void SkillsScreen::DrawCard(int card) {
 		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	}
 	const Rect r = tile(cardRect(card, scroll), style, hovered, held);
+	if (isUniqueSkill(id))
+		strokeRect(r.inset(OWN_FRAME_INSET), OWN_FRAME, 0.9f, 1.5f);
 	if (isSelected)
 		strokeRect(r, GOLD, 1.f, 3.f);
 
@@ -372,7 +397,7 @@ void SkillsScreen::DrawCard(int card) {
 		);
 	}
 	float y = r.y + CARD_EFFECT_Y;
-	for (const std::string& l : EffectLines(card, heka(world).Rank(id) == 2)) {
+	for (const std::string& l : EffectLines(id, heka(world).Rank(id) == 2)) {
 		text(small, textX, y, l.c_str(), sealed ? DIM_TEXT : (learnt ? GOLD_DIM : LABEL_DIM));
 		y -= CARD_EFFECT_STEP;
 	}
@@ -382,9 +407,9 @@ void SkillsScreen::DrawCard(int card) {
 // Right of the cards, when they do not all fit: the track over the rows shown, the thumb where they are (as the
 // inventory's).
 void SkillsScreen::DrawScrollBar() {
-	if (MAX_SCROLL == 0)
+	if (maxScroll(CardCount()) == 0)
 		return;
-	const ui::ScrollBar bar = scrollBar();
+	const ui::ScrollBar bar = scrollBar(CardCount());
 	fillRect(bar.track, {0.09f, 0.07f, 0.05f}, {0.06f, 0.045f, 0.03f}, 1.f);
 	fillRect(bar.Thumb(scroll), scrollDrag.Dragging() ? GOLD_BRIGHT : GOLD, GOLD_DIM, 1.f);
 }
@@ -392,7 +417,7 @@ void SkillsScreen::DrawScrollBar() {
 // The selected skill on papyrus: its icon, name, effect and lore, what it takes, and the Learn button. A learnt
 // upgradable one (plan skill-upgrades): rank II's effect and lore, and the Rank II button until it has it.
 void SkillsScreen::DrawDetails() {
-	const auto id = static_cast<SkillId>(selected);
+	const SkillId id = SelectedSkill();
 	const SkillDef& def = skillDef(id);
 	const int rank = heka(world).Rank(id);
 	const bool learnt = rank > 0;
@@ -401,8 +426,7 @@ void SkillsScreen::DrawDetails() {
 	const Rect& p = DETAIL_PANEL;
 
 	papyrus(world, p);
-	const bool barred = heka(world).Barred(id) && !learnt; // plan character-select
-	skillIconAt(world, DETAIL_ICON, skillIcon(id), (def.sealed || barred) && !learnt ? DIM_ICON : Color{1, 1, 1});
+	skillIconAt(world, DETAIL_ICON, skillIcon(id), def.sealed && !learnt ? DIM_ICON : Color{1, 1, 1});
 	line(p.x + DETAIL_PAD, DETAIL_RULE_Y, p.x + p.w - DETAIL_PAD, DETAIL_RULE_Y, INK_FADED, 1.f, 1.f);
 	diamond(p.cx(), DETAIL_RULE_Y, 0.8f, INK_RED, 1.f);
 
@@ -432,14 +456,12 @@ void SkillsScreen::DrawDetails() {
 	const char* status = rank == 2				 ? "Rank II learnt"
 						 : done					 ? "Learnt"
 						 : def.sealed && !learnt ? "Sealed: not in this tomb yet"
-						 : barred				 ? "Archeologist only: it needs the journal"
 						 : !canLearn
 							 ? (learnt ? "Rank I learnt. Rank II needs 1 heka" : "Needs 1 heka: slay a guardian")
 						 : confirming ? "For good: no unlearning"
 									  : (learnt ? "Rank I learnt. Rank II costs 1 heka" : "Costs 1 heka");
 	const Color statusColor = done ? INK_GREEN
-								   : ((def.sealed || barred) && !learnt ? INK_FADED
-																		: (!canLearn || confirming ? INK_RED : INK));
+								   : (def.sealed && !learnt ? INK_FADED : (!canLearn || confirming ? INK_RED : INK));
 	textCentered(small, p.cx(), DETAIL_STATUS_Y, status, statusColor);
 	beginShapes();
 	if (done)

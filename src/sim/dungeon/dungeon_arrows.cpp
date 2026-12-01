@@ -341,11 +341,10 @@ void Dungeon::updateShots() {
 				if (v.big && ranged.volley)
 					blazeAt(mapX, mapY, ranged.volley->blazeMs);
 				if (!dodged) {
-					sim.player->TakeHit(
+					sim.player->TakeMonsterHit(
 						terrainDamage(v.big && ranged.volley ? ranged.volley->bigDamage : ranged.damage, v.damage),
 						ranged.mix.value_or(v.from->attackMix),
 						*sim.events,
-						false,
 						ranged.burnMs
 					);
 					sim.journal->HitByCreature(v.from->id, levelNumber);
@@ -357,7 +356,8 @@ void Dungeon::updateShots() {
 					}
 					sim.player->DazeByHit(ranged.dazeMs, ranged.dazePercent, *sim.events, sim.random->gameplay);
 				}
-				if (ranged.poison && !dodged) {
+				if (ranged.poison && !dodged && // the Charm of Bes thins a charmable kind's spit (plan unique-skills)
+					besPoisonLands(sim.player->stats.heka, v.from->charmable, sim.random->gameplay)) {
 					sim.player->Poison(*ranged.poison, *sim.events, sim.random->gameplay);
 					sim.journal->SeeMove(v.from->id, levelNumber, CreatureMove::Poison);
 				}

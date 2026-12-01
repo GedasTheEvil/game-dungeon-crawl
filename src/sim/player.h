@@ -75,7 +75,7 @@ class Player {
 	// Power hit (plan skill-power-hit), with the skill and the toggle on and a melee weapon in hand: the attack key
 	// down starts the charge (false, nothing started: not even a tap's worth of stamina, the HUD sign blinks), it
 	// drains once a tick (UpdateCharge, no regen meanwhile), the key up ends it (ReleaseCharge: the points spent, 0
-	// for a tap) and the swing then started hits with swingPower's bonus (PowerDamage). Not saved.
+	// for a tap) and the swing then started hits with swingPower's bonus (MeleeDamage). Not saved.
 	PowerCharge charge;
 	int swingPower = 0; // stamina points the swing under way was charged with; 0: a plain one
 	// The attack key charges: the skill, the toggle on, a melee weapon (ranged: false; a bow draw never charges).
@@ -89,8 +89,12 @@ class Player {
 	// 0..1 of the cap (POWER_CAP_PERCENT of max stamina): the charge built so far, the one of the swing under way.
 	[[nodiscard]] float ChargeShare() const;
 	[[nodiscard]] float SwingShare() const;
-	[[nodiscard]] int PowerDamage(int damage) const {
-		return damage + damage * powerHitBonusPercent(swingPower, stats.heka.Rank(SkillId::PowerHit)) / 100;
+	// A melee hit's damage: the power hit's bonus and the Wrath of Sekhmet's (plan unique-skills) added on the
+	// weapon's.
+	[[nodiscard]] int MeleeDamage(int damage) const {
+		const int bonus = powerHitBonusPercent(swingPower, stats.heka.Rank(SkillId::PowerHit)) +
+						  stats.WrathBonusPercent();
+		return damage + damage * bonus / 100;
 	}
 
 	void SetModel(const ModelInfo& info); // the clips and measures of its model; standing
@@ -130,6 +134,9 @@ class Player {
 	// Returns the HP lost (never more than it had): 0 in god mode or when already dead. The first hit writes the
 	// health note.
 	int TakeHit(int dmg, const DamageMix& mix, WorldEvents& events, bool ignoreArmor = false, int burnMs = BURN_MS);
+	// A monster's own blow, bite, sting, shot or blast (not a trap, fire, poison, bleed or a fall): TakeHit, and HP
+	// lost lights the Wrath of Sekhmet (plan unique-skills, PlayerStats::LightWrath).
+	int TakeMonsterHit(int dmg, const DamageMix& mix, WorldEvents& events, int burnMs = BURN_MS);
 	// A monster's attack finds the player: with the Dodge skill (plan skills) one in DODGE_PERCENT misses, rolled on
 	// rng. True: dodged (the "Dodged" line and a whoosh); the caller deals no damage, no poison. Also in god mode
 	// (scenarios).

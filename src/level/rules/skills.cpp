@@ -40,11 +40,18 @@ const std::array<SkillDef, SKILL_COUNT> SKILLS = {{
 	{"Fang of Wadjet", "Melee hits may poison (medium)", "Melee hits may poison (strong)", false},
 	// Plan skill-regeneration: heals while safe (PlayerStats::Regenerate).
 	{"Touch of Imhotep", "Heal 1 health every 5 s", "Heal 0.25% max health every second", false},
+	// Plan unique-skills: the guard's and the guide's own.
+	{"Wrath of Sekhmet", "Hit by a foe: next blow +50% for 3 s", "Next blow +80% for 4 s", false},
+	{"Charm of Bes", "Snakes, scorpions, spiders ignore you", "They let you come closer, venom 1 in 4", false},
 }};
 
 const char* skillLore(SkillId id) { return gameText("skill." + textSlug(skillDef(id).name) + ".lore").c_str(); }
 
 const char* skillRankTwoLore(SkillId id) { return gameText("skill." + textSlug(skillDef(id).name) + ".rank2").c_str(); }
+
+int besPoisonPercent(const Heka& heka, bool charmable) {
+	return charmable ? heka.ByRank(SkillId::CharmOfBes, BES_POISON_PERCENT, BES_POISON_PERCENT_2, 100) : 100;
+}
 
 bool Heka::Earn(int level) {
 	if (level == CAMPAIGN_LEVELS || std::ranges::contains(levels, level))
@@ -58,6 +65,14 @@ int Heka::Learnt() const { return std::popcount(learned); }
 int Heka::Spent() const { return std::popcount(learned & ~granted) + std::popcount(upgraded); }
 
 bool Heka::CanLearn(SkillId id) const { return !skillDef(id).sealed && !Barred(id) && !Has(id) && Free() > 0; }
+
+std::vector<SkillId> Heka::Shown() const {
+	std::vector<SkillId> shown;
+	for (int i = 0; i < SKILL_COUNT; i++)
+		if (!Barred(static_cast<SkillId>(i)))
+			shown.push_back(static_cast<SkillId>(i));
+	return shown;
+}
 
 bool Heka::CanUpgrade(SkillId id) const { return Has(id) && upgradable(id) && (upgraded & bit(id)) == 0 && Free() > 0; }
 
@@ -117,7 +132,7 @@ void Heka::LoadDump(std::istream& in) {
 	fields >> learned;
 	fields >> upgraded;
 	fields >> granted;
-	learned &= (1U << SKILL_COUNT) - 1;
+	learned &= ((1U << SKILL_COUNT) - 1) & ~barred; // plan unique-skills: not this character's, its heka back
 	upgraded &= learned;
 	granted &= learned;
 }

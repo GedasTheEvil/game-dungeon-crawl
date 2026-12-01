@@ -44,8 +44,10 @@ void drawStatusRow(const Monster& mon, float w, const TextureRegistry& textures)
 	glDisable(GL_BLEND);
 }
 
-void drawHealthBar(const Monster& mon, const TextureRegistry& textures) {
-	const Texture& bar = textures.loadingBar;
+// Bar: false draws only the status row where the bar would be (a monster calmed by the Charm of Bes, plan
+// unique-skills: it has not noticed the player, so no bar, but Bes's face shows why it stands still).
+void drawHealthBar(const Monster& mon, const TextureRegistry& textures, bool bar = true) {
+	const Texture& barTexture = textures.loadingBar;
 	const MonsterType& type = *mon.Type();
 	// Above the model's frame 0 top; a roosting flyer's bar hangs under it (the ceiling is above).
 	const float drawScale = type.scale * Ink::figureScale();
@@ -63,9 +65,16 @@ void drawHealthBar(const Monster& mon, const TextureRegistry& textures) {
 	gMv.load(mv);
 
 	Batch& world = Lighting::batch();
-	bar.Bind();
 	Lighting::setEmissive(true);
 	float w = HEALTH_BAR_WIDTH / 2;
+	if (!bar) {
+		drawStatusRow(mon, w, textures);
+		Lighting::setEmissive(false);
+		world.colour(1, 1, 1);
+		gMv.pop();
+		return;
+	}
+	barTexture.Bind();
 	float h = HEALTH_BAR_HEIGHT;
 	float o = 0.1f; // outline just outside the bar
 	if (mon.Poisoned())
@@ -131,8 +140,8 @@ void DrawMonster(const Monster& mon, const CharacterModel& model, const TextureR
 	gMv.push(); // will add rotation
 
 	// Idle monsters keep up the disguise, a hidden one (under the sand) shows none; the boss's bar is on the HUD.
-	if (!plain && mon.Alive() && mon.Alerted() && !mon.Hidden() && !type.isBoss())
-		drawHealthBar(mon, textures);
+	if (!plain && mon.Alive() && (mon.Alerted() || mon.CharmCalm()) && !mon.Hidden() && !type.isBoss())
+		drawHealthBar(mon, textures, mon.Alerted());
 
 	gMv.scale(scale, scale, scale);
 

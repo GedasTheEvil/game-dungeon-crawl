@@ -1,0 +1,7 @@
+; Unique skills (plan unique-skills, tests/play/unique-skills.txt and unique-skills.guard.txt): the player (col 1), two
+; rats to take a blow from (the guard's Wrath of Sekhmet), then the kinds the guide's Charm of Bes calms (a scorpion, a
+; cobra, a camel spider, two tiny spiders, a giant scorpion, a giant cobra), a giant rat it does not, and the scorpion
+; queen at the end (a boss: never charmed).
+########################################
+#S..tt...j...c...h...[[...J...Q..T...U.E#
+########################################

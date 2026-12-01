@@ -342,6 +342,12 @@ def play_script(slug):
     return p if p.exists() else None
 
 
+def extra_play_scripts(slug):
+    """More starts for one plan (another character, say): tests/play/<slug>.<variant>.txt, beside <slug>.txt. A slug
+    has no dot, so the names cannot clash."""
+    return sorted((ROOT / "tests/play").glob(f"{slug}.*.txt"))
+
+
 def play_command(plan):
     script = play_script(plan.slug)
     if script:
@@ -422,6 +428,8 @@ def playtest(slug=None):
               + (f", REWORK: {len(fb)} feedback item(s) open" if fb else ""))
         cmd = play_command(p)
         print(f"  {cmd}" if cmd else "  WARNING: no play command (tests/play/<slug>.txt or `bin/game --level N`)")
+        for extra in extra_play_scripts(p.slug):
+            print(f"  bin/game --play {rel(extra)}")
         script = play_script(p.slug)
         for w in script_warnings(script) if script else []:
             print(f"  WARNING: {w}")
@@ -930,10 +938,10 @@ def solve(args):
                 behaviour.append(dest)
         for f in mention:
             print(f"  {f} mentions {slug} too: park it by hand if it is about it")
-        script = play_script(slug)
-        if script:
-            git("rm", "-q", str(rel(script)), check=True)
-            removed.append(script.name)
+        for script in [play_script(slug), *extra_play_scripts(slug)]:
+            if script:
+                git("rm", "-q", str(rel(script)), check=True)
+                removed.append(script.name)
     for f in behaviour:
         print(f"  {f} has expect lines: its behaviour checks belong in a unit test (docs/plans.md, Solved)")
     old, new = sync_version(kinds)

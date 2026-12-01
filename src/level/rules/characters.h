@@ -31,6 +31,9 @@ struct CharacterDef {
 	int maxHpPercent; // on top of the max HP, with the amulet's and the skills' (PlayerStats::CurrentMaxHP)
 	int xpPercent; // more XP from every gain (PlayerStats::AddXP)
 	std::span<const SkillId> skills; // learnt at the start, rank I, no heka spent (Heka::Grant)
+	// Plan unique-skills: the skills only this character can learn and sees on the Heka screen. A skill no row lists is
+	// everyone's; one a row lists is barred for every other row (PlayerStats::SetCharacter).
+	std::span<const SkillId> unique;
 	std::span<const ItemKind> items; // in the bag at the start, besides the club everyone has
 	std::optional<ItemKind> inHand; // the weapon in hand at the start; none: the club
 	Unlock unlock;
@@ -46,9 +49,10 @@ constexpr int DEFAULT_CHARACTER = 0;
 // "archeologist, guard, ...": the ids, for an error message.
 [[nodiscard]] std::string characterIds();
 
-// The skills only a journal keeper can learn: Words of Thoth (reading needs somewhere to copy to) and Wisdom of Seshat
-// (riddle hints and the royal names live in the journal).
-[[nodiscard]] bool needsJournal(SkillId id);
+// Plan unique-skills: some row lists it as its own (CharacterDef::unique).
+[[nodiscard]] bool isUniqueSkill(SkillId id);
+// The character may learn it: everyone's, or this row's own.
+[[nodiscard]] bool mayLearn(const CharacterDef& def, SkillId id);
 
 // The select screen's lines (content/texts/characters.txt): who they are, and the bonus in plain words.
 [[nodiscard]] const std::string& characterWho(const CharacterDef& def);
@@ -61,7 +65,7 @@ constexpr int DEFAULT_CHARACTER = 0;
 [[nodiscard]] const char* unlockText(Unlock unlock);
 
 // A new run's start as `index`: the stats and the bag fresh (as New Game), then the row's start skills and items, the
-// weapon in hand, the character set (its multipliers, the skills barred without the journal). The journal is the
+// weapon in hand, the character set (its multipliers, the other characters' unique skills barred). The journal is the
 // caller's (New Game begins it).
 void startAs(int index, PlayerStats& stats, ItemBag& bag);
 

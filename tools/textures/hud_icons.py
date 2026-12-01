@@ -5,7 +5,8 @@
 Flat glyphs with an ink outline, drawn at 4x and downsampled. Cell order must match PlayerHud::Icon in
 src/level/ui/hud_icon.h: the potion, amulet, ring, daze, the Isis ward, the status drop, the flame and Montu's blessing, then from cell 8 on the real weapons only (club .. spear, the ranged ones; the test weapons borrow a cell, weaponIcon), then from cell
 21 on the amulets by AmuletType, from cell 37 on the curses by Curse (src/level/rules/curses.h), then the blessings of
-Ptah, Amun and Serket, then a monster's terrain moods (an arrow up, an arrow down). The weapons lie diagonally, the grip bottom left. The flask is white: the HUD tints it with the
+Ptah, Amun and Serket, then a monster's terrain moods (an arrow up, an arrow down), Sekhmet's wrath (a lioness) and the
+Charm of Bes (his face). The weapons lie diagonally, the grip bottom left. The flask is white: the HUD tints it with the
 potion colour.
 """
 
@@ -786,14 +787,71 @@ def terrain_hostile():
     return terrain_arrow(False)
 
 
+LION = (214, 150, 60, 255)
+LION_DARK = (150, 92, 36, 255)
+
+
+def lioness(d, cx, cy, sun=True):
+    """Sekhmet's head from the front (plan unique-skills): a tawny lioness, round ears, a pale muzzle, a red sun disc
+    over her brow."""
+    if sun:
+        d.ellipse([cx - 90, cy - 250, cx + 90, cy - 70], fill=RED, outline=INK, width=LINE)
+    for side in (-1, 1):  # the ears
+        d.ellipse([cx + side * 120 - 50, cy - 150, cx + side * 120 + 50, cy - 50], fill=LION, outline=INK, width=LINE)
+        d.ellipse([cx + side * 120 - 24, cy - 124, cx + side * 120 + 24, cy - 76], fill=LION_DARK)
+    d.ellipse([cx - 170, cy - 130, cx + 170, cy + 200], fill=LION, outline=INK, width=LINE)  # the head
+    d.ellipse([cx - 90, cy + 40, cx + 90, cy + 190], fill=BONE, outline=INK, width=LINE)  # the muzzle
+    d.polygon([(cx - 40, cy + 50), (cx + 40, cy + 50), (cx, cy + 95)], fill=INK)  # the nose
+    d.line([(cx, cy + 95), (cx, cy + 130), (cx - 40, cy + 150)], fill=INK, width=LINE)
+    d.line([(cx, cy + 130), (cx + 40, cy + 150)], fill=INK, width=LINE)
+    for side in (-1, 1):  # the eyes, narrowed in anger
+        d.polygon([(cx + side * 30, cy - 10), (cx + side * 110, cy - 40), (cx + side * 100, cy + 10)], fill=AMBER,
+                  outline=INK, width=LINE)
+        d.line([(cx + side * 20, cy - 40), (cx + side * 120, cy - 75)], fill=INK, width=14)  # the brow
+
+
+def sekhmet_wrath():
+    """The Wrath of Sekhmet lit (plan unique-skills): her head under the sun disc."""
+    img = Image.new("RGBA", (S, S))
+    lioness(ImageDraw.Draw(img), 256, 300)
+    return img
+
+
+def bes_face(d, cx, cy):
+    """Bes from the front (plan unique-skills): a broad bearded face with a lion's mane, a crown of tall plumes, his
+    tongue out."""
+    for k in range(5):  # the plumes
+        x = cx + (k - 2) * 52
+        d.polygon([(x - 26, cy - 90), (x + 26, cy - 90), (x + 18, cy - 250), (x - 18, cy - 250)],
+                  fill=FAIENCE if k % 2 == 0 else GOLD, outline=INK, width=LINE)
+    d.ellipse([cx - 190, cy - 120, cx + 190, cy + 220], fill=LION_DARK, outline=INK, width=LINE)  # the mane, the beard
+    d.rectangle([cx - 140, cy - 110, cx + 140, cy - 80], fill=GOLD, outline=INK, width=LINE)  # the band
+    d.ellipse([cx - 130, cy - 90, cx + 130, cy + 150], fill=LION, outline=INK, width=LINE)  # the face
+    for side in (-1, 1):
+        d.ellipse([cx + side * 55 - 32, cy - 30, cx + side * 55 + 32, cy + 20], fill=WHITE, outline=INK, width=LINE)
+        d.ellipse([cx + side * 55 - 12, cy - 16, cx + side * 55 + 12, cy + 8], fill=INK)
+    d.ellipse([cx - 36, cy + 20, cx + 36, cy + 70], fill=LION_DARK, outline=INK, width=LINE)  # the nose
+    d.chord([cx - 70, cy + 70, cx + 70, cy + 150], 0, 180, fill=INK)  # the grin
+    d.polygon([(cx - 26, cy + 105), (cx + 26, cy + 105), (cx + 20, cy + 175), (cx - 20, cy + 175)], fill=RED,
+              outline=INK, width=LINE)  # the tongue
+
+
+def bes_charm():
+    """A monster calmed by the Charm of Bes (plan unique-skills): his face."""
+    img = Image.new("RGBA", (S, S))
+    bes_face(ImageDraw.Draw(img), 256, 290)
+    return img
+
+
 CURSE_ICONS = [weakness, clumsiness, vulnerability, fatigue, disease, slowness, palsy, insanity]
 
 # Order = atlas cell = PlayerHud::Icon; None: an empty cell. The amulets from cell 21 on (Icon::FirstAmulet), the
-# curses from cell 37 on (Icon::FirstCurse), the blessings of Ptah, Amun and Serket after them (Icon::PtahBlessing).
+# curses from cell 37 on (Icon::FirstCurse), the blessings of Ptah, Amun and Serket after them (Icon::PtahBlessing),
+# a monster's terrain moods, Sekhmet's wrath and a monster charmed by Bes (plan unique-skills).
 ICONS = [potion, amulet, ring, daze, isis_ward, drop_icon, burning, montu_blessing,
          club, dagger, sword, khopesh, epsilon_axe, duckbill_axe, mace, spear,
          bow, composite_bow, sling, throwing_stick, javelin] + AMULET_ICONS + CURSE_ICONS + [
-         ptah_blessing, amun_blessing, serket_blessing, terrain_native, terrain_hostile]
+         ptah_blessing, amun_blessing, serket_blessing, terrain_native, terrain_hostile, sekhmet_wrath, bes_charm]
 
 def main(path):
     atlas = Image.new("RGBA", (CELL * GRID_X, CELL * GRID_Y), (0, 0, 0, 0))

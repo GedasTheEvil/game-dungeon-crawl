@@ -87,7 +87,7 @@ void Dungeon::updateBalls() {
 				continue;
 			// On the player: over the ball in a jump, else hit (or sidestepped), and it breaks on them.
 			if (!player.Dodges(*sim.events, sim.random->gameplay)) {
-				player.TakeHit(rules.damage, rules.mix, *sim.events, false, rules.burnMs);
+				player.TakeMonsterHit(rules.damage, rules.mix, *sim.events, rules.burnMs); // a roller's shot
 				sim.journal->HitByCreature(b.from, levelNumber);
 			}
 			breakBall(b, false);

@@ -42,6 +42,9 @@ constexpr double POWER_CURVE_SCALE = 92.0;
 constexpr double POWER_CURVE_POINTS = 20.0;
 constexpr int POWER_SHAKE_MS = 250; // the view shakes this long after a power hit,
 constexpr float POWER_SHAKE = 1.2f; // up to this many world units at the cap
+// The Wrath of Sekhmet's blow (plan unique-skills): its spark and shake at least as a power hit charged this far
+// (0..1).
+constexpr float WRATH_SPARK_POWER = 0.5f;
 // Stun (plan skill-stun): with the skill, a weapon hit stuns the monster it does not kill at STUN_CHANCE_PERCENT of the
 // weapon's blunt share (a club 25%, a khopesh never), for STUN_MS: it stops moving and attacking. A boss for
 // BOSS_STUN_PERCENT of it, and not again within BOSS_STUN_COOLDOWN_MS (no stun-lock).

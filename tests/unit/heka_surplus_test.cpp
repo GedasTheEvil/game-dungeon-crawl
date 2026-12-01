@@ -192,28 +192,30 @@ TEST_CASE("Wisdom of Seshat: a sealed room goes on the draft map once the player
 
 TEST_CASE("the Heka screen's list scrolls: every card shows at some scroll, in the panel, the selection followed") {
 	using namespace SkillsLayout;
-	CHECK(MAX_SCROLL == ROWS - VISIBLE_ROWS);
-	for (int scroll = 0; scroll <= MAX_SCROLL; scroll++)
-		for (int a = 0; a < SKILL_COUNT; a++) {
-			if (!cardVisible(a, scroll)) {
+	const int cards = SKILL_COUNT; // the most there could be; each character sees fewer (plan unique-skills)
+	const int maxScroll = SkillsLayout::maxScroll(cards);
+	CHECK(maxScroll == rows(cards) - VISIBLE_ROWS);
+	for (int scroll = 0; scroll <= maxScroll; scroll++)
+		for (int a = 0; a < cards; a++) {
+			if (!cardVisible(a, scroll, cards)) {
 				const Rect r = cardRect(a, scroll);
-				CHECK(cardAt(r.cx(), r.cy(), scroll) != a);
+				CHECK(cardAt(r.cx(), r.cy(), scroll, cards) != a);
 				continue;
 			}
 			const Rect r = cardRect(a, scroll);
 			CHECK(r.inset(-1.f).within(CARDS_PANEL)); // the selection frame too
 			CHECK(r.y + r.h < POINTS_BASELINE - 1.f);
-			CHECK(cardAt(r.cx(), r.cy(), scroll) == a);
-			CHECK_FALSE(r.overlaps(scrollBar().track.inset(-ui::ScrollBar::GRAB_PAD)));
+			CHECK(cardAt(r.cx(), r.cy(), scroll, cards) == a);
+			CHECK_FALSE(r.overlaps(scrollBar(cards).track.inset(-ui::ScrollBar::GRAB_PAD)));
 		}
-	CHECK(scrollBar().track.within(CARDS_PANEL));
-	CHECK(scrollTo(SKILL_COUNT - 1, 0) == MAX_SCROLL);
-	CHECK(scrollTo(0, MAX_SCROLL) == 0);
-	CHECK(scrollTo(2 * COLUMNS, 1) == 1); // in view: the list stays
-	const ui::ScrollBar bar = scrollBar();
+	CHECK(scrollBar(cards).track.within(CARDS_PANEL));
+	CHECK(scrollTo(cards - 1, 0, cards) == maxScroll);
+	CHECK(scrollTo(0, maxScroll, cards) == 0);
+	CHECK(scrollTo(2 * COLUMNS, 1, cards) == 1); // in view: the list stays
+	const ui::ScrollBar bar = scrollBar(cards);
 	CHECK(bar.Thumb(0).y + bar.Thumb(0).h == doctest::Approx(bar.Top()));
-	CHECK(bar.Thumb(MAX_SCROLL).y == doctest::Approx(bar.track.y));
-	CHECK(bar.MaxScroll() == MAX_SCROLL);
+	CHECK(bar.Thumb(maxScroll).y == doctest::Approx(bar.track.y));
+	CHECK(bar.MaxScroll() == maxScroll);
 }
 
 TEST_CASE("Disarm trap: a trapped chest's trap goes off about 1 time in 5, and it is never empty") {

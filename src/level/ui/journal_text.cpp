@@ -85,7 +85,7 @@ constexpr std::array<const char*, FIELD_NOTE_COUNT - static_cast<int>(FieldNote:
 	"sky-iron",		   "pressure-plates",  "floor-spikes",	  "rock-falls",		  "ceiling-traps",
 	"riddle-gates",	   "name-gates",	   "wading",		  "the-dark",		  "heart-light",
 	"heart-heavy",	   "bleeding",		   "bleed",			  "arrows-of-satet",  "sting-of-serket",
-	"fang-of-wadjet",  "touch-of-imhotep", "fire-ward",
+	"fang-of-wadjet",  "touch-of-imhotep", "fire-ward",		  "wrath-of-sekhmet", "charm-of-bes",
 };
 
 std::string fieldNoteKey(int note) {

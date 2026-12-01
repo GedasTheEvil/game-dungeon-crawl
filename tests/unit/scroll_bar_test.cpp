@@ -73,5 +73,5 @@ TEST_CASE("scrollbar-mouse-drag: every screen's bar sits in its panel, clear of 
 	}
 	CHECK(palette.Thumb(0).y + palette.Thumb(0).h == doctest::Approx(paletteSlotRect(0, 0, panel).y + ::SLOT_H));
 	CHECK(palette.track.y == doctest::Approx(paletteSlotRect(2 * PALETTE_COLUMNS, 0, panel).y));
-	CHECK(SkillsLayout::scrollBar().MaxScroll() == SkillsLayout::MAX_SCROLL);
+	CHECK(SkillsLayout::scrollBar(SKILL_COUNT).MaxScroll() == SkillsLayout::maxScroll(SKILL_COUNT));
 }

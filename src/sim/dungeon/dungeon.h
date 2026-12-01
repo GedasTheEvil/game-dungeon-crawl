@@ -212,6 +212,10 @@ class Dungeon {
 	void updateMonsterTerrain(Monster& mon); // the step out of the water, the terrain, the splash, the rungs
 	bool updateMonsterAirborne(Monster& mon); // killed on the rungs (it falls), a flyer, a leap
 	bool updateMimicChest(Monster& mon); // a dead mimic leaves its chest (or jar) and is cleared
+	// Charm of Bes (plan unique-skills, the guide's): a charmable kind, not a boss or a minion, stays calm (it stands,
+	// no chase, bite or shot) until the player comes within the skill's gap on its row, or it is hurt (by anything) or
+	// hit; then it is roused for good. True: calm this tick.
+	bool updateCharm(Monster& mon);
 	bool updateMonsterAttack(Monster& mon); // lurk, stun, the bite, the hold, the locomotions, the shot, the kite
 	bool updateMonsterBite(Monster& mon); // the bite's wind-up and the hold; true while either runs
 	bool updateMonsterRanged(Monster& mon); // the shot and the kite; true when it shoots or backs off
@@ -603,6 +607,7 @@ class Dungeon {
 		float x = 0.f, y = 0.f;
 		int atMs = -1;
 		float power = 0.f;
+		bool wrath = false; // the Wrath of Sekhmet's blow (plan unique-skills): a red spark
 	};
 	PowerHitMark powerHit;
 	[[nodiscard]] bool clearRow(float fromX, float toX, int row) const; // no solid cell between the two on row

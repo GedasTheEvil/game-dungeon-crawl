@@ -59,7 +59,7 @@ TEST_CASE("power hit: the charge spends up to 25% of max stamina, more max spend
 	CHECK(world.player.stats.Stamina() == 75); // no regen while charging
 	world.player.ReleaseCharge();
 	CHECK(world.player.swingPower == 25);
-	CHECK(world.player.PowerDamage(100) == 175);
+	CHECK(world.player.MeleeDamage(100) == 175);
 
 	SimWorld strong;
 	readyPowerHit(strong, true, true);

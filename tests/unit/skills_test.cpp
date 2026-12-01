@@ -218,7 +218,7 @@ TEST_CASE("the Heka screen's cards and button fit their panels, apart, clear of 
 		for (int b = a + 1; b < SKILL_COUNT; b++)
 			CHECK_FALSE(cardRect(a).overlaps(cardRect(b)));
 	// In the panel at each scroll: heka_surplus_test.
-	CHECK(cardAt(DETAIL_PANEL.cx(), DETAIL_PANEL.cy()) == -1);
+	CHECK(cardAt(DETAIL_PANEL.cx(), DETAIL_PANEL.cy(), 0, SKILL_COUNT) == -1);
 	for (int t = 0; t < ui::SCREEN_TAB_COUNT; t++) {
 		const Rect tab = ui::screenTabRect(t);
 		CHECK_FALSE(tab.overlaps(CARDS_PANEL));

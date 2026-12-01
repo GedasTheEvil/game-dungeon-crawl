@@ -38,8 +38,11 @@ enum class SkillId : std::uint8_t {
 	PoisonBlade, // Fang of Wadjet (Dungeon::venomHit)
 	TouchOfImhotep, // plan skill-regeneration: heals, as every regeneration under the safe rule
 					// (PlayerStats::Regenerate)
+	// Plan unique-skills: one character's own (CharacterDef::unique), the others never see them.
+	WrathOfSekhmet, // the guard's: a monster's hit makes the next melee blow harder (PlayerStats::LightWrath)
+	CharmOfBes, // the guide's: snakes, scorpions and spiders leave the guide alone (Dungeon::updateCharm)
 };
-constexpr int SKILL_COUNT = 22;
+constexpr int SKILL_COUNT = 24;
 
 // The stat skills' gains (plan heka-surplus), applied where the stat is computed (PlayerStats).
 constexpr int SKILL_HEALTH_PERCENT = 25;
@@ -58,6 +61,19 @@ constexpr int QUIVER_RECOVERY_PERCENT = 25;
 constexpr int REGEN_SKILL_MS_PER_HP = 5000;
 constexpr int REGEN_SKILL_PERMYRIAD_2 = 25;
 constexpr int REGEN_SKILL_UNITS_PER_HP = 10000 * 1000;
+
+// Wrath of Sekhmet (plan unique-skills): a monster's blow that takes HP lights it for WRATH_MS; the next melee hit in
+// that time deals WRATH_BONUS_PERCENT more (adds to a power hit's bonus), then it ends.
+constexpr int WRATH_MS = 3000;
+constexpr int WRATH_MS_2 = 4000;
+constexpr int WRATH_BONUS_PERCENT = 50;
+constexpr int WRATH_BONUS_PERCENT_2 = 80;
+// Charm of Bes (plan unique-skills): a charmable kind stays calm until the guide comes within this gap (tiles, body to
+// body, on its row), or it is hurt; its poison lands at this percent of its chance on the guide.
+constexpr float BES_ROUSE_GAP = 1.5f;
+constexpr float BES_ROUSE_GAP_2 = 1.f;
+constexpr int BES_POISON_PERCENT = 50;
+constexpr int BES_POISON_PERCENT_2 = 25;
 
 // Rank II (plan skill-upgrades): a second heka on a learnt skill adds 75%..125% of rank I. The values per rank are
 // here; a chance's rank II gain is a share of the failure left (rankTwoChance), so nothing becomes sure.
@@ -78,6 +94,16 @@ constexpr int GOD_SKILL_DIVISOR_2 = 3;
 // from what still fails. 10% at a share of 100: 19%.
 [[nodiscard]] constexpr int rankTwoChance(int chance, int share = 100) {
 	return chance + chance * share / 100 * (100 - chance) / 100;
+}
+
+// Charm of Bes (plan unique-skills): the percent of a poison's chance that lands from a charmable kind (its bite,
+// sting or spit), on a player with the skill; 100 otherwise.
+class Heka;
+[[nodiscard]] int besPoisonPercent(const Heka& heka, bool charmable);
+// A roll at that percent: always true at 100 (no roll taken, so the stream is as without the skill).
+template <typename R> [[nodiscard]] bool besPoisonLands(const Heka& heka, bool charmable, R& rng) {
+	const int percent = besPoisonPercent(heka, charmable);
+	return percent >= 100 || rng.percent(percent);
 }
 
 struct SkillDef {
@@ -134,23 +160,26 @@ class Heka {
 		granted |= bit(id);
 	}
 	[[nodiscard]] bool Granted(SkillId id) const { return (granted & bit(id)) != 0; }
-	// Plan character-select: skills this character cannot learn (the journal keeper's, needsJournal); set with the
-	// character, not saved.
+	// Plan unique-skills: skills this character cannot learn and does not see (another character's unique skill,
+	// CharacterDef::unique); set with the character, not saved.
 	void Bar(SkillId id) { barred |= bit(id); }
 	void ClearBars() { barred = 0; }
 	[[nodiscard]] bool Barred(SkillId id) const { return (barred & bit(id)) != 0; }
+	// The skills the Heka screen shows, in SkillId order: all but the barred (plan unique-skills).
+	[[nodiscard]] std::vector<SkillId> Shown() const;
 	// Learnt, upgradable, not upgraded yet, and a heka free.
 	[[nodiscard]] bool CanUpgrade(SkillId id) const;
 	// A heka free and a skill to learn or upgrade (the HUD tile pulses).
 	[[nodiscard]] bool Waiting() const;
 	// Spends a heka on it; false (nothing spent) unless CanLearn. Force: also a sealed one (scenario `learn`); a barred
-	// one never.
+	// one (another character's unique skill) never.
 	bool Learn(SkillId id, bool force = false);
 	// Spends a heka on rank II; false (nothing spent) unless CanUpgrade.
 	bool Upgrade(SkillId id);
 
 	// "HEKA n level... learnt upgraded granted"; LoadDump reads it when the tag is there (saves from before the skills
-	// have none).
+	// have none). A learnt skill barred for the character (plan unique-skills: a hand-made or old save) is dropped, its
+	// heka free again.
 	void Dump(std::ostream& out) const;
 	void LoadDump(std::istream& in);
 

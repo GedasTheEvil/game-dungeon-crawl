@@ -375,6 +375,9 @@ struct MonsterKind {
 	std::optional<RoarRules> roar; // a charger roars a sandstorm as its stun ends
 	std::optional<CallRules> call; // it calls the pack once, when hurt (CallRules)
 	bool answersCall = false; // a pack call within reach alerts it (the rats)
+	// The Charm of Bes (plan unique-skills, the guide's) calms it: snakes, scorpions and spiders, never a boss or a
+	// boss's minion (Dungeon::updateCharm).
+	bool charmable = false;
 	std::optional<RoarRules> spray; // a sand burrower sprays sand round itself as it comes up
 	std::optional<HoldRules> hold; // some of its bites grab and hold the player (Grab)
 	std::optional<RollRules> roll; // it rolls dung balls at the player (Roll)

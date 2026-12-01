@@ -3,20 +3,45 @@
 #include "../tuning/gameplay_player.h"
 #include "item_bag.h"
 #include "player_stats.h"
+#include <algorithm>
 #include <array>
 #include <utility>
 
 namespace {
 constexpr std::array<SkillId, 1> ARCHEOLOGIST_SKILLS{SkillId::Hieroglyphs};
+// Plan unique-skills: reading needs somewhere to copy to, riddle hints and the royal names live in the journal.
+constexpr std::array<SkillId, 2> ARCHEOLOGIST_UNIQUE{SkillId::Hieroglyphs, SkillId::WisdomOfSeshat};
+constexpr std::array<SkillId, 1> GUARD_UNIQUE{SkillId::WrathOfSekhmet};
+constexpr std::array<SkillId, 1> GUIDE_UNIQUE{SkillId::CharmOfBes};
 constexpr std::array<SkillId, 1> HUNTER_SKILLS{SkillId::SharpArrows}; // Arrows of Satet
 constexpr std::array<ItemKind, 2> GUARD_ITEMS{ItemKind::Khopesh, ItemKind::Sling};
 constexpr std::array<ItemKind, 2> HUNTER_ITEMS{ItemKind::Dagger, ItemKind::SelfBow}; // the knife and its ranged twin
 
 const std::array<CharacterDef, 4> CHARACTERS{{
-	{"archeologist", "Archeologist", "archeologist", true, 0, 0, ARCHEOLOGIST_SKILLS, {}, std::nullopt, Unlock::None},
-	{"guard", "Guard", "guard", false, GUARD_MAX_HP_PERCENT, 0, {}, GUARD_ITEMS, ItemKind::Khopesh, Unlock::None},
-	{"hunter", "Hunter", "hunter", false, 0, 0, HUNTER_SKILLS, HUNTER_ITEMS, ItemKind::Dagger, Unlock::None},
-	{"guide", "Local guide", "guide", false, 0, GUIDE_XP_PERCENT, {}, {}, std::nullopt, Unlock::None},
+	{"archeologist",
+	 "Archeologist",
+	 "archeologist",
+	 true,
+	 0,
+	 0,
+	 ARCHEOLOGIST_SKILLS,
+	 ARCHEOLOGIST_UNIQUE,
+	 {},
+	 std::nullopt,
+	 Unlock::None},
+	{"guard",
+	 "Guard",
+	 "guard",
+	 false,
+	 GUARD_MAX_HP_PERCENT,
+	 0,
+	 {},
+	 GUARD_UNIQUE,
+	 GUARD_ITEMS,
+	 ItemKind::Khopesh,
+	 Unlock::None},
+	{"hunter", "Hunter", "hunter", false, 0, 0, HUNTER_SKILLS, {}, HUNTER_ITEMS, ItemKind::Dagger, Unlock::None},
+	{"guide", "Local guide", "guide", false, 0, GUIDE_XP_PERCENT, {}, GUIDE_UNIQUE, {}, std::nullopt, Unlock::None},
 }};
 
 std::string key(const CharacterDef& def, std::string_view field) {
@@ -45,7 +70,15 @@ std::string characterIds() {
 	return out;
 }
 
-bool needsJournal(SkillId id) { return id == SkillId::Hieroglyphs || id == SkillId::WisdomOfSeshat; }
+bool isUniqueSkill(SkillId id) {
+	return std::ranges::any_of(CHARACTERS, [id](const CharacterDef& def) {
+		return std::ranges::contains(def.unique, id);
+	});
+}
+
+bool mayLearn(const CharacterDef& def, SkillId id) {
+	return !isUniqueSkill(id) || std::ranges::contains(def.unique, id);
+}
 
 const std::string& characterWho(const CharacterDef& def) { return gameText(key(def, "who")); }
 

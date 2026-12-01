@@ -1,6 +1,6 @@
 # Unique skills: one Heka skill per character only they can learn
 
-Status: draft 2026-11-30, size L, needs first: [character-select](solved/character-select.feature.md).
+Status: implemented 2026-12-01, waiting for the user's play-test. Was: draft 2026-11-30, size L, needs first: [character-select](solved/character-select.feature.md).
 
 ## Idea
 
@@ -79,11 +79,36 @@ guide's skills.
   loads with it dropped and the heka back.
 * Boss abilities: no monster gets a new ability; nothing to give the bosses.
 
+## Implemented
+
+* The rule: `CharacterDef::unique` (`characters.cpp`), `isUniqueSkill` / `mayLearn`; `PlayerStats::SetCharacter` bars
+  every unique skill not in the row (`needsJournal` is gone). `Heka::LoadDump` drops a barred learnt skill.
+* Heka screen: the cards are `Heka::Shown` (the barred left out), the layout takes the card count
+  (`SkillsLayout::rows`, `maxScroll`); an own card has a faience frame inside, its papyrus ends "Guard's own: no one
+  else can learn it". The "Archeologist only" refusal is gone (a barred skill is never a card).
+* Wrath: `Player::TakeMonsterHit` (every monster's bite, sting, grab, charge, shot, screech, roar, dung ball) lights
+  `PlayerStats::LightWrath`; `Player::MeleeDamage` (was `PowerDamage`) adds it to the power hit's bonus;
+  `Dungeon::AttackNearest` spends it on a hit that finds a monster (red spark, the thump). Not saved. HUD card: a
+  lioness (`Icon::SekhmetWrath`).
+* Charm: `MonsterKind::charmable` (scorpion, giant scorpion, cobra, giant cobra, camel spider, tiny spider: "spiders"),
+  `Dungeon::updateCharm` before the attack phase. Any hurt rouses it (the implementer's simplification of "hurt by
+  anything of the guide's": a trap's hurt rouses it too), so does a bite or grab already under way; a boss's
+  minion is never charmed. Roused lasts for the monster's spawn: one sent back to its tile (all slots taken, out of
+  sight, `freeMonsterSlot`) comes back calm unless hurt. A calm one is no threat (`Threatens`, `PlayerSafe`). The poison thinning covers the bite,
+  the giant scorpion's sting after a hold and the cobras' spit (`besPoisonLands`, no roll taken without the skill).
+  The Bes card shows over a calm monster where its health bar would be (no bar: it has not noticed the guide).
+* Field notes `FieldNote::WrathOfSekhmet`, `CharmOfBes` (no journal for these characters: data only), texts in
+  `skills.txt` and `journal.txt`, icons in `skill_icons.py` and `hud_icons.py`, manual, glossary, where-is-x.
+* Tooling: `tools/plan.py` lists and removes extra play scripts `tests/play/<slug>.<variant>.txt` (here the guard's).
+* Note: the view shows about 1.7 tiles each side of the player, so at rank I (1.5 tiles) a calm one is at the screen's
+  edge when it wakes.
+
 ## Play-test
 
-* As each character, open Heka: only that character's unique skill is there (with its tag), the other three are not;
-  the archeologist sees Words of Thoth and Wisdom of Seshat.
-* Guard: learn Wrath of Sekhmet, take a hit from a monster, strike back at once: the status card shows, the blow is
-  harder; wait 3 s and it's gone.
-* Local guide: learn Charm of Bes, walk past a scorpion and a cobra: they stay calm with the Bes sign until the
-  guide comes close or hits one; a boss is not charmed.
+* `bin/game --play tests/play/unique-skills.txt` (the guide, 2 heka): open Heka (K): Charm of Bes is the last card,
+  framed; no Wrath of Sekhmet, Words of Thoth or Wisdom of Seshat. New Game as the archeologist: Thoth and Seshat
+  there, neither Wrath nor Bes.
+* Guide: learn Charm of Bes, walk right: the scorpion, cobra and spiders stand still with Bes's face over them until
+  the guide comes within about 1.5 tiles or hits one; then they fight. The scorpion queen at the end is not charmed.
+* `bin/game --play tests/play/unique-skills.guard.txt` (the guard): learn Wrath of Sekhmet, let a rat bite, strike back
+  at once: a red spark and the lioness card; the card is gone 3 s after the bite.

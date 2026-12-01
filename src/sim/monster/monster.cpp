@@ -29,6 +29,8 @@ void Monster::Spawn(const MonsterType& kind, int spawnCol, int spawnRow, const M
 	x = 0.f;
 	alerted = false;
 	provoked = false;
+	charmCalm = false;
+	charmRoused = false;
 	called = false;
 	callDue = false;
 	minion = false;

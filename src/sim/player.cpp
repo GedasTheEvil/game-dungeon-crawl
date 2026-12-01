@@ -95,6 +95,13 @@ void Player::Animate() {
 	shownFrame = static_cast<int>(playback[static_cast<int>(model.Shown(state))].frame);
 }
 
+int Player::TakeMonsterHit(int dmg, const DamageMix& mix, WorldEvents& events, int burnMs) {
+	const int lost = TakeHit(dmg, mix, events, false, burnMs);
+	if (lost > 0 && Alive())
+		stats.LightWrath(); // plan unique-skills: Wrath of Sekhmet, with the skill
+	return lost;
+}
+
 int Player::TakeHit(int dmg, const DamageMix& mix, WorldEvents& events, bool ignoreArmor, int burnMs) {
 	Vitals& v = stats.vitals;
 	const Harm harm{.damage = dmg, .mix = mix, .ignoreArmor = ignoreArmor, .burnMs = burnMs};
@@ -190,6 +197,7 @@ void Player::UpdatePoison(WorldEvents& events) {
 	stats.AdvanceWaterBlessing(UPDATE_TICK_MS, events);
 	stats.AdvanceFireWard(UPDATE_TICK_MS, events);
 	stats.AdvanceBlessings(UPDATE_TICK_MS, events);
+	stats.AdvanceWrath(UPDATE_TICK_MS);
 	stats.AdvanceCurses(UPDATE_TICK_MS, events);
 	const int hp = stats.vitals.PoisonTick(UPDATE_TICK_MS, stats.CurrentMaxHP(), stats.PoisonFasterPercent());
 	if (hp <= 0 || !Alive() || god)

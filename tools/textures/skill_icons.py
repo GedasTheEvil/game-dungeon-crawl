@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw
 
 from decals import bleed
 from hud_icons import (BONE, BRONZE, CARNELIAN, CELL, DARK, FAIENCE, GOLD, INK, LAPIS, LINE, METAL, S, TURQUOISE, WHITE,
-                       WOOD, outlined)
+                       WOOD, bes_face, lioness, outlined)
 
 GRID = 4
 WATER = (60, 130, 200, 255)
@@ -357,10 +357,31 @@ def touch_of_imhotep():
     return img
 
 
+def wrath_of_sekhmet():
+    """The guard's own (plan unique-skills): Sekhmet's head under the sun disc, three claw marks across it."""
+    img, d = canvas()
+    lioness(d, 256, 300)
+    for k in range(3):
+        x = 300 + 50 * k
+        stroke(d, [(x, 250), (x - 120, 480)], CARNELIAN, 18)
+    return img
+
+
+def charm_of_bes():
+    """The guide's own (plan unique-skills): Bes's face, a scorpion asleep at his chin."""
+    img, d = canvas()
+    bes_face(d, 256, 270)
+    for k in range(3):  # the scorpion's curled tail, at rest
+        d.ellipse([330 + 22 * k, 440 - 16 * k, 372 + 22 * k, 482 - 16 * k], fill=BRONZE, outline=INK, width=LINE)
+    d.ellipse([140, 440, 340, 500], fill=BRONZE, outline=INK, width=LINE)
+    return img
+
+
 # Order = atlas cell: the heka mark, then SkillId order.
 ICONS = [heka, stun, thoth, dodge, power_hit, eye_of_horus, hapi, serket, isis, flaming_arrows, ka_of_osiris,
          strength_of_montu, djed_of_ptah, breath_of_shu, speed_of_mafdet, wisdom_of_seshat, disarm_trap,
-         quiver_of_neith, bleed_skill, sharp_arrows, poison_arrows, poison_blade, touch_of_imhotep]
+         quiver_of_neith, bleed_skill, sharp_arrows, poison_arrows, poison_blade, touch_of_imhotep, wrath_of_sekhmet,
+         charm_of_bes]
 ROWS = (len(ICONS) + GRID - 1) // GRID
 
 

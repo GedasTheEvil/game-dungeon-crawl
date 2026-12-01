@@ -496,8 +496,8 @@ void DungeonView::drawPowerSpark() {
 		10,
 		static_cast<float>(d.powerHit.atMs % 7),
 		1.f,
-		0.9f,
-		0.6f,
+		d.powerHit.wrath ? 0.25f : 0.9f, // Sekhmet's wrath burns red (plan unique-skills)
+		d.powerHit.wrath ? 0.15f : 0.6f,
 		1.f - k
 	);
 	glDepthMask(GL_TRUE);

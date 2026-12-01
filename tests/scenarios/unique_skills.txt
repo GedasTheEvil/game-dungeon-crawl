@@ -1,0 +1,51 @@
+# Plan unique-skills: the guard's Heka screen ends with Wrath of Sekhmet in its faience frame (no Words of Thoth,
+# Wisdom of Seshat or Charm of Bes), the guide's with Charm of Bes; a rat's bite lights the lioness card; a scorpion
+# calmed by Bes (rank II: the guide comes within a tile and a bit) wears his face where its health bar would be.
+level tests/levels/unique_skills
+character guard
+heka 1
+key k
+wait 2
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+wait 2
+screenshot heka_guard
+key k
+learn wrath_of_sekhmet
+xp 200000
+gear 100 100 0
+wait 1500
+screenshot wrath_card
+level tests/levels/unique_skills
+character guide
+god
+heka 2
+learn charm_of_bes 2
+key k
+wait 2
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+wait 2
+screenshot heka_guide
+key k
+walk to 8.0
+wait 500
+screenshot bes_calm
+expect skills == 1
+expect heka == 0

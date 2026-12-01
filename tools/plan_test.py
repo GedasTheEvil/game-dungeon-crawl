@@ -62,6 +62,7 @@ class Repo(unittest.TestCase):
         write(self.root, "tests/unit/x_test.cpp", "// plan fix-x\n")
         write(self.root, "tests/scenarios/fix_x.txt", "# Plan fix-x: the picture\nscreenshot a\n")
         write(self.root, "tests/play/fix-x.txt", "# Plan fix-x\nlevel 1\n")
+        write(self.root, "tests/play/fix-x.guard.txt", "# Plan fix-x, as the guard\nlevel 1\n")
         write(self.root, "content/levels/lvl1", "level\n")
         write(self.root, ".version", "1.2.3\n")
         self.git("init", "-q")
@@ -109,6 +110,7 @@ class Repo(unittest.TestCase):
         self.assertIn("Status: implemented ", self.read("docs/plan/fix-x.bug.md"))
         self.assertIn("plan/fix-x.bug.md", self.read("docs/notes.md"))
         self.assertIn("bin/game --play tests/play/fix-x.txt", self.run_tool("playtest"))
+        self.assertIn("bin/game --play tests/play/fix-x.guard.txt", self.run_tool("playtest"))  # an extra start
         self.run_tool("verdict", "no fix-x: still broken")
         self.assertIn("- [ ] still broken", self.read("docs/plan/fix-x.bug.md"))
         self.assertIn("Rework after a play-test (1)", self.run_tool("status"))
@@ -121,6 +123,7 @@ class Repo(unittest.TestCase):
         self.assertIn("(play-tested by the user)", solved)
         self.assertTrue((self.root / "tests/scenarios/solved/fix_x.txt").exists())
         self.assertFalse((self.root / "tests/play/fix-x.txt").exists())
+        self.assertFalse((self.root / "tests/play/fix-x.guard.txt").exists())
         self.assertIn("plan/solved/fix-x.bug.md", self.read("docs/notes.md"))
         self.assertIn("`tests/scenarios/solved/fix_x.txt`", self.read("docs/notes.md"))
         self.assertIn("(../../../tests/scenarios/solved/fix_x.txt)", solved)

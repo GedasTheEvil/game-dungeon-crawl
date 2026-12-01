@@ -1,0 +1,9 @@
+# Plan unique-skills, as the guard: `bin/game --play tests/play/unique-skills.guard.txt`. 2 heka for the Wrath of
+# Sekhmet (then its rank II), a strong player, no god mode (the wrath needs a blow that takes health): let a rat bite,
+# strike back within 3 s for a red spark, the lioness card over the HUD.
+seed 1
+level tests/levels/unique_skills
+character guard
+heka 2
+xp 200000
+gear 100 100 0

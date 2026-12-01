@@ -23,7 +23,7 @@ void Dungeon::UpdateMonsters() {
 			continue;
 		noteMonsterEvents(mon);
 		updateMonsterTerrain(mon);
-		if (updateMonsterAirborne(mon) || updateMimicChest(mon) || updateMonsterAttack(mon))
+		if (updateMonsterAirborne(mon) || updateMimicChest(mon) || updateCharm(mon) || updateMonsterAttack(mon))
 			continue;
 		updateWalker(mon);
 	}
@@ -115,6 +115,25 @@ bool Dungeon::updateMimicChest(Monster& mon) {
 	else
 		placeDroppedChest(MapIndex(mon.Col(), mon.SpawnRow()), fileIdOf(RollMimicLoot(owned, sim.random->gameplay)));
 	mon.Clear();
+	return true;
+}
+bool Dungeon::updateCharm(Monster& mon) {
+	const Heka& heka = sim.player->stats.heka;
+	const MonsterKind& kind = *mon.Type();
+	if (!heka.Has(SkillId::CharmOfBes) || !kind.charmable || kind.isBoss() || mon.Minion() || !mon.Alive() ||
+		mon.CharmRoused()) {
+		mon.SetCharmCalm(false);
+		return false;
+	}
+	const float gap = heka.ByRank(SkillId::CharmOfBes, BES_ROUSE_GAP, BES_ROUSE_GAP_2);
+	const bool near = mon.sameRow(mapY) && mon.PlayerGap(mapX) <= gap;
+	if (near || mon.Provoked() || mon.Health() < mon.MaxHealth() || mon.Biting() || mon.Grabbing()) {
+		mon.RouseFromCharm();
+		return false;
+	}
+	mon.SetCharmCalm(true);
+	if (!mon.lurking())
+		mon.Stand();
 	return true;
 }
 bool Dungeon::updateMonsterAttack(Monster& mon) {
@@ -308,10 +327,19 @@ bool Dungeon::AttackNearest(int damage, const DamageMix& mix, float reach, int d
 	const bool cut = mainType(mix) == DamageType::Slash && cutWebs(mapX, tip, static_cast<int>(mapY)) > 0;
 	if (!nearest)
 		return cut;
-	if (power > 0.f) {
-		powerHit = {nearest->NearEdge(dir), (nearest->BottomY() + nearest->TopY()) / 2.f, GameClock::now(), power};
+	// The Wrath of Sekhmet (plan unique-skills) is in the damage (Player::MeleeDamage): this hit spends it.
+	const bool wrath = sim.player->stats.WrathBonusPercent() > 0;
+	if (power > 0.f || wrath) {
+		powerHit = {
+			nearest->NearEdge(dir),
+			(nearest->BottomY() + nearest->TopY()) / 2.f,
+			GameClock::now(),
+			std::max(power, wrath ? WRATH_SPARK_POWER : 0.f),
+			wrath
+		};
 		sim.events->Play(WorldSound::PowerHit);
 	}
+	sim.player->stats.EndWrath();
 	playerHit(*nearest, damage, &mix, exact, HitBy::Melee, sim.items->Equipped()); // the weapon swung
 	touchPoison(*nearest);
 	return true;

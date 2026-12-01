@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 #include "screen_world.h"
+#include "../level/rules/skills.h"
 
 // The Heka screen ([K], plan skills): a card per skill (a list that scrolls, plan heka-surplus) and the heka left to
 // spend; the papyrus on the right tells the selected skill and learns it, after a second press to confirm (no
@@ -38,7 +39,7 @@ class SkillsScreen final : public UiScreen {
 		bool operator==(const Pick&) const = default;
 	};
 
-	int selected = 0; // a SkillId
+	int selected = 0; // a card: an index into Cards()
 	int scroll = 0; // the first card row shown (plan heka-surplus): follows the selection, the wheel moves it
 	ui::Pointer<Pick> pointer;
 	ui::ScrollDrag scrollDrag; // the bar's thumb held (plan scrollbar-mouse-drag)
@@ -50,7 +51,11 @@ class SkillsScreen final : public UiScreen {
 	int fontGeneration = -1; // ensureScreenFonts
 
 	void LoadFonts();
-	std::vector<std::string> EffectLines(int card, bool rankTwo);
+	// The cards (plan unique-skills): the skills the character sees, Heka::Shown.
+	[[nodiscard]] std::vector<SkillId> Cards() const;
+	[[nodiscard]] int CardCount() const { return static_cast<int>(Cards().size()); }
+	[[nodiscard]] SkillId SelectedSkill() const;
+	std::vector<std::string> EffectLines(SkillId id, bool rankTwo);
 	struct DetailLine {
 		std::string text;
 		bool lore = false; // `small` INK_FADED, else the effect in `body` INK

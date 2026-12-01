@@ -23,7 +23,7 @@ int Monster::attackDirection(float px, float py) const {
 }
 
 bool Monster::Threatens(float px, float py) const {
-	if (!Active() || !Alive() || !alerted || lurking() || Emerging() || !sameRow(py))
+	if (!Active() || !Alive() || !alerted || lurking() || Emerging() || CharmCalm() || !sameRow(py))
 		return false;
 	return !rooted() || attackDirection(px, py) == 0;
 }
@@ -154,10 +154,12 @@ void Monster::bite() {
 		sound(CharacterSound::Attack);
 		return;
 	}
-	const int lost = links.player->TakeHit(HitDamage(type->damage), type->attackMix, *links.events);
+	const int lost = links.player->TakeMonsterHit(HitDamage(type->damage), type->attackMix, *links.events);
 	curse(type->meleeCurses);
 	cutPlayer();
-	if (type->poison && (type->poisonChancePercent >= 100 || links.random->percent(type->poisonChancePercent))) {
+	// The Charm of Bes (plan unique-skills) thins a charmable kind's venom.
+	const int chance = type->poisonChancePercent * besPoisonPercent(links.player->stats.heka, type->charmable) / 100;
+	if (type->poison && (chance >= 100 || links.random->percent(chance))) {
 		links.player->Poison(*type->poison, *links.events, *links.random);
 		links.journal->SeeMove(type->id, links.level, CreatureMove::Poison);
 	}

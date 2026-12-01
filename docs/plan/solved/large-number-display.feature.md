@@ -1,6 +1,6 @@
 # Large numbers shortened with k, m, b
 
-Status: implemented 2026-12-01, waiting for the user's play-test. Was: draft 2026-12-01, size M, needs nothing first.
+Status: solved 2026-12-01 (play-tested by the user). Was: implemented 2026-12-01, waiting for the user's play-test. Was: draft 2026-12-01, size M, needs nothing first.
 
 ## Idea
 
@@ -25,7 +25,7 @@ level 95. Max HP is close to 10000 at level 95 and passes it in a longer run.
   * the XP line in the inventory stats (`src/ui/inventory.cpp`, now `"%d/%d"` of total XP and the next level's
     total): show the XP gained in this level against the XP this level needs, `levelXP(level + 1) - levelXP(level)`
     (e.g. `610k/810k` at level 95, not `19m/19m`), like the XP bar's fill (`levelProgress`). Hovering the line shows
-    the total XP in a tooltip (`ui::tooltip`, [ui.md](../ui.md#tooltip)), full number with thousands separators,
+    the total XP in a tooltip (`ui::tooltip`, [ui.md](../../ui.md#tooltip)), full number with thousands separators,
     e.g. `Total XP: 19,429,820` (user, 2026-12-01);
   * the leaderboard XP column (`scoreText`, `src/level/files/leaderboard.cpp`); the ranking still sorts by the raw
     value;

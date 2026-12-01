@@ -107,3 +107,9 @@ Features:
 
 * `hunter-onuris`: Hunt of Onuris: the hunter's skill, meat from kills, eaten raw or cooked at a flame
 * `hunter-stingers`: Hunt of Onuris: scorpion stingers coat the weapon with poison for a few hits
+
+## 1.14.0 (2026-12-01)
+
+Features:
+
+* `large-number-display`: Large numbers shortened with k, m, b

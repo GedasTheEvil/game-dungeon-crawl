@@ -219,7 +219,8 @@ def materials(palette=None):
         "meat": stripes("v", 0.005, [(3, "meat"), (1, "meat_dark")], "LINEAR"),
         "fat": ("solid", "fat"),
         "bone": ("solid", "bone"),
-        "sting": stripes("v", 0.005, [(3, "sting"), (1, "sting_dark")], "LINEAR"),
+        "sting": ("solid", "sting"),  # smooth chitin, no bands
+        "sting_dark": ("solid", "sting_dark"),  # the barb
         "venom": ("solid", "venom"),
         "dung": stripes("u", 1 / 5, [(3, "dung"), (1, "dung_dark"), (5, "dung"), (2, "dung_dark"), (2, "dung"), (1, "dung_dark")], "LINEAR"),
     }
@@ -886,7 +887,7 @@ def build_stinger(b, M):
         t = k / 8
         at = p0 * (1 - t) ** 2 + p1 * (2 * (1 - t) * t) + p2 * (t * t)
         keys.append((at, 0.016 * (1 - t) ** 0.8 + 0.0012, 0.013 * (1 - t) ** 0.8 + 0.001))
-    b.add(tube(keys, sub=2, n=12, ref=up), M["sting"], "root")
+    b.add(tube(keys, sub=2, n=12, ref=up), M["sting_dark"], "root")
     b.add(ellipsoid(p2 + V((0.002, 0, -0.0055)), (0.0052, 0.0052, 0.0075), n=10, rings=6), M["venom"], "root")
 
 

@@ -93,3 +93,10 @@ Features:
 * `fire-burn-tiers`: Burning in three tiers like poison: a weak coal and a fire trap look different
 * `fire-ward-potion`: Fire ward potions: Dew of Tefnut, lesser and greater, in a new vessel
 * `kill-drop-bundle`: Kill drops lie on a bundle, not in a treasure chest
+
+## 1.12.0 (2026-12-01)
+
+Features:
+
+* `monster-health-drops`: Every monster may drop a potion: health by size, antidote from the venomous, Might or Armor from bosses
+* `unique-skills`: Unique skills: one Heka skill per character only they can learn

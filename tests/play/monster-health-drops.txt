@@ -1,9 +1,0 @@
-# Plan monster-health-drops, for `bin/game --play tests/play/monster-health-drops.txt`: tests/levels/monster_health_drops,
-# one hall: rats, scarabs and bats, then a giant rat, scarab and bat, a scorpion, a cobra and Khepri. god, a strong
-# player (xp, gear) to kill them all. Linen bundles lie where they die: small health (some), large health (giants),
-# an antidote (scorpion, cobra), from Khepri also Might or Armor now and then.
-god
-seed 1
-level tests/levels/monster_health_drops
-xp 200000
-gear 100 100 0

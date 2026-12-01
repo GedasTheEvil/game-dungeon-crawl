@@ -1,6 +1,6 @@
 # Every monster may drop a potion: health by size, antidote from the venomous, Might or Armor from bosses
 
-Status: implemented 2026-12-01, waiting for the user's play-test. Was: draft 2026-11-30, size M, needs [fire-ward-potion](solved/fire-ward-potion.feature.md), [kill-drop-bundle](solved/kill-drop-bundle.feature.md) first.
+Status: solved 2026-12-01 (play-tested by the user). Was: implemented 2026-12-01, waiting for the user's play-test. Was: draft 2026-11-30, size M, needs [fire-ward-potion](fire-ward-potion.feature.md), [kill-drop-bundle](kill-drop-bundle.feature.md) first.
 
 ## Idea
 
@@ -19,7 +19,7 @@ user: "does not replace the current drop rates, it's an additional potion chance
 * giant normal monsters: a large health potion (10 %: the user's number for the giant rat, scarab and bat);
 * venomous monsters (a `poison` tier on their attack): an antidote;
 * fire throwers (the baboon): a lesser Dew of Tefnut, the fire ward potion (plan
-  [fire-ward-potion](solved/fire-ward-potion.feature.md)), instead of health (the user, 2026-11-30);
+  [fire-ward-potion](fire-ward-potion.feature.md)), instead of health (the user, 2026-11-30);
 * bosses: their kin's roll, plus 50 % a potion of Might or Armor (even odds).
 
 ## Drop table
@@ -53,7 +53,7 @@ Summoned monsters (minions) roll too: the user named the summoned scarabs, and "
   `potionDropPercent`, from the table. A boss's comes from its kin (the boss rule in AGENTS.md: the same, a grade
   stronger), not set twice by hand. `monster_kinds.cpp`'s check: every non-boss kind has a potion drop above 0.
 * `BOSS_STRENGTH_POTION_PERCENT = 50` (`src/level/loot.h`): a boss's extra roll, `Might` or `Armor` at even odds.
-* The rolls go where plan [kill-drop-bundle](solved/kill-drop-bundle.feature.md) put the kill's rolls (apart
+* The rolls go where plan [kill-drop-bundle](kill-drop-bundle.feature.md) put the kill's rolls (apart
   from `rewardKill`'s early returns), on their own after `RollKillDrop`, which stays as it is (boss amulet, ring,
   weapon copy). Minions roll the potion (their other drops stay off). Mimics roll it too, on top of their own loot.
 * The drop goes through kill-drop-bundle's path: append the potion (and a boss's Might or Armor) to the kill's

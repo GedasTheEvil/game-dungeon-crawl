@@ -100,3 +100,10 @@ Features:
 
 * `monster-health-drops`: Every monster may drop a potion: health by size, antidote from the venomous, Might or Armor from bosses
 * `unique-skills`: Unique skills: one Heka skill per character only they can learn
+
+## 1.13.0 (2026-12-01)
+
+Features:
+
+* `hunter-onuris`: Hunt of Onuris: the hunter's skill, meat from kills, eaten raw or cooked at a flame
+* `hunter-stingers`: Hunt of Onuris: scorpion stingers coat the weapon with poison for a few hits

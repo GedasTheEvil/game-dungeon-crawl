@@ -1,13 +1,13 @@
 # Hunt of Onuris: the hunter's skill, meat from kills, eaten raw or cooked at a flame
 
-Status: implemented 2026-12-01, waiting for the user's play-test. Was: draft 2026-11-30, size L, needs first: [unique-skills](solved/unique-skills.feature.md). Needs first: [kill-drop-bundle](solved/kill-drop-bundle.feature.md).
+Status: solved 2026-12-01 (play-tested by the user). Was: implemented 2026-12-01, waiting for the user's play-test. Was: draft 2026-11-30, size L, needs first: [unique-skills](unique-skills.feature.md). Needs first: [kill-drop-bundle](kill-drop-bundle.feature.md).
 
 ## Idea
 
-The hunter's unique skill (plan [unique-skills](solved/unique-skills.feature.md): only the hunter sees and learns
+The hunter's unique skill (plan [unique-skills](unique-skills.feature.md): only the hunter sees and learns
 it). The user's idea (2026-11-30, working name "hunting"): slain monsters leave body parts the hunter can use. Named
 for Onuris (Anhur), the divine huntsman. This plan does the skill, the drop rule and meat; scorpion stingers (a
-weapon coating) are the next plan, [hunter-stingers](hunter-stingers.feature.md). More parts can come
+weapon coating) are the next plan, [hunter-stingers](../hunter-stingers.feature.md). More parts can come
 later on the same table.
 
 * With the skill, a kill of a kind that has a part leaves it at 60 % (the user's number).
@@ -29,7 +29,7 @@ later on the same table.
   * a boss leaves its kin's part every time (100 %), two pieces of meat (Sobek, Bat of Shezmu, Apep, Babi, ...).
   * Minions (a boss's summoned bats, scarabs) leave nothing: no farming an endless summoner.
 * The drop: on its own roll in `Dungeon::rewardKill`, after the other drops, only while the player has the skill.
-  Use the kill-drop path of plan [kill-drop-bundle](solved/kill-drop-bundle.feature.md): add the roll where
+  Use the kill-drop path of plan [kill-drop-bundle](kill-drop-bundle.feature.md): add the roll where
   that plan put the kill's rolls (no minions: the rule above), append the part to the kill's drop list; `dropLoot`
   lays it on a linen bundle (a boss's two pieces: two bundles side by side).
 * Items: `ItemKind::RawMeat`, `ItemKind::CookedMeat` (`src/level/rules/items.*`), a new "food" use like the potions
@@ -68,7 +68,7 @@ Open points (implementer's choice, report them):
 * Start table: raw meat from rat, giant rat, bat, giant bat, crocodile, hippo, cobra, giant cobra, baboon; their bosses
   (Bat of Shezmu, Sobek, Seth, Apep, Babi) leave two pieces. None from scarabs, scorpions, spiders, the sand worm, the
   egg cluster and every bloodless kind (`monsterPart`). The giant scorpion and the scorpion queen wait for
-  [hunter-stingers](hunter-stingers.feature.md).
+  [hunter-stingers](../hunter-stingers.feature.md).
 * Meat is two potion kinds at the end of the potions' group (`ItemKind::RawMeat`, `CookedMeat`, file ids potion 13
   and 14, `isFood`): the bag, the save, the inventory's tab and slots come with it. Eat (not Drink), its own card line
   ("Food, raw / cooked"); no offering (the gods want no scraps); not found yet, its slot
@@ -83,7 +83,7 @@ Open points (implementer's choice, report them):
 * Open points: the rate stays as asked (60 %); no spoiling. Play-test the early levels for too much healing.
 * Assets: `build_meat` (`tools/blender/models/items.py`, textures `meat_raw`, `meat_cooked`), the HUD's meat cell and
   the skill icon (`tools/textures/hud_icons.py`, `skill_icons.py`), `tools/audio/meat_sounds.py` (eat, sizzle).
-* Tests: `tests/unit/hunter_onuris_test.cpp`, the screenshot scenario `tests/scenarios/hunter_onuris.txt`.
+* Tests: `tests/unit/hunter_onuris_test.cpp`, the screenshot scenario `tests/scenarios/solved/hunter_onuris.txt`.
 
 ## Play-test
 

@@ -1,6 +1,6 @@
 # Hunt of Onuris: scorpion stingers coat the weapon with poison for a few hits
 
-Status: implemented 2026-12-01, waiting for the user's play-test. Was: draft 2026-11-30, size M, needs first: [hunter-onuris](hunter-onuris.feature.md).
+Status: solved 2026-12-01 (play-tested by the user). Was: implemented 2026-12-01, waiting for the user's play-test. Was: draft 2026-11-30, size M, needs first: [hunter-onuris](hunter-onuris.feature.md).
 
 ## Idea
 
@@ -47,7 +47,7 @@ scorpion may leave its stinger. Used like a potion, it coats the hunter's weapon
   manual renders.
 * Save: a `COAT hits tier` line in the player's dump; the coat ends with a death.
 * Texts: item names and lores, a journal note "Stinger", the skill's lore line; glossary, where-is-x, manual.
-* Tests: `tests/unit/hunter_stingers_test.cpp`; screenshot scenario `tests/scenarios/hunter_stingers.txt`; test level
+* Tests: `tests/unit/hunter_stingers_test.cpp`; screenshot scenario `tests/scenarios/solved/hunter_stingers.txt`; test level
   `tests/levels/hunter_stingers`.
 
 ## Play-test

@@ -8,6 +8,7 @@ constexpr Rgb POISON_DROPS[POISON_TIER_COUNT] = {{0.72f, 0.9f, 0.3f}, {0.35f, 0.
 constexpr Rgb BLEED_DROPS[DRAIN_TIER_COUNT] = {{0.95f, 0.25f, 0.2f}, {0.75f, 0.06f, 0.06f}, {0.45f, 0.02f, 0.05f}};
 constexpr Rgb RESIST_DROPS[2] = {{0.35f, 0.62f, 0.92f}, {0.12f, 0.22f, 0.78f}}; // lesser, greater (ITEMS)
 constexpr Rgb WATER_DROP = {0.08f, 0.52f, 0.68f}; // the Blessing of Hapi's, as its potion (ITEMS)
+constexpr Rgb DEW_DROPS[2] = {{0.68f, 0.8f, 0.9f}, {0.55f, 0.92f, 0.88f}}; // the Dew of Tefnut, lesser, greater
 constexpr Rgb WHITE = {1, 1, 1};
 } // namespace
 
@@ -50,6 +51,10 @@ StatusList statusList(const PlayerStats& stats, TerrainMood mood) {
 	}
 	if (stats.WaterBlessingLeftMs() > 0)
 		list.Add({StatusKind::Blessing, Icon::Drop, WATER_DROP, 0, stats.WaterBlessingLeftMs()});
+	if (const int left = stats.PotionFireWardLeftMs(); left > 0) { // plan fire-ward-potion
+		const bool greater = stats.PotionFireWardPercent() >= PotionEffect::GREATER_FIRE_WARD_PERCENT;
+		list.Add({StatusKind::Blessing, Icon::Drop, DEW_DROPS[greater ? 1 : 0], greater ? 2 : 1, left});
+	}
 	// The gods' blessings, in God order (plans shrine-of-isis, shrines-of-the-gods).
 	constexpr Icon GOD_ICONS[GOD_COUNT] =
 		{Icon::IsisWard, Icon::MontuBlessing, Icon::PtahBlessing, Icon::AmunBlessing, Icon::SerketBlessing};

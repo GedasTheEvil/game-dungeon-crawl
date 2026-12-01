@@ -634,7 +634,7 @@
 23,43 surface 6/1/2
 24,43 surface 6/1/2
 25,43 surface 6/1/2 decal 7m 0.593,0.390
-26,43 surface 6/1/2 prop sarcophagusm -0.066
+26,43 surface 6/1/2
 27,43 surface 6/1/2 torch fire torch 0.000,0.680,0.098
 28,43 surface 6/1/2 decal 8m 0.572,0.612
 29,43 surface 6/1/2

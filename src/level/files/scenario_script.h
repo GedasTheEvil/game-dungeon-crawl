@@ -112,6 +112,8 @@ enum class Field : unsigned char {
 	Poison,
 	Resist,
 	WaterBlessing,
+	FireWard, // plan fire-ward-potion: the Dew of Tefnut's seconds left
+	FireRate, // the player's fire rate in percent (NORMAL 100), the Sun Disc and the Dew in it
 	XpTotal,
 	Riddle,
 	Bars,

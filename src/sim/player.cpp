@@ -140,6 +140,7 @@ void Player::die(WorldEvents& events) {
 	stats.vitals.bleeding.Stop();
 	stats.EndResistance();
 	stats.EndWaterBlessing();
+	stats.EndFireWard();
 	stats.EndBlessings();
 	stats.EndCurses();
 	stats.vitals.burning.Douse();
@@ -187,6 +188,7 @@ void Player::Poison(PoisonTier tier, WorldEvents& events, Rng& rng) {
 void Player::UpdatePoison(WorldEvents& events) {
 	stats.AdvanceResistance(UPDATE_TICK_MS);
 	stats.AdvanceWaterBlessing(UPDATE_TICK_MS, events);
+	stats.AdvanceFireWard(UPDATE_TICK_MS, events);
 	stats.AdvanceBlessings(UPDATE_TICK_MS, events);
 	stats.AdvanceCurses(UPDATE_TICK_MS, events);
 	const int hp = stats.vitals.PoisonTick(UPDATE_TICK_MS, stats.CurrentMaxHP(), stats.PoisonFasterPercent());
@@ -303,6 +305,7 @@ void Player::Reanimate() {
 	stats.vitals.poison.Cure();
 	stats.EndResistance();
 	stats.EndWaterBlessing();
+	stats.EndFireWard();
 	crouched = false;
 	crouchPhase = 0.f;
 	setModelState(model.reference);

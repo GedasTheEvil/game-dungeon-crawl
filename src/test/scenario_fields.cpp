@@ -45,6 +45,10 @@ float Scenario::fieldValue(const Command& cmd) {
 		return static_cast<float>(Game().player->stats.PoisonResistPercent());
 	case Field::WaterBlessing: // seconds left, rounded up
 		return std::ceil(static_cast<float>(Game().player->stats.WaterBlessingLeftMs()) / 1000.f);
+	case Field::FireWard: // seconds left, rounded up
+		return std::ceil(static_cast<float>(Game().player->stats.PotionFireWardLeftMs()) / 1000.f);
+	case Field::FireRate:
+		return Game().player->stats.resist[FIRE];
 	case Field::XpTotal:
 		return static_cast<float>(Game().player->stats.CurrentXP());
 	case Field::Riddle:

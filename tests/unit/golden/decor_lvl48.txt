@@ -27,7 +27,7 @@
 25,3 surface 6/1/2 decal 7m 0.606,0.394
 26,3 surface 7/1/2 decal 7 0.491,0.431
 27,3 surface 6/1/2
-28,3 surface 7/1/2 prop sarcophagusm 0.072 decal 11m 0.494,0.573
+28,3 surface 7/1/2 decal 7m 0.494,0.573
 29,3 surface 6/1/2
 30,3 surface 6/1/2
 1,4 surface 15/6/8

@@ -325,7 +325,8 @@ class LevelBuilder {
 	void fillWings();
 	[[nodiscard]] bool plainPotionChest(const Tile& t) const;
 	void placeSupplies();
-	bool swapPlainChest(const Tile& chest);
+	bool swapPlainChest(const Tile& chest, int lastSeg = -1);
+	[[nodiscard]] int firstSegmentWith(bool (*is)(const Tile&)) const;
 	void placeAntidote(int poisonSeg);
 	void placeHapi();
 	void putHapi(int col, int row);

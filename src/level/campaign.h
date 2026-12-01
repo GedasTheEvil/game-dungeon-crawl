@@ -213,6 +213,8 @@ constexpr ZoneGates ZONE_GATES[ZONE_ID_COUNT] = {
 constexpr int ZONE_TRAPPED_CHESTS[ZONE_ID_COUNT] = {0, 0, 2, 1, 2, 2, 2, 2, 3, 3, 3, 3};
 // From this zone on a level with poison gets a greater resistance potion besides the lesser one.
 constexpr ZoneId GREATER_RESISTANCE_FROM = ZoneId::ScorpionNest;
+// From this zone on a level with fire gets a greater Dew of Tefnut besides the lesser one (plan fire-ward-potion).
+constexpr ZoneId GREATER_FIRE_WARD_FROM = ZoneId::Necropolis;
 // From this zone on a gate on a zone level may have a lever instead of a key: the bat galleries bring the levers in.
 constexpr ZoneId LEVERS_FROM = ZoneId::BatGalleries;
 

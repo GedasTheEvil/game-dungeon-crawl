@@ -91,6 +91,8 @@ const char* blockReason(UseBlock block) {
 		return "You are not poisoned";
 	case UseBlock::StrongerResistance:
 		return "A stronger resistance runs";
+	case UseBlock::StrongerFireWard:
+		return "A stronger fire ward runs";
 	case UseBlock::None:
 		break;
 	}

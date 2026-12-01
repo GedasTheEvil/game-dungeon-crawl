@@ -688,6 +688,8 @@ const std::vector<FieldDef>& fieldDefs() {
 		{"poison", Field::Poison},
 		{"resist", Field::Resist},
 		{"water_blessing", Field::WaterBlessing},
+		{"fire_ward", Field::FireWard},
+		{"fire_rate", Field::FireRate},
 		{"xp", Field::XpTotal},
 		{"riddle", Field::Riddle},
 		{"bars", Field::Bars},

@@ -173,7 +173,9 @@ The checker does not count on the blessings: they are optional and run out on th
 Monsters by zone (`ZONE_FAUNA`): the zone table above. Weak monsters give way to their giant kin: no rats, scarabs or
 small bats after the bat galleries, except a boss's minions. Each level with a poisoner (plants, scorpions, cobras,
 dart plates, poison drips) has an antidote in reach (the checker warns otherwise) and a lesser resistance potion, from
-the scorpion nest on a greater one too. One Blessing of Hapi potion lies in a chest on the approach to the first half
+the scorpion nest on a greater one too. Each level with fire (fire vents, baboons, Babi, the Anubis's fire bolt) has a
+lesser Dew of Tefnut before the first fire (by hand: near the start on lvl15, 18 and from lvl42 on), from Babi's level
+(lvl45) on a greater one too (plan fire-ward-potion). One Blessing of Hapi potion lies in a chest on the approach to the first half
 water the route wades through; levelcheck assumes none. The one crocodile before the serpent temple lives in a pool off
 the way on lvl7. Mummies lie between decoy coffins, never in half water; living ushabti stand among their figures.
 
@@ -389,7 +391,9 @@ so the game dresses it as the zone. Scenarios: `level gen:SEED:DIFFICULTY:ZONE`.
 11. **Supplies** (step 7), the campaign's rules ([Levels](#levels)) as generator rules. With a poisoner (plants too),
    a dart plate or a poison drip on the level: an antidote in the chest (or at the free end) of the wing nearest
    before the first hall with poison, a lesser resistance potion in a plain potion's chest, from the scorpion nest
-   on a greater one too. A Blessing of Hapi in a chest 2 to 6 cells before the first half water the route wades
+   on a greater one too. With a fire user (`isFireUser`) or a fire vent: a lesser Dew of Tefnut in a plain potion's
+   chest on the route's halls up to the first fire (else anywhere), from the necropolis (`GREATER_FIRE_WARD_FROM`) on
+   a greater one too. A Blessing of Hapi in a chest 2 to 6 cells before the first half water the route wades
    through (or near the end of the hall before). Then the zone's trapped chests (`ZONE_TRAPPED_CHESTS`,
    `src/level/campaign.h`: none in the first two zones, two in the web halls where they come in, three from the land
    of Sokar on), each a chest that held a plain potion (health, stamina, might, armour). Weapon chests come in by the

@@ -45,6 +45,8 @@ class PlayerStats {
 	int resist_percent = 0; // the last resistance potion's, while resist_left_ms runs
 	int resist_left_ms = 0;
 	int water_left_ms = 0; // the Blessing of Hapi's time left (plan water-blessing-potion)
+	int fire_ward_percent = 0; // the last Dew of Tefnut's (plan fire-ward-potion), while fire_ward_left_ms runs
+	int fire_ward_left_ms = 0;
 	// Each god's blessing's time left, by God (plans shrine-of-isis, shrines-of-the-gods); Isis's is her ward.
 	std::array<int, GOD_COUNT> blessing_left_ms{};
 
@@ -66,6 +68,7 @@ class PlayerStats {
 	bool AdvanceLevel(WorldEvents& events);
 	void RegenerateStamina();
 	void keepHpShare(int oldMax); // the HP keeps its share of the max HP as the max changed from oldMax
+	void refreshResist(); // resist from the amulet's and the running Dew of Tefnut's
 	void gainMax(int oldMaxHP, int oldMaxStamina); // a skill raised the maxes: the gain on top (Learn, Upgrade)
 
   public:
@@ -186,6 +189,12 @@ class PlayerStats {
 	// The potion's time runs out; the status box says when it ends.
 	void AdvanceWaterBlessing(int ms, WorldEvents& events);
 	void EndWaterBlessing() { water_left_ms = 0; }
+	// The Dew of Tefnut (plan fire-ward-potion): its cut of fire damage while it lasts, added to the Sun Disc's in
+	// resist (FIRE_WARD_FLOOR at least is left); the status box says when it ends.
+	[[nodiscard]] int PotionFireWardPercent() const { return fire_ward_left_ms > 0 ? fire_ward_percent : 0; }
+	[[nodiscard]] int PotionFireWardLeftMs() const { return fire_ward_left_ms; }
+	void AdvanceFireWard(int ms, WorldEvents& events);
+	void EndFireWard();
 	// The gods' blessings (plans shrine-of-isis, shrines-of-the-gods, shrines.h): prayed for at the god's shrine.
 	[[nodiscard]] bool Blessed(God g) const { return BlessingLeftMs(g) > 0; }
 	[[nodiscard]] int BlessingLeftMs(God g) const { return blessing_left_ms[std::to_underlying(g)]; }
@@ -256,7 +265,9 @@ class PlayerStats {
 	Curses curses;
 	// HP, poison, fire, water, the trap ramp, the daze (plan shared-vitals); the HP and the poison are saved.
 	Vitals vitals{50};
-	Resistances resist = NO_RESISTANCES; // how each type of a hit's damage is taken: the worn amulet's (Wear)
+	// How each type of a hit's damage is taken: the worn amulet's (Wear), the fire rate lowered by a running Dew of
+	// Tefnut (refreshResist).
+	Resistances resist = NO_RESISTANCES;
 	Heka heka; // bosses' points and the skills bought with them
 	RunStats run; // what this run did since New Game, for the leaderboard (plan leaderboard)
 	void Dump(std::ostream& f) const;

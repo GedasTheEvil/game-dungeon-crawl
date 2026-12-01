@@ -414,6 +414,16 @@ struct MonsterKind {
 	return kind != nullptr && (kind->poison.has_value() || kind->touch.has_value());
 }
 
+// It sets the player burning (plan fire-ward-potion): a fire share in its bite, its shot (the baboon's coal, the
+// Anubis's fire bolt) or its roll (Khepri's sun). The level generator puts a Dew of Tefnut before the first one.
+[[nodiscard]] inline bool isFireUser(int type) {
+	const MonsterKind* kind = monsterKind(type);
+	if (kind == nullptr)
+		return false;
+	const bool shot = kind->ranged.has_value() && kind->ranged->mix.value_or(kind->attackMix)[FIRE] > 0;
+	return kind->attackMix[FIRE] > 0 || shot || (kind->roll.has_value() && kind->roll->burns());
+}
+
 // Its bite cuts (plan bleeding): it can make the player bleed. The checker wants a health potion in reach on a level
 // with one.
 [[nodiscard]] inline bool isBleeder(int type) {

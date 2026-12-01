@@ -98,6 +98,14 @@ lore2: The cobra spares her kin.
 lore1: Water of the Nile flood,
 lore2: from Hapi's own jar.
 
+[item.lesser-fire-ward]
+lore1: Morning dew of Tefnut,
+lore2: cool on the skin.
+
+[item.greater-fire-ward]
+lore1: Tefnut's own rain.
+lore2: The Eye's fire hisses out.
+
 [item.amulet-strength]
 lore1: A jackal's tooth
 lore2: on a cord. Bite back.

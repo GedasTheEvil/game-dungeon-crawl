@@ -169,6 +169,7 @@ POTIONS = [
     ("armor", (1.0, 0.6, 0.0)), ("life", (0.7, 0.6, 0.3)), ("small_stamina", (0.45, 0.85, 0.25)),
     ("large_stamina", (0.15, 0.78, 0.72)), ("antidote", (0.05, 0.45, 0.2)), ("lesser_resistance", (0.35, 0.62, 0.92)),
     ("greater_resistance", (0.12, 0.22, 0.78)), ("water_blessing", (0.08, 0.52, 0.68)),
+    ("lesser_fire_ward", (0.68, 0.8, 0.9)), ("greater_fire_ward", (0.55, 0.92, 0.88)),
 ]  # fmt: skip
 
 

@@ -278,11 +278,19 @@ ShotPace PlayerStats::ShotRecoveryPace() const {
 void PlayerStats::Wear(const AmuletBonus& bonus, bool keepShare) {
 	const int oldMax = CurrentMaxHP();
 	amulet = bonus;
-	resist = bonus.resist;
+	refreshResist();
 	regen_carry_ms = 0;
 	skill_regen_carry = 0;
 	if (keepShare)
 		keepHpShare(oldMax);
+}
+
+void PlayerStats::refreshResist() {
+	resist = amulet.resist;
+	if (const int ward = PotionFireWardPercent(); ward > 0) { // plan fire-ward-potion: never immune
+		const float rate = resist[FIRE];
+		resist[FIRE] = std::min(rate, std::max(static_cast<float>(PotionEffect::FIRE_WARD_FLOOR), rate - ward));
+	}
 }
 
 void PlayerStats::keepHpShare(int oldMax) {
@@ -405,6 +413,21 @@ void PlayerStats::AdvanceWaterBlessing(int ms, WorldEvents& events) {
 		events.Status("The water is deep again");
 }
 
+void PlayerStats::AdvanceFireWard(int ms, WorldEvents& events) {
+	if (fire_ward_left_ms <= 0)
+		return;
+	fire_ward_left_ms = std::max(0, fire_ward_left_ms - ms);
+	if (fire_ward_left_ms > 0)
+		return;
+	refreshResist();
+	events.Status("The dew of Tefnut dries");
+}
+
+void PlayerStats::EndFireWard() {
+	fire_ward_left_ms = 0;
+	refreshResist();
+}
+
 void PlayerStats::Offered(God g) {
 	prayed_ms = GameClock::now();
 	prayed_god = g;
@@ -506,6 +529,21 @@ std::string PlayerStats::Drink(const PotionGain& gain) {
 			PoisonResistPercent(),
 			PotionEffect::RESIST_MS / 60000
 		);
+	} else if (gain.fireWardPercent > 0) { // plan fire-ward-potion
+		const bool doused = gain.douse && vitals.burning.LeftMs() > 0;
+		if (gain.douse)
+			vitals.burning.Douse();
+		fire_ward_percent = gain.fireWardPercent;
+		fire_ward_left_ms = PotionEffect::RESIST_MS;
+		refreshResist();
+		snprintf(
+			buf,
+			sizeof(buf),
+			"%sFire hurts %d%% less for %d min",
+			doused ? "Doused. " : "",
+			NORMAL - static_cast<int>(resist[FIRE]),
+			PotionEffect::RESIST_MS / 60000
+		);
 	} else if (gain.waterBlessing) {
 		water_left_ms = PotionEffect::WATER_BLESSING_MS * (heka.Has(SkillId::FavourOfHapi) ? 2 : 1);
 		snprintf(buf, sizeof(buf), "The water parts for %d min", water_left_ms / 60000);
@@ -529,6 +567,7 @@ void PlayerStats::Dump(std::ostream& f) const {
 	vitals.bleeding.Save(f);
 	f << "RESIST " << resist_percent << " " << resist_left_ms << "\n";
 	f << "WATER " << water_left_ms << "\n";
+	f << "FIREWARD " << fire_ward_percent << " " << fire_ward_left_ms << "\n"; // plan fire-ward-potion
 	f << "ISIS " << blessing_left_ms[std::to_underlying(God::Isis)] << "\n";
 	f << "GODS"; // plan shrines-of-the-gods: the other gods' blessings, in God order
 	for (int g = 1; g < GOD_COUNT; g++)
@@ -580,6 +619,14 @@ void PlayerStats::LoadDump(std::istream& f) {
 		f.seekg(water);
 	} else
 		f >> water_left_ms;
+	fire_ward_percent = 0;
+	fire_ward_left_ms = 0;
+	const auto fireWard = f.tellg();
+	if (!(f >> tag) || tag != "FIREWARD") { // a save from before the Dew of Tefnut
+		f.clear();
+		f.seekg(fireWard);
+	} else
+		f >> fire_ward_percent >> fire_ward_left_ms;
 	blessing_left_ms = {};
 	const auto isis = f.tellg();
 	if (!(f >> tag) || tag != "ISIS") { // a save from before the Shrine of Isis
@@ -619,4 +666,5 @@ void PlayerStats::LoadDump(std::istream& f) {
 	SetStamina(loadedStamina); // clamped to the max, which needs the boons and the skills
 	curses.LoadDump(f);
 	run.LoadDump(f);
+	refreshResist(); // the Dew's running ward (Wear does it again with the worn amulet)
 }

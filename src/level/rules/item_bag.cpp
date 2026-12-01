@@ -95,11 +95,12 @@ constexpr bool isGreaterPotion(ItemKind potion) {
 	case ItemKind::LargeStamina:
 	case ItemKind::GreaterResistance:
 	case ItemKind::WaterBlessing:
+	case ItemKind::GreaterFireWard:
 	case ItemKind::Might:
 	case ItemKind::Armor:
 	case ItemKind::Life:
 		return true;
-	default: // small health, small stamina, antidote, lesser resistance
+	default: // small health, small stamina, antidote, lesser resistance, lesser fire ward
 		return false;
 	}
 }
@@ -171,7 +172,7 @@ int strength(const ItemBag& bag, ItemKind kind) {
 	if (isRing(kind))
 		return static_cast<int>(ringOf(kind).metal);
 	const bool strong = kind == ItemKind::LargeHealth || kind == ItemKind::LargeStamina ||
-						kind == ItemKind::GreaterResistance;
+						kind == ItemKind::GreaterResistance || kind == ItemKind::GreaterFireWard;
 	return strong ? 1 : 0;
 }
 
@@ -243,6 +244,8 @@ UseBlock ItemBag::Block(ItemKind kind, const BagUser& player) const {
 		return UseBlock::NotPoisoned;
 	if (potionGain(kind).resistPercent > 0 && potionGain(kind).resistPercent < player.resistPercent)
 		return UseBlock::StrongerResistance;
+	if (potionGain(kind).fireWardPercent > 0 && potionGain(kind).fireWardPercent < player.fireWardPercent)
+		return UseBlock::StrongerFireWard;
 	return UseBlock::None;
 }
 

@@ -51,7 +51,7 @@ from decor import box, place, prism, revolve, rod, rot, stripes  # noqa: E402
 
 COLL = "items_new"
 ITEMS = ["club", "dagger", "sword", "khopesh", "epsilon_axe", "duckbill_axe", "mace", "spear", "bow", "composite_bow", "sling", "throwing_stick", "javelin", "arrow", "sling_stone", "dung_ball",
-         "potion_flask", "potion_lotus", "potion_pilgrim", "potion_canopic", "potion_cobra", "potion_ankh", "chest"] + ["amulet_" + t for t in ("strength", "armor", "health", "poison", "traps", "blunt", "slash",
+         "potion_flask", "potion_lotus", "potion_pilgrim", "potion_canopic", "potion_cobra", "potion_ankh", "potion_hes", "chest"] + ["amulet_" + t for t in ("strength", "armor", "health", "poison", "traps", "blunt", "slash",
                                                           "pierce", "regeneration", "venom", "fire", "crushing", "cleaving", "piercing", "shots", "quick_shots")]
 # Exported with frames, one shape key each on the baked object: the bows' draw, the chest's opening. Item: (keyword of
 # its builder, frames); the builder's default is the last frame.
@@ -76,6 +76,9 @@ POTIONS = [
     ("potion_lesser_resistance", "potion_cobra", {"liquid": (0.20, 0.45, 0.80), "liquid_dark": (0.10, 0.24, 0.48)}),
     ("potion_greater_resistance", "potion_cobra", {"liquid": (0.05, 0.12, 0.62), "liquid_dark": (0.02, 0.05, 0.34)}),
     ("potion_water_blessing", "potion_pilgrim", {"liquid": (0.06, 0.50, 0.66), "liquid_dark": (0.03, 0.27, 0.38)}),
+    # The Dew of Tefnut (plan fire-ward-potion): pale dew silver-blue, deep turquoise-white with a gold band on the lid.
+    ("potion_lesser_fire_ward", "potion_hes", {"liquid": (0.60, 0.72, 0.84), "liquid_dark": (0.30, 0.40, 0.52), "hes_band": (0.30, 0.40, 0.52)}),
+    ("potion_greater_fire_ward", "potion_hes", {"liquid": (0.40, 0.84, 0.80), "liquid_dark": (0.10, 0.42, 0.42), "hes_band": metal((0.85, 0.60, 0.16))}),
 ]
 SPACING = 1.0  # items are spread along X in the scene (bake/review only; export is at the origin)
 
@@ -108,6 +111,7 @@ COL = {
     "glass_shell": metal((0.56, 0.76, 0.70), 0.8),
     "liquid": (0.72, 0.72, 0.72),  # each potion its own (POTIONS)
     "liquid_dark": (0.40, 0.40, 0.40),
+    "hes_band": (0.40, 0.40, 0.40),  # the hes vase's lid band: the liquid's dark, gold on the greater Dew (POTIONS)
     "cork": (0.50, 0.36, 0.22),
     "cork_dark": (0.34, 0.23, 0.13),
     "cord": (0.70, 0.68, 0.64),
@@ -190,6 +194,7 @@ def materials(palette=None):
         "faience": stripes("v", 0.01, [(3, "faience"), (1, "faience_dark")], "LINEAR"),
         # The potion vessels.
         "liquid_dark": ("solid", "liquid_dark"),
+        "hes_band": ("solid", "hes_band"),
         "glyphs": stripes("u", 1 / 40, [(3, "gold"), (1, "ink"), (2, "gold"), (1, "lapis"), (1, "gold"), (2, "ink")]),
         "alabaster": stripes("v", 0.011, [(4, "alabaster"), (1, "alabaster_dark")], "LINEAR"),
         "wig": stripes("u", 1 / 18, [(1, "lapis"), (1, "gold")]),
@@ -797,6 +802,38 @@ def build_potion_ankh(b, M):
     b.add(ellipsoid((0, 0, top + 0.016), (0.008, 0.008, 0.008), n=12, rings=6), M["gold"], "root")
 
 
+def build_potion_hes(b, M):
+    """Hes vase (plan fire-ward-potion): the tall libation jar water was poured from for the gods, opaque glazed faience
+    in the potion's colour (not in GLASS_VESSELS). A slim body swelling to a high shoulder on a small foot, a curved
+    spout rising from the shoulder (+x), a short neck with a rolled lip, a domed lid with a knob; gold bands at the
+    foot, the shoulder and the lip, a dark collar of petals under the shoulder, the lid's band in hes_band (gold on
+    the greater Dew)."""
+    profile = [(0.0, 0.0), (0.021, 0.0), (0.022, 0.004), (0.017, 0.009), (0.016, 0.014),  # the foot
+               (0.019, 0.03), (0.024, 0.055), (0.029, 0.08), (0.032, 0.095), (0.0335, 0.104),  # the body
+               (0.034, 0.112), (0.032, 0.122), (0.026, 0.131), (0.0175, 0.137),  # the shoulder
+               (0.0135, 0.141), (0.0135, 0.151), (0.0175, 0.153), (0.018, 0.157), (0.0, 0.157)]  # neck and lip
+    mats = (["gold"] * 3 + ["liquid"] * 4 + ["liquid_dark", "liquid", "gold"] + ["liquid"] * 3
+            + ["liquid", "liquid", "gold", "gold", "enamel"])
+    revolve(b, M, profile, mats, n=24)
+    # The petal collar: pointed leaves hanging from the shoulder band, dark on the glaze.
+    for k in range(12):
+        a = 2 * math.pi * (k + 0.5) / 12
+        out = V((math.cos(a), math.sin(a), 0))
+        top, tip = 0.111, 0.088
+        keys = [(out * 0.0342 + V((0, 0, top)), 0.0045, 0.0009), (out * 0.0333 + V((0, 0, (top + tip) / 2 + 0.003)), 0.004, 0.0009),
+                (out * 0.031 + V((0, 0, tip)), 0.0006, 0.0006)]
+        b.add(tube(keys, sub=2, n=6, ref=out), M["liquid_dark"], "root")
+    # The lid: a dome on the lip, its band, a knob.
+    revolve(b, M, [(0.0, 0.156), (0.019, 0.156), (0.0195, 0.159), (0.017, 0.166), (0.011, 0.172), (0.0, 0.174)],
+            ["hes_band", "hes_band", "liquid", "liquid", "liquid"], n=24)
+    b.add(ellipsoid((0, 0, 0.178), (0.0055, 0.0055, 0.0055), n=12, rings=6), M["gold"], "root")
+    # The spout: from the shoulder out and up, narrowing, a gold rim at its mouth.
+    keys = [(V((0.024, 0, 0.115)), 0.0075, 0.0075), (V((0.04, 0, 0.122)), 0.0062, 0.0062), (V((0.052, 0, 0.134)), 0.0052, 0.0052),
+            (V((0.058, 0, 0.148)), 0.0046, 0.0046)]
+    b.add(tube(keys, sub=3, n=10, ref=V((0, 1, 0))), M["liquid"], "root")
+    b.add(tube([(V((0.0578, 0, 0.1465)), 0.0056, 0.0056), (V((0.0592, 0, 0.1512)), 0.0056, 0.0056)], sub=1, n=10, ref=V((0, 1, 0))), M["gold"], "root")
+
+
 # ---------------------------------------------------------------- amulets
 # A short cord loop (stylised: it reads in the inventory slot) with a gold bail and a pendant of its own, all in the
 # x-z plane facing the camera (-Y), thickness along y. The pendant hangs from z = 0 down; the loop rises above it.
@@ -1192,6 +1229,7 @@ BUILDERS = {
     "potion_canopic": build_potion_canopic,
     "potion_cobra": build_potion_cobra,
     "potion_ankh": build_potion_ankh,
+    "potion_hes": build_potion_hes,
     "chest": build_chest,
     "amulet_strength": build_amulet_strength,
     "amulet_armor": build_amulet_armor,

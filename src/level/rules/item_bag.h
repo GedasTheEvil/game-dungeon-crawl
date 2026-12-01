@@ -44,6 +44,7 @@ struct BagUser {
 	int stamina = 0, maxStamina = 0;
 	bool poisoned = false;
 	int resistPercent = 0; // a resistance potion's still running, 0: none
+	int fireWardPercent = 0; // a Dew of Tefnut's still running, 0: none (plan fire-ward-potion)
 };
 
 // How the shots of a ranged weapon come back (plan ranged-weaker-than-melee; PlayerStats::ShotPace): one every
@@ -63,7 +64,8 @@ enum class UseBlock : std::uint8_t {
 	HealthFull,
 	StaminaFull,
 	NotPoisoned,
-	StrongerResistance
+	StrongerResistance,
+	StrongerFireWard // plan fire-ward-potion: a greater Dew runs, a lesser one would cut it short
 };
 
 // The journal's note of an item come into the bag (found, or made by a ring merge): its potion group's, or the

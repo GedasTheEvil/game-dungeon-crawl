@@ -626,7 +626,7 @@
 23,44 surface 14/6/8 ladder 0/2m
 4,45 surface 14/6/8
 5,45 surface 14/6/8
-6,45 surface 15/6/8 prop jackal 0.039
+6,45 surface 15/6/8
 7,45 surface 14/6/8
 8,45 surface 14/6/8
 9,45 surface 15/6/8

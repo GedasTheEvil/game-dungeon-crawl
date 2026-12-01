@@ -1,7 +1,7 @@
 16,1 surface 13/5/7 decal 0 0.668,0.408
 6,2 surface 12/5/7
 7,2 surface 12/5/7
-8,2 surface 13/5/7 sand> prop rubble 0.030
+8,2 surface 13/5/7 sand>
 9,2 surface 12/1/7
 10,2 surface 13/1/7 torch fire torch 0.000,0.680,0.098
 11,2 surface 12/5/7 sand<

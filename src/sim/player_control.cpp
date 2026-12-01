@@ -14,7 +14,8 @@ BagUser bagUser(const Player& player) {
 		s.Stamina(),
 		s.MaxStamina(),
 		s.vitals.poison.Any(),
-		s.PotionResistPercent()
+		s.PotionResistPercent(),
+		s.PotionFireWardPercent()
 	};
 }
 

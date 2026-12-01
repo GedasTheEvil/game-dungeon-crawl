@@ -162,8 +162,9 @@ enum class FieldNote : unsigned char {
 	PoisonArrows,
 	PoisonBlade,
 	TouchOfImhotep, // plan skill-regeneration
+	FireWard, // the first Dew of Tefnut, lesser or greater (plan fire-ward-potion)
 };
-constexpr int FIELD_NOTE_COUNT = 94 + AMULET_TYPE_COUNT + RING_GEM_COUNT;
+constexpr int FIELD_NOTE_COUNT = 95 + AMULET_TYPE_COUNT + RING_GEM_COUNT;
 // The hour note of a zone (ZoneId as an int; isZone).
 [[nodiscard]] constexpr FieldNote hourNote(int zone) {
 	return static_cast<FieldNote>(static_cast<int>(FieldNote::HourFirst) + zone);

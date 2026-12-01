@@ -1,6 +1,6 @@
 # Fire ward potions: Dew of Tefnut, lesser and greater, in a new vessel
 
-Status: draft 2026-11-30, size L, needs nothing first.
+Status: implemented 2026-12-01, waiting for the user's play-test. Was: draft 2026-11-30, size L, needs nothing first.
 
 ## Idea
 
@@ -50,9 +50,25 @@ ones: "Fire hurts 50% less for 2 min", "Douses, fire hurts 90% less for 2 min".
 * Unit tests (naming the plan): the fire rate with the potion alone, with the amulet, the floor at 10; the greater
   douses; the ward runs out after 2 min and on death; save and load keep the time left.
 
+## Done
+
+* Rules: `PlayerStats::refreshResist` lowers the fire rate in `resist` (the Sun Disc's, minus the Dew's, at least
+  `FIRE_WARD_FLOOR` 10), so every fire reader (hits, the jet, the burn, the inventory's ward line) counts it. A lesser
+  Dew is refused while a greater one runs (`UseBlock::StrongerFireWard`, as the Wadjet wards). Saved as `FIREWARD`.
+* Status list: a dew drop in the potion's colour, 1 or 2 pips, the seconds left.
+* Model: `potion_hes`, opaque faience in the potion's colour, gold foot, shoulder and lip bands, a dark petal collar,
+  a spout to +x, a domed lid with a knob; the lid's band (`hes_band`) gold on the greater Dew.
+* Levels: lvl14, 16, 17: a plain potion's chest before the first fire swapped; lvl15, 18, 42-54: no plain chest
+  before the first fire (the baboons are a few cells from the start), so a new chest 2 cells from the start. lvl45-54:
+  a greater one too (a non-health plain chest swapped, else a new chest by the lesser one: the bleeding rule wants a
+  health potion in reach). The generator: before the first fire, a greater one from the necropolis
+  (`GREATER_FIRE_WARD_FROM`).
+* `isFireUser` (monster_kinds.h): a fire share in the bite, the shot or the roll.
+
 ## Play-test
 
-* `bin/game --play tests/play/fire-ward-potion.txt`: a level with a fire vent and baboons, both Dews in the bag.
-* Look at both potions in the inventory: the new hes vase, both colours.
-* Step into the jet without a potion, note the damage; drink the lesser Dew: about half; the greater: a sting.
-* Burning: drink the greater Dew while on fire, the fire goes out, the fire ward icon counts down 2 min.
+* `bin/game --play tests/play/fire-ward-potion.txt`: a row with fire vents and two baboons, a chest with each Dew, more
+  in the bag.
+* Open both chests, look at both potions in the inventory: the hes vase, pale silver-blue and turquoise (gold lid band).
+* Step into the jet without a potion, note the HP lost; drink the lesser Dew: about half; the greater: a sting.
+* Burning, drink the greater Dew: the fire goes out, a turquoise drop with "2" counts down 120 s.

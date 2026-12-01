@@ -44,7 +44,8 @@ TEST_CASE("file ids as the level files use them") {
 	CHECK(*itemFromFile(ItemType::POTION, 8) == ItemKind::LesserResistance);
 	CHECK(*itemFromFile(ItemType::POTION, 9) == ItemKind::GreaterResistance);
 	CHECK(*itemFromFile(ItemType::POTION, 10) == ItemKind::WaterBlessing);
-	CHECK_FALSE(itemFromFile(ItemType::POTION, 11).has_value());
+	CHECK(*itemFromFile(ItemType::POTION, 12) == ItemKind::GreaterFireWard);
+	CHECK_FALSE(itemFromFile(ItemType::POTION, 13).has_value());
 	CHECK(*itemFromFile(ItemType::RANGED_WEAPON, 1) == ItemKind::CompositeBow);
 	CHECK(*itemFromFile(ItemType::RANGED_WEAPON, 4) == ItemKind::Javelin);
 	CHECK_FALSE(itemFromFile(ItemType::RANGED_WEAPON, 6).has_value());

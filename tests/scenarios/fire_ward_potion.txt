@@ -1,0 +1,62 @@
+# Dew of Tefnut (plan fire-ward-potion): the hes vase on the open chests and in the inventory, the fire ward's HUD
+# drop, a fire hit with and without it, the greater one douses. tests/levels/fire_ward_potion: chests with a lesser
+# (col 3) and a greater Dew (col 4), a fire vent at col 5, baboons at cols 15-16.
+seed 1
+god
+level tests/levels/fire_ward_potion
+wait 30
+walk to 3
+interact
+wait 60
+screenshot chests
+interact
+wait 30
+walk to 4
+interact
+wait 60
+interact
+wait 30
+expect potion11 == 1
+expect potion12 == 1
+expect journal_notes >= 1
+give potion 11 2
+key i
+wait 5
+select lesser_fire_ward
+wait 5
+screenshot inventory_lesser
+select greater_fire_ward
+wait 5
+screenshot inventory_greater
+key i
+wait 5
+
+# without a dew: the full fire rate; a coal's worth of fire sets the player burning
+expect fire_ward == 0
+expect fire_rate == 100
+firehit 20
+wait 5
+expect burning == 1
+# the greater dew douses and wards
+key i
+wait 5
+select greater_fire_ward
+wait 5
+key e
+wait 2
+key i
+wait 5
+expect burning == 0
+expect fire_ward == 120
+expect fire_rate == 10
+expect potion12 == 0
+screenshot hud_greater
+# the lesser one waits while the greater one runs
+key i
+wait 5
+select lesser_fire_ward
+key e
+wait 2
+key i
+wait 5
+expect potion11 == 3

@@ -17,8 +17,8 @@ class PlayerStats;
 // order) with the effect's icon on it.
 //
 // The kind follows what the effect does to the player (or the monster, plan monster-status-icons):
-// * Blessing, yellow-gold: any good effect. Hapi, the gods' blessings, the resistance potion, a monster's native
-// terrain.
+// * Blessing, yellow-gold: any good effect. Hapi, the gods' blessings, the resistance potion, the Dew of Tefnut, a
+// monster's native terrain.
 // * Condition, neutral grey: a bad effect that is easy to end (an antidote, water, a short wait). Poison, burning,
 // daze or stun, a hostile terrain.
 // * Curse, purple: a bad effect that is almost incurable (only a prayer at a Shrine of Isis lifts it).
@@ -37,7 +37,7 @@ struct Status {
 
 // Fixed size, no allocation per frame: all the blessings, poison and bleed tiers, burning, daze, terrain and curses at
 // once.
-constexpr int MAX_STATUSES = 2 + GOD_COUNT + POISON_TIER_COUNT + DRAIN_TIER_COUNT + 3 + CURSE_COUNT;
+constexpr int MAX_STATUSES = 3 + GOD_COUNT + POISON_TIER_COUNT + DRAIN_TIER_COUNT + 3 + CURSE_COUNT;
 struct StatusList {
 	std::array<Status, MAX_STATUSES> items{};
 	int count = 0;

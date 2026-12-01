@@ -1,6 +1,6 @@
 # Every monster may drop a potion: health by size, antidote from the venomous, Might or Armor from bosses
 
-Status: draft 2026-11-30, size M, needs [fire-ward-potion](fire-ward-potion.feature.draft.opus.md), [kill-drop-bundle](kill-drop-bundle.feature.md) first.
+Status: draft 2026-11-30, size M, needs [fire-ward-potion](fire-ward-potion.feature.md), [kill-drop-bundle](kill-drop-bundle.feature.md) first.
 
 ## Idea
 
@@ -19,7 +19,7 @@ user: "does not replace the current drop rates, it's an additional potion chance
 * giant normal monsters: a large health potion (10 %: the user's number for the giant rat, scarab and bat);
 * venomous monsters (a `poison` tier on their attack): an antidote;
 * fire throwers (the baboon): a lesser Dew of Tefnut, the fire ward potion (plan
-  [fire-ward-potion](fire-ward-potion.feature.draft.opus.md)), instead of health (the user, 2026-11-30);
+  [fire-ward-potion](fire-ward-potion.feature.md)), instead of health (the user, 2026-11-30);
 * bosses: their kin's roll, plus 50 % a potion of Might or Armor (even odds).
 
 ## Drop table

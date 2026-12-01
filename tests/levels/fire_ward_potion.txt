@@ -1,0 +1,6 @@
+; Dew of Tefnut (plan fire-ward-potion, tests/play/fire-ward-potion.txt): the fire vents' row of
+; tests/levels/fire_vents.txt (a vent at col 5, a pair at cols 10-11) with two baboons (cols 15, 16) throwing coals.
+def b 22 0 4
+#####################
+#S...+....+b...zz..E#
+#####################

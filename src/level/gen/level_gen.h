@@ -98,6 +98,7 @@ struct GenShape {
 	int trappedChests = 0;
 	int hapiPotions = 0; // before the first half water on the way
 	int resistancePotions = 0;
+	int fireWardPotions = 0; // plan fire-ward-potion
 	int inscriptions = 0; // on the halls (step 8), the secret room's and the cartouche aside
 	int pages = 0;
 	int forks = 0;

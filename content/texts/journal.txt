@@ -180,6 +180,12 @@ title: Blessing of Hapi
 text: Hapi's jar. For two minutes the Nile and I are on good terms: I wade at full speed, sprint and jump in half
 	water as if it were a street. With his favour it lasts twice as long and the water carries me.
 
+[note.fire-ward]
+title: Dew of Tefnut
+text: Tefnut's dew, poured from a hes vase as for a god. For two minutes fire bites me less: half after the lesser
+	dew, a mere sting after the greater one, which also puts out a fire already on me. A fire ward amulet adds its
+	share, but some fire always gets through.
+
 [note.canopic-jars]
 title: Canopic jars
 text: Four jars, four sons of Horus: one each for the liver, the lungs, the stomach and the guts. Somebody swapped

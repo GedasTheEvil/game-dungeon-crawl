@@ -102,36 +102,54 @@ bool LevelBuilder::plainPotionChest(const Tile& t) const {
 		   kind == ItemKind::LargeStamina || kind == ItemKind::Might || kind == ItemKind::Armor;
 }
 
+namespace {
+bool poisonTile(const Tile& t) {
+	return (t.type == MonsterSpawn && isPoisoner(t.attr)) || t.type == DartPlate || t.fixture.type == PoisonDrip;
+}
+bool fireTile(const Tile& t) { // plan fire-ward-potion
+	return (t.type == MonsterSpawn && isFireUser(t.attr)) || t.fixture.type == FireVent;
+}
+} // namespace
+
+// The first segment of the route with a tile that is on its rows; -1: none.
+int LevelBuilder::firstSegmentWith(bool (*is)(const Tile&)) const {
+	for (int si = 0; si < static_cast<int>(route.size()); si++) {
+		const Segment& hall = route[static_cast<size_t>(si)];
+		for (int y = hall.row; y < hall.row + hall.height; y++)
+			for (int x = hall.x0; x <= hall.x1; x++)
+				if (is(g.at(x, y)))
+					return si;
+	}
+	return -1;
+}
+
 // Treasure and supplies by the level's dangers (plan campaign-levelgen, step 7), once everything else is placed.
 // With a poisoner, a dart plate or a poison drip: an antidote in a wing on the way before the first of them, a
-// lesser resistance potion, a greater one too from GREATER_RESISTANCE_FROM on. Then the zone's trapped chests
-// (ZONE_TRAPPED_CHESTS), each a chest that held a plain potion: never what the level needs.
+// lesser resistance potion, a greater one too from GREATER_RESISTANCE_FROM on. With a fire user or a fire vent (plan
+// fire-ward-potion): a lesser Dew of Tefnut in a chest before the first, a greater one too from GREATER_FIRE_WARD_FROM
+// on. Then the zone's trapped chests (ZONE_TRAPPED_CHESTS), each a chest that held a plain potion: never what the level
+// needs.
 void LevelBuilder::placeSupplies() {
-	int firstPoison = -1; // the first segment of the route with poison on its rows
 	bool poison = false;
+	bool fire = false;
 	for (int cell = 0; cell < CELLS; cell++) {
-		const Tile& t = g.cells[cell];
-		poison = poison || (t.type == MonsterSpawn && isPoisoner(t.attr)) || t.type == DartPlate ||
-				 t.fixture.type == PoisonDrip;
+		poison = poison || poisonTile(g.cells[cell]);
+		fire = fire || fireTile(g.cells[cell]);
 	}
-	for (int si = 0; si < static_cast<int>(route.size()) && poison && firstPoison < 0; si++) {
-		const Segment& hall = route[static_cast<size_t>(si)];
-		for (int y = hall.row; y < hall.row + hall.height && firstPoison < 0; y++)
-			for (int x = hall.x0; x <= hall.x1; x++) {
-				const Tile t = g.at(x, y);
-				if ((t.type == MonsterSpawn && isPoisoner(t.attr)) || t.type == DartPlate ||
-					t.fixture.type == PoisonDrip) {
-					firstPoison = si;
-					break;
-				}
-			}
-	}
+	const int firstPoison = poison ? firstSegmentWith(poisonTile) : -1;
 	if (poison) {
 		placeAntidote(firstPoison < 0 ? static_cast<int>(route.size()) - 1 : firstPoison);
 		int resistance = zoneId >= static_cast<int>(GREATER_RESISTANCE_FROM) ? 2 : 1;
 		for (ItemKind kind : {ItemKind::LesserResistance, ItemKind::GreaterResistance})
 			if (resistance-- > 0 && swapPlainChest(chestOf(kind)))
 				shape.resistancePotions++;
+	}
+	if (fire) {
+		const int firstFire = firstSegmentWith(fireTile);
+		int dew = zoneId >= static_cast<int>(GREATER_FIRE_WARD_FROM) ? 2 : 1;
+		for (ItemKind kind : {ItemKind::LesserFireWard, ItemKind::GreaterFireWard})
+			if (dew-- > 0 && swapPlainChest(chestOf(kind), firstFire))
+				shape.fireWardPotions++;
 	}
 	for (int n = isZone(zoneId) ? ZONE_TRAPPED_CHESTS[zoneId] : 0; n > 0; n--) {
 		std::vector<int> plain;
@@ -145,12 +163,27 @@ void LevelBuilder::placeSupplies() {
 	}
 }
 
-// One of the level's plain potion chests, by chance, now holds chest's item instead; false if there is none.
-bool LevelBuilder::swapPlainChest(const Tile& chest) {
+// One of the level's plain potion chests, by chance, now holds chest's item instead; false if there is none. With
+// lastSeg >= 0 one on the rows of the route's segments up to it if there is one (before a danger that starts there).
+bool LevelBuilder::swapPlainChest(const Tile& chest, int lastSeg) {
 	std::vector<int> plain;
+	auto early = [this, lastSeg](int cell) {
+		for (int si = 0; si <= lastSeg && si < static_cast<int>(route.size()); si++) {
+			const Segment& s = route[static_cast<size_t>(si)];
+			const int x = cell % LEVEL_WIDTH;
+			const int y = cell / LEVEL_WIDTH;
+			if (x >= s.x0 && x <= s.x1 && y >= s.row && y < s.row + s.height)
+				return true;
+		}
+		return false;
+	};
 	for (int cell = 0; cell < CELLS; cell++)
-		if (plainPotionChest(g.cells[cell]))
+		if (plainPotionChest(g.cells[cell]) && early(cell))
 			plain.push_back(cell);
+	if (plain.empty())
+		for (int cell = 0; cell < CELLS; cell++)
+			if (plainPotionChest(g.cells[cell]))
+				plain.push_back(cell);
 	if (plain.empty())
 		return false;
 	const int cell = plain[static_cast<size_t>(rng.range(0, static_cast<int>(plain.size()) - 1))];

@@ -45,6 +45,8 @@ enum class ItemKind : std::uint8_t {
 	LesserResistance, // plan resistance-potion
 	GreaterResistance,
 	WaterBlessing, // plan water-blessing-potion: the Blessing of Hapi
+	LesserFireWard, // plan fire-ward-potion: the Dew of Tefnut
+	GreaterFireWard,
 	// The amulets (plan amulets), one inventory row per type: lesser, minor, normal, grand.
 	StrengthLesser, // the first amulet
 	StrengthMinor,
@@ -245,6 +247,10 @@ struct PotionGain {
 	bool cure = false; // ends all poison
 	int resistPercent = 0; // for PotionEffect::RESIST_MS, the chance a poisoned hit does not poison
 	bool waterBlessing = false; // for PotionEffect::WATER_BLESSING_MS (twice with the Favour of Hapi skill)
+	// Plan fire-ward-potion: for PotionEffect::RESIST_MS, percent less fire damage (added to the Sun Disc's cut); a
+	// greater one also douses (douse).
+	int fireWardPercent = 0;
+	bool douse = false;
 };
 
 enum class FieldNote : unsigned char; // journal.h
@@ -289,8 +295,8 @@ struct WeaponDef {
 
 // The vessels the potions come in (tools/blender/models/items.py). Several potions share one, each with its own
 // texture: look-alikes differ by the colour of the liquid.
-enum class PotionModel : std::uint8_t { Flask, Lotus, Pilgrim, Canopic, Cobra, Ankh };
-constexpr int POTION_MODEL_COUNT = 6;
+enum class PotionModel : std::uint8_t { Flask, Lotus, Pilgrim, Canopic, Cobra, Ankh, Hes };
+constexpr int POTION_MODEL_COUNT = 7;
 
 struct PotionModelDef {
 	const char* model; // media/models/items/<model>.md3
@@ -370,6 +376,11 @@ constexpr int LESSER_RESIST_PERCENT = 50; // resistance potions: added to the am
 constexpr int GREATER_RESIST_PERCENT = 95;
 constexpr int RESIST_MS = 120000;
 constexpr int WATER_BLESSING_MS = 120000; // the Blessing of Hapi; twice as long with the Favour of Hapi skill
+// The Dew of Tefnut (plan fire-ward-potion), RESIST_MS long: added to the Sun Disc's cut, the fire rate kept at least
+// FIRE_WARD_FLOOR (never immune, a fire hit still stings).
+constexpr int LESSER_FIRE_WARD_PERCENT = 50;
+constexpr int GREATER_FIRE_WARD_PERCENT = 90;
+constexpr int FIRE_WARD_FLOOR = 10;
 } // namespace PotionEffect
 
 // One amulet is worn at a time; it gives its bonus while it is on. All tiers of a type share the model.

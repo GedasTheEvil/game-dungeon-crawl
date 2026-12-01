@@ -372,12 +372,34 @@ constexpr std::array<ItemDef, FIRST_AMULET> ITEMS = {{
 	// water.
 	{.file = {ItemType::POTION, 10},
 	 .text = {"Blessing of Hapi", "Hapi", "water blessing", "Wade, sprint, jump in water for 2 min"},
+	 .potion =
+		 {.gain = {.waterBlessing = true},
+		  .model = PotionModel::Pilgrim,
+		  .texture = "potion_water_blessing",
+		  .colour = {0.08f, 0.52f, 0.68f},
+		  .note = FieldNote::WaterBlessing,
+		  .generatedWeight = 0,
+		  .mimicLoot = false}},
+	// The Dew of Tefnut (plan fire-ward-potion): pale dew silver-blue, deep turquoise-white, in the hes vase. Like the
+	// Wadjet wards, they lie only on the levels with fire.
+	{.file = {ItemType::POTION, 11},
+	 .text = {"Dew of Tefnut", "Dew", "lesser fire ward", "Fire hurts 50% less for 2 min"},
+	 .potion =
+		 {.gain = {.fireWardPercent = PotionEffect::LESSER_FIRE_WARD_PERCENT},
+		  .model = PotionModel::Hes,
+		  .texture = "potion_lesser_fire_ward",
+		  .colour = {0.68f, 0.8f, 0.9f},
+		  .note = FieldNote::FireWard,
+		  .generatedWeight = 0,
+		  .mimicLoot = false}},
+	{.file = {ItemType::POTION, 12},
+	 .text = {"Greater Dew of Tefnut", "Dew+", "greater fire ward", "Douses, fire hurts 90% less for 2 min"},
 	 .potion = {
-		 .gain = {.waterBlessing = true},
-		 .model = PotionModel::Pilgrim,
-		 .texture = "potion_water_blessing",
-		 .colour = {0.08f, 0.52f, 0.68f},
-		 .note = FieldNote::WaterBlessing,
+		 .gain = {.fireWardPercent = PotionEffect::GREATER_FIRE_WARD_PERCENT, .douse = true},
+		 .model = PotionModel::Hes,
+		 .texture = "potion_greater_fire_ward",
+		 .colour = {0.55f, 0.92f, 0.88f},
+		 .note = FieldNote::FireWard,
 		 .generatedWeight = 0,
 		 .mimicLoot = false
 	 }},
@@ -829,6 +851,7 @@ constexpr std::array<PotionModelDef, POTION_MODEL_COUNT> POTION_MODELS = {{
 	{"potion_canopic", 4.6f, 15.f},
 	{"potion_cobra", 5.f, 16.f, "potion_cobra_glass"},
 	{"potion_ankh", 5.5f, 17.5f},
+	{"potion_hes", 5.f, 16.f},
 }};
 } // namespace
 

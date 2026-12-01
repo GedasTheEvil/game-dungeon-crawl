@@ -1,0 +1,10 @@
+# Plan fire-ward-potion, for `bin/game --play tests/play/fire-ward-potion.txt`: tests/levels/fire_ward_potion, the fire
+# vents' row (a vent at col 5, a pair at cols 10-11) with two baboons (cols 15, 16). A tough player (xp), 3 lesser and 3
+# greater Dews of Tefnut in the bag (I, Potions: "Dew", "Dew+", the hes vase). Step into a jet without one, note the HP
+# lost; drink "Dew": half; drink "Dew+": a sting. Burning, drink "Dew+": the fire goes out. HUD: a dew drop with the
+# seconds left (120s), "1" or "2". After 2 minutes "The dew of Tefnut dries". Journal (J, Field notes): "Dew of Tefnut".
+seed 1
+level tests/levels/fire_ward_potion
+xp 200000
+give potion 11 3
+give potion 12 3

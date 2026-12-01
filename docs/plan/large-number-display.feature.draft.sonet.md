@@ -1,6 +1,6 @@
 # Large numbers shortened with k, m, b
 
-Status: draft 2026-12-01, size S, needs nothing first.
+Status: draft 2026-12-01, size M, needs nothing first.
 
 ## Idea
 
@@ -22,7 +22,11 @@ level 95. Max HP is close to 10000 at level 95 and passes it in a longer run.
 * Whole units only, no decimals (user, 2026-12-01: precision not needed): 20100 → `20k`, 1234567 → `1m`. Rounded
   **down** (never up), so 24999 is `24k`. Lower case suffix, no space.
 * Use it where XP is shown to the player:
-  * the XP line in the inventory stats (`src/ui/inventory.cpp`, `"%d/%d"` of current and next level XP);
+  * the XP line in the inventory stats (`src/ui/inventory.cpp`, now `"%d/%d"` of total XP and the next level's
+    total): show the XP gained in this level against the XP this level needs, `levelXP(level + 1) - levelXP(level)`
+    (e.g. `610k/810k` at level 95, not `19m/19m`), like the XP bar's fill (`levelProgress`). Hovering the line shows
+    the total XP in a tooltip (`ui::tooltip`, [ui.md](../ui.md#tooltip)), full number with thousands separators,
+    e.g. `Total XP: 19,429,820` (user, 2026-12-01);
   * the leaderboard XP column (`scoreText`, `src/level/files/leaderboard.cpp`); the ranking still sorts by the raw
     value;
   * the status / toast lines with `+N XP` (kills, riddles, inscriptions, offerings, stargate, the riddle screen's
@@ -37,6 +41,7 @@ level 95. Max HP is close to 10000 at level 95 and passes it in a longer run.
 
 * `bin/game --play tests/play/large-number-display.txt`: a script that sets a late-game player (level 60, XP past
   2.6m) next to an unanswered riddle.
-* Open the inventory: the XP line reads like `2m/3m`, not `2664680/3012345`.
+* Open the inventory: the XP line shows this level's XP like `210k/350k`, not `2664680/3012345`. Hover it: a
+  tooltip shows the total XP in full.
 * Answer the riddle: the `+N XP` line is shortened (`+117k XP`).
 * The hall of records (menu) shows your old run's XP as `19m` and damage dealt as `1m`.

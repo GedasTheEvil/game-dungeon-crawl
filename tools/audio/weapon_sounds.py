@@ -12,7 +12,8 @@ javelin), stone_hit.wav (a blunt missile on a body), stone_wall.wav (a stone or 
 axe_hit.wav (a heavy chop: the blade bites in), mace_hit.wav (stone on bone: a deep crunch), shot_dry.wav (no shot
 left: a dry click), shot_too_close.wav (a monster too close to shoot: a dull knock), dagger_swing.wav (short, light), axe_swing.wav
 (heavier than the sword), characters/archeologist_dodge.wav (the player ducks a blow), characters/archeologist_bump.wav
-(the head knocks on a low stone ceiling in a jump).
+(the head knocks on a low stone ceiling in a jump), sceptre_raise.wav and sceptre_bolt.wav (plan lector-priest: the was-sceptre
+raised, a rising hum; its bolt leaving, a chime and a fiery rush).
 Everything is generated (no samples), so this script is the source of the sounds.
 Output: 16-bit PCM mono 22050 Hz, like mechanism_sounds.py.
 """
@@ -281,6 +282,28 @@ def bump():
     return normalize(out, -8)
 
 
+def sceptre_raise():
+    """The was-sceptre raised (plan lector-priest; its hitMs 400): a rising airy hum, a faint sistrum shimmer on top."""
+    dur = 0.42
+    t = t_axis(dur)
+    f = 220 + 260 * (t / dur) ** 1.5
+    hum = np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.4 * np.sin(4 * np.pi * np.cumsum(f) / SR)
+    out = hum * (t / dur) ** 1.2 * 0.5
+    out += whoosh(dur, 300, 1200, 900, 3200, peak=0.85) * 0.6
+    for k in range(7):  # the shimmer
+        place(out, ring([2900 + 120 * k, 4300], 0.06, 0.02), 0.12 + 0.04 * k, 0.05)
+    return normalize(out, -8)
+
+
+def sceptre_bolt():
+    """The bolt leaves the sceptre's head: a soft bright chime and a short fiery rush."""
+    out = np.zeros(int(0.5 * SR))
+    place(out, ring([880, 1320, 1980], 0.45, 0.14), 0.0, 0.35)
+    place(out, whoosh(0.32, 400, 1500, 1500, 5000, peak=0.2), 0.0, 0.9)
+    place(out, burst(0.2, 150, 600, 0.06, attack=0.008), 0.0, 0.4)  # the flame's low roar
+    return normalize(out, -5)
+
+
 # Paths under media/sounds/.
 SOUNDS = {
     "items/club_swing": club_swing, "items/club_hit": club_hit, "items/sword_swing": sword_swing,
@@ -290,7 +313,7 @@ SOUNDS = {
     "items/throw": throw, "items/stone_hit": stone_hit, "items/stone_wall": stone_wall, "items/axe_hit": axe_hit,
     "items/mace_hit": mace_hit, "items/shot_dry": shot_dry, "items/shot_too_close": shot_too_close,
     "items/dagger_swing": dagger_swing, "items/axe_swing": axe_swing, "characters/archeologist_dodge": dodge,
-    "characters/archeologist_bump": bump,
+    "characters/archeologist_bump": bump, "items/sceptre_raise": sceptre_raise, "items/sceptre_bolt": sceptre_bolt,
 }
 
 

@@ -118,7 +118,7 @@ constexpr std::array<MenuButton, 7> IN_GAME_BUTTONS = {{
 
 // A button greyed out: the journal of a character without one (plan character-select).
 bool journalShut(const ScreenWorld& world, MenuAction action) {
-	return action == MenuAction::Journal && !world.player.stats.Character().journal;
+	return action == MenuAction::Journal && !world.player.stats.Character().HasJournal();
 }
 
 struct ButtonList {
@@ -271,7 +271,7 @@ void MainMenu::DrawButtons() {
 		textMiddle(heading, well.x + well.w + 4.f, r.cy(), b.label, c);
 		beginShapes();
 		if (shut && isHovered)
-			tooltip(r, "Archeologist only");
+			tooltip(r, journalOwners());
 	}
 }
 
@@ -580,7 +580,7 @@ void MainMenu::Activate(int target) {
 		break;
 	case MenuAction::Journal:
 		if (journalShut(world, MenuAction::Journal)) {
-			ShowToast("Archeologist only: no journal to open");
+			ShowToast(journalOwners() + ": no journal to open");
 			break;
 		}
 		ui.screen = Screen::Journal;

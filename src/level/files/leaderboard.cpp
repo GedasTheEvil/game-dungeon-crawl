@@ -182,10 +182,12 @@ int explorationScore(const RunRecord& r) {
 		   r.riddles * EXPLORE_RIDDLE_POINTS + r.secrets * EXPLORE_SECRET_POINTS + r.looks * EXPLORE_LOOK_POINTS;
 }
 
-bool characterUnlocked(Unlock unlock, const std::vector<RunRecord>& records) {
+bool characterUnlocked(Unlock unlock, const std::vector<RunRecord>& records, bool finished) {
 	switch (unlock) {
 	case Unlock::None:
 		return true;
+	case Unlock::CampaignFinished:
+		return finished || std::ranges::any_of(records, [](const RunRecord& r) { return !r.placeholder; });
 	case Unlock::WinAsArcheologist:
 		return std::ranges::any_of(records, [](const RunRecord& r) {
 			return !r.placeholder && r.character == "archeologist";
@@ -327,8 +329,32 @@ void writeRecord(std::ostream& out, const RunRecord& r) {
 	out << '\n';
 }
 
+namespace {
+constexpr const char* CAMPAIGN_FINISHED = "campaign-finished";
+} // namespace
+
+std::string Leaderboard::UnlocksPath() const {
+	return (std::filesystem::path(path).parent_path() / "unlocks.txt").string();
+}
+
+void Leaderboard::MarkFinished() {
+	if (finished)
+		return;
+	finished = true;
+	std::error_code ec;
+	if (const std::filesystem::path dir = std::filesystem::path(path).parent_path(); !dir.empty())
+		std::filesystem::create_directories(dir, ec);
+	std::ofstream out(UnlocksPath(), std::ios::app);
+	if (!(out << CAMPAIGN_FINISHED << '\n'))
+		LOG_ERROR("leaderboard", "cannot write " + UnlocksPath());
+}
+
 void Leaderboard::Load() {
 	records.clear();
+	finished = false;
+	if (std::ifstream unlocks(UnlocksPath()); unlocks)
+		for (std::string line; std::getline(unlocks, line);)
+			finished = finished || line == CAMPAIGN_FINISHED;
 	std::ifstream in(path);
 	if (!in)
 		return;

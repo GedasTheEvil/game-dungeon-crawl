@@ -27,6 +27,9 @@ constexpr MissileRules MISSILE_RULES[MISSILE_KIND_COUNT] = {
 	{0.35f, 0.f, false, false, 2.5f, WorldSound::StoneHit, WorldSound::StoneWall}, // sling stone
 	{0.6f, 900.f, false, true, 1.2f, WorldSound::StoneHit, WorldSound::StoneWall}, // throwing stick
 	{1.f, 0.f, true, false, 1.f, WorldSound::ArrowHit, WorldSound::ArrowWall}, // javelin
+	// The was-sceptre's bolt (plan lector-priest): near flat, no model (drawMissiles draws the Anubis's fire glob),
+	// it fizzles out on stone.
+	{0.2f, 0.f, false, false, 1.f, WorldSound::StoneHit, WorldSound::FireHiss},
 };
 inline const MissileRules& rulesOf(MissileKind kind) { return MISSILE_RULES[std::to_underlying(kind)]; }
 

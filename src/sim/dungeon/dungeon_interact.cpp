@@ -126,8 +126,10 @@ void Dungeon::Interact() {
 	case Interaction::Pray:
 		if (const std::optional<God> god = shrineGod(
 				decoration.decor[MapIndex(static_cast<int>(mapX), static_cast<int>(mapY))].type
-			))
+			)) {
 			sim.player->stats.Pray(*god, *sim.events);
+			raiseSceptre(*god);
+		}
 		break;
 	case Interaction::Weigh:
 		weighHeart();
@@ -136,6 +138,29 @@ void Dungeon::Interact() {
 	case Interaction::Enter:
 		useGate();
 		break;
+	}
+}
+// Plan lector-priest: a prayer at a shrine raises the held was-sceptre a level, once per shrine (its place).
+void Dungeon::raiseSceptre(God god) {
+	constexpr ItemKind SCEPTRE = ItemKind::WasSceptre;
+	if (sim.items->Count(SCEPTRE) <= 0)
+		return;
+	PlayerStats& stats = sim.player->stats;
+	const ShrinePlace place = {levelNumber, static_cast<int>(mapX), static_cast<int>(mapY)};
+	const char* name = godDef(god).name;
+	if (stats.ShrineRaised(place))
+		sim.events->Status("%s has given the sceptre all this shrine holds.", name);
+	else if (!sim.items->RaiseAtShrine(SCEPTRE))
+		sim.events->Status("The sceptre holds all the power it can.");
+	else {
+		stats.MarkShrineRaised(place);
+		sim.events->Play(WorldSound::ItemOn);
+		sim.events->Status(
+			StatusTone::Good,
+			"The power of %s runs into the sceptre. It is level %d.",
+			name,
+			sim.items->Level(SCEPTRE)
+		);
 	}
 }
 // The scales (plan weighing-of-the-heart): the run weighed once, the verdict a field note; the epilogue answers it.
@@ -172,7 +197,7 @@ Interaction Dungeon::InteractVerb() const {
 	if (here.fixture.type == Lever && isLockColour(here.fixture.attr) && !leverPulled(here.fixture))
 		return Interaction::Pull;
 	if (here.fixture.type == Inscription) {
-		if (!sim.player->stats.Character().journal) // plan character-select
+		if (!KeepsJournal(JournalPart::Inscriptions)) // plan character-select: they look
 			return Interaction::Look;
 		const bool worn = !inscriptionPage(here.fixture);
 		return worn || sim.player->stats.heka.Has(SkillId::Hieroglyphs) ? Interaction::Read : Interaction::Copy;
@@ -208,7 +233,7 @@ Interaction Dungeon::InteractVerb() const {
 		return Interaction::Enter;
 	case GateTeleport:
 		if (isNameGate(here)) // only the archeologist speaks a royal name (plan character-select)
-			return sim.player->stats.Character().journal ? Interaction::Answer : Interaction::Look;
+			return KeepsJournal(JournalPart::Riddles) ? Interaction::Answer : Interaction::Look;
 		return !sim.player->jump.jumping && !sim.player->jump.falling && teleportPartner(map, MapIndex(col, row)) >= 0
 				   ? Interaction::Enter
 				   : Interaction::None;
@@ -363,7 +388,7 @@ bool Dungeon::readInscription() {
 		sim.events->Status("Cannot understand this. Copied the hieroglyphs to the journal.");
 	return true;
 }
-bool Dungeon::KeepsJournal() const { return sim.player->stats.Character().journal; }
+bool Dungeon::KeepsJournal(JournalPart part) const { return sim.player->stats.Character().Keeps(part); }
 // Plan character-select: a character without the journal cannot read; their own line, and the first look at each
 // inscription a share of a read's XP (INSCRIPTION_LOOK_XP_PERCENT). The journal keeps the page underneath (unshown):
 // it is the record of what was looked at, once.
@@ -421,7 +446,7 @@ void Dungeon::useGate() {
 		startTravel(true);
 		break;
 	case GateTeleport:
-		if (isNameGate(here) && !sim.player->stats.Character().journal) // plan character-select: shut for good
+		if (isNameGate(here) && !KeepsJournal(JournalPart::Riddles)) // plan character-select: shut for good
 			sim.events->Status("%s", characterGateLine(sim.player->stats.Character()).c_str());
 		else if (isNameGate(here)) { // plan secret-name-gates
 			// The Wisdom of Seshat (plan heka-surplus) knows the name: the journal gets the cartouche's page, the

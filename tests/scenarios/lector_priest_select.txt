@@ -1,0 +1,20 @@
+# Plan lector-priest: New Game's select screen on a fresh install (no won campaign): the lector priest, the fifth
+# card, is a dark silhouette with "Finish the campaign" and cannot be picked.
+level tests/levels/classic1
+wait 10
+key esc
+wait 2
+click 50 15.3
+wait 2
+click 50 74
+wait 5
+mouse 50 50
+key right
+key right
+key right
+key right
+wait 20
+screenshot select_lector_locked
+key enter
+wait 10
+screenshot enter_refused

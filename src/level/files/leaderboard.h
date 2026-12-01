@@ -84,7 +84,8 @@ constexpr int EXPLORE_LOOK_POINTS = 5; // plan character-select: a look at an in
 [[nodiscard]] std::vector<int> rankRecords(const std::vector<RunRecord>& records, RecordOrder order);
 
 // Plan character-select: what a character's row needs to be picked is done (a won run as the archeologist, ...).
-[[nodiscard]] bool characterUnlocked(Unlock unlock, const std::vector<RunRecord>& records);
+// finished (plan lector-priest): a campaign was won on this install, also without a record (Esc at the name).
+[[nodiscard]] bool characterUnlocked(Unlock unlock, const std::vector<RunRecord>& records, bool finished = false);
 
 // The empty board's row: shown while no run has won, never written.
 [[nodiscard]] RunRecord placeholderRecord();
@@ -105,10 +106,17 @@ class Leaderboard {
 	// The records, or the placeholder alone on an empty board.
 	[[nodiscard]] std::vector<RunRecord> Shown() const;
 	[[nodiscard]] std::string LastName() const; // the latest record's name, the default of the next one
+	// Plan lector-priest: a won campaign, written down whether a record was entered or not (its own file next to the
+	// board, unlocks.txt, a line "campaign-finished"). Load reads it.
+	void MarkFinished();
+	[[nodiscard]] bool Finished() const { return finished; }
+	[[nodiscard]] bool Unlocked(Unlock unlock) const { return characterUnlocked(unlock, records, finished); }
+	[[nodiscard]] std::string UnlocksPath() const;
 
   private:
 	std::string path;
 	std::vector<RunRecord> records;
+	bool finished = false;
 };
 
 #endif

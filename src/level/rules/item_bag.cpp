@@ -20,6 +20,11 @@ bool restoresStamina(ItemKind kind) { return kind == ItemKind::SmallStamina || k
 
 int upgradeCost(int level) { return 1 + level * (level + 1) / 2; }
 
+int topWeaponLevel(ItemKind weapon) {
+	const int top = isWeapon(weapon) ? weaponDef(weapon).topLevel : 0;
+	return top > 0 ? top : MAX_WEAPON_LEVEL;
+}
+
 int weaponGrowthPercent(ItemKind weapon) { return weaponDef(weapon).growthPercent; }
 
 int weaponDamage(ItemKind weapon, int baseDamage, int level) {
@@ -320,7 +325,15 @@ bool ItemBag::CanUpgrade(ItemKind kind, bool alive, AtShrine shrine) const {
 	if (isAmulet(kind))
 		return shrine == AtShrine::Yes && nextTier(kind) && Count(kind) > 0 &&
 			   UpgradePoints(kind) >= amuletWorth(amuletOf(kind).tier);
-	return isWeapon(kind) && Level(kind) < MAX_WEAPON_LEVEL && Count(kind) >= upgradeCost(Level(kind));
+	return isWeapon(kind) && !isShrineRaised(kind) && Level(kind) < MAX_WEAPON_LEVEL &&
+		   Count(kind) >= upgradeCost(Level(kind));
+}
+
+bool ItemBag::RaiseAtShrine(ItemKind kind) {
+	if (!isShrineRaised(kind) || Count(kind) <= 0 || Level(kind) >= topWeaponLevel(kind))
+		return false;
+	levels[itemIndex(kind)]++;
+	return true;
 }
 
 bool ItemBag::Upgrade(ItemKind kind, bool alive, AtShrine shrine) {
@@ -355,6 +368,8 @@ bool ItemBag::Upgrade(ItemKind kind, bool alive, AtShrine shrine) {
 }
 
 int ItemBag::Spares(ItemKind kind) const {
+	if (isShrineRaised(kind)) // plan lector-priest: the one there is, never offered
+		return 0;
 	if (isWeapon(kind))
 		return Level(kind) >= MAX_WEAPON_LEVEL ? std::max(0, Count(kind) - upgradeCost(MAX_WEAPON_LEVEL - 1)) : 0;
 	if (isAmulet(kind))
@@ -462,7 +477,7 @@ void ItemBag::ReadRecords(std::istream& in) {
 			continue;
 		const int i = itemIndex(*kind);
 		counts[i] = std::max(0, count);
-		levels[i] = std::clamp(level, 1, MAX_WEAPON_LEVEL);
+		levels[i] = std::clamp(level, 1, topWeaponLevel(*kind));
 		found[i] = isFound != 0;
 		stamps[i] = std::max(0, stamp);
 	}

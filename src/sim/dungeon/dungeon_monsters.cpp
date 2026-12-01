@@ -417,7 +417,7 @@ void Dungeon::playerHit(
 						  : rate >= RESISTS	 ? "resists"
 						  : rate > IMMUNE	 ? "barely hurt by"
 											 : "immune to";
-		if (KeepsJournal()) // plan character-select: the note is the archeologist's
+		if (KeepsJournal(JournalPart::Creatures)) // plan character-select: the note is the archeologist's
 			sim.events->Status("Journal: %s, %s %s", type.name, how, DAMAGE_TYPE_NAMES[std::to_underlying(main)]);
 	}
 	if (mix && !exact) // the crushing, cleaving and piercing amulets (plan amulet-extras)
@@ -530,7 +530,7 @@ void Dungeon::venomHit(Monster& mon, HitBy by, std::optional<PoisonTier> coat) {
 		return;
 	const MonsterType& type = *mon.Type();
 	const bool took = mon.TakePoison(roll.tier, true, sim.random->gameplay);
-	if (sim.journal->TryPoison(type.id, levelNumber) && KeepsJournal())
+	if (sim.journal->TryPoison(type.id, levelNumber) && KeepsJournal(JournalPart::Creatures))
 		sim.events->Status(
 			"Journal: %s, %s",
 			type.name,
@@ -552,7 +552,7 @@ void Dungeon::markSlain(const Monster& mon) {
 void Dungeon::rewardKill(Monster& mon) {
 	markSlain(mon);
 	const MonsterType& type = *mon.Type();
-	if (sim.journal->KillCreature(type.id, levelNumber) && KeepsJournal()) // plan journal-new-mark
+	if (sim.journal->KillCreature(type.id, levelNumber) && KeepsJournal(JournalPart::Creatures)) // journal-new-mark
 		sim.events->Status("Journal: %s, photo and HP noted", type.name);
 	sim.player->stats.run.Slay(type.id);
 	const int xp = sim.player->stats.XPGain(mon.Minion() ? MinionXP(type.xp) : type.xp);

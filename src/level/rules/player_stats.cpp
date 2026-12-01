@@ -8,6 +8,8 @@
 #include "progression.h"
 
 namespace {
+constexpr size_t MAX_SAVED_SHRINES = 256; // a sanity bound on a save's SHRINES count, well above the campaign's
+
 float ratioOf(int value, int max) {
 	return max <= 0 ? 0.f : std::clamp(static_cast<float>(value) / static_cast<float>(max), 0.f, 1.f);
 }
@@ -594,6 +596,10 @@ void PlayerStats::Dump(std::ostream& f) const {
 	f << "BOONS " << max_stamina_percent << "\n";
 	f << "ARMOR " << Armor[0] << " " << Armor[1] << " " << Armor[2] << "\n"; // per type (plan armor-split)
 	f << "CHARACTER " << Character().id << "\n"; // plan character-select
+	f << "SHRINES " << raised_at.size(); // plan lector-priest: the shrines that raised the was-sceptre
+	for (const ShrinePlace& at : raised_at)
+		f << " " << at.level << " " << at.col << " " << at.row;
+	f << "\n";
 	heka.Dump(f);
 	curses.Dump(f);
 	run.Dump(f);
@@ -692,6 +698,19 @@ void PlayerStats::LoadDump(std::istream& f) {
 		id.clear();
 	}
 	SetCharacter(characterIndex(id).value_or(DEFAULT_CHARACTER)); // before the heka: it keeps the bars
+	raised_at.clear();
+	const auto shrines = f.tellg();
+	size_t count = 0;
+	if (!(f >> tag) || tag != "SHRINES" || !(f >> count)) { // a save from before the lector priest: none
+		f.clear();
+		f.seekg(shrines);
+	} else
+		for (size_t i = 0; i < count && i < MAX_SAVED_SHRINES; i++) {
+			ShrinePlace at;
+			if (!(f >> at.level >> at.col >> at.row))
+				break;
+			MarkShrineRaised(at);
+		}
 	heka.LoadDump(f);
 	SetStamina(loadedStamina); // clamped to the max, which needs the boons and the skills
 	curses.LoadDump(f);

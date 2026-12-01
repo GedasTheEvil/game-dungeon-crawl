@@ -1,0 +1,50 @@
+# Plan lector-priest: the lector priest with the was-sceptre (level 1) prays at a Shrine of Ptah: the sceptre goes up a
+# level, a second prayer there gives none; he reads an inscription (into his journal: its only section); he shoots
+# the rats with bolts (the Anubis's fireball, paler); the Shrine of Isis gives a level more. The journal shows the
+# inscriptions alone.
+seed 1
+god
+level tests/levels/lector_priest
+character lector
+prop 4 shrine_ptah
+prop 30 shrine_isis
+expect equip_type == 2
+expect equip_id == 6
+expect ranged6.level == 1
+screenshot start
+walk to 4.5
+interact
+wait 2
+expect ranged6.level == 2
+screenshot prayed
+interact
+wait 2
+expect ranged6.level == 2
+walk to 7.5
+interact
+wait 2
+expect journal_inscriptions == 1
+key j
+wait 10
+screenshot journal
+key j
+wait 2
+walk to 9.5
+attack
+wait 450ms
+screenshot bolt
+wait 120ms
+screenshot bolt_later
+wait 30
+attack
+wait 40
+attack
+wait 40
+attack
+wait 40
+screenshot shot
+walk to 30.5
+interact
+wait 2
+expect ranged6.level == 3
+screenshot isis

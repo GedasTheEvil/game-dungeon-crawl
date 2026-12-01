@@ -263,8 +263,11 @@ void loadItems(ItemPrototypes& items, const Progress& progress, BarSpan span) {
 	for (size_t i = 0; i < AMULET_TYPE_COUNT; i++)
 		items.amulets[i] = loadItem(amuletModel(static_cast<AmuletType>(i)), AMULET_SCALE);
 	loadRings(items);
-	constexpr const char* MISSILES[MISSILE_KIND_COUNT] = {"arrow", "sling_stone", "throwing_stick", "javelin"};
+	// The sceptre's bolt has no model (nullptr: drawMissiles draws it as a glob of fire).
+	constexpr const char* MISSILES[MISSILE_KIND_COUNT] = {"arrow", "sling_stone", "throwing_stick", "javelin", nullptr};
 	for (size_t i = 0; i < MISSILE_KIND_COUNT; i++) {
+		if (MISSILES[i] == nullptr)
+			continue;
 		char path[64];
 		snprintf(path, sizeof(path), MEDIA_DIR "textures/items/%s.png", MISSILES[i]);
 		items.missileTex[i].LoadPNG(path);

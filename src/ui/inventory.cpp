@@ -973,6 +973,17 @@ void Inventory::DrawWeaponDetails() {
 	// Progress towards the next level: copies collected / copies needed.
 	int level = bag.Level(kindOf(selectedSlot));
 	const float copiesY = typeY - 4 * ROW;
+	if (isShrineRaised(kindOf(selectedSlot))) { // plan lector-priest: no copies, a level a shrine
+		text(body, labelX, copiesY, "Shrines", INK_FADED);
+		if (level >= topWeaponLevel(kindOf(selectedSlot))) {
+			text(body, valueX, copiesY, "Max level", INK);
+			return;
+		}
+		text(body, valueX, copiesY, "Pray to raise", INK);
+		snprintf(buf, sizeof(buf), "next %d dmg", weaponDamage(kindOf(selectedSlot), shown.damage, level + 1));
+		text(small, valueX + body.TextWidth("Pray to raise") + 1.5f, copiesY + 0.2f, buf, INK_FADED);
+		return;
+	}
 	text(body, labelX, copiesY, "Copies", INK_FADED);
 	if (level >= MAX_WEAPON_LEVEL) {
 		text(body, valueX, copiesY, "Max level", INK);

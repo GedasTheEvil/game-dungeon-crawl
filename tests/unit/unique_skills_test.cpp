@@ -62,20 +62,25 @@ Monster& onlyMonster(SimWorld& world) {
 } // namespace
 
 TEST_CASE("unique-skills: each unique skill is learnt only by the character that lists it") {
-	const std::pair<SkillId, const char*> owners[] = {
-		{SkillId::Hieroglyphs, "archeologist"},
+	struct Owners {
+		SkillId skill;
+		const char* owner;
+		const char* also = ""; // plan lector-priest: Words of Thoth is his too
+	};
+	const Owners owners[] = {
+		{SkillId::Hieroglyphs, "archeologist", "lector"},
 		{SkillId::WisdomOfSeshat, "archeologist"},
 		{SkillId::WrathOfSekhmet, "guard"},
 		{SkillId::CharmOfBes, "guide"},
 	};
-	for (const auto& [skill, owner] : owners) {
+	for (const auto& [skill, owner, also] : owners) {
 		CHECK(isUniqueSkill(skill));
 		for (const CharacterDef& def : characters()) {
 			CAPTURE(def.id);
 			CAPTURE(skillDef(skill).name);
 			Started started(def.id);
 			started.stats.heka.Earn(5);
-			const bool own = std::string(def.id) == owner;
+			const bool own = std::string(def.id) == owner || std::string(def.id) == also;
 			CHECK(mayLearn(def, skill) == own);
 			CHECK(started.stats.heka.Barred(skill) == !own);
 			if (started.stats.heka.Has(skill)) // the archeologist's start skill

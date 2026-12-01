@@ -20,9 +20,10 @@ const std::array<ItemKind, WEAPON_KIND_COUNT> WEAPON_GRADES = [] {
 		const WeaponDef& def = weaponDef(kind);
 		return def.gradeDamage > 0 ? def.gradeDamage : def.damage;
 	};
-	// The test weapons last (plan test-weapons): the real weapons keep their grades.
+	// The test weapons and the shrine-raised sceptre last (plans test-weapons, lector-priest): the loot weapons keep
+	// their grades.
 	std::stable_sort(grades.begin(), grades.end(), [&](ItemKind a, ItemKind b) {
-		return isTestWeapon(a) != isTestWeapon(b) ? isTestWeapon(b) : grade(a) < grade(b);
+		return isLootWeapon(a) != isLootWeapon(b) ? isLootWeapon(a) : grade(a) < grade(b);
 	});
 	return grades;
 }();
@@ -36,8 +37,8 @@ int weaponGrade(ItemKind kind) {
 
 // One of the weapons `owned` whose grade is below `grades`, at random; nullopt if none.
 std::optional<ItemKind> pickOwned(const OwnedWeapons& owned, int grades, Rng& rng) {
-	// A test weapon in the bag is never loot (plan test-weapons).
-	auto held = [&owned](ItemKind kind) { return owned[static_cast<size_t>(itemIndex(kind))] && !isTestWeapon(kind); };
+	// A test weapon or the sceptre in the bag is never loot (plans test-weapons, lector-priest): no copy of it.
+	auto held = [&owned](ItemKind kind) { return owned[static_cast<size_t>(itemIndex(kind))] && isLootWeapon(kind); };
 	int count = 0;
 	for (int grade = 0; grade < grades; grade++)
 		count += held(WEAPON_GRADES[static_cast<size_t>(grade)]) ? 1 : 0;
@@ -205,7 +206,7 @@ std::vector<ItemKind> RollTrappedChestLoot(ItemKind placed, const OwnedWeapons& 
 ItemKind RollTreasureWeapon(bool melee, int difficulty, Rng& rng) {
 	auto allowed = [melee, difficulty](int i) {
 		const ItemKind kind = itemAt(i);
-		return isRanged(kind) != melee && !isTestWeapon(kind) && weaponDef(kind).generatedFrom <= difficulty;
+		return isRanged(kind) != melee && isLootWeapon(kind) && weaponDef(kind).generatedFrom <= difficulty;
 	};
 	int kinds = 0;
 	for (int i = 0; i < WEAPON_KIND_COUNT; i++)

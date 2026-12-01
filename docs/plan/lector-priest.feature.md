@@ -1,6 +1,6 @@
 # Lector priest: an unlockable character with a staff that grows at shrines
 
-Status: draft 2026-11-30, size L, needs first: [character-select](solved/character-select.feature.md),
+Status: implemented 2026-12-01, waiting for the user's play-test. Was: draft 2026-11-30, size L, needs first: [character-select](solved/character-select.feature.md),
 [unique-skills](solved/unique-skills.feature.md).
 
 ## Idea
@@ -33,8 +33,7 @@ What makes the character different:
     Count the shrines in `content/levels/` and spread the levels so the curve fits; a level per shrine is not a must
     (e.g. a level every second shrine).
   * Melee twin rule (glossary "twin"): his melee weapon is the club everyone starts with; the sceptre is not a melee
-    weapon. Or the implementer makes the sceptre's swing its melee twin (one item, two uses, like the Anubis). Pick
-    one, write it here.
+    weapon (the implementer's pick, 2026-12-01). The ranged-weaker-than-melee rule is not for it.
 * **Skill: Words of Thoth from the start**, like the archeologist. Through unique-skills' rule: his row lists Words
   of Thoth as a unique skill too (a unique skill is learnable by any character that lists it, not one only).
   Wisdom of Seshat: not his (stays the archeologist's). Name gates: not his either (character-select: the
@@ -81,10 +80,44 @@ What makes the character different:
   inscriptions.
 * Boss abilities: no monster changes.
 
+## Implementation notes
+
+* Numbers: damage 8, growth 25% a level, 5 shots, range 3 tiles, min range 0.6, mix blunt 40 / fire 40 / pierce 20,
+  top level 22 (`WeaponDef::topLevel`; others keep `MAX_WEAPON_LEVEL` 5). One level per shrine: the campaign has 29
+  shrines (lvl7 to lvl54), so the top (21 raises) comes at the 21st shrine (lvl43) if he prays at every one, later
+  with some missed. Over a 20 s fight with the shot recovery: level 1 within 80..130% of a self-bow, level 22 past a
+  level-5 composite bow (`tests/unit/lector_priest_test.cpp`).
+* Shrine raise: Pray as for anyone (the blessing), then `Dungeon::raiseSceptre`: the shrine's place (level number,
+  col, row) once (`PlayerStats::ShrineRaised`, saved as a `SHRINES` line), `ItemBag::RaiseAtShrine`. No separate
+  button. Lines: "The power of Ptah runs into the sceptre. It is level 4." / "Ptah has given the sceptre all this
+  shrine holds." / at the top "The sceptre holds all the power it can.". Copies never raise it (`CanUpgrade` refuses),
+  never offered (`Spares` 0); the inventory card shows "Shrines: Pray to raise, next N dmg".
+* Never found: `isLootWeapon` (not a test weapon, not shrine-raised) in the chest, trapped chest, kill drop, mimic,
+  levelgen and balance rolls; the level checker errors on one in a chest; the editor does not offer it.
+* Bolt: `MissileKind::Bolt`, a near-flat arc, no model: the Anubis's fireball (`FIRE_BOLT` look) at 0.8 size with a
+  pale gold core, and its light. It fizzles on a wall (`FireHiss`). It does not burn webs (no level change).
+  Sounds `sceptre_raise`, `sceptre_bolt` (`tools/audio/weapon_sounds.py`). HUD icon: the atlas's last cell
+  (`Icon::Sceptre`).
+* Journal parts: `CharacterDef::journal` is a set (`JournalParts`, a bit per `JournalPart` plus the log). Diary: the
+  prologue and epilogue. Inscriptions: reading (else the look). Creatures: the "Journal: ..." toasts. Riddles: the
+  royal names, so the name gates (he gets a gate line). Expedition: the torn page's "(journal)". The screen shows only
+  the kept sections and opens on the first one; the "new" marks count kept sections only (`anyNewKept`). The
+  greyed-out journal's tooltip names the keepers ("Archeologist and Lector priest only").
+* Unlock: `Unlock::CampaignFinished`, true with any Hall of Records run or the per-install `saves/unlocks.txt` line
+  `campaign-finished`, written by `WinEntry::Follow` at any campaign win (also when the name entry is skipped).
+* Words of Thoth is listed as unique by the archeologist and the lector (both may learn it); Wisdom of Seshat stays
+  the archeologist's.
+* Models: `tools/blender/models/lector.py` (shaved head, bare chest, knee-length pleated kilt, the lector's white sash
+  with red edges, a broad collar, gold armlets, a papyrus roll case on the hip; no headwear), the sceptre
+  `build_was_sceptre` in `items.py`. The shot reuses the generic weapon swing (raised back, swung forward), no clip.
+* Scenarios: `tests/scenarios/lector_priest.txt` (shrines, inscription, journal, bolts),
+  `tests/scenarios/lector_priest_select.txt` (the locked card).
+
 ## Play-test
 
-* Main menu, new game: the lector priest is a dark silhouette with "Finish the campaign". `bin/game --play
-  tests/play/lector-priest.txt` (unlocked, a level with two shrines): pick him.
+* Main menu, New Game (no campaign won on this install): the lector priest, the fifth card, is a dark silhouette with
+  "Finish the campaign"; Enter refuses him. Then `bin/game --play tests/play/lector-priest.txt`: he starts with the
+  sceptre in hand (Shrine of Ptah at col 4, inscription at col 7, Shrine of Isis at col 30).
 * Shoot a few monsters with the sceptre: the bolt flies, hits with the mixed spark, a fire-resistant monster still
   takes the blunt and pierce part.
 * Pray at a shrine: the sceptre goes up a level, the line says so; pray again: no second level.

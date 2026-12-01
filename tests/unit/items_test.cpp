@@ -52,7 +52,8 @@ TEST_CASE("file ids as the level files use them") {
 	CHECK_FALSE(itemFromFile(ItemType::POTION, 17).has_value());
 	CHECK(*itemFromFile(ItemType::RANGED_WEAPON, 1) == ItemKind::CompositeBow);
 	CHECK(*itemFromFile(ItemType::RANGED_WEAPON, 4) == ItemKind::Javelin);
-	CHECK_FALSE(itemFromFile(ItemType::RANGED_WEAPON, 6).has_value());
+	CHECK(*itemFromFile(ItemType::RANGED_WEAPON, 6) == ItemKind::WasSceptre); // plan lector-priest
+	CHECK_FALSE(itemFromFile(ItemType::RANGED_WEAPON, 7).has_value());
 }
 
 TEST_CASE("weapons before potions") {

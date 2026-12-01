@@ -130,6 +130,8 @@ class JournalScreen final : public UiScreen {
 	[[nodiscard]] RibbonPlace PlaceOf(int ribbon, const Opening& at) const;
 	// A section's ribbon shows once it has a page: an empty section can't be opened.
 	[[nodiscard]] bool Shown(int ribbon) const;
+	// The character keeps the section (plan lector-priest; CharacterDef::journal).
+	[[nodiscard]] bool Kept(Section s) const;
 	// The ribbon's first page goes over with the turning page.
 	[[nodiscard]] bool Riding(int ribbon) const;
 	// How far out a riding ribbon hangs from the turning page: from where it lay, in, then out to where it lands.

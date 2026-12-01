@@ -44,8 +44,11 @@ void WinEntry::Follow() {
 	if (state != State::Hidden)
 		return;
 	const int now = GameClock::now();
-	if (wonMs < 0)
+	if (wonMs < 0) {
 		wonMs = now;
+		if (world.player.stats.run.campaign) // plan lector-priest: any won campaign unlocks him, a record or not
+			world.leaderboard.MarkFinished();
+	}
 	// The gods renounced (plan ending-choice): the ankh's break is seen and heard a moment first.
 	if (world.player.stats.run.ending == RunEnding::Renounced && now - wonMs < ANKH_BREAK_MS)
 		return;
@@ -59,7 +62,7 @@ void WinEntry::Follow() {
 
 void WinEntry::openEpilogue(int row) {
 	marked = row;
-	if (!world.player.stats.Character().journal) { // plan character-select: no diary page, straight on
+	if (!world.player.stats.Character().Keeps(JournalPart::Diary)) { // plan character-select: no diary page
 		finish();
 		return;
 	}

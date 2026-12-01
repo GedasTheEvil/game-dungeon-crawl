@@ -2,6 +2,7 @@
 #include "../files/texts.h"
 #include "../tuning/gameplay_player.h"
 #include "item_bag.h"
+#include "journal.h"
 #include "player_stats.h"
 #include <algorithm>
 #include <array>
@@ -17,12 +18,16 @@ constexpr std::array<SkillId, 1> HUNTER_SKILLS{SkillId::SharpArrows}; // Arrows 
 constexpr std::array<SkillId, 1> HUNTER_UNIQUE{SkillId::HuntOfOnuris}; // plan hunter-onuris
 constexpr std::array<ItemKind, 2> GUARD_ITEMS{ItemKind::Khopesh, ItemKind::Sling};
 constexpr std::array<ItemKind, 2> HUNTER_ITEMS{ItemKind::Dagger, ItemKind::SelfBow}; // the knife and its ranged twin
+// Plan lector-priest: he reads (Words of Thoth, his own too), the sceptre in hand, the club as his melee weapon.
+constexpr std::array<SkillId, 1> LECTOR_SKILLS{SkillId::Hieroglyphs};
+constexpr std::array<SkillId, 1> LECTOR_UNIQUE{SkillId::Hieroglyphs};
+constexpr std::array<ItemKind, 1> LECTOR_ITEMS{ItemKind::WasSceptre};
 
-const std::array<CharacterDef, 4> CHARACTERS{{
+const std::array<CharacterDef, 5> CHARACTERS{{
 	{"archeologist",
 	 "Archeologist",
 	 "archeologist",
-	 true,
+	 JOURNAL_ALL,
 	 0,
 	 0,
 	 ARCHEOLOGIST_SKILLS,
@@ -33,7 +38,7 @@ const std::array<CharacterDef, 4> CHARACTERS{{
 	{"guard",
 	 "Guard",
 	 "guard",
-	 false,
+	 JOURNAL_NONE,
 	 GUARD_MAX_HP_PERCENT,
 	 0,
 	 {},
@@ -44,7 +49,7 @@ const std::array<CharacterDef, 4> CHARACTERS{{
 	{"hunter",
 	 "Hunter",
 	 "hunter",
-	 false,
+	 JOURNAL_NONE,
 	 0,
 	 0,
 	 HUNTER_SKILLS,
@@ -52,7 +57,29 @@ const std::array<CharacterDef, 4> CHARACTERS{{
 	 HUNTER_ITEMS,
 	 ItemKind::Dagger,
 	 Unlock::None},
-	{"guide", "Local guide", "guide", false, 0, GUIDE_XP_PERCENT, {}, GUIDE_UNIQUE, {}, std::nullopt, Unlock::None},
+	{"guide",
+	 "Local guide",
+	 "guide",
+	 JOURNAL_NONE,
+	 0,
+	 GUIDE_XP_PERCENT,
+	 {},
+	 GUIDE_UNIQUE,
+	 {},
+	 std::nullopt,
+	 Unlock::None},
+	// Plan lector-priest: unlocked by any won campaign; his journal holds the inscriptions alone.
+	{"lector",
+	 "Lector priest",
+	 "lector",
+	 journalBit(JournalPart::Inscriptions),
+	 0,
+	 0,
+	 LECTOR_SKILLS,
+	 LECTOR_UNIQUE,
+	 LECTOR_ITEMS,
+	 ItemKind::WasSceptre,
+	 Unlock::CampaignFinished},
 }};
 
 std::string key(const CharacterDef& def, std::string_view field) {
@@ -112,8 +139,25 @@ const char* unlockText(Unlock unlock) {
 		return "";
 	case Unlock::WinAsArcheologist:
 		return "Win the campaign as the archeologist";
+	case Unlock::CampaignFinished:
+		return "Finish the campaign";
 	}
 	return "";
+}
+
+std::string journalOwners() {
+	std::string names;
+	for (const CharacterDef& def : CHARACTERS)
+		if (def.HasJournal())
+			names += (names.empty() ? "" : " and ") + std::string(def.name);
+	return names + " only";
+}
+
+bool anyNewKept(const Journal& journal, const CharacterDef& def) {
+	for (int part = 0; part < JOURNAL_PART_COUNT; part++)
+		if (def.Keeps(static_cast<JournalPart>(part)) && journal.AnyNew(static_cast<JournalPart>(part)))
+			return true;
+	return false;
 }
 
 void startAs(int index, PlayerStats& stats, ItemBag& bag) {

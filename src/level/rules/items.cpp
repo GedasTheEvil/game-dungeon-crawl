@@ -271,6 +271,27 @@ constexpr std::array<ItemDef, FIRST_AMULET> ITEMS = {{
 		  .swingSound = "bow_draw",
 		  .strikeSound = "bow_release",
 		  .testOnly = true}},
+	// The lector priest's own (plan lector-priest): the forked staff with the animal head, as the Anubis swings it. Its
+	// head shoots a bolt of light, blunt, fire and pierce, so no monster shrugs all of it off. Never found; a shrine
+	// raises it a level, once each (29 in the campaign): about a self-bow at the start, past a top composite bow per
+	// second over a fight from the 22nd (tests/unit/lector_priest_test.cpp), in the last zones.
+	{.file = {ItemType::RANGED_WEAPON, 6},
+	 .text = {"Was-Sceptre", "Sceptre", "was-sceptre", ""},
+	 .weapon =
+		 {.model = "was_sceptre",
+		  .scale = 14,
+		  .damage = 8,
+		  .range = 30,
+		  .shots = 5,
+		  .minRange = 6,
+		  .mix = {40, 0, 20, 40},
+		  .growthPercent = 25,
+		  .motion = {0.45f, 10, -25, 75, 0, 400, 600, 600},
+		  .swingSound = "sceptre_raise",
+		  .strikeSound = "sceptre_bolt",
+		  .missile = MissileKind::Bolt,
+		  .shrineRaised = true,
+		  .topLevel = 22}},
 	{.file = {ItemType::POTION, 0},
 	 .text = {"Lesser Potion of Sekhmet", "Heal", "small health", "Heals 25% of max health"},
 	 .potion =

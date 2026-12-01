@@ -37,6 +37,7 @@ enum class Icon : std::uint8_t {
 	BesCharm, // a monster calmed by the Charm of Bes (plan unique-skills): his face
 	Meat, // plan hunter-onuris: a joint of meat, white like the potion, tinted raw or cooked
 	Stinger, // plan hunter-stingers: a scorpion's curved sting, the coat's card
+	Sceptre, // plan lector-priest: the was-sceptre, the last cell (weaponIcon maps it here)
 	None = 0xff
 };
 // The cells hold the real weapons only (no cell per test weapon: plan hud-ranged-weapon-icons), so a kind maps by a
@@ -88,6 +89,8 @@ constexpr Icon weaponIcon(ItemKind weapon) {
 	case ItemKind::Javelin:
 		cell = 12;
 		break;
+	case ItemKind::WasSceptre: // after the weapons' cells were taken: its own one at the end
+		return Icon::Sceptre;
 	default:
 		break;
 	}

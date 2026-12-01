@@ -34,13 +34,14 @@ using namespace levelcheck;
 namespace {
 
 void countContent(const LevelGrid& grid, LevelReport& r) {
-	// A test weapon in a chest (plan test-weapons) is an error: only `give` and `equip` reach them.
+	// A test weapon in a chest (plan test-weapons) is an error: only `give` and `equip` reach them. So is the sceptre
+	// (plan lector-priest): never found, its owner starts with it.
 	auto noteTestWeapon = [&r](const Tile& t, int col, int row) {
 		const std::optional<ItemKind> item = itemFromFile(t.attr, t.value);
-		if (item && isTestWeapon(*item))
+		if (item && isWeapon(*item) && !isLootWeapon(*item))
 			r.errors.push_back(
-				"a test weapon (" + std::string(itemText(*item).name) + ") in a chest at col " + std::to_string(col) +
-				", row " + std::to_string(row)
+				std::string(isTestWeapon(*item) ? "a test weapon (" : "a weapon never found (") + itemText(*item).name +
+				") in a chest at col " + std::to_string(col) + ", row " + std::to_string(row)
 			);
 	};
 	int minCol = LEVEL_WIDTH, maxCol = -1, minRow = LEVEL_HEIGHT, maxRow = -1;

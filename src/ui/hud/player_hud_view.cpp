@@ -97,7 +97,7 @@ PlayerHud::View playerHudView(const ScreenWorld& world) {
 	view.staminaSkillKey = keyCapOf(world.settings.controls, BindAction::StaminaSkills, world.caps);
 	view.hekaWaiting = stats.heka.Waiting(); // plan heka-surplus: not while every skill is learnt
 	view.hekaKey = keyCapOf(world.settings.controls, BindAction::Skills, world.caps);
-	view.journalNew = world.journal.AnyNew() && stats.Character().journal; // plan character-select
+	view.journalNew = anyNewKept(world.journal, stats.Character()); // plans character-select, lector-priest
 	view.journalKey = keyCapOf(world.settings.controls, BindAction::Journal, world.caps);
 	return view;
 }

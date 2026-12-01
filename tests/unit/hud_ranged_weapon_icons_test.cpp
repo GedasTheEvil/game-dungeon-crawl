@@ -29,7 +29,11 @@ TEST_CASE("hud-ranged-weapon-icons: the test weapons borrow a real weapon's cell
 }
 
 TEST_CASE("hud-ranged-weapon-icons: no weapon maps into the amulets' cells") {
+	CHECK(weaponIcon(ItemKind::WasSceptre) == Icon::Sceptre); // plan lector-priest: its own cell at the end
+	CHECK(static_cast<int>(Icon::Sceptre) < PlayerHud::ICON_COLUMNS * PlayerHud::ICON_ROWS);
 	for (int i = 0; i < WEAPON_KIND_COUNT; i++) {
+		if (static_cast<ItemKind>(i) == ItemKind::WasSceptre)
+			continue;
 		const int icon = static_cast<int>(weaponIcon(static_cast<ItemKind>(i)));
 		CHECK(icon >= static_cast<int>(Icon::FirstWeapon));
 		CHECK(icon < static_cast<int>(Icon::FirstAmulet));

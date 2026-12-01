@@ -1,7 +1,7 @@
 # The player characters (plan character-select): [character.<id>], the id of its row in src/level/rules/characters.cpp.
-# who: one line on the select screen; bonus: the starting bonus in plain words. A character without the journal also
-# has look1, look2, ... (one is picked at an inscription: what they say instead of reading it) and gate (at a name gate,
-# which stays shut for them).
+# who: one line on the select screen; bonus: the starting bonus in plain words. A character who does not read also
+# has look1, look2, ... (one is picked at an inscription: what they say instead of reading it); one without the royal
+# names (the journal's riddles) has gate (at a name gate, which stays shut for them).
 
 [character.archeologist]
 who: Came for the statue, stayed for the curse. Keeps a journal of everything.
@@ -30,3 +30,8 @@ look1: My grandfather could read these. I only know they are worth looking at.
 look2: The old ones wrote on every wall. I remember the stories, not the words.
 look3: Pretty. The tourists would pay to see this, and I would tell them it says something wise.
 gate: The old ones sealed this for good. Only the right words would open it, and I never learnt them.
+
+[character.lector]
+who: A temple reader of sacred books. The walls speak to him.
+bonus: Reads hieroglyphs, keeps their words. Holds a was-sceptre that grows at each shrine
+gate: The cartouche names a king I was never taught. His name is not in my books.

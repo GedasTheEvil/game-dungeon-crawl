@@ -302,11 +302,11 @@ void tabIcon(ScreenTab tab, float cx, float cy, float s, Color c) {
 	}
 }
 
-void screenTabs(Font& small, ScreenTab open, int hovered, int held, bool journalNew, bool journalShut) {
+void screenTabs(Font& small, ScreenTab open, int hovered, int held, bool journalNew, const char* journalShut) {
 	beginShapes();
 	constexpr Color SHUT = {0.36f, 0.29f, 0.20f};
 	for (int tab = 0; tab < SCREEN_TAB_COUNT; tab++) {
-		const bool shut = journalShut && static_cast<ScreenTab>(tab) == ScreenTab::Journal;
+		const bool shut = journalShut != nullptr && static_cast<ScreenTab>(tab) == ScreenTab::Journal;
 		bool active = static_cast<int>(open) == tab;
 		bool isHovered = hovered == tab && !active && !shut;
 		const TileStyle style = shut ? TileStyle::Disabled : (active ? TileStyle::Lapis : TileStyle::Stone);
@@ -322,8 +322,8 @@ void screenTabs(Font& small, ScreenTab open, int hovered, int held, bool journal
 	if (hovered >= 0)
 		tooltip(
 			screenTabRect(hovered),
-			journalShut && static_cast<ScreenTab>(hovered) == ScreenTab::Journal ? "Archeologist only"
-																				 : TAB_NAMES[hovered]
+			journalShut != nullptr && static_cast<ScreenTab>(hovered) == ScreenTab::Journal ? journalShut
+																							: TAB_NAMES[hovered]
 		);
 }
 

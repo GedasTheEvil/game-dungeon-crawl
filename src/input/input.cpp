@@ -131,9 +131,9 @@ bool pressBinding(BindAction action) {
 	if (Screen target = screenOf(action); target != Screen::Gameplay) {
 		if (screen != Screen::Gameplay && !ScreenTabs::Has(screen))
 			return false;
-		if (target == Screen::Journal && !Game().player->stats.Character().journal) { // plan character-select
+		if (target == Screen::Journal && !Game().player->stats.Character().HasJournal()) { // plan character-select
 			if (screen == Screen::Gameplay)
-				Game().ShowStatus("Archeologist only: no journal to open.");
+				Game().ShowStatus("%s: no journal to open.", journalOwners().c_str());
 			return true;
 		}
 		if (screen == Screen::Gameplay && Game().dungeon.PlayerHeldBy() != nullptr)

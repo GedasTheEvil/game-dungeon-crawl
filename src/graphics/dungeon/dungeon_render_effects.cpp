@@ -63,6 +63,9 @@ void glowStar(float x, float y, float z, float radius, int rays, float angle, fl
 constexpr Lighting::LightDef FIRE_BOLT_LIGHT = {1.f, 0.6f, 0.25f, 60.f, 0.5f};
 constexpr float FIRE_BOLT_CORE = 0.6f; // the fireball's glowing core, of the plain glob's size
 constexpr float BIG_COAL_SCALE = 2.f; // Babi's big coal (plan babi-boss), of a coal's size
+// The was-sceptre's bolt (plan lector-priest): the Anubis's fireball a little smaller, its core pale gold.
+constexpr float SCEPTRE_BOLT_SCALE = 0.8f;
+constexpr Rgb SCEPTRE_BOLT_CORE = {1.f, 0.88f, 0.55f};
 
 // Flame clouds trailing behind a fiery glob, in world units along its flight.
 constexpr float GLOB_TRAIL_STEP = 2.2f;
@@ -230,6 +233,33 @@ void DungeonView::drawMissiles() {
 	const auto firstRow = static_cast<float>(d.view().originRow);
 	const int now = GameClock::now();
 	for (const Missile& a : d.projectiles.missiles) {
+		if (a.kind ==
+			MissileKind::Bolt) { // the was-sceptre's (plan lector-priest): the Anubis's fireball, smaller, paler
+			gMv.push();
+			gMv.translate(
+				RenderConfig::TILE_SIZE * (a.X() - firstCol),
+				RenderConfig::TILE_SIZE * (a.Y() - firstRow),
+				ARROW_DEPTH
+			);
+			gMv.scale(SCEPTRE_BOLT_SCALE, SCEPTRE_BOLT_SCALE, SCEPTRE_BOLT_SCALE);
+			const float vy = a.vy - ARROW_GRAVITY * a.t;
+			drawGlobWithFlames(
+				assets.textures.nullTex,
+				SCEPTRE_BOLT_CORE,
+				FIRE_BOLT,
+				static_cast<uint32_t>(a.startMs),
+				0.f,
+				0.f,
+				0.f,
+				a.vx,
+				vy,
+				1.6f,
+				1.f,
+				0.9f
+			);
+			gMv.pop();
+			continue;
+		}
 		AnimatedModel* model = assets.items.missiles[std::to_underlying(a.kind)].get();
 		if (!model)
 			continue;
@@ -426,8 +456,17 @@ void DungeonView::drawShots() {
 		gMv.pop();
 	}
 }
-// The light of each flying glob, venom or fire; same frame as addLights.
+// The light of each flying glob, venom or fire, and of the sceptre's bolts; same frame as addLights.
 void DungeonView::addVenomLights() {
+	for (const Missile& a : d.projectiles.missiles)
+		if (a.kind == MissileKind::Bolt)
+			Lighting::add(
+				RenderConfig::TILE_SIZE * (a.X() - static_cast<float>(d.view().originCol)),
+				RenderConfig::TILE_SIZE * (a.Y() - static_cast<float>(d.view().originRow)),
+				ARROW_DEPTH + GLOB_LIGHT_LIFT,
+				FIRE_BOLT_LIGHT,
+				static_cast<uint32_t>(a.startMs)
+			);
 	for (const MonsterShot& v : d.projectiles.shots) {
 		const GlobLook& look = globLook(v.from->ranged);
 		if (v.splatMs < 0 && !v.waiting(GameClock::now()) && look.light != nullptr)

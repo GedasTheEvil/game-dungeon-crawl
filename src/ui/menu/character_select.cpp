@@ -38,9 +38,7 @@ Rect CharacterSelect::StartButton() { return START_BUTTON; }
 
 int CharacterSelect::Count() const { return static_cast<int>(characters().size()); }
 
-bool CharacterSelect::Unlocked(int index) const {
-	return characterUnlocked(characterDef(index).unlock, world.leaderboard.Records());
-}
+bool CharacterSelect::Unlocked(int index) const { return world.leaderboard.Unlocked(characterDef(index).unlock); }
 
 void CharacterSelect::Open() {
 	selected = DEFAULT_CHARACTER;

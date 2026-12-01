@@ -15,16 +15,26 @@
 #include "../terrain.h"
 #include "skills.h"
 #include "world_events.h"
+#include <algorithm>
 #include <array>
 #include <fstream>
 #include <optional>
 #include <string>
 #include <utility>
+#include <vector>
 
 constexpr int HP_PER_LEVEL = 12; // max HP gained per level up
 
 // What learning a skill cured (plan learn-skill-cures).
 enum class LearnCure { None, Poison, Curses };
+
+// A shrine by its place in the campaign (plan lector-priest): the level number and its cell.
+struct ShrinePlace {
+	int level = 0;
+	int col = 0;
+	int row = 0;
+	bool operator==(const ShrinePlace&) const = default;
+};
 
 // The player's level, XP, might, armour, HP and stamina (sprint drains it, it regenerates). Saved with the game.
 class PlayerStats {
@@ -52,6 +62,8 @@ class PlayerStats {
 	// Each god's blessing's time left, by God (plans shrine-of-isis, shrines-of-the-gods); Isis's is her ward.
 	std::array<int, GOD_COUNT> blessing_left_ms{};
 	int wrath_left_ms = 0; // Wrath of Sekhmet lit (plan unique-skills): its time left; not saved
+	// Plan lector-priest: the shrines that raised the was-sceptre, by place; saved. Each raises it once.
+	std::vector<ShrinePlace> raised_at;
 
 	Timer stamina_regen_timer{1000};
 	Timer stamina_sprint_drain_timer{1000};
@@ -218,6 +230,13 @@ class PlayerStats {
 	// +AMUN_MAX_HP_PERCENT, healed to it. Serket: the poison cured, no poison lands (twice as long with Serket's
 	// favour). BLESSING_MS each. Its status line, the sound and the field note.
 	void Pray(God g, WorldEvents& events);
+	// Plan lector-priest: the shrine at `place` has raised the was-sceptre (MarkShrineRaised), once a run.
+	[[nodiscard]] bool ShrineRaised(const ShrinePlace& place) const { return std::ranges::contains(raised_at, place); }
+	void MarkShrineRaised(const ShrinePlace& place) {
+		if (!ShrineRaised(place))
+			raised_at.push_back(place);
+	}
+	[[nodiscard]] const std::vector<ShrinePlace>& ShrinesRaised() const { return raised_at; }
 	// An offering at the god's shrine (plan shrine-offerings): only the prayer's beam in the god's tint.
 	void Offered(God g);
 	// The blessings' time runs out; the status box says when one ends. Amun's end keeps the HP within the max, >= 1.

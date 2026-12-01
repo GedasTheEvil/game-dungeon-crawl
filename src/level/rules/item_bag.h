@@ -20,6 +20,8 @@ class Journal;
 // the weapon's growth share of its base damage: the club grows most, the sword least (it starts strongest).
 constexpr int MAX_WEAPON_LEVEL = 5;
 [[nodiscard]] int upgradeCost(int level); // copies needed to go from `level` to the next one
+// The weapon's top level: MAX_WEAPON_LEVEL, or its own (WeaponDef::topLevel, the shrine-raised was-sceptre's).
+[[nodiscard]] int topWeaponLevel(ItemKind weapon);
 [[nodiscard]] int weaponGrowthPercent(ItemKind weapon);
 [[nodiscard]] int weaponDamage(ItemKind weapon, int baseDamage, int level);
 
@@ -154,9 +156,12 @@ class ItemBag {
 	// last, if both hands wear it); else on the free hand, left first, or in place of the one worn longer (the caller
 	// applies ringBonus(Rings())). False if Block says no.
 	bool Use(ItemKind kind, const BagUser& player);
-	// A weapon: its copies reach upgradeCost. An amulet: at a shrine, UpgradePoints reach its worth (amuletWorth),
-	// below grand.
+	// A weapon: its copies reach upgradeCost (never a shrine-raised one: RaiseAtShrine). An amulet: at a shrine,
+	// UpgradePoints reach its worth (amuletWorth), below grand.
 	[[nodiscard]] bool CanUpgrade(ItemKind kind, bool alive, AtShrine shrine) const;
+	// Plan lector-priest: a shrine-raised weapon held and below its top level goes up one; the caller keeps which
+	// shrine did it (PlayerStats::RaiseAtShrine). False if not.
+	bool RaiseAtShrine(ItemKind kind);
 	// False if CanUpgrade says no. An amulet becomes one of the next tier (nextTier), the spares paying largest first;
 	// the worn one stays worn (the caller applies amuletBonus(Worn())).
 	bool Upgrade(ItemKind kind, bool alive, AtShrine shrine);

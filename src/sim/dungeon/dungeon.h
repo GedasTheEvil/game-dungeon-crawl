@@ -188,9 +188,9 @@ class Dungeon {
 	bool PullLever(); // interact on a lever cell; false if there is none
 	bool readInscription(); // interact on an inscription: into the journal; false if there is none
 	bool lookAtInscription();
-	// The player keeps the journal (plan character-select): its toasts ("Journal: ...") are the archeologist's.
-	[[nodiscard]] bool
-	KeepsJournal() const; // the same without the journal (plan character-select): a line, a little XP once
+	// The player keeps that section of the journal (plans character-select, lector-priest): its toasts ("Journal:
+	// ...") are its keeper's; the inscriptions read or looked at, the royal names spoken or the gates shut.
+	[[nodiscard]] bool KeepsJournal(JournalPart part) const;
 	// The journal page of the inscription fixture f, translated if the player has the hieroglyph skill; a name
 	// cartouche's holds the level's name (plan secret-name-gates). None: too worn to read (no text, no name).
 	[[nodiscard]] std::optional<JournalInscription> inscriptionPage(const Fixture& f) const;
@@ -642,6 +642,7 @@ class Dungeon {
 	void startDial();
 	void pressDialDevice();
 	void weighHeart(); // the scales of the judgment (plan weighing-of-the-heart)
+	void raiseSceptre(God god); // after a prayer (plan lector-priest)
 	void updateDial(); // the chevrons' sounds, the failing seventh's message and reward
 	// Cut-scenes (cut_scene.h, cut_scene_dungeon.cpp): the camera goes to the gates a lever or a boss's death opened
 	// off the screen. The world stands still meanwhile, but for the gates.

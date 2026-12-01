@@ -200,7 +200,7 @@ void GameState::NewGame(int character) {
 	saves.Autosave(AutosaveMoment::LevelStart);
 	// The story starts in the notebook: the prologue, open before the first frame of play (plan journal-intro). Only
 	// the archeologist keeps one (plan character-select): the others start straight in the level.
-	if (journal.TakeIntro() && player->stats.Character().journal) {
+	if (journal.TakeIntro() && player->stats.Character().Keeps(JournalPart::Diary)) {
 		ui.journal.OpenDiary("closes the journal");
 		ui.screen = Screen::Journal;
 	}

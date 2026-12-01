@@ -104,10 +104,6 @@ struct ExpeditionPage {
 	int level = 0; // campaign level where it was found
 };
 
-// The journal's sections with entries, in the book's order (JournalScreen::Section starts with them).
-enum class JournalPart : unsigned char { Diary, Creatures, Riddles, FieldNotes, Inscriptions, Expedition };
-constexpr int JOURNAL_PART_COUNT = 6;
-
 // One tenth of the gate's reward (riddleXP), at least 50.
 [[nodiscard]] int lateRiddleXP(int gateXP);
 

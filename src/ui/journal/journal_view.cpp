@@ -136,6 +136,8 @@ Color darker(Color c, float f) { return {c.r * f, c.g * f, c.b * f}; }
 // ---- pages -----------------------------------------------------------------
 
 int JournalScreen::PageCount(Section s) const {
+	if (!Kept(s)) // plan lector-priest: a section the character does not keep has no pages, no ribbon
+		return 0;
 	if (s == Section::Diary)
 		return static_cast<int>(world.journal.Diary().size());
 	if (s == Section::Riddles)
@@ -161,6 +163,11 @@ int JournalScreen::FirstPage(int s) const {
 }
 
 bool JournalScreen::Shown(int ribbon) const { return PageCount(static_cast<Section>(ribbon)) > 0; }
+
+bool JournalScreen::Kept(Section s) const {
+	const CharacterDef& who = world.player.stats.Character();
+	return s == Section::Log ? who.KeepsLog() : who.Keeps(static_cast<JournalPart>(s));
+}
 
 // ---- ribbons ---------------------------------------------------------------
 
@@ -480,13 +487,17 @@ void JournalScreen::Draw() {
 			0,
 			SpreadCount(static_cast<Section>(s)) - 1
 		);
-	// An empty section has no ribbon to come back to: the book opens on the first one with pages.
-	if (!turn.active && !Shown(static_cast<int>(section)))
-		for (int s = 0; s < SECTION_COUNT; s++)
-			if (Shown(s)) {
-				section = static_cast<Section>(s);
-				break;
-			}
+	// An empty section has no ribbon to come back to: the book opens on the first one with pages, or on the first one
+	// the character keeps (plan lector-priest: the lector's inscriptions, empty yet).
+	if (!turn.active && !Shown(static_cast<int>(section))) {
+		int first = -1;
+		for (int s = 0; s < SECTION_COUNT && first < 0; s++)
+			first = Shown(s) ? s : -1;
+		for (int s = 0; s < SECTION_COUNT && first < 0; s++)
+			first = Kept(static_cast<Section>(s)) ? s : -1;
+		if (first >= 0)
+			section = static_cast<Section>(first);
+	}
 	AdvanceTurn();
 
 	// The pages a turn shows; a hovered corner lifts a little, showing the page behind.

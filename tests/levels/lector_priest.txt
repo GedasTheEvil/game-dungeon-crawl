@@ -1,0 +1,8 @@
+; Plan lector-priest (tests/play/lector-priest.txt, tests/unit/lector_priest_test.cpp): the player (col 1), a Shrine of
+; Ptah (col 4, the script's prop), inscription 1 (col 7), rats, a baboon (resists fire: the bolt's blunt and pierce
+; still bite), a mummy and a scorpion, a Shrine of Isis (col 30, the script's prop), the exit. Built with
+; tools/level/ascii2level.py.
+def i 15 1 0
+########################################
+#S.....i....t..t....z.....u..j......E###
+########################################

@@ -1,5 +1,5 @@
 """Procedural items: the weapons (club, dagger, short sword, khopesh, epsilon and duckbill axes, mace, spear, the
-bows, sling, throwing stick, javelin), the missiles in
+bows, sling, throwing stick, javelin, the lector priest's was-sceptre: plan lector-priest), the missiles in
 flight (arrow, sling stone, and the giant scarab's dung ball, plan scarab-dung-ball), the potion vessels (POTION_MODELS), the hunter's joint of meat (meat, plan hunter-onuris: raw and cooked textures) and a scorpion's stinger (stinger, plan hunter-stingers: plain and great textures), the treasure chest and the amulets (one per AmuletType, its tiers
 share it: amulet_strength, ..., amulet_regeneration, amulet_venom, amulet_fire, amulet_crushing, amulet_cleaving, amulet_piercing, amulet_shots, amulet_quick_shots).
 
@@ -50,7 +50,7 @@ from common import REPO, Builder, cone, ellipsoid, metal, transform, tube  # noq
 from decor import box, place, prism, revolve, rod, rot, stripes  # noqa: E402
 
 COLL = "items_new"
-ITEMS = ["club", "dagger", "sword", "khopesh", "epsilon_axe", "duckbill_axe", "mace", "spear", "bow", "composite_bow", "sling", "throwing_stick", "javelin", "arrow", "sling_stone", "dung_ball",
+ITEMS = ["club", "dagger", "sword", "khopesh", "epsilon_axe", "duckbill_axe", "mace", "spear", "bow", "composite_bow", "sling", "throwing_stick", "javelin", "was_sceptre", "arrow", "sling_stone", "dung_ball",
          "potion_flask", "potion_lotus", "potion_pilgrim", "potion_canopic", "potion_cobra", "potion_ankh", "potion_hes", "meat", "stinger", "chest"] + ["amulet_" + t for t in ("strength", "armor", "health", "poison", "traps", "blunt", "slash",
                                                           "pierce", "regeneration", "venom", "fire", "crushing", "cleaving", "piercing", "shots", "quick_shots")]
 # Exported with frames, one shape key each on the baked object: the bows' draw, the chest's opening. Item: (keyword of
@@ -627,6 +627,30 @@ def build_javelin(b, M):
     for s in (-1, 1):
         b.add(tube([(V((0, s * 0.004, L - 0.22)), 0.005, 0.0025), (V((0, s * 0.003, L - 0.1)), 0.0035, 0.0018), (V((0, s * 0.001, L - 0.01)), 0.001, 0.001)],
                    sub=2, n=6, ref=V((0, 1, 0))), M["bronze_dark"], "root")
+
+
+SCEPTRE_LEN = 1.45
+
+
+def build_was_sceptre(b, M):
+    """The lector priest's was-sceptre (plan lector-priest), as the Anubis's (anubis.py): a straight ebony staff, a
+    forked gold foot, gold and lapis bands under the head, and at the top the slanted head of the Seth animal, its long
+    snout forward (+x, towards the enemy), two square ears up. The bolt leaves the snout."""
+    L = SCEPTRE_LEN
+    for s in (-1, 1):  # the fork, its tips the lowest point
+        b.add(tube([(V((0, 0, 0.11)), 0.012, 0.012), (V((0.012 * s, 0, 0.05)), 0.009, 0.009), (V((0.032 * s, 0, 0.0)), 0.0055, 0.0055)],
+                   sub=2, n=8, bulge=(0, 0.002)), M["gold"], "root")
+    band(b, M["gold_band"], 0.115, 0.0135, 0.02, n=12)
+    b.add(spindle([(0.105, 0.0115), (0.75, 0.0135), (L - 0.06, 0.012)], n=10), M["ebony"], "root")
+    band(b, M["gold"], L - 0.075, 0.0145, 0.02, n=12)
+    band(b, M["blue"], L - 0.055, 0.0145, 0.02, n=12)
+    band(b, M["gold"], L - 0.035, 0.0145, 0.02, n=12)
+    head = [(V((0, 0, L - 0.03)), 0.014, 0.014), (V((0.012, 0, L + 0.012)), 0.017, 0.02), (V((0.05, 0, L + 0.028)), 0.012, 0.016),
+            (V((0.1, 0, L + 0.018)), 0.007, 0.009), (V((0.125, 0, L + 0.008)), 0.004, 0.005)]
+    b.add(tube(head, sub=3, n=10, ref=V((0, 1, 0)), bulge=(0.004, 0.003)), M["gold"], "root")
+    for s in (-1, 1):  # the ears, flat, up from the back of the head
+        ear = [(V((-0.002, 0.007 * s, L + 0.025)), 0.008, 0.003), (V((-0.006, 0.008 * s, L + 0.06)), 0.009, 0.0025), (V((-0.008, 0.008 * s, L + 0.075)), 0.006, 0.002)]
+        b.add(tube(ear, sub=1, n=6, ref=V((0, 1, 0))), M["gold_band"], "root")
 
 
 # ---------------------------------------------------------------- potion and chest
@@ -1277,6 +1301,7 @@ BUILDERS = {
     "sling": build_sling,
     "throwing_stick": build_throwing_stick,
     "javelin": build_javelin,
+    "was_sceptre": build_was_sceptre,
     "arrow": build_arrow,
     "sling_stone": build_sling_stone,
     "dung_ball": build_dung_ball,

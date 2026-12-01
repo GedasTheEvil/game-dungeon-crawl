@@ -60,7 +60,7 @@ void loadAs(SimWorld& world, const char* id) {
 TEST_CASE("character-select: four characters, the archeologist first, each with its texts and model") {
 	REQUIRE(characters().size() >= 4);
 	CHECK(std::string(characterDef(DEFAULT_CHARACTER).id) == "archeologist");
-	CHECK(characterDef(DEFAULT_CHARACTER).journal);
+	CHECK(characterDef(DEFAULT_CHARACTER).journal == JOURNAL_ALL);
 	for (const CharacterDef& def : characters()) {
 		CAPTURE(def.id);
 		CHECK(characterIndex(def.id).has_value());
@@ -68,11 +68,12 @@ TEST_CASE("character-select: four characters, the archeologist first, each with 
 		CHECK_FALSE(characterBonus(def).starts_with("["));
 		CHECK(std::filesystem::exists(std::string(MEDIA_DIR "models/characters/") + def.model + ".md3"));
 		CHECK(std::filesystem::exists(std::string(MEDIA_DIR "textures/characters/") + def.model + ".png"));
-		if (!def.journal) { // their own lines at an inscription and a name gate
+		if (!def.Keeps(JournalPart::Inscriptions)) { // their own lines at an inscription
 			CHECK_FALSE(characterLookLine(def, 0).starts_with("["));
 			CHECK(characterLookLine(def, 1) != characterLookLine(def, 0));
-			CHECK_FALSE(characterGateLine(def).starts_with("["));
 		}
+		if (!def.Keeps(JournalPart::Riddles)) // and at a name gate (plan lector-priest: he reads, but no royal names)
+			CHECK_FALSE(characterGateLine(def).starts_with("["));
 	}
 	CHECK_FALSE(characterIndex("nobody").has_value());
 	CHECK(characterIds().contains("guard"));
@@ -137,7 +138,7 @@ TEST_CASE("character-select: Words of Thoth and Wisdom of Seshat are the journal
 		Started other(id);
 		other.stats.heka.Earn(5);
 		other.stats.heka.Earn(10);
-		CHECK_FALSE(other.stats.Character().journal);
+		CHECK_FALSE(other.stats.Character().HasJournal());
 		for (SkillId skill : {SkillId::Hieroglyphs, SkillId::WisdomOfSeshat}) {
 			CHECK(other.stats.heka.Barred(skill));
 			CHECK_FALSE(other.stats.heka.CanLearn(skill));
@@ -153,7 +154,7 @@ TEST_CASE("character-select: Words of Thoth and Wisdom of Seshat are the journal
 TEST_CASE("character-select: no character chosen is the archeologist, as every script before") {
 	const PlayerStats stats;
 	CHECK(stats.CharacterIndex() == DEFAULT_CHARACTER);
-	CHECK(stats.Character().journal);
+	CHECK(stats.Character().journal == JOURNAL_ALL);
 	CHECK_FALSE(stats.heka.Has(SkillId::Hieroglyphs)); // a script's player as before: no start skill
 }
 

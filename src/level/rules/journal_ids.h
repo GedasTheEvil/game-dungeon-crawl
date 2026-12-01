@@ -195,4 +195,8 @@ constexpr int FIELD_NOTE_COUNT = 100 + AMULET_TYPE_COUNT + RING_GEM_COUNT;
 	return static_cast<FieldNote>(static_cast<int>(FieldNote::CurseWeakness) + static_cast<int>(c));
 }
 
+// The journal's sections with entries, in the book's order (JournalScreen::Section starts with them).
+enum class JournalPart : unsigned char { Diary, Creatures, Riddles, FieldNotes, Inscriptions, Expedition };
+constexpr int JOURNAL_PART_COUNT = 6;
+
 #endif

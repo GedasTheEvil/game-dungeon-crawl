@@ -46,6 +46,7 @@ CHARACTERS = [
     ("guard", "guard", 20, 10),
     ("hunter", "hunter", 20, 10),
     ("guide", "guide", 20, 10),
+    ("lector", "lector", 20, 10),  # plan lector-priest
 ]
 
 # The screenshots of shots.txt (1280 x 800) and the parts kept: (shot, file name, box or None for all, width).

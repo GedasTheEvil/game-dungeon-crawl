@@ -34,6 +34,8 @@ enum class ItemKind : std::uint8_t {
 	ThrowingStick,
 	Javelin,
 	BowTest,
+	// Plan lector-priest: the lector priest's own; never found, raised only at the shrines (WeaponDef::shrineRaised).
+	WasSceptre,
 	SmallHealth,
 	LargeHealth,
 	Might,
@@ -173,9 +175,10 @@ constexpr bool isRing(ItemKind kind) { return itemIndex(kind) >= FIRST_RING; }
 constexpr bool isRanged(ItemKind kind) { return itemIndex(kind) >= itemIndex(ItemKind::SelfBow) && isWeapon(kind); }
 
 // What a ranged weapon shoots (Dungeon::Shoot): the bows an arrow, the sling a stone; the throwing stick and the
-// javelin fly themselves. No ammunition: a few shots that come back (WeaponDef::shots).
-enum class MissileKind : std::uint8_t { Arrow, Stone, Stick, Javelin };
-constexpr int MISSILE_KIND_COUNT = 4;
+// javelin fly themselves; the was-sceptre a bolt of light and fire from its head (plan lector-priest). No ammunition: a
+// few shots that come back (WeaponDef::shots).
+enum class MissileKind : std::uint8_t { Arrow, Stone, Stick, Javelin, Bolt };
+constexpr int MISSILE_KIND_COUNT = 5;
 
 // The inventory's tabs, one per group of items.
 enum class ItemGroup : std::uint8_t { Weapons, Potions, Amulets, Rings };
@@ -309,6 +312,11 @@ struct WeaponDef {
 	// one never spends a shot.
 	bool testOnly = false;
 	int generatedFrom = 0; // levelgen's weapon chests hold it from this difficulty on (0: from the start)
+	// Plan lector-priest: a character's own weapon, never found (no chest, drop, mimic, level or loot table, never a
+	// copy) and raised a level only at a shrine (PlayerStats::RaiseAtShrine), up to topLevel instead of
+	// MAX_WEAPON_LEVEL. No melee twin (the ranged-weaker-than-melee rule is not for it).
+	bool shrineRaised = false;
+	int topLevel = 0; // 0: MAX_WEAPON_LEVEL
 };
 
 // The vessels the potions come in (tools/blender/models/items.py). Several potions share one, each with its own
@@ -348,6 +356,12 @@ struct ItemDef {
 [[nodiscard]] const WeaponDef& weaponDef(ItemKind weapon);
 [[nodiscard]] const PotionDef& potionDef(ItemKind potion);
 [[nodiscard]] inline bool isTestWeapon(ItemKind kind) { return isWeapon(kind) && weaponDef(kind).testOnly; }
+// Plan lector-priest: raised at the shrines, never found (WeaponDef::shrineRaised).
+[[nodiscard]] inline bool isShrineRaised(ItemKind kind) { return isWeapon(kind) && weaponDef(kind).shrineRaised; }
+// A weapon chests, kill drops, mimics and levels may hold: not a test weapon, not a shrine-raised one.
+[[nodiscard]] inline bool isLootWeapon(ItemKind kind) {
+	return isWeapon(kind) && !isTestWeapon(kind) && !isShrineRaised(kind);
+}
 [[nodiscard]] inline const DamageMix& weaponMix(ItemKind weapon) { return weaponDef(weapon).mix; }
 // Tiles: the melee reach from the player's box edge, or how far the ranged weapon aims (WeaponDef::range).
 [[nodiscard]] inline float weaponReach(ItemKind weapon) { return 0.1f * static_cast<float>(weaponDef(weapon).range); }

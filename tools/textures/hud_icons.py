@@ -6,7 +6,8 @@ Flat glyphs with an ink outline, drawn at 4x and downsampled. Cell order must ma
 src/level/ui/hud_icon.h: the potion, amulet, ring, daze, the Isis ward, the status drop, the flame and Montu's blessing, then from cell 8 on the real weapons only (club .. spear, the ranged ones; the test weapons borrow a cell, weaponIcon), then from cell
 21 on the amulets by AmuletType, from cell 37 on the curses by Curse (src/level/rules/curses.h), then the blessings of
 Ptah, Amun and Serket, then a monster's terrain moods (an arrow up, an arrow down), Sekhmet's wrath (a lioness) and the
-Charm of Bes (his face), then the hunter's meat (plan hunter-onuris) and stinger (plan hunter-stingers). The weapons lie diagonally, the grip bottom left. The flask is white: the HUD tints it with the
+Charm of Bes (his face), then the hunter's meat (plan hunter-onuris) and stinger (plan hunter-stingers), then the lector
+priest's was-sceptre (plan lector-priest), the last cell. The weapons lie diagonally, the grip bottom left. The flask is white: the HUD tints it with the
 potion colour.
 """
 
@@ -892,6 +893,24 @@ def stinger():
     return img
 
 
+def was_sceptre():
+    """The lector priest's was-sceptre (plan lector-priest): a straight dark staff, the forked foot low left, at the top
+    the slanted head of the Seth animal, its long snout bent to the right, its square ears up, gold bands."""
+    img = Image.new("RGBA", (S, S))
+    d = ImageDraw.Draw(img)
+    part(d, box(-235, 165, 15), WOOD)
+    for prong in (1, -1):  # the fork
+        part(d, [(-225, -14 * prong), (-285, -58 * prong), (-268, -72 * prong), (-205, -16 * prong)], GOLD)
+    part(d, box(-240, -205, 22), GOLD)
+    head = [(150, -22), (205, -30), (232, -10), (285, 40), (268, 58), (215, 26), (150, 22)]
+    part(d, head, GOLD)
+    for x0 in (172, 202):  # the ears, up from the back of the head
+        part(d, [(x0, -20), (x0 + 6, -78), (x0 + 24, -78), (x0 + 22, -24)], GOLD)
+    disc(d, 212, -6, 7, INK)
+    part(d, box(128, 152, 22), LAPIS)
+    return img
+
+
 CURSE_ICONS = [weakness, clumsiness, vulnerability, fatigue, disease, slowness, palsy, insanity]
 
 # Order = atlas cell = PlayerHud::Icon; None: an empty cell. The amulets from cell 21 on (Icon::FirstAmulet), the
@@ -902,7 +921,7 @@ ICONS = [potion, amulet, ring, daze, isis_ward, drop_icon, burning, montu_blessi
          club, dagger, sword, khopesh, epsilon_axe, duckbill_axe, mace, spear,
          bow, composite_bow, sling, throwing_stick, javelin] + AMULET_ICONS + CURSE_ICONS + [
          ptah_blessing, amun_blessing, serket_blessing, terrain_native, terrain_hostile, sekhmet_wrath, bes_charm,
-         meat, stinger]
+         meat, stinger, was_sceptre]
 
 def main(path):
     atlas = Image.new("RGBA", (CELL * GRID_X, CELL * GRID_Y), (0, 0, 0, 0))

@@ -54,6 +54,10 @@ lore2: Comes back, mostly.
 lore1: Light enough to throw,
 lore2: heavy enough to stay.
 
+[item.was-sceptre]
+lore1: Power, the gods hold it.
+lore2: Each shrine adds some.
+
 [item.small-health]
 lore1: Bitter herbs from
 lore2: the Nile marshes.

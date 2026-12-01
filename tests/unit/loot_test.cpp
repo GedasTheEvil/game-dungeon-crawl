@@ -46,7 +46,9 @@ TEST_CASE("a weapon chest may add a weaker weapon, never a better one") {
 }
 
 TEST_CASE(
-	"the mimic's chest holds any weapon (but a test weapon) or potion but the poison ones, never an amulet or a ring"
+	"the mimic's chest holds any weapon (but a test weapon or the sceptre) or potion but the poison ones, never an "
+	"amulet "
+	"or a ring"
 ) {
 	Rng rng(5);
 	bool seen[ITEM_KIND_COUNT] = {};
@@ -54,7 +56,7 @@ TEST_CASE(
 		seen[itemIndex(RollMimicLoot(allWeapons(), rng))] = true;
 	for (int i = 0; i < ITEM_KIND_COUNT; i++)
 		CHECK(
-			seen[i] == ((isWeapon(itemAt(i)) && !isTestWeapon(itemAt(i))) ||
+			seen[i] == (isLootWeapon(itemAt(i)) || // plans test-weapons, lector-priest
 						(isPotion(itemAt(i)) && potionDef(itemAt(i)).mimicLoot))
 		);
 }

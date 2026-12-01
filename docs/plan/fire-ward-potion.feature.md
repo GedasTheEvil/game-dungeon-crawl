@@ -23,7 +23,7 @@ ones: "Fire hurts 50% less for 2 min", "Douses, fire hurts 90% less for 2 min".
   greater 90. It adds to the Sun Disc's: the player's fire rate is `NORMAL - (amulet + potion)`, floored at 10 (never
   immune: a fire hit still stings). The greater one also douses a running fire (`Burning::Douse`). It lowers the burn
   too, since the burn comes from the warded fire share (`Vitals::FireOf`); with plan
-  [fire-burn-tiers](fire-burn-tiers.feature.draft.sonet.md) it lowers the burn tier too. Ends on death. Saved like the
+  [fire-burn-tiers](fire-burn-tiers.feature.md) it lowers the burn tier too. Ends on death. Saved like the
   Wadjet ward's time left.
 * Status list: a "fire ward" blessing with its time left, like the Wadjet ward's (`src/level/ui/status_list.cpp`); the
   inventory's ward line (plan armor-split, "wards shown") counts the potion in.

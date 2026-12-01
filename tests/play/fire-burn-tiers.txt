@@ -1,0 +1,3 @@
+# Plan fire-burn-tiers: a baboon (col 7), a fire vent (col 12) and a mummy (col 16). god: nothing hurts, burning shows.
+god
+level tests/levels/fire_burn_tiers

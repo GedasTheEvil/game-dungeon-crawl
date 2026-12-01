@@ -1,6 +1,6 @@
 # Burning in three tiers like poison: a weak coal and a fire trap look different
 
-Status: draft 2026-11-30, size M, needs nothing first.
+Status: implemented 2026-12-01, waiting for the user's play-test. Was: draft 2026-11-30, size M, needs nothing first.
 
 ## Idea
 
@@ -47,10 +47,20 @@ glance how bad it is. Burning gets the same: three fire tiers, each with its own
 * Boss abilities: this changes no monster's ability, so no boss changes.
 * `tools/where.py`: add the tiers to the "Damage types ... fire, burning" row in `docs/where-is-x.md`.
 
+## Implemented
+
+* Measured rates on the player, no resistances (hundredths of a HP a second): Khepri's sun 96, baboon coal 336, Babi's
+  small coal 420, a 40-damage fire arrow 480, blaze floor 600, Babi's big coal 1260, Anubis bolt 1736, its boss's 3100,
+  fire vent jet 9000 and more (unit test `fire_burn_tiers_test.cpp`).
+* Split: Weak under 500 (coals, Khepri's sun, a fire arrow up to about 40 damage), Medium 500 to 3999 (blaze, big coal,
+  both Anubis bolts; a stronger fire arrow), Strong from 4000 (the jet). The order coal < blaze < jet holds.
+* Duration by tier skipped: a Strong jet burning 5 s killed the 2000 HP player of `fire_vent_test.cpp` (the jet is
+  already lethal); every tier keeps `BURN_MS`, a source's own `burnMs` as before.
+
 ## Play-test
 
-* `bin/game --play tests/play/fire-burn-tiers.txt`: a level with a baboon and a fire vent (god mode, so the player
-  lives).
-* Get hit by a baboon's coal: the burning icon is pale, shows "1", small flames on the player.
-* Step into the fire vent's jet: the icon turns deep red and shows "3", tall flames, brighter light, it lasts longer.
-* Hit a monster with a fire arrow, then lure one into the jet: their flames differ in the same way.
+* `bin/game --play tests/play/fire-burn-tiers.txt`: a level with a baboon, a fire vent and a mummy (god mode, so the
+  player lives).
+* Get hit by a baboon's coal: the burning icon is yellow-orange, shows one pip, small flames on the player, dim light.
+* Step into the fire vent's jet: the icon turns deep red with three pips, tall dense flames, a brighter, wider light.
+* Hit a monster with a fire arrow, then lure the mummy into the jet: its flames differ in the same way.

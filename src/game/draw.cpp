@@ -37,7 +37,6 @@ constexpr float SCENE_NEAR = 10.f;
 constexpr float SCENE_FAR = 300.f;
 // The burning player's flames and their light, a little in front of the body (plan fire-damage).
 constexpr float PLAYER_FLAMES_Z = -22.f;
-constexpr Lighting::LightDef PLAYER_BURNING_LIGHT = {1.f, 0.55f, 0.2f, 80.f, 0.7f};
 
 // A point of the current model view on the window, as a share of its size (y up).
 struct ScreenPoint {
@@ -276,8 +275,8 @@ void drawGameplay() {
 		Lighting::add(playerX, playerY + 16, -22, Lighting::PLAYER, 0); // just in front of the player's chest
 	if (cutScene) // the far gate is lit as the player would light it
 		Lighting::add(0, 16, -22, Lighting::PLAYER, 0);
-	if (Game().player->stats.vitals.burning.Any())
-		Lighting::add(playerX, playerY + 16, PLAYER_FLAMES_Z, PLAYER_BURNING_LIGHT, 1);
+	if (const Burning& fire = Game().player->stats.vitals.burning; fire.Any())
+		Lighting::add(playerX, playerY + 16, PLAYER_FLAMES_Z, Lighting::BURNING[std::to_underlying(fire.Tier())], 1);
 	const std::optional<float> sunBeam = beamProgress(Game().player->stats.LevelUpMs());
 	const std::optional<float> prayerBeam = beamProgress(Game().player->stats.PrayedMs()); // plan shrine-of-isis
 	static_assert(std::size(SunBeam::PRAYER_LIGHT) == GOD_COUNT);
@@ -321,7 +320,8 @@ void drawGameplay() {
 			PLAYER_FLAMES_Z + Game().player->depthOffset,
 			Game().player->HalfWidth() * RenderConfig::TILE_SIZE,
 			Game().player->Height() * RenderConfig::TILE_SIZE,
-			1
+			1,
+			Game().player->stats.vitals.burning.Tier()
 		);
 	if (const float daze = Game().player->Daziness(); daze > 0.f && Game().player->Alive()) // plan screech-bite
 		DazeStars::draw(

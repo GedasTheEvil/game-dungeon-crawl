@@ -37,7 +37,7 @@ TEST_CASE("the status list orders a mixed set by kind: blessings, conditions, cu
 	CHECK(s[1].tint.g != s[2].tint.g); // a tier colour each
 	CHECK(s[3].kind == StatusKind::Condition); // burning
 	CHECK(s[3].icon == Icon::Burning);
-	CHECK(s[3].pips == 0);
+	CHECK(s[3].pips == 1); // weak: tier 1 (plan fire-burn-tiers)
 	CHECK(s[3].leftMs == 2000);
 	CHECK(s[4].kind == StatusKind::Curse); // curses in Curse order: weakness (greater) before fatigue
 	CHECK(s[4].icon == Icon::FirstCurse);

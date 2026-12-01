@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdint>
 #include <string>
 #include <utility>
 
@@ -179,6 +180,21 @@ playerHitDamage(int damage, const DamageMix& mix, const Resistances& resist, int
 constexpr int BURN_MS = 3000;
 constexpr int BURN_TICK_PERCENT = 20;
 
+// Burning in three tiers (plan fire-burn-tiers), like poison's: from the burn rate (hundredths of a HP a second), not
+// from the source, so a resistance, water or the fire ward lowers the tier as it lowers the damage. Measured on the
+// player with no resistances (tests/unit/fire_burn_tiers_test.cpp): Weak under 500: a baboon's coal 336, Babi's small
+// coal 420, a fire arrow of 40 damage 480 (a stronger bow: Medium), Khepri's sun 96. Medium from 500: the blaze floor
+// 600, Babi's big coal 1260, the Anubis bolt 1736, its boss's 3100. Strong from 4000: a fire vent's jet (9000 and
+// more).
+enum class BurnTier : std::uint8_t { Weak, Medium, Strong };
+constexpr int BURN_TIER_COUNT = 3;
+constexpr std::array<int, BURN_TIER_COUNT - 1> BURN_TIER_MIN_RATE = {500, 4000}; // Medium, Strong
+[[nodiscard]] constexpr BurnTier burnTierOf(int hundredthsPerSecond) {
+	if (hundredthsPerSecond >= BURN_TIER_MIN_RATE[1])
+		return BurnTier::Strong;
+	return hundredthsPerSecond >= BURN_TIER_MIN_RATE[0] ? BurnTier::Medium : BurnTier::Weak;
+}
+
 class Burning {
   private:
 	int leftMs = 0;
@@ -187,8 +203,8 @@ class Burning {
 	int carryHundredths = 0; // the fraction of a HP not dealt yet
 
   public:
-	// A hit's fire share of fire HP (fireDamage) lands: burning (again) for ms. A stronger fire takes over, a weaker
-	// one only restarts the time.
+	// A hit's fire share of fire HP (fireDamage) lands: burning (again) for ms. A stronger fire takes over,
+	// a weaker one only restarts the time. Every tier burns BURN_MS: a longer jet was deadly (plan fire-burn-tiers).
 	void Ignite(double fire, int ms = BURN_MS) {
 		if (fire <= 0.0)
 			return;
@@ -219,6 +235,9 @@ class Burning {
 	}
 	[[nodiscard]] bool Any() const { return leftMs > 0; }
 	[[nodiscard]] int LeftMs() const { return leftMs; }
+	// The strength it burns with now (Weak when it does not burn).
+	[[nodiscard]] BurnTier Tier() const { return burnTierOf(hundredthsPerSecond); }
+	[[nodiscard]] int HundredthsPerSecond() const { return hundredthsPerSecond; }
 };
 
 #endif

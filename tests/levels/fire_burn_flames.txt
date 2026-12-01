@@ -1,0 +1,4 @@
+; A bare corridor (scenario fire_burn_tiers, plan fire-burn-tiers): the player burns in it, nothing else does.
+#########################
+#S.....................E#
+#########################

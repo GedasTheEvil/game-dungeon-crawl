@@ -6,6 +6,8 @@ namespace {
 constexpr Rgb POISON_DROPS[POISON_TIER_COUNT] = {{0.72f, 0.9f, 0.3f}, {0.35f, 0.78f, 0.2f}, {0.08f, 0.5f, 0.18f}};
 // The bleed's drops, weak to strong: bright red, blood red, dark crimson (plan bleeding).
 constexpr Rgb BLEED_DROPS[DRAIN_TIER_COUNT] = {{0.95f, 0.25f, 0.2f}, {0.75f, 0.06f, 0.06f}, {0.45f, 0.02f, 0.05f}};
+// The burning flame, weak to strong: pale yellow, orange, deep red-white (plan fire-burn-tiers).
+constexpr Rgb BURN_FLAMES[BURN_TIER_COUNT] = {{1.f, 0.92f, 0.5f}, {1.f, 0.55f, 0.1f}, {0.95f, 0.12f, 0.08f}};
 constexpr Rgb RESIST_DROPS[2] = {{0.35f, 0.62f, 0.92f}, {0.12f, 0.22f, 0.78f}}; // lesser, greater (ITEMS)
 constexpr Rgb WATER_DROP = {0.08f, 0.52f, 0.68f}; // the Blessing of Hapi's, as its potion (ITEMS)
 constexpr Rgb DEW_DROPS[2] = {{0.68f, 0.8f, 0.9f}, {0.55f, 0.92f, 0.88f}}; // the Dew of Tefnut, lesser, greater
@@ -20,8 +22,10 @@ void addConditions(StatusList& list, const Vitals& vitals, TerrainMood mood) {
 	for (int t = 0; t < DRAIN_TIER_COUNT; t++)
 		if (const int left = vitals.bleeding.LeftMs(static_cast<BleedTier>(t)); left > 0)
 			list.Add({StatusKind::Condition, Icon::Drop, BLEED_DROPS[t], t + 1, left});
-	if (const int left = vitals.burning.LeftMs(); left > 0)
-		list.Add({StatusKind::Condition, Icon::Burning, WHITE, 0, left});
+	if (const int left = vitals.burning.LeftMs(); left > 0) {
+		const int tier = std::to_underlying(vitals.burning.Tier());
+		list.Add({StatusKind::Condition, Icon::Burning, BURN_FLAMES[tier], tier + 1, left});
+	}
 	if (const int left = vitals.OutLeftMs(); left > 0)
 		list.Add({StatusKind::Condition, Icon::Daze, WHITE, 0, left});
 	if (mood == TerrainMood::Native)

@@ -1,0 +1,5 @@
+; Burn tiers (plan fire-burn-tiers, play-test): a baboon (col 7) whose coal burns weak, a fire vent (col 12) whose jet
+; burns strong, a mummy (col 16) behind it.
+#########################
+#S.....z....+...u.....E##
+#########################

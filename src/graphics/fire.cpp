@@ -9,6 +9,7 @@
 #include "../core/timer.h"
 #include "../sim/model/render_config.h"
 #include "../level/decor.h"
+#include "../level/rules/damage.h"
 
 namespace {
 constexpr int MAX_PARTICLES = 128;
@@ -178,7 +179,9 @@ void Fire::draw(const FireStyle& style, float x, float y, float z, uint32_t seed
 }
 
 // Rows of flames up the box, one to a few across: the bigger the body, the more.
-void Fire::body(float x, float y, float z, float halfWidth, float height, uint32_t seed) {
+void Fire::body(float x, float y, float z, float halfWidth, float height, uint32_t seed, BurnTier tier) {
+	static constexpr const FireStyle* STYLES[BURN_TIER_COUNT] = {&BODY_WEAK, &BODY, &BODY_STRONG};
+	const FireStyle& style = *STYLES[std::to_underlying(tier)];
 	constexpr float ROW_STEP = 7.f; // world units between the rows, about
 	constexpr float ACROSS_STEP = 4.f;
 	const int rows = std::clamp(static_cast<int>(std::lround(height / ROW_STEP)), 1, 4);
@@ -187,7 +190,7 @@ void Fire::body(float x, float y, float z, float halfWidth, float height, uint32
 	for (int r = 0; r < rows; r++)
 		for (int i = 0; i < across; i++) {
 			const float fx = x + halfWidth * (2.f * (static_cast<float>(i) + 0.5f) / static_cast<float>(across) - 1.f);
-			draw(BODY, fx, y + step * static_cast<float>(r), z, seed + static_cast<uint32_t>(r * 4 + i) * 7919u);
+			draw(style, fx, y + step * static_cast<float>(r), z, seed + static_cast<uint32_t>(r * 4 + i) * 7919u);
 		}
 }
 

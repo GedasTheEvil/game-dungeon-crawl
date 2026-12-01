@@ -517,6 +517,7 @@ class Monster {
 	// and the player set it alight (Dungeon::rewardKill).
 	bool UpdateBurning();
 	[[nodiscard]] bool Burns() const { return vitals.burning.Any(); }
+	[[nodiscard]] BurnTier BurningTier() const { return vitals.burning.Tier(); } // plan fire-burn-tiers
 	// Set on fire as by a hit with fire fire (a beam of sunlight on a mummy, plan sunlight-mirrors); not in water.
 	void Kindle(double fire) {
 		if (Alive() && !vitals.inWater)

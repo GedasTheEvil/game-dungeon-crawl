@@ -21,6 +21,9 @@ struct LightDef {
 	float flicker; // 0 = steady, 1 = strong fire flicker
 };
 
+// A burning body by its burn tier, weak to strong (plan fire-burn-tiers): dim and small, as before, bright and wide.
+constexpr LightDef BURNING[3] =
+	{{1.f, 0.6f, 0.28f, 50.f, 0.5f}, {1.f, 0.55f, 0.2f, 80.f, 0.7f}, {1.f, 0.45f, 0.15f, 120.f, 0.9f}};
 constexpr LightDef PLAYER = {0.85f, 0.7f, 0.52f, 95.f, 0.f};
 constexpr LightDef TORCH = {1.0f, 0.62f, 0.28f, 115.f, 0.6f};
 constexpr LightDef BRAZIER = {1.0f, 0.55f, 0.22f, 140.f, 0.8f};

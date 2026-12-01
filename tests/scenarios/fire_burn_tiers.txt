@@ -1,0 +1,24 @@
+# Plan fire-burn-tiers: the player burning weak, medium and strong (the icon's colour and number, the flames, the
+# light), one after the other. Rules: tests/unit/fire_burn_tiers_test.cpp.
+seed 1
+god
+level tests/levels/fire_burn_flames
+wait 30
+walk right 2.5
+firehit 17
+wait 600ms
+expect burning == 1
+screenshot weak
+wait 3500ms
+expect burning == 0
+firehit 63
+wait 600ms
+screenshot medium
+wait 4500ms
+expect burning == 0
+firehit 450
+wait 600ms
+screenshot strong
+wait 5500ms
+expect burning == 0
+quit

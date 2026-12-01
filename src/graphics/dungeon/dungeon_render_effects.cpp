@@ -29,7 +29,6 @@ constexpr float GLOB_LIGHT_LIFT = 1.f;
 constexpr Lighting::LightDef VENOM_LIGHT = {0.45f, 0.75f, 0.15f, 40.f, 0.f};
 // A fire arrow's and a burning body's flicker (plan fire-damage).
 constexpr Lighting::LightDef FIRE_ARROW_LIGHT = {1.f, 0.6f, 0.25f, 45.f, 0.5f};
-constexpr Lighting::LightDef BURNING_LIGHT = {1.f, 0.55f, 0.2f, 80.f, 0.7f};
 constexpr float BURNING_FRONT = 3.f; // world units in front of the body's centre: the flames lick round its front
 constexpr float SPRAY_SPREAD = 0.3f; // tiles between the bursts of a sand spray
 // A power hit's spark (plan skill-power-hit): a star of rays, longer with the charge, gone after POWER_SPARK_MS.
@@ -459,7 +458,7 @@ void DungeonView::addFireLights() {
 				RenderConfig::TILE_SIZE * (mon.CentreX() - col0),
 				RenderConfig::TILE_SIZE * ((mon.BottomY() + mon.TopY()) / 2.f - row0),
 				RenderConfig::MONSTER_DEPTH + BURNING_FRONT,
-				BURNING_LIGHT,
+				Lighting::BURNING[std::to_underlying(mon.BurningTier())],
 				static_cast<uint32_t>(mon.Col())
 			);
 }
@@ -474,7 +473,8 @@ void DungeonView::drawBurning() {
 				RenderConfig::MONSTER_DEPTH + BURNING_FRONT,
 				RenderConfig::TILE_SIZE * mon.HalfWidth(),
 				RenderConfig::TILE_SIZE * (mon.TopY() - mon.BottomY()),
-				static_cast<uint32_t>(mon.Col() * 131 + mon.SpawnRow())
+				static_cast<uint32_t>(mon.Col() * 131 + mon.SpawnRow()),
+				mon.BurningTier()
 			);
 }
 void DungeonView::drawPowerSpark() {

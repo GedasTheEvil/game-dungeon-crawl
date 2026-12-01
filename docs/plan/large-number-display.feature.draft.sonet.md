@@ -8,7 +8,7 @@ Numbers of 10000 and more take a lot of room, mostly XP. Show them short: `20k` 
 for 5000000, `1b` for 1000000000. k thousands, m millions, b billions. Below 10000 nothing changes.
 
 Real numbers, from the hall of records (`saves/leaderboard.txt`, the user's full run 2026-11-19, level 95):
-XP 19429820 (`19.4m`), damage dealt 1063336, damage taken 164849, treasures 886, max HP 8492, stamina 2496, biggest
+XP 19429820 (`19m`), damage dealt 1063336, damage taken 164849, treasures 886, max HP 8492, stamina 2496, biggest
 hit 1954. The XP curve (`levelXP`, `src/level/rules/progression.cpp`): 62k at level 20, 412k at 40, 2.66m at 60,
 18.7m at 95. Riddle XP is a third of a level gap (`riddleXP`), so `+N XP` lines pass 10000 early and reach ~270k at
 level 95. Max HP is close to 10000 at level 95 and passes it in a longer run.
@@ -16,11 +16,11 @@ level 95. Max HP is close to 10000 at level 95 and passes it in a longer run.
 ## Plan
 
 * One pure function, e.g. `std::string shortNumber(long long n)` in a shared text helper (near the other UI text
-  formatting; `tools/where.py` for the spot), with unit tests: 9999 → `9999`, 10000 → `10k`, 12345 → `12.3k`,
-  123456 → `123k`, 999999 → `999k`, 1000000 → `1m`, 5000000 → `5m`, 1234567 → `1.23m`, 1e9 → `1b`, negative numbers
+  formatting; `tools/where.py` for the spot), with unit tests: 9999 → `9999`, 10000 → `10k`, 20100 → `20k`,
+  123456 → `123k`, 999999 → `999k`, 1000000 → `1m`, 5000000 → `5m`, 19429820 → `19m`, 1e9 → `1b`, negative numbers
   with their sign.
-* Three significant digits, rounded **down** (never up): `24.9k/25k` instead of `25k/25k` just before a level up.
-  A trailing `.0` is dropped (`10k`, not `10.0k`). Lower case suffix, no space.
+* Whole units only, no decimals (user, 2026-12-01: precision not needed): 20100 → `20k`, 1234567 → `1m`. Rounded
+  **down** (never up), so 24999 is `24k`. Lower case suffix, no space.
 * Use it where XP is shown to the player:
   * the XP line in the inventory stats (`src/ui/inventory.cpp`, `"%d/%d"` of current and next level XP);
   * the leaderboard XP column (`scoreText`, `src/level/files/leaderboard.cpp`); the ranking still sorts by the raw
@@ -37,6 +37,6 @@ level 95. Max HP is close to 10000 at level 95 and passes it in a longer run.
 
 * `bin/game --play tests/play/large-number-display.txt`: a script that sets a late-game player (level 60, XP past
   2.6m) next to an unanswered riddle.
-* Open the inventory: the XP line reads like `2.66m/3.01m`, not `2664680/3012345`.
+* Open the inventory: the XP line reads like `2m/3m`, not `2664680/3012345`.
 * Answer the riddle: the `+N XP` line is shortened (`+117k XP`).
-* The hall of records (menu) shows your old run's XP as `19.4m` and damage dealt as `1.06m`.
+* The hall of records (menu) shows your old run's XP as `19m` and damage dealt as `1m`.

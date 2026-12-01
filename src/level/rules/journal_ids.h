@@ -167,8 +167,9 @@ enum class FieldNote : unsigned char {
 	CharmOfBes,
 	HuntOfOnuris, // plan hunter-onuris: the hunter's own, learnt
 	Meat, // the first raw or cooked meat
+	Stinger, // plan hunter-stingers: the first stinger or great stinger
 };
-constexpr int FIELD_NOTE_COUNT = 99 + AMULET_TYPE_COUNT + RING_GEM_COUNT;
+constexpr int FIELD_NOTE_COUNT = 100 + AMULET_TYPE_COUNT + RING_GEM_COUNT;
 // The hour note of a zone (ZoneId as an int; isZone).
 [[nodiscard]] constexpr FieldNote hourNote(int zone) {
 	return static_cast<FieldNote>(static_cast<int>(FieldNote::HourFirst) + zone);

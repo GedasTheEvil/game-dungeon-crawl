@@ -246,6 +246,8 @@ UseBlock ItemBag::Block(ItemKind kind, const BagUser& player) const {
 		return UseBlock::StrongerResistance;
 	if (potionGain(kind).fireWardPercent > 0 && potionGain(kind).fireWardPercent < player.fireWardPercent)
 		return UseBlock::StrongerFireWard;
+	if (isStinger(kind) && player.coatHits >= PotionEffect::COAT_MAX_HITS)
+		return UseBlock::CoatFull;
 	return UseBlock::None;
 }
 
@@ -359,7 +361,7 @@ int ItemBag::Spares(ItemKind kind) const {
 		return std::max(0, Count(kind) - (worn == kind ? 1 : 0));
 	if (isRing(kind))
 		return std::max(0, Count(kind) - HandsWearing(kind));
-	if (isFood(kind)) // plan hunter-onuris: the gods want no scraps from the hunt
+	if (isHuntPart(kind)) // plans hunter-onuris, hunter-stingers: the gods want no scraps from the hunt
 		return 0;
 	return Count(kind); // a potion: nothing wears it
 }

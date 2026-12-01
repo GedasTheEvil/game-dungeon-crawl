@@ -108,4 +108,5 @@ lore: Bes, the bearded dwarf who guards homes from snakes and scorpions, walks w
 lore: Onuris, the divine huntsman who brought the lioness home from the desert, guides your knife. A slain beast of
 	flesh and blood leaves a piece of raw meat 6 times in 10: rats, bats, snakes, crocodiles, hippos and baboons. Their
 	kings leave two, always; a guardian's summoned brood leaves nothing. Eat it raw for 10% of your health, or cook it
-	at a brazier, torch or lamp for 20%. Only the hunter can learn it: "Nothing that bleeds goes to waste."
+	at a brazier, torch or lamp for 20%. A scorpion leaves its stinger: Coat poisons your next 4 hits (the queen's, 6).
+	Only the hunter can learn it: "Nothing that bleeds goes to waste."

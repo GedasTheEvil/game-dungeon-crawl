@@ -22,7 +22,7 @@
 
 struct SoundBank {
 	Sound drink_s;
-	Sound eat, sizzle; // plan hunter-onuris: meat eaten, meat cooked
+	Sound eat, sizzle, coat; // plans hunter-onuris, hunter-stingers: meat eaten, meat cooked, a stinger used
 	Sound amulet_s; // an amulet put on or taken off
 	Music music; // the menu's or the zone's track (plan zone-music), loaded when it starts
 	Sound keyPickup, gateOpen, gateLocked, lever, rockRumble, rockCrash, teleport, plateClick, dart;

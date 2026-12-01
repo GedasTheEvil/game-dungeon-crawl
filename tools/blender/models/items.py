@@ -1,6 +1,6 @@
 """Procedural items: the weapons (club, dagger, short sword, khopesh, epsilon and duckbill axes, mace, spear, the
 bows, sling, throwing stick, javelin), the missiles in
-flight (arrow, sling stone, and the giant scarab's dung ball, plan scarab-dung-ball), the potion vessels (POTION_MODELS), the hunter's joint of meat (meat, plan hunter-onuris: raw and cooked textures), the treasure chest and the amulets (one per AmuletType, its tiers
+flight (arrow, sling stone, and the giant scarab's dung ball, plan scarab-dung-ball), the potion vessels (POTION_MODELS), the hunter's joint of meat (meat, plan hunter-onuris: raw and cooked textures) and a scorpion's stinger (stinger, plan hunter-stingers: plain and great textures), the treasure chest and the amulets (one per AmuletType, its tiers
 share it: amulet_strength, ..., amulet_regeneration, amulet_venom, amulet_fire, amulet_crushing, amulet_cleaving, amulet_piercing, amulet_shots, amulet_quick_shots).
 
     MCP:  p = ".../tools/blender/models/items.py"; g = {"__file__": p, "__name__": "items"}
@@ -51,7 +51,7 @@ from decor import box, place, prism, revolve, rod, rot, stripes  # noqa: E402
 
 COLL = "items_new"
 ITEMS = ["club", "dagger", "sword", "khopesh", "epsilon_axe", "duckbill_axe", "mace", "spear", "bow", "composite_bow", "sling", "throwing_stick", "javelin", "arrow", "sling_stone", "dung_ball",
-         "potion_flask", "potion_lotus", "potion_pilgrim", "potion_canopic", "potion_cobra", "potion_ankh", "potion_hes", "meat", "chest"] + ["amulet_" + t for t in ("strength", "armor", "health", "poison", "traps", "blunt", "slash",
+         "potion_flask", "potion_lotus", "potion_pilgrim", "potion_canopic", "potion_cobra", "potion_ankh", "potion_hes", "meat", "stinger", "chest"] + ["amulet_" + t for t in ("strength", "armor", "health", "poison", "traps", "blunt", "slash",
                                                           "pierce", "regeneration", "venom", "fire", "crushing", "cleaving", "piercing", "shots", "quick_shots")]
 # Exported with frames, one shape key each on the baked object: the bows' draw, the chest's opening. Item: (keyword of
 # its builder, frames); the builder's default is the last frame.
@@ -82,6 +82,10 @@ POTIONS = [
     # Meat (plan hunter-onuris): the joint raw, red with white fat, and cooked, browned with golden fat.
     ("meat_raw", "meat", {"meat": (0.60, 0.09, 0.08), "meat_dark": (0.38, 0.04, 0.05), "fat": (0.86, 0.78, 0.70)}),
     ("meat_cooked", "meat", {"meat": (0.42, 0.20, 0.07), "meat_dark": (0.24, 0.10, 0.03), "fat": (0.72, 0.48, 0.18)}),
+    # Stingers (plan hunter-stingers): a scorpion's, amber chitin with a green bead of venom; the queen's, black and purple
+    # with a bright green one.
+    ("stinger", "stinger", {"sting": (0.55, 0.34, 0.12), "sting_dark": (0.28, 0.15, 0.05), "venom": (0.45, 0.78, 0.35)}),
+    ("stinger_great", "stinger", {"sting": (0.20, 0.11, 0.22), "sting_dark": (0.08, 0.04, 0.10), "venom": (0.62, 0.95, 0.30)}),
 ]
 SPACING = 1.0  # items are spread along X in the scene (bake/review only; export is at the origin)
 
@@ -151,6 +155,9 @@ COL = {
     "meat_dark": (0.38, 0.04, 0.05),
     "fat": (0.86, 0.78, 0.70),
     "bone": (0.86, 0.82, 0.70),
+    "sting": (0.55, 0.34, 0.12),  # each stinger texture its own (POTIONS)
+    "sting_dark": (0.28, 0.15, 0.05),
+    "venom": (0.45, 0.78, 0.35),
 }
 
 
@@ -212,6 +219,8 @@ def materials(palette=None):
         "meat": stripes("v", 0.005, [(3, "meat"), (1, "meat_dark")], "LINEAR"),
         "fat": ("solid", "fat"),
         "bone": ("solid", "bone"),
+        "sting": stripes("v", 0.005, [(3, "sting"), (1, "sting_dark")], "LINEAR"),
+        "venom": ("solid", "venom"),
         "dung": stripes("u", 1 / 5, [(3, "dung"), (1, "dung_dark"), (5, "dung"), (2, "dung_dark"), (2, "dung"), (1, "dung_dark")], "LINEAR"),
     }
     return {name: common.make_material("item_" + name, spec, pal) for name, spec in specs.items()}
@@ -864,6 +873,23 @@ def build_meat(b, M):
         b.add(ellipsoid(knuckle + side * (0.0055 * s), (0.0085, 0.0085, 0.0085), n=10, rings=6), M["bone"], "root")
 
 
+def build_stinger(b, M):
+    """A scorpion's stinger (plan hunter-stingers): a plump segment with a barb curving up and over to the left, a bead
+    of venom at the tip. In the x-z plane (faces -Y) so it reads in an inventory slot and on a kill's bundle. Plain or
+    great by its texture (POTIONS: stinger, stinger_great)."""
+    up = V((0, 1, 0))
+    b.add(ellipsoid(V((0.0, 0, 0.026)), (0.028, 0.024, 0.034), n=16, rings=8), M["sting"], "root")
+    # The barb: a quadratic curve from the segment's top, bending out to the right and back over to the left.
+    p0, p1, p2 = V((0.0, 0, 0.05)), V((0.075, 0, 0.12)), V((-0.03, 0, 0.15))
+    keys = []
+    for k in range(9):
+        t = k / 8
+        at = p0 * (1 - t) ** 2 + p1 * (2 * (1 - t) * t) + p2 * (t * t)
+        keys.append((at, 0.016 * (1 - t) ** 0.8 + 0.0012, 0.013 * (1 - t) ** 0.8 + 0.001))
+    b.add(tube(keys, sub=2, n=12, ref=up), M["sting"], "root")
+    b.add(ellipsoid(p2 + V((0.002, 0, -0.0055)), (0.0052, 0.0052, 0.0075), n=10, rings=6), M["venom"], "root")
+
+
 # ---------------------------------------------------------------- amulets
 # A short cord loop (stylised: it reads in the inventory slot) with a gold bail and a pendant of its own, all in the
 # x-z plane facing the camera (-Y), thickness along y. The pendant hangs from z = 0 down; the loop rises above it.
@@ -1261,6 +1287,7 @@ BUILDERS = {
     "potion_ankh": build_potion_ankh,
     "potion_hes": build_potion_hes,
     "meat": build_meat,
+    "stinger": build_stinger,
     "chest": build_chest,
     "amulet_strength": build_amulet_strength,
     "amulet_armor": build_amulet_armor,

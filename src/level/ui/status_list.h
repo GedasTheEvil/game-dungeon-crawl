@@ -33,11 +33,12 @@ struct Status {
 	Rgb tint = {1, 1, 1}; // the icon's tint (a white drop takes the potion's colour)
 	int pips = 0; // 0: none; the tier or the grade
 	int leftMs = 0; // the seconds shown under the card
+	int hits = 0; // above 0: the hits left, shown under the card instead of the seconds (a stinger's coat)
 };
 
 // Fixed size, no allocation per frame: all the blessings (Sekhmet's wrath too), poison and bleed tiers, burning, daze,
 // terrain and curses at once.
-constexpr int MAX_STATUSES = 4 + GOD_COUNT + POISON_TIER_COUNT + DRAIN_TIER_COUNT + 3 + CURSE_COUNT;
+constexpr int MAX_STATUSES = 5 + GOD_COUNT + POISON_TIER_COUNT + DRAIN_TIER_COUNT + 3 + CURSE_COUNT;
 struct StatusList {
 	std::array<Status, MAX_STATUSES> items{};
 	int count = 0;

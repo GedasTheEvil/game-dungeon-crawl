@@ -229,3 +229,12 @@ lore2: For scenarios only.
 [item.bow-test]
 lore1: One shot, one hit point.
 lore2: For scenarios only.
+
+# The hunter's stingers (plan hunter-stingers).
+[item.stinger]
+lore1: A dead sting,
+lore2: still wet with venom.
+
+[item.great-stinger]
+lore1: The queen's sting:
+lore2: nothing it touches mends.

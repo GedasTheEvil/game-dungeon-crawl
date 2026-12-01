@@ -7,7 +7,7 @@ Status: implemented 2026-12-01, waiting for the user's play-test. Was: draft 202
 The hunter's unique skill (plan [unique-skills](solved/unique-skills.feature.md): only the hunter sees and learns
 it). The user's idea (2026-11-30, working name "hunting"): slain monsters leave body parts the hunter can use. Named
 for Onuris (Anhur), the divine huntsman. This plan does the skill, the drop rule and meat; scorpion stingers (a
-weapon coating) are the next plan, [hunter-stingers](hunter-stingers.feature.draft.sonet.md). More parts can come
+weapon coating) are the next plan, [hunter-stingers](hunter-stingers.feature.md). More parts can come
 later on the same table.
 
 * With the skill, a kill of a kind that has a part leaves it at 60 % (the user's number).
@@ -68,7 +68,7 @@ Open points (implementer's choice, report them):
 * Start table: raw meat from rat, giant rat, bat, giant bat, crocodile, hippo, cobra, giant cobra, baboon; their bosses
   (Bat of Shezmu, Sobek, Seth, Apep, Babi) leave two pieces. None from scarabs, scorpions, spiders, the sand worm, the
   egg cluster and every bloodless kind (`monsterPart`). The giant scorpion and the scorpion queen wait for
-  [hunter-stingers](hunter-stingers.feature.draft.sonet.md).
+  [hunter-stingers](hunter-stingers.feature.md).
 * Meat is two potion kinds at the end of the potions' group (`ItemKind::RawMeat`, `CookedMeat`, file ids potion 13
   and 14, `isFood`): the bag, the save, the inventory's tab and slots come with it. Eat (not Drink), its own card line
   ("Food, raw / cooked"); no offering (the gods want no scraps); not found yet, its slot

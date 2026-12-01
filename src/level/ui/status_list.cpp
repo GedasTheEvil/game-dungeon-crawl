@@ -11,6 +11,7 @@ constexpr Rgb BURN_FLAMES[BURN_TIER_COUNT] = {{1.f, 0.92f, 0.5f}, {1.f, 0.55f, 0
 constexpr Rgb RESIST_DROPS[2] = {{0.35f, 0.62f, 0.92f}, {0.12f, 0.22f, 0.78f}}; // lesser, greater (ITEMS)
 constexpr Rgb WATER_DROP = {0.08f, 0.52f, 0.68f}; // the Blessing of Hapi's, as its potion (ITEMS)
 constexpr Rgb DEW_DROPS[2] = {{0.68f, 0.8f, 0.9f}, {0.55f, 0.92f, 0.88f}}; // the Dew of Tefnut, lesser, greater
+constexpr Rgb COAT_TINTS[2] = {{0.45f, 0.78f, 0.35f}, {0.62f, 0.9f, 0.3f}}; // a stinger's, a great stinger's (ITEMS)
 constexpr Rgb WHITE = {1, 1, 1};
 } // namespace
 
@@ -61,6 +62,16 @@ StatusList statusList(const PlayerStats& stats, TerrainMood mood) {
 		const bool greater = stats.PotionFireWardPercent() >= PotionEffect::GREATER_FIRE_WARD_PERCENT;
 		list.Add({StatusKind::Blessing, Icon::Drop, DEW_DROPS[greater ? 1 : 0], greater ? 2 : 1, left});
 	}
+	if (stats.CoatHits() >
+		0) // plan hunter-stingers: the hits left, not seconds; the great one is a brighter green, two pips
+		list.Add(
+			{StatusKind::Blessing,
+			 Icon::Stinger,
+			 COAT_TINTS[stats.CoatTier() == PoisonTier::Strong ? 1 : 0],
+			 stats.CoatTier() == PoisonTier::Strong ? 2 : 1,
+			 0,
+			 stats.CoatHits()}
+		);
 	// The gods' blessings, in God order (plans shrine-of-isis, shrines-of-the-gods).
 	constexpr Icon GOD_ICONS[GOD_COUNT] =
 		{Icon::IsisWard, Icon::MontuBlessing, Icon::PtahBlessing, Icon::AmunBlessing, Icon::SerketBlessing};

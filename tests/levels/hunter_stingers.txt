@@ -1,0 +1,5 @@
+; Hunter stingers (plan hunter-stingers, tests/play/hunter-stingers.txt): the hunter (col 1), four scorpions (cols 5, 8,
+; 11, 14), two giant scorpions (cols 18, 21), then five rats to hit while the coat lasts (cols 25, 27, 29, 31, 33).
+########################################
+#S...j..j..j..j...J..J...t.t.t.t.t...E.#
+########################################

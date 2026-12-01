@@ -785,6 +785,7 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .hostile = Terrains{Terrain::Water},
 	 .poison = PoisonTier::Weak,
 	 .poisonResistPercent = POISONER_RESIST,
+	 .part = ItemKind::Stinger, // plan hunter-stingers
 	 .walkStride = SCORPION_STRIDE,
 	 .charmable = true,
 	 .climbs = true,
@@ -889,6 +890,7 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .poison = PoisonTier::Medium,
 	 .poisonResistPercent = POISONER_RESIST,
 	 .bleed = {BleedTier::Medium},
+	 .part = ItemKind::Stinger, // plan hunter-stingers
 	 .walkStride = SCORPION_STRIDE,
 	 .charmable = true,
 	 .hold = GIANT_SCORPION_HOLD,
@@ -1665,7 +1667,11 @@ PotionDrop monsterPotionDrop(const MonsterKind& kind) {
 
 std::optional<ItemKind> monsterPart(const MonsterKind& kind) {
 	const MonsterKind& own = kind.isBoss() ? KINDS[static_cast<size_t>(kind.kin - 1)] : kind;
-	return kind.bloodless || own.bloodless ? std::nullopt : own.part;
+	if (kind.bloodless || own.bloodless)
+		return std::nullopt;
+	if (kind.isBoss() && own.part == ItemKind::Stinger) // the scorpion queen's: plan hunter-stingers
+		return ItemKind::GreatStinger;
+	return own.part;
 }
 
 bool playsSound(const MonsterKind& kind, CharacterSound sound) {

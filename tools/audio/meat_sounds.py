@@ -5,6 +5,7 @@
 Writes items/meat_eat.wav (meat eaten: a wet tear as the teeth go in, then three soft, squelching chews and a swallow;
 not the potion's gulp) and items/meat_sizzle.wav (raw meat put over a flame: fat spitting and crackling over a hiss
 that swells, then dies down). Everything is generated (no samples), so this script is the source of the sounds.
+Also items/stinger_coat.wav (a stinger used, plan hunter-stingers: a short wet scrape).
 Output: 16-bit PCM mono 22050 Hz, like mechanism_sounds.py, whose helpers it uses.
 """
 
@@ -62,7 +63,24 @@ def meat_sizzle():
     return normalize(out, -8)
 
 
-SOUNDS = {"items/meat_eat": meat_eat, "items/meat_sizzle": meat_sizzle}
+def stinger_coat():
+    """A stinger drawn along a blade (plan hunter-stingers, WorldSound::Coat): a short wet scrape, a rub that rises and
+    falls twice, with a few sticky clicks as the venom smears."""
+    dur = 0.55
+    out = np.zeros(int(dur * SR))
+    t = t_axis(dur)
+    rub = np.abs(np.sin(np.pi * t / dur * 2.0)) ** 1.2 * np.minimum(t / 0.03, 1.0)
+    scrape = band(noise(dur), 700, 4200) * rub * (0.6 + 0.4 * (rng.random(len(t)) > 0.5))
+    out += scrape
+    out += lowpass(noise(dur), 300) * env_ad(t, 0.01, 0.2) * 0.8  # the weight of the stinger on the steel
+    for at in (0.05, 0.19, 0.3, 0.42):  # sticky, wet clicks
+        c = t_axis(0.02)
+        click = band(noise(0.02), 900, 3800) * env_ad(c, 0.001, 0.008)
+        place(out, click, at, 0.5 + 0.3 * rng.random())
+    return normalize(out, -8)
+
+
+SOUNDS = {"items/meat_eat": meat_eat, "items/meat_sizzle": meat_sizzle, "items/stinger_coat": stinger_coat}
 
 
 def main():

@@ -190,17 +190,20 @@ void drawStaminaSkill(const PlayerHud::View& v) {
 	drop(r.cx(), r.y + 1.5f, 0.95f, flame);
 }
 
-// Seconds left over a status tile.
-void tileSeconds(const Rect& r, int leftMs, Font& small) {
+// Seconds left over a status tile, or the hits left of a stinger's coat (plan hunter-stingers).
+void tileSeconds(const Rect& r, const Status& status, Font& small) {
 	char secs[12];
-	snprintf(secs, sizeof(secs), "%ds", (leftMs + 999) / 1000);
+	if (status.hits > 0)
+		snprintf(secs, sizeof(secs), "%dx", status.hits);
+	else
+		snprintf(secs, sizeof(secs), "%ds", (status.leftMs + 999) / 1000);
 	textCentered(small, r.cx() + 0.2f, r.y - 3.4f - 0.2f, secs, BLACK);
 	textCentered(small, r.cx(), r.y - 3.4f, secs, GOLD_BRIGHT);
 }
 
 void drawStatusSeconds(const PlayerHud::View& v, Font& small) {
 	for (int i = 0; i < v.statuses.count; i++)
-		tileSeconds(poisonRect(i), v.statuses.items[static_cast<size_t>(i)].leftMs, small);
+		tileSeconds(poisonRect(i), v.statuses.items[static_cast<size_t>(i)], small);
 }
 
 void drawStamina(const PlayerHud::View& v) {

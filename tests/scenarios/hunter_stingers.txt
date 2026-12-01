@@ -1,0 +1,30 @@
+# Plan hunter-stingers: the hunter coats his hits with a stinger (Coat in the inventory), the HUD card shows the hits left, the
+# weapon in hand is green, a hit lands (the scorpions crowd him, so the poison itself is in the unit tests).
+level tests/levels/hunter_stingers
+character hunter
+god
+heka 1
+learn hunt_of_onuris
+give potion 15 2
+give potion 16 1
+key i
+wait 2
+select stinger
+wait 2
+screenshot inventory_stinger
+select great_stinger
+wait 2
+screenshot inventory_great
+select stinger
+wait 2
+key e
+wait 20
+expect potion15 == 1
+key esc
+wait 2
+screenshot hud_coat
+walk to 24.0
+wait 500
+attack
+wait 700
+screenshot coated_hit

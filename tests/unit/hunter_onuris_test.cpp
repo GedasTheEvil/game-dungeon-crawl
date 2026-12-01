@@ -98,12 +98,10 @@ TEST_CASE("hunter-onuris: the hunter's own skill, meat from flesh and blood only
 		CHECK(monsterPart(*monsterKind(type)) == ItemKind::RawMeat);
 	for (int type :
 		 {MonsterScarab,
-		  MonsterScorpion,
 		  MonsterCamelSpider,
 		  MonsterTinySpider,
 		  MonsterWorm,
 		  MonsterBossScarab,
-		  MonsterScorpionQueen,
 		  MonsterMotherOfWebs,
 		  MonsterRerek})
 		CHECK_FALSE(monsterPart(*monsterKind(type)).has_value());

@@ -116,7 +116,10 @@ ActionResult useItem(PlayerActor& actor, ItemKind kind) {
 std::string drinkPotion(PlayerActor& actor, ItemKind potion) {
 	if (isFood(potion))
 		return eatFood(actor, potion);
-	actor.events.Play(WorldSound::Drink);
+	if (isStinger(potion)) // plan hunter-stingers: a wet scrape, not a gulp
+		actor.events.Play(WorldSound::Coat);
+	else
+		actor.events.Play(WorldSound::Drink);
 	actor.bag.Use(potion, actor.user);
 	actor.stats.run.Drink(potion);
 	return actor.stats.Drink(potionGain(potion));

@@ -51,6 +51,10 @@ enum class ItemKind : std::uint8_t {
 	// raw meat is cooked at a flame (Dungeon::CookMeat).
 	RawMeat,
 	CookedMeat,
+	// Plan hunter-stingers: a scorpion's stinger coats the player's hits with venom (PlayerStats::Coat); the queen's
+	// is the great one. Also only a hunter's kill leaves it.
+	Stinger,
+	GreatStinger,
 	// The amulets (plan amulets), one inventory row per type: lesser, minor, normal, grand.
 	StrengthLesser, // the first amulet
 	StrengthMinor,
@@ -159,6 +163,11 @@ constexpr bool isPotion(ItemKind kind) {
 }
 // Food (plan hunter-onuris): a potion that is eaten (eatFood), not drunk; never in loot, levels or the editor.
 constexpr bool isFood(ItemKind kind) { return kind == ItemKind::RawMeat || kind == ItemKind::CookedMeat; }
+// A stinger (plan hunter-stingers): a potion that coats the hits with venom (the Use button says "Coat").
+constexpr bool isStinger(ItemKind kind) { return kind == ItemKind::Stinger || kind == ItemKind::GreatStinger; }
+// A body part of the hunt (plan hunter-onuris, hunter-stingers): meat or a stinger; the gods want no scraps of it and
+// no chest round a kill's part holds one.
+constexpr bool isHuntPart(ItemKind kind) { return isFood(kind) || isStinger(kind); }
 constexpr bool isAmulet(ItemKind kind) { return itemIndex(kind) >= FIRST_AMULET && itemIndex(kind) < FIRST_RING; }
 constexpr bool isRing(ItemKind kind) { return itemIndex(kind) >= FIRST_RING; }
 constexpr bool isRanged(ItemKind kind) { return itemIndex(kind) >= itemIndex(ItemKind::SelfBow) && isWeapon(kind); }
@@ -257,6 +266,9 @@ struct PotionGain {
 	// greater one also douses (douse).
 	int fireWardPercent = 0;
 	bool douse = false;
+	// Plan hunter-stingers: a stinger's coat: the next coatHits landing melee or bow hits poison with coatTier.
+	int coatHits = 0;
+	PoisonTier coatTier = PoisonTier::Medium;
 };
 
 enum class FieldNote : unsigned char; // journal.h
@@ -302,8 +314,8 @@ struct WeaponDef {
 // The vessels the potions come in (tools/blender/models/items.py). Several potions share one, each with its own
 // texture: look-alikes differ by the colour of the liquid.
 // Meat (plan hunter-onuris): a joint of meat, raw or cooked by its texture.
-enum class PotionModel : std::uint8_t { Flask, Lotus, Pilgrim, Canopic, Cobra, Ankh, Hes, Meat };
-constexpr int POTION_MODEL_COUNT = 8;
+enum class PotionModel : std::uint8_t { Flask, Lotus, Pilgrim, Canopic, Cobra, Ankh, Hes, Meat, Stinger };
+constexpr int POTION_MODEL_COUNT = 9; // Stinger: plan hunter-stingers
 
 struct PotionModelDef {
 	const char* model; // media/models/items/<model>.md3
@@ -391,6 +403,10 @@ constexpr int FIRE_WARD_FLOOR = 10;
 // Meat (plan hunter-onuris): raw heals this share of max health, cooked more.
 constexpr int RAW_MEAT_HEAL_PERCENT = 10;
 constexpr int COOKED_MEAT_HEAL_PERCENT = 20;
+// Stingers (plan hunter-stingers): the hits a coat gives, the most it holds, and what the poison of a hit is.
+constexpr int STINGER_HITS = 4;
+constexpr int GREAT_STINGER_HITS = 6;
+constexpr int COAT_MAX_HITS = 8;
 } // namespace PotionEffect
 
 // One amulet is worn at a time; it gives its bonus while it is on. All tiers of a type share the model.

@@ -148,6 +148,7 @@ void Player::die(WorldEvents& events) {
 	stats.EndResistance();
 	stats.EndWaterBlessing();
 	stats.EndFireWard();
+	stats.EndCoat(); // plan hunter-stingers
 	stats.EndBlessings();
 	stats.EndCurses();
 	stats.vitals.burning.Douse();
@@ -314,6 +315,7 @@ void Player::Reanimate() {
 	stats.EndResistance();
 	stats.EndWaterBlessing();
 	stats.EndFireWard();
+	stats.EndCoat(); // plan hunter-stingers
 	crouched = false;
 	crouchPhase = 0.f;
 	setModelState(model.reference);

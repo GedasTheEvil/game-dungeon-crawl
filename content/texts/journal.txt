@@ -782,3 +782,8 @@ text: An amethyst, the rarest of them. My blows go through what a hide or a shel
 	whole step: tough becomes resists, normal becomes weak. What it is vulnerable to stays so. Only sky iron moves
 	what it is immune to.
 	Rings go one on each hand, two at once.
+
+[note.stinger]
+title: Stinger
+text: A scorpion's stinger, rubbed on me and my weapons, coats the next hits with its venom: four from a stinger, six
+	from the queen's. Melee and arrows both carry it; a thrown stick or a sling stone does not. A miss spends nothing.

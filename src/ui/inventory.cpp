@@ -94,6 +94,8 @@ const char* blockReason(UseBlock block) {
 		return "A stronger resistance runs";
 	case UseBlock::StrongerFireWard:
 		return "A stronger fire ward runs";
+	case UseBlock::CoatFull:
+		return "Coat is full";
 	case UseBlock::None:
 		break;
 	}
@@ -167,12 +169,13 @@ int Inventory::EquippedDamage() const {
 bool Inventory::CanUse(int slot, const char** reason) const {
 	UseBlock block = bag.Block(kindOf(slot), bagUser(world.player));
 	if (reason != nullptr)
-		*reason = block != UseBlock::None ? blockReason(block)
-				  : isFood(kindOf(slot))  ? "Eat"
-				  : isPotion(slot)		  ? "Drink"
-				  : isAmulet(slot)		  ? (bag.Worn() == kindOf(slot) ? "Take off" : "Wear")
-				  : isRing(slot)		  ? (bag.RingOn(Hand::Left) == kindOf(slot) ? "Take off" : "Left hand")
-										  : "Equip";
+		*reason = block != UseBlock::None	? blockReason(block)
+				  : isFood(kindOf(slot))	? "Eat"
+				  : isStinger(kindOf(slot)) ? "Coat"
+				  : isPotion(slot)			? "Drink"
+				  : isAmulet(slot)			? (bag.Worn() == kindOf(slot) ? "Take off" : "Wear")
+				  : isRing(slot)			? (bag.RingOn(Hand::Left) == kindOf(slot) ? "Take off" : "Left hand")
+											: "Equip";
 	return block == UseBlock::None;
 }
 
@@ -187,7 +190,8 @@ bool Inventory::ReadyAtShrine(int slot) const {
 }
 
 ShrineRow Inventory::ShrineButtons() const {
-	if (!Shrine() || !bag.Found(kindOf(selectedSlot)) || isFood(kindOf(selectedSlot))) // no offering of food
+	if (!Shrine() || !bag.Found(kindOf(selectedSlot)) ||
+		isHuntPart(kindOf(selectedSlot))) // no offering of the hunt's parts
 		return ShrineRow::None;
 	return isRing(selectedSlot) ? ShrineRow::OfferMerge : ShrineRow::Offer;
 }
@@ -855,6 +859,8 @@ std::string Inventory::DetailKind() const {
 		return std::string(!isRanged(kind) ? "Close combat" : "Ranged") + ", level " + std::to_string(bag.Level(kind));
 	if (isFood(kind)) // plan hunter-onuris
 		return kind == ItemKind::RawMeat ? "Food, raw" : "Food, cooked";
+	if (isStinger(kind)) // plan hunter-stingers
+		return "Venom, coats the hits";
 	return "Potion";
 }
 
@@ -988,7 +994,7 @@ void Inventory::DrawDetails() {
 	if (!found) { // nothing that tells what it is
 		textCentered(title, cx, PLINTH_Y + 3.f, "?", INK_FADED);
 		textCentered(heading, cx, 77.5f, "Unknown", INK_FADED);
-		const bool food = isFood(kindOf(selectedSlot)); // plan hunter-onuris: no chest holds it
+		const bool food = isHuntPart(kindOf(selectedSlot)); // plans hunter-onuris, hunter-stingers: no chest holds it
 		textCentered(small, cx, LORE_Y, food ? "Only a hunter's kill" : "Still hidden somewhere", INK_FADED);
 		textCentered(small, cx, LORE_Y - 3.4f, food ? "leaves it..." : "in the tomb...", INK_FADED);
 		DrawDetailRules();

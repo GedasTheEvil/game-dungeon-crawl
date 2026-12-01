@@ -47,7 +47,9 @@ TEST_CASE("file ids as the level files use them") {
 	CHECK(*itemFromFile(ItemType::POTION, 12) == ItemKind::GreaterFireWard);
 	CHECK(*itemFromFile(ItemType::POTION, 13) == ItemKind::RawMeat); // plan hunter-onuris
 	CHECK(*itemFromFile(ItemType::POTION, 14) == ItemKind::CookedMeat);
-	CHECK_FALSE(itemFromFile(ItemType::POTION, 15).has_value());
+	CHECK(*itemFromFile(ItemType::POTION, 15) == ItemKind::Stinger); // plan hunter-stingers
+	CHECK(*itemFromFile(ItemType::POTION, 16) == ItemKind::GreatStinger);
+	CHECK_FALSE(itemFromFile(ItemType::POTION, 17).has_value());
 	CHECK(*itemFromFile(ItemType::RANGED_WEAPON, 1) == ItemKind::CompositeBow);
 	CHECK(*itemFromFile(ItemType::RANGED_WEAPON, 4) == ItemKind::Javelin);
 	CHECK_FALSE(itemFromFile(ItemType::RANGED_WEAPON, 6).has_value());

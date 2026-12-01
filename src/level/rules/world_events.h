@@ -68,6 +68,7 @@ enum class WorldSound : unsigned char {
 	Drink, // a potion drunk
 	Eat, // food eaten (plan hunter-onuris): a bite and a chew
 	Sizzle, // meat cooked at a flame
+	Coat, // a stinger used (plan hunter-stingers): a short wet scrape
 	// A fall of LANDING_FEEDBACK_ROWS or more ends (plan soft-landing): a soft, muffled thud on a landing heap or in
 	// sand, a plain one on a bare floor.
 	LandSoft,

@@ -92,7 +92,13 @@ void drawWeapon() { // in the fist nearer the camera
 	gMv.translate(fist[0], fist[1], fist[2] + Item::DRAW_DEPTH);
 	gMv.rotate(-dir * pose.tilt, 0, 0, 1);
 	gMv.translate(0, (pose.thrust - motion.grip) * length, 0);
+	// A stinger's coat (plan hunter-stingers): the weapon in hand takes a green, dripping tint while it lasts.
+	Batch& world = Lighting::batch();
+	const BatchVertex before = world.currentValues();
+	if (player.stats.CoatHits() > 0)
+		world.colour(before.r * 0.62f, before.g * 1.f, before.b * 0.5f, before.a);
 	weapon->DrawHeld(pose.draw);
+	world.colour(before.r, before.g, before.b, before.a);
 	gMv.pop();
 	weapon->rotA = spin;
 }

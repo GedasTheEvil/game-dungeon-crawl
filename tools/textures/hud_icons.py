@@ -6,7 +6,7 @@ Flat glyphs with an ink outline, drawn at 4x and downsampled. Cell order must ma
 src/level/ui/hud_icon.h: the potion, amulet, ring, daze, the Isis ward, the status drop, the flame and Montu's blessing, then from cell 8 on the real weapons only (club .. spear, the ranged ones; the test weapons borrow a cell, weaponIcon), then from cell
 21 on the amulets by AmuletType, from cell 37 on the curses by Curse (src/level/rules/curses.h), then the blessings of
 Ptah, Amun and Serket, then a monster's terrain moods (an arrow up, an arrow down), Sekhmet's wrath (a lioness) and the
-Charm of Bes (his face), then the hunter's meat (plan hunter-onuris). The weapons lie diagonally, the grip bottom left. The flask is white: the HUD tints it with the
+Charm of Bes (his face), then the hunter's meat (plan hunter-onuris) and stinger (plan hunter-stingers). The weapons lie diagonally, the grip bottom left. The flask is white: the HUD tints it with the
 potion colour.
 """
 
@@ -863,6 +863,35 @@ def meat():
     return img
 
 
+def stinger():
+    """A scorpion's stinger (plan hunter-stingers): a plump bulb with a barb curving up and over to the left, a drop
+    of venom at the tip. White and light grey: the HUD tints it with the venom's colour."""
+    img = Image.new("RGBA", (S, S))
+    d = ImageDraw.Draw(img)
+    p0, p1, p2 = (330, 340), (400, 130), (120, 110)  # a quadratic curve: base, bend, tip
+    pts = []
+    for k in range(25):
+        t = k / 24
+        x = (1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0]
+        y = (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1]
+        dx = 2 * (1 - t) * (p1[0] - p0[0]) + 2 * t * (p2[0] - p1[0])
+        dy = 2 * (1 - t) * (p1[1] - p0[1]) + 2 * t * (p2[1] - p1[1])
+        n = math.hypot(dx, dy)
+        pts.append((x, y, -dy / n, dx / n, 6 + 54 * (1 - t) ** 0.8))
+    left = [(x + nx * w, y + ny * w) for x, y, nx, ny, w in pts]
+    right = [(x - nx * w, y - ny * w) for x, y, nx, ny, w in pts]
+    poly = left + right[::-1]
+    d.polygon(poly, fill=INK)  # ink round, then the white inside
+    inner = [(x + nx * (w - LINE), y + ny * (w - LINE)) for x, y, nx, ny, w in pts]
+    inner2 = [(x - nx * (w - LINE), y - ny * (w - LINE)) for x, y, nx, ny, w in pts]
+    d.polygon(inner + inner2[::-1], fill=WHITE)
+    d.ellipse([330 - 92, 340 - 40, 330 + 92, 340 + 120], fill=WHITE, outline=INK, width=LINE)  # the bulb
+    d.arc([330 - 60, 340 - 10, 330 + 60, 340 + 90], 200, 340, fill=GLASS, width=14)  # a sheen
+    tx, ty = p2
+    d.ellipse([tx - 22, ty + 22, tx + 22, ty + 76], fill=GLASS, outline=INK, width=LINE)  # a drop at the tip
+    return img
+
+
 CURSE_ICONS = [weakness, clumsiness, vulnerability, fatigue, disease, slowness, palsy, insanity]
 
 # Order = atlas cell = PlayerHud::Icon; None: an empty cell. The amulets from cell 21 on (Icon::FirstAmulet), the
@@ -873,7 +902,7 @@ ICONS = [potion, amulet, ring, daze, isis_ward, drop_icon, burning, montu_blessi
          club, dagger, sword, khopesh, epsilon_axe, duckbill_axe, mace, spear,
          bow, composite_bow, sling, throwing_stick, javelin] + AMULET_ICONS + CURSE_ICONS + [
          ptah_blessing, amun_blessing, serket_blessing, terrain_native, terrain_hostile, sekhmet_wrath, bes_charm,
-         meat]
+         meat, stinger]
 
 def main(path):
     atlas = Image.new("RGBA", (CELL * GRID_X, CELL * GRID_Y), (0, 0, 0, 0))

@@ -78,7 +78,7 @@ constexpr int BES_POISON_PERCENT = 25;
 // Hunt of Onuris (plan hunter-onuris): a kill of a kind with a part (MonsterKind::part) leaves it at this percent; a
 // boss leaves HUNT_BOSS_PARTS of its kin's, always. One rank (the user's play-test).
 constexpr int HUNT_PART_PERCENT = 60;
-constexpr int HUNT_BOSS_PARTS = 2;
+constexpr int HUNT_BOSS_PARTS = 2; // pieces of meat; a boss's stinger (plan hunter-stingers) is one great stinger
 
 // Rank II (plan skill-upgrades): a second heka on a learnt skill adds 75%..125% of rank I. The values per rank are
 // here; a chance's rank II gain is a share of the failure left (rankTwoChance), so nothing becomes sure.

@@ -3,7 +3,7 @@
 
     tools/manual/images.py
 
-* Monsters and the player characters (plan character-select), the hunter's meat (plan hunter-onuris): one frame of
+* Monsters and the player characters (plan character-select), the hunter's meat and stingers (plans hunter-onuris, hunter-stingers): one frame of
   each model in bin/model-viewer (headless), the viewer's flat backdrop keyed out to transparency, cropped to the model.
 * Screens: tools/manual/shots.txt run through bin/game (the HUD, the inventory, the Heka screen, a kill's drop),
   cropped.
@@ -137,6 +137,18 @@ def meat():
             save(image, f"meat_{name}")
 
 
+# The hunter's stingers (plan hunter-stingers), plain and great: the model in the viewer with each texture.
+STINGERS = [("plain", "stinger"), ("great", "stinger_great")]
+
+
+def stingers():
+    for name, texture in STINGERS:
+        with tempfile.TemporaryDirectory() as tmp:
+            image = cut_out(render_monster("stinger", texture, 0, 0, tmp, "items"))
+            image.thumbnail((ICON_SIDE, ICON_SIDE), Image.LANCZOS)
+            save(image, f"stinger_{name}")
+
+
 def characters():
     for name, model, yaw, pitch in CHARACTERS:
         with tempfile.TemporaryDirectory() as tmp:
@@ -255,9 +267,9 @@ def prune():
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    parts = sys.argv[1:] or ["monsters", "characters", "meat", "screens", "icons", "textures"]
+    parts = sys.argv[1:] or ["monsters", "characters", "meat", "stingers", "screens", "icons", "textures"]
     for part in parts:
-        {"monsters": monsters, "characters": characters, "meat": meat, "screens": screens, "icons": icons,
+        {"monsters": monsters, "characters": characters, "meat": meat, "stingers": stingers, "screens": screens, "icons": icons,
          "textures": textures}[part]()
     prune()
 

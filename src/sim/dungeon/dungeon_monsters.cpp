@@ -427,6 +427,9 @@ void Dungeon::playerHit(
 	const bool wasLurking = mon.lurking();
 	mon.Provoke();
 	const RingBonus& rings = sim.player->stats.Rings();
+	// A stinger's coat (plan hunter-stingers): a melee or bow hit that lands spends one, killing or not.
+	const std::optional<PoisonTier> coat = mix && by != HitBy::Other ? sim.player->stats.SpendCoatHit(*sim.events)
+																	 : std::nullopt;
 	const bool killed = exact ? mon.TakeExactHit(*mix)
 						: mix ? mon.TakeWeaponHit(dmg, *mix, rings.amethystPercent, rings.amethystMovesImmune)
 							  : mon.takeHit(dmg);
@@ -438,7 +441,7 @@ void Dungeon::playerHit(
 	if (killed)
 		rewardKill(mon);
 	else if (mix) {
-		venomHit(mon, by);
+		venomHit(mon, by, coat);
 		stunRoll(mon, *mix, wasLurking);
 		bleedRoll(mon, *mix, by);
 	}
@@ -511,15 +514,19 @@ void Dungeon::touchPoison(const Monster& mon) {
 }
 // The venom amulet: a weapon hit that did not kill may poison (plan venom-amulet). With Sting of Serket (a bow's hit)
 // or Fang of Wadjet (a blade's) it is one roll: the chances add, the stronger tier counts (plan archer-skills).
-void Dungeon::venomHit(Monster& mon, HitBy by) {
+// A stinger's coat (plan hunter-stingers) poisons the hit with no chance roll, through the monster's resistance
+// (TakePoison); with the amulet or a skill on the same hit the stronger tier counts, still one poison.
+void Dungeon::venomHit(Monster& mon, HitBy by, std::optional<PoisonTier> coat) {
 	const PlayerStats& stats = sim.player->stats;
 	const SkillId skill = by == HitBy::Bow ? SkillId::PoisonArrows : SkillId::PoisonBlade;
-	const PoisonRoll roll = combinedPoison(
+	PoisonRoll roll = combinedPoison(
 		stats.VenomPercent(),
 		stats.VenomTier(),
 		by == HitBy::Other ? 0 : stats.heka.Rank(skill)
 	);
-	if (roll.percent <= 0 || !mon.Alive() || !sim.random->gameplay.percent(roll.percent))
+	if (coat)
+		roll = {100, roll.percent > 0 ? std::max(roll.tier, *coat) : *coat};
+	if (roll.percent <= 0 || !mon.Alive() || (!coat && !sim.random->gameplay.percent(roll.percent)))
 		return;
 	const MonsterType& type = *mon.Type();
 	const bool took = mon.TakePoison(roll.tier, true, sim.random->gameplay);
@@ -581,7 +588,8 @@ std::vector<ItemKind> Dungeon::rollKillDrops(const Monster& mon) {
 	const Heka& heka = sim.player->stats.heka;
 	if (const std::optional<ItemKind> part = monsterPart(type);
 		part && heka.Has(SkillId::HuntOfOnuris) && !mon.Minion()) {
-		const int pieces = type.isBoss() ? HUNT_BOSS_PARTS : (sim.random->gameplay.percent(HUNT_PART_PERCENT) ? 1 : 0);
+		const int pieces = type.isBoss() ? (isFood(*part) ? HUNT_BOSS_PARTS : 1)
+										 : (sim.random->gameplay.percent(HUNT_PART_PERCENT) ? 1 : 0);
 		items.insert(items.end(), static_cast<size_t>(pieces), *part);
 	}
 	return items;

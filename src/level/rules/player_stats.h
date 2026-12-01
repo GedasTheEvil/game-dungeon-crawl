@@ -47,6 +47,8 @@ class PlayerStats {
 	int water_left_ms = 0; // the Blessing of Hapi's time left (plan water-blessing-potion)
 	int fire_ward_percent = 0; // the last Dew of Tefnut's (plan fire-ward-potion), while fire_ward_left_ms runs
 	int fire_ward_left_ms = 0;
+	int coat_hits = 0; // a stinger's coat (plan hunter-stingers): landing melee and bow hits left that poison
+	PoisonTier coat_tier = PoisonTier::Medium;
 	// Each god's blessing's time left, by God (plans shrine-of-isis, shrines-of-the-gods); Isis's is her ward.
 	std::array<int, GOD_COUNT> blessing_left_ms{};
 	int wrath_left_ms = 0; // Wrath of Sekhmet lit (plan unique-skills): its time left; not saved
@@ -197,6 +199,14 @@ class PlayerStats {
 	[[nodiscard]] int PotionFireWardLeftMs() const { return fire_ward_left_ms; }
 	void AdvanceFireWard(int ms, WorldEvents& events);
 	void EndFireWard();
+	// A stinger's coat (plan hunter-stingers): the next hits that land poison with its tier. A coat adds its hits to a
+	// running one (at most PotionEffect::COAT_MAX_HITS), the stronger tier counts.
+	[[nodiscard]] int CoatHits() const { return coat_hits; }
+	[[nodiscard]] PoisonTier CoatTier() const { return coat_tier; }
+	void Coat(int hits, PoisonTier tier);
+	// A landing hit spends one: the tier it poisons with, nullopt without a coat. Says when the coat runs out.
+	std::optional<PoisonTier> SpendCoatHit(WorldEvents& events);
+	void EndCoat() { coat_hits = 0; }
 	// The gods' blessings (plans shrine-of-isis, shrines-of-the-gods, shrines.h): prayed for at the god's shrine.
 	[[nodiscard]] bool Blessed(God g) const { return BlessingLeftMs(g) > 0; }
 	[[nodiscard]] int BlessingLeftMs(God g) const { return blessing_left_ms[std::to_underlying(g)]; }

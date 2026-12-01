@@ -1,0 +1,11 @@
+# Plan hunter-stingers, for `bin/game --play tests/play/hunter-stingers.txt`: the hunter on tests/levels/hunter_stingers
+# with the Hunt of Onuris learnt (one rank), a strong player (xp, gear), no god mode. Four scorpions and two giant
+# ones (stingers), then five rats to hit with the coat on; a self-bow in the bag for the arrow check.
+seed 1
+level tests/levels/hunter_stingers
+character hunter
+heka 1
+learn hunt_of_onuris
+xp 200000
+gear 100 100 0
+give ranged 0

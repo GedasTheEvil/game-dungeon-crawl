@@ -415,12 +415,33 @@ constexpr std::array<ItemDef, FIRST_AMULET> ITEMS = {{
 		  .mimicLoot = false}},
 	{.file = {ItemType::POTION, 14},
 	 .text = {"Cooked Meat", "Meat", "cooked meat", "Heals 20% of max health"},
+	 .potion =
+		 {.gain = {.healPercent = PotionEffect::COOKED_MEAT_HEAL_PERCENT},
+		  .model = PotionModel::Meat,
+		  .texture = "meat_cooked",
+		  .colour = {0.6f, 0.36f, 0.16f},
+		  .note = FieldNote::Meat,
+		  .generatedWeight = 0,
+		  .mimicLoot = false}},
+	// Stingers (plan hunter-stingers): a scorpion's, from a hunter's kill; coats the next hits with venom.
+	{.file = {ItemType::POTION, 15},
+	 .text = {"Scorpion Stinger", "Stinger", "stinger", "Coats the next 4 hits with medium poison"},
+	 .potion =
+		 {.gain = {.coatHits = PotionEffect::STINGER_HITS, .coatTier = PoisonTier::Medium},
+		  .model = PotionModel::Stinger,
+		  .texture = "stinger",
+		  .colour = {0.45f, 0.78f, 0.35f},
+		  .note = FieldNote::Stinger,
+		  .generatedWeight = 0,
+		  .mimicLoot = false}},
+	{.file = {ItemType::POTION, 16},
+	 .text = {"Great Stinger", "Great sting", "great stinger", "Coats the next 6 hits with strong poison"},
 	 .potion = {
-		 .gain = {.healPercent = PotionEffect::COOKED_MEAT_HEAL_PERCENT},
-		 .model = PotionModel::Meat,
-		 .texture = "meat_cooked",
-		 .colour = {0.6f, 0.36f, 0.16f},
-		 .note = FieldNote::Meat,
+		 .gain = {.coatHits = PotionEffect::GREAT_STINGER_HITS, .coatTier = PoisonTier::Strong},
+		 .model = PotionModel::Stinger,
+		 .texture = "stinger_great",
+		 .colour = {0.62f, 0.9f, 0.3f},
+		 .note = FieldNote::Stinger,
 		 .generatedWeight = 0,
 		 .mimicLoot = false
 	 }},
@@ -874,6 +895,7 @@ constexpr std::array<PotionModelDef, POTION_MODEL_COUNT> POTION_MODELS = {{
 	{"potion_ankh", 5.5f, 17.5f},
 	{"potion_hes", 5.f, 16.f},
 	{"meat", 5.f, 16.f}, // plan hunter-onuris
+	{"stinger", 5.f, 16.f}, // plan hunter-stingers
 }};
 } // namespace
 

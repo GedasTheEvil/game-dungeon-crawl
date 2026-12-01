@@ -427,6 +427,20 @@ void PlayerStats::EndFireWard() {
 	refreshResist();
 }
 
+void PlayerStats::Coat(int hits, PoisonTier tier) {
+	coat_tier = coat_hits > 0 ? std::max(coat_tier, tier) : tier;
+	coat_hits = std::min(PotionEffect::COAT_MAX_HITS, coat_hits + hits);
+}
+
+std::optional<PoisonTier> PlayerStats::SpendCoatHit(WorldEvents& events) {
+	if (coat_hits <= 0)
+		return std::nullopt;
+	coat_hits--;
+	if (coat_hits == 0)
+		events.Status("The venom is spent");
+	return coat_tier;
+}
+
 void PlayerStats::Offered(God g) {
 	prayed_ms = GameClock::now();
 	prayed_god = g;
@@ -544,6 +558,9 @@ std::string PlayerStats::Drink(const PotionGain& gain) {
 			NORMAL - static_cast<int>(resist[FIRE]),
 			PotionEffect::RESIST_MS / 60000
 		);
+	} else if (gain.coatHits > 0) { // plan hunter-stingers
+		Coat(gain.coatHits, gain.coatTier);
+		snprintf(buf, sizeof(buf), "Venom coats %d hits", coat_hits);
 	} else if (gain.waterBlessing) {
 		water_left_ms = PotionEffect::WATER_BLESSING_MS * (heka.Has(SkillId::FavourOfHapi) ? 2 : 1);
 		snprintf(buf, sizeof(buf), "The water parts for %d min", water_left_ms / 60000);
@@ -568,6 +585,7 @@ void PlayerStats::Dump(std::ostream& f) const {
 	f << "RESIST " << resist_percent << " " << resist_left_ms << "\n";
 	f << "WATER " << water_left_ms << "\n";
 	f << "FIREWARD " << fire_ward_percent << " " << fire_ward_left_ms << "\n"; // plan fire-ward-potion
+	f << "COAT " << coat_hits << " " << static_cast<int>(coat_tier) << "\n"; // plan hunter-stingers
 	f << "ISIS " << blessing_left_ms[std::to_underlying(God::Isis)] << "\n";
 	f << "GODS"; // plan shrines-of-the-gods: the other gods' blessings, in God order
 	for (int g = 1; g < GOD_COUNT; g++)
@@ -627,6 +645,18 @@ void PlayerStats::LoadDump(std::istream& f) {
 		f.seekg(fireWard);
 	} else
 		f >> fire_ward_percent >> fire_ward_left_ms;
+	coat_hits = 0;
+	coat_tier = PoisonTier::Medium;
+	const auto coat = f.tellg();
+	if (!(f >> tag) || tag != "COAT") { // a save from before the stingers
+		f.clear();
+		f.seekg(coat);
+	} else {
+		int tier = 0;
+		f >> coat_hits >> tier;
+		coat_hits = std::clamp(coat_hits, 0, PotionEffect::COAT_MAX_HITS);
+		coat_tier = static_cast<PoisonTier>(std::clamp(tier, 0, 2));
+	}
 	blessing_left_ms = {};
 	const auto isis = f.tellg();
 	if (!(f >> tag) || tag != "ISIS") { // a save from before the Shrine of Isis

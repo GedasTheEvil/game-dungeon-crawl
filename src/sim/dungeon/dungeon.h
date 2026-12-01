@@ -401,7 +401,7 @@ class Dungeon {
 	);
 	void touchPoison(const Monster& mon); // the plant's sap, after a melee hit
 	// The venom amulet's roll after a weapon hit, one with Sting of Serket (a bow's) or Fang of Wadjet (a blade's).
-	void venomHit(Monster& mon, HitBy by);
+	void venomHit(Monster& mon, HitBy by, std::optional<PoisonTier> coat);
 	// The Stun skill's roll after a weapon hit that did not kill (plan skill-stun, Monster::StunHit); the first stun
 	// says so and writes its field note.
 	void stunRoll(Monster& mon, const DamageMix& mix, bool wasLurking);

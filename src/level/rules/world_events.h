@@ -66,6 +66,8 @@ enum class WorldSound : unsigned char {
 	ShrinePraySerket,
 	ItemOn, // an amulet or a ring put on or off, an item upgraded, a skill learnt (plan item-actions-out-of-screens)
 	Drink, // a potion drunk
+	Eat, // food eaten (plan hunter-onuris): a bite and a chew
+	Sizzle, // meat cooked at a flame
 	// A fall of LANDING_FEEDBACK_ROWS or more ends (plan soft-landing): a soft, muffled thud on a landing heap or in
 	// sand, a plain one on a bare floor.
 	LandSoft,

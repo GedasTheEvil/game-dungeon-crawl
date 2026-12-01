@@ -165,6 +165,8 @@ std::optional<FieldNote> skillNote(SkillId skill) {
 		return FieldNote::WrathOfSekhmet;
 	case SkillId::CharmOfBes:
 		return FieldNote::CharmOfBes;
+	case SkillId::HuntOfOnuris:
+		return FieldNote::HuntOfOnuris;
 	case SkillId::Stun: // its note comes with the first stunned monster
 		return std::nullopt;
 	}

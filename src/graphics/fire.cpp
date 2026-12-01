@@ -134,9 +134,16 @@ constexpr FireKey VENOM_KEYS[] = {
 	{0.80f, 0.18f, 0.22f, 0.15f, 0.35f, 0.f}, // sickly grey-green smoke
 	{1.00f, 0.13f, 0.15f, 0.12f, 0.00f, 0.f}, // gone
 };
+constexpr FireKey SMOKE_KEYS[] = {
+	{0.00f, 0.62f, 0.58f, 0.52f, 0.00f, 0.f}, // born light, fades in
+	{0.10f, 0.52f, 0.49f, 0.45f, 0.95f, 0.f},
+	{0.55f, 0.34f, 0.32f, 0.30f, 0.70f, 0.f}, // darkening as it spreads
+	{1.00f, 0.25f, 0.24f, 0.23f, 0.00f, 0.f}, // gone
+};
 } // namespace
 const FireRamp Fire::FLAME_RAMP = {FLAME_KEYS, sizeof(FLAME_KEYS) / sizeof(FLAME_KEYS[0])};
 const FireRamp Fire::VENOM_RAMP = {VENOM_KEYS, sizeof(VENOM_KEYS) / sizeof(VENOM_KEYS[0])};
+const FireRamp Fire::SMOKE_RAMP = {SMOKE_KEYS, sizeof(SMOKE_KEYS) / sizeof(SMOKE_KEYS[0])};
 
 void Fire::draw(const FireStyle& style, float x, float y, float z, uint32_t seed, float fade) {
 	Particle parts[MAX_PARTICLES];

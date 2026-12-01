@@ -114,10 +114,27 @@ ActionResult useItem(PlayerActor& actor, ItemKind kind) {
 }
 
 std::string drinkPotion(PlayerActor& actor, ItemKind potion) {
+	if (isFood(potion))
+		return eatFood(actor, potion);
 	actor.events.Play(WorldSound::Drink);
 	actor.bag.Use(potion, actor.user);
 	actor.stats.run.Drink(potion);
 	return actor.stats.Drink(potionGain(potion));
+}
+
+std::string eatFood(PlayerActor& actor, ItemKind food) {
+	actor.events.Play(WorldSound::Eat);
+	actor.bag.Use(food, actor.user);
+	actor.stats.run.Eat(food);
+	return actor.stats.Drink(foodGain(food, actor.stats.heka));
+}
+
+std::string cookMeat(ItemBag& bag, Journal& journal, WorldEvents& events) {
+	const int pieces = bag.Cook(journal);
+	if (pieces == 0)
+		return "";
+	events.Play(WorldSound::Sizzle);
+	return pieces == 1 ? "Cooked a piece of meat" : "Cooked " + std::to_string(pieces) + " pieces of meat";
 }
 
 void solveRiddle(

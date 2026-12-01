@@ -98,7 +98,7 @@ ItemKind RollBossAmulet(int level, Rng& rng) {
 
 std::vector<ItemKind> RollChestLoot(ItemKind placed, const OwnedWeapons& owned, int level, Rng& rng) {
 	std::vector<ItemKind> loot = {placed};
-	if (isAmulet(placed) || isRing(placed))
+	if (isAmulet(placed) || isRing(placed) || isFood(placed)) // a kill's meat (plan hunter-onuris): no chest round it
 		return loot;
 	// Rolled last, so the other bonuses come out as they did before the amulets and the rings.
 	auto withAmulet = [&]() -> std::vector<ItemKind>& {

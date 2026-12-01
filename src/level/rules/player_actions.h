@@ -46,8 +46,13 @@ ActionResult wearRingOn(PlayerActor& actor, ItemKind ring, Hand hand);
 ActionResult upgradeItem(PlayerActor& actor, ItemKind kind, AtShrine shrine);
 // The Use button: drink a potion, a ring on or off (the free hand first), an amulet on or off, a weapon in hand.
 ActionResult useItem(PlayerActor& actor, ItemKind kind);
-// The potion drunk: its gain to the player and the run's count; returns the feedback line.
+// The potion drunk: its gain to the player and the run's count; returns the feedback line. Food is eaten instead.
 std::string drinkPotion(PlayerActor& actor, ItemKind potion);
+// Plan hunter-onuris: the food eaten (its bite and chew, foodGain, counted as eaten); returns the feedback line.
+std::string eatFood(PlayerActor& actor, ItemKind food);
+// All the raw meat cooked at once (ItemBag::Cook), with a sizzle; the line, empty when there was none. The caller
+// checks for the flame (Dungeon::CookMeat).
+std::string cookMeat(ItemBag& bag, Journal& journal, WorldEvents& events);
 
 // A riddle answered (the journal's entry `journalIndex`, `late`: from the journal): solved in the journal, counted,
 // its reward in XP.

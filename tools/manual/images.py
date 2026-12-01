@@ -3,8 +3,8 @@
 
     tools/manual/images.py
 
-* Monsters and the player characters (plan character-select): one frame of each model in bin/model-viewer
-  (headless), the viewer's flat backdrop keyed out to transparency, cropped to the model.
+* Monsters and the player characters (plan character-select), the hunter's meat (plan hunter-onuris): one frame of
+  each model in bin/model-viewer (headless), the viewer's flat backdrop keyed out to transparency, cropped to the model.
 * Screens: tools/manual/shots.txt run through bin/game (the HUD, the inventory, the Heka screen, a kill's drop),
   cropped.
 * Textures: the menus' backdrop and the papyrus.
@@ -62,6 +62,7 @@ SKILL_ICONS = [
     "blessing_of_isis", "flaming_arrows", "ka_of_osiris", "strength_of_montu", "djed_of_ptah", "breath_of_shu",
     "speed_of_mafdet", "wisdom_of_seshat", "disarm_trap", "quiver_of_neith", "bleed",
     "arrows_of_satet", "sting_of_serket", "fang_of_wadjet", "touch_of_imhotep", "wrath_of_sekhmet", "charm_of_bes",
+    "hunt_of_onuris",
 ]  # fmt: skip
 
 # hud_icons.png: 8 columns of 128 px (PlayerHud::Icon, src/level/ui/hud_icon.h). status_cards.png: blessing, condition,
@@ -122,6 +123,18 @@ def monsters():
     for name, model, texture, yaw, pitch in MONSTERS:
         with tempfile.TemporaryDirectory() as tmp:
             save(cut_out(render_monster(model, texture, yaw, pitch, tmp)), f"monster_{name}")
+
+
+# The hunter's meat (plan hunter-onuris), raw and cooked: the joint in the model viewer with each texture.
+MEAT = [("raw", "meat_raw"), ("cooked", "meat_cooked")]
+
+
+def meat():
+    for name, texture in MEAT:
+        with tempfile.TemporaryDirectory() as tmp:
+            image = cut_out(render_monster("meat", texture, 0, 0, tmp, "items"))
+            image.thumbnail((ICON_SIDE, ICON_SIDE), Image.LANCZOS)
+            save(image, f"meat_{name}")
 
 
 def characters():
@@ -242,9 +255,10 @@ def prune():
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    parts = sys.argv[1:] or ["monsters", "characters", "screens", "icons", "textures"]
+    parts = sys.argv[1:] or ["monsters", "characters", "meat", "screens", "icons", "textures"]
     for part in parts:
-        {"monsters": monsters, "characters": characters, "screens": screens, "icons": icons, "textures": textures}[part]()
+        {"monsters": monsters, "characters": characters, "meat": meat, "screens": screens, "icons": icons,
+         "textures": textures}[part]()
     prune()
 
 

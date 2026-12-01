@@ -25,6 +25,7 @@ int sumCounts(const std::vector<std::pair<std::string, int>>& counts) {
 constexpr const char* RECORD_START = "[run]";
 constexpr const char* SLAIN_KEY = "slain.";
 constexpr const char* POTION_KEY = "potion.";
+constexpr const char* FOOD_KEY = "food.";
 constexpr std::string_view ENDING_IMMORTAL = "immortal";
 constexpr std::string_view ENDING_RENOUNCED = "renounced";
 
@@ -96,6 +97,8 @@ bool readField(RunRecord& r, const std::string& key, const std::string& value) {
 		r.slain.emplace_back(key.substr(std::string(SLAIN_KEY).size()), number);
 	else if (key.starts_with(POTION_KEY))
 		r.potions.emplace_back(key.substr(std::string(POTION_KEY).size()), number);
+	else if (key.starts_with(FOOD_KEY))
+		r.food.emplace_back(key.substr(std::string(FOOD_KEY).size()), number);
 	const std::array<std::pair<const char*, int*>, 19> ints = {{
 		{"time_ms", &r.playMs},
 		{"xp", &r.xp},
@@ -127,6 +130,7 @@ bool readField(RunRecord& r, const std::string& key, const std::string& value) {
 int RunRecord::SlainTotal() const { return sumCounts(slain); }
 
 int RunRecord::PotionsTotal() const { return sumCounts(potions); }
+int RunRecord::FoodTotal() const { return sumCounts(food); }
 
 RunRecord recordOf(const PlayerStats& stats, std::string name, std::string date, std::string version) {
 	const RunStats& run = stats.run;
@@ -150,7 +154,7 @@ RunRecord recordOf(const PlayerStats& stats, std::string name, std::string date,
 			r.slain.emplace_back(kind->name, run.Slain(type));
 	for (int i = 0; i < ITEM_KIND_COUNT; i++)
 		if (isPotion(itemAt(i)) && run.Drunk(itemAt(i)) > 0)
-			r.potions.emplace_back(itemText(itemAt(i)).name, run.Drunk(itemAt(i)));
+			(isFood(itemAt(i)) ? r.food : r.potions).emplace_back(itemText(itemAt(i)).name, run.Drunk(itemAt(i)));
 	r.levelMs = run.LevelMs();
 	r.inscriptions = run.inscriptions;
 	r.treasures = run.treasures;
@@ -317,6 +321,8 @@ void writeRecord(std::ostream& out, const RunRecord& r) {
 		out << SLAIN_KEY << kind << '=' << count << '\n';
 	for (const auto& [kind, count] : r.potions)
 		out << POTION_KEY << kind << '=' << count << '\n';
+	for (const auto& [kind, count] : r.food)
+		out << FOOD_KEY << kind << '=' << count << '\n';
 	out << '\n';
 }
 

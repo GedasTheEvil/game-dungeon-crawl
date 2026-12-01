@@ -1,5 +1,9 @@
 #include "dungeon.h"
 #include "../../level/tuning/gameplay_monsters.h"
+#include "../../level/tuning/gameplay_environment.h"
+#include "../../level/rules/player_actions.h"
+#include "../../core/timer.h"
+#include "../player.h"
 #include "../../core/logger.h"
 
 bool Dungeon::bossCoffin(int i, int j) const { return bossCoffinCell(map, i, j); }
@@ -33,6 +37,34 @@ bool Dungeon::Lit(int col, int row, bool torches) const {
 				return true;
 	}
 	return false;
+}
+
+int Dungeon::FlameNear() const {
+	const auto col = static_cast<int>(mapX), row = static_cast<int>(mapY);
+	Flame flames[MAX_CELL_FLAMES];
+	for (int far = 0; far <= COOK_REACH_CELLS; far++) { // the nearest; a brazier before a torch or lamp as near
+		int found = -1;
+		for (const int c : {col - far, col + far}) {
+			const int n = IsInBounds(c, row) ? flamesAt(decoration, MapIndex(c, row), flames) : 0;
+			if (n > 0 && (found < 0 || flames[0].kind == FlameKind::Brazier))
+				found = MapIndex(c, row);
+		}
+		if (found >= 0)
+			return found;
+	}
+	return -1;
+}
+
+std::string Dungeon::CookMeat() {
+	const int flame = FlameNear();
+	if (flame < 0 || !sim.player->Alive())
+		return "";
+	std::string cooked = cookMeat(*sim.items, *sim.journal, *sim.events);
+	if (cooked.empty())
+		return "";
+	hazards.cooks.push_back({flame, GameClock::now()});
+	sim.events->Status(StatusTone::Good, "%s", cooked.c_str());
+	return cooked;
 }
 
 bool Dungeon::PlaceTorch(int col, int row, bool on) {

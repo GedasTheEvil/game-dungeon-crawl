@@ -1,6 +1,6 @@
 """Procedural items: the weapons (club, dagger, short sword, khopesh, epsilon and duckbill axes, mace, spear, the
 bows, sling, throwing stick, javelin), the missiles in
-flight (arrow, sling stone, and the giant scarab's dung ball, plan scarab-dung-ball), the potion vessels (POTION_MODELS), the treasure chest and the amulets (one per AmuletType, its tiers
+flight (arrow, sling stone, and the giant scarab's dung ball, plan scarab-dung-ball), the potion vessels (POTION_MODELS), the hunter's joint of meat (meat, plan hunter-onuris: raw and cooked textures), the treasure chest and the amulets (one per AmuletType, its tiers
 share it: amulet_strength, ..., amulet_regeneration, amulet_venom, amulet_fire, amulet_crushing, amulet_cleaving, amulet_piercing, amulet_shots, amulet_quick_shots).
 
     MCP:  p = ".../tools/blender/models/items.py"; g = {"__file__": p, "__name__": "items"}
@@ -51,7 +51,7 @@ from decor import box, place, prism, revolve, rod, rot, stripes  # noqa: E402
 
 COLL = "items_new"
 ITEMS = ["club", "dagger", "sword", "khopesh", "epsilon_axe", "duckbill_axe", "mace", "spear", "bow", "composite_bow", "sling", "throwing_stick", "javelin", "arrow", "sling_stone", "dung_ball",
-         "potion_flask", "potion_lotus", "potion_pilgrim", "potion_canopic", "potion_cobra", "potion_ankh", "potion_hes", "chest"] + ["amulet_" + t for t in ("strength", "armor", "health", "poison", "traps", "blunt", "slash",
+         "potion_flask", "potion_lotus", "potion_pilgrim", "potion_canopic", "potion_cobra", "potion_ankh", "potion_hes", "meat", "chest"] + ["amulet_" + t for t in ("strength", "armor", "health", "poison", "traps", "blunt", "slash",
                                                           "pierce", "regeneration", "venom", "fire", "crushing", "cleaving", "piercing", "shots", "quick_shots")]
 # Exported with frames, one shape key each on the baked object: the bows' draw, the chest's opening. Item: (keyword of
 # its builder, frames); the builder's default is the last frame.
@@ -79,6 +79,9 @@ POTIONS = [
     # The Dew of Tefnut (plan fire-ward-potion): pale dew silver-blue, deep turquoise-white with a gold band on the lid.
     ("potion_lesser_fire_ward", "potion_hes", {"liquid": (0.60, 0.72, 0.84), "liquid_dark": (0.30, 0.40, 0.52), "hes_band": (0.30, 0.40, 0.52)}),
     ("potion_greater_fire_ward", "potion_hes", {"liquid": (0.40, 0.84, 0.80), "liquid_dark": (0.10, 0.42, 0.42), "hes_band": metal((0.85, 0.60, 0.16))}),
+    # Meat (plan hunter-onuris): the joint raw, red with white fat, and cooked, browned with golden fat.
+    ("meat_raw", "meat", {"meat": (0.60, 0.09, 0.08), "meat_dark": (0.38, 0.04, 0.05), "fat": (0.86, 0.78, 0.70)}),
+    ("meat_cooked", "meat", {"meat": (0.42, 0.20, 0.07), "meat_dark": (0.24, 0.10, 0.03), "fat": (0.72, 0.48, 0.18)}),
 ]
 SPACING = 1.0  # items are spread along X in the scene (bake/review only; export is at the origin)
 
@@ -144,6 +147,10 @@ COL = {
     "falcon_dark": (0.22, 0.14, 0.07),
     "dung": (0.30, 0.20, 0.09),
     "dung_dark": (0.16, 0.10, 0.05),
+    "meat": (0.60, 0.09, 0.08),  # each meat texture its own (POTIONS)
+    "meat_dark": (0.38, 0.04, 0.05),
+    "fat": (0.86, 0.78, 0.70),
+    "bone": (0.86, 0.82, 0.70),
 }
 
 
@@ -202,6 +209,9 @@ def materials(palette=None):
         "beak": ("solid", "gold_dark"),
         "scales": stripes("v", 0.004, [(2, "gold"), (1, "gold_dark")]),
         "hood": stripes("v", 0.005, [(2, "gold"), (1, "lapis"), (2, "gold"), (1, "carnelian")]),
+        "meat": stripes("v", 0.005, [(3, "meat"), (1, "meat_dark")], "LINEAR"),
+        "fat": ("solid", "fat"),
+        "bone": ("solid", "bone"),
         "dung": stripes("u", 1 / 5, [(3, "dung"), (1, "dung_dark"), (5, "dung"), (2, "dung_dark"), (2, "dung"), (1, "dung_dark")], "LINEAR"),
     }
     return {name: common.make_material("item_" + name, spec, pal) for name, spec in specs.items()}
@@ -834,6 +844,26 @@ def build_potion_hes(b, M):
     b.add(tube([(V((0.0578, 0, 0.1465)), 0.0056, 0.0056), (V((0.0592, 0, 0.1512)), 0.0056, 0.0056)], sub=1, n=10, ref=V((0, 1, 0))), M["gold"], "root")
 
 
+def build_meat(b, M):
+    """A joint of meat (plan hunter-onuris): a leg's plump, fibrous muscle with a cap of fat on top, the shank bone
+    sticking out of its narrow end with a knuckle. It leans up to the right in the x-z plane (faces -Y), so it reads in
+    an inventory slot and on a kill's bundle. Raw or cooked by its texture (POTIONS: meat_raw, meat_cooked)."""
+    axis = V((math.cos(math.radians(32)), 0, math.sin(math.radians(32))))
+    base = V((-0.05, 0, 0.04))
+    at = lambda t: base + axis * t  # noqa: E731
+    up = V((0, 1, 0))
+    b.add(tube([(at(-0.004), 0.008, 0.007), (at(0.012), 0.036, 0.03), (at(0.04), 0.042, 0.036), (at(0.07), 0.034, 0.028),
+                (at(0.094), 0.018, 0.015), (at(0.108), 0.011, 0.01)], sub=3, n=16, ref=up), M["meat"], "root")
+    # The fat cap: a flattened shell over the top of the muscle.
+    side = axis.cross(up).normalized()  # points up-left, off the joint's top
+    b.add(ellipsoid(at(0.036) + side * 0.017, (0.03, 0.032, 0.042), n=14, rings=7, axis=axis, ref=up), M["fat"], "root")
+    # The shank bone and its knuckle.
+    b.add(tube([(at(0.1), 0.0075, 0.0075), (at(0.13), 0.0062, 0.0062), (at(0.152), 0.0068, 0.0068)], sub=2, n=10, ref=up), M["bone"], "root")
+    knuckle = at(0.158)
+    for s in (-1, 1):
+        b.add(ellipsoid(knuckle + side * (0.0055 * s), (0.0085, 0.0085, 0.0085), n=10, rings=6), M["bone"], "root")
+
+
 # ---------------------------------------------------------------- amulets
 # A short cord loop (stylised: it reads in the inventory slot) with a gold bail and a pendant of its own, all in the
 # x-z plane facing the camera (-Y), thickness along y. The pendant hangs from z = 0 down; the loop rises above it.
@@ -1230,6 +1260,7 @@ BUILDERS = {
     "potion_cobra": build_potion_cobra,
     "potion_ankh": build_potion_ankh,
     "potion_hes": build_potion_hes,
+    "meat": build_meat,
     "chest": build_chest,
     "amulet_strength": build_amulet_strength,
     "amulet_armor": build_amulet_armor,

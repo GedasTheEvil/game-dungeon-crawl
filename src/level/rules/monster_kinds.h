@@ -356,6 +356,9 @@ struct MonsterKind {
 	// The share of its kills that leave a ring instead of a weapon (plan ring-accessories): the ones that carry
 	// things. A cursed mimic's chest holds one at this share. Bosses leave their amulet.
 	int ringDropPercent = 0;
+	// The body part a kill leaves with the hunter's Hunt of Onuris (plan hunter-onuris), at HUNT_PART_PERCENT; none
+	// for most. Flesh and blood only: never a bloodless kind. A boss's is its kin's (monsterPart).
+	std::optional<ItemKind> part;
 	std::optional<RangedRules> ranged; // a ranged attack from afar: it spits venom or shoots a bolt
 	std::optional<KiteRules> kite; // a walker with a ranged attack keeps the player at its range (KiteRules)
 	int staminaDrainPct = 0; // a bite takes this share of the player's max stamina (the blue lotus's sedative)
@@ -419,6 +422,9 @@ struct PotionDrop {
 	int percent;
 };
 [[nodiscard]] PotionDrop monsterPotionDrop(const MonsterKind& kind);
+// The part a kill of `kind` leaves with the Hunt of Onuris (plan hunter-onuris): its own, or a boss's kin's; none for a
+// bloodless kind.
+[[nodiscard]] std::optional<ItemKind> monsterPart(const MonsterKind& kind);
 [[nodiscard]] inline bool isBossMonster(int type) {
 	const MonsterKind* kind = monsterKind(type);
 	return kind != nullptr && kind->isBoss();

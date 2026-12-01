@@ -377,11 +377,33 @@ def charm_of_bes():
     return img
 
 
+MEAT = (180, 52, 44, 255)
+FAT = (236, 222, 200, 255)
+
+
+def hunt_of_onuris():
+    """The hunter's own (plan hunter-onuris): Onuris's crown of four tall plumes, his spear across a joint of meat."""
+    img, d = canvas()
+    for k in range(4):  # the four plumes, fanned a little
+        x = 150 + 50 * k
+        tilt = (k - 1.5) * 14
+        d.polygon([(x - 18, 200), (x + 18, 200), (x + 16 + tilt, 40), (x - 10 + tilt, 30)], fill=WHITE, outline=INK,
+                  width=LINE)
+    d.rectangle([128, 190, 384, 226], fill=GOLD, outline=INK, width=LINE)  # the headband
+    stroke(d, [(250, 380), (430, 470)], BONE, 30)  # the joint's bone and knuckle
+    d.ellipse([410, 440, 470, 500], fill=BONE, outline=INK, width=LINE)
+    d.ellipse([70, 280, 320, 470], fill=MEAT, outline=INK, width=LINE)
+    d.chord([90, 290, 300, 400], 190, 350, fill=FAT, outline=INK, width=LINE)
+    stroke(d, [(60, 500), (440, 250)], WOOD, 20)  # the spear through
+    d.polygon([(500, 210), (420, 230), (440, 252), (452, 278)], fill=METAL, outline=INK, width=LINE)
+    return img
+
+
 # Order = atlas cell: the heka mark, then SkillId order.
 ICONS = [heka, stun, thoth, dodge, power_hit, eye_of_horus, hapi, serket, isis, flaming_arrows, ka_of_osiris,
          strength_of_montu, djed_of_ptah, breath_of_shu, speed_of_mafdet, wisdom_of_seshat, disarm_trap,
          quiver_of_neith, bleed_skill, sharp_arrows, poison_arrows, poison_blade, touch_of_imhotep, wrath_of_sekhmet,
-         charm_of_bes]
+         charm_of_bes, hunt_of_onuris]
 ROWS = (len(ICONS) + GRID - 1) // GRID
 
 

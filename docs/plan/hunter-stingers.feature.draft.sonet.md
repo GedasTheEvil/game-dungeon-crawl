@@ -1,6 +1,6 @@
 # Hunt of Onuris: scorpion stingers coat the weapon with poison for a few hits
 
-Status: draft 2026-11-30, size M, needs first: [hunter-onuris](hunter-onuris.feature.draft.opus.md).
+Status: draft 2026-11-30, size M, needs first: [hunter-onuris](hunter-onuris.feature.md).
 
 ## Idea
 
@@ -11,7 +11,7 @@ scorpion may leave its stinger. Used like a potion, it coats the hunter's weapon
 ## Plan
 
 * `ItemKind::Stinger` (`src/level/rules/items.*`), the part of the scorpion and the giant scorpion in the part table
-  of [hunter-onuris](hunter-onuris.feature.draft.opus.md); same drop rate and rules (60 %, rank II 80 %). The
+  of [hunter-onuris](hunter-onuris.feature.md); same drop rate and rules (60 %, rank II 80 %). The
   scorpion queen (boss) leaves a great stinger: `ItemKind::GreatStinger`, 6 hits and a stronger poison.
 * Use: "Coat" (the Use button) puts venom on the player, not on one weapon: the next 4 hits that land, melee or bow
   (not a thrown stick or javelin, not the sling), poison the monster. Each landing hit spends one, a miss spends none.

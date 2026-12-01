@@ -48,6 +48,7 @@ class RunStats {
 
 	void Slay(int monsterType);
 	void Drink(ItemKind potion);
+	void Eat(ItemKind food) { Drink(food); } // plan hunter-onuris: counted with the potions, shown apart (Eaten)
 	// A hit of the player's that took `dealt` HP, with `weapon` (plan endgame-stats-skills-weapon: per weapon kind;
 	// none for a hit of no weapon's, a cheat or a test).
 	void Hit(int dealt, std::optional<ItemKind> weapon = std::nullopt);
@@ -55,7 +56,9 @@ class RunStats {
 	[[nodiscard]] int Slain(int monsterType) const { return slain.at(static_cast<size_t>(monsterType)); }
 	[[nodiscard]] int Drunk(ItemKind potion) const { return drunk.at(std::to_underlying(potion)); }
 	[[nodiscard]] int SlainTotal() const;
-	[[nodiscard]] int DrunkTotal() const;
+	[[nodiscard]] int Eaten(ItemKind food) const { return Drunk(food); }
+	[[nodiscard]] int DrunkTotal() const; // the potions, not the food
+	[[nodiscard]] int EatenTotal() const;
 	[[nodiscard]] int WeaponDealt(ItemKind weapon) const { return weaponDealt.at(std::to_underlying(weapon)); }
 	// The favourite weapon: the one whose hits took the most HP (the first kind on a tie); none if no weapon hit.
 	[[nodiscard]] std::optional<ItemKind> FavoriteWeapon() const;
@@ -74,7 +77,7 @@ class RunStats {
 
   private:
 	std::array<int, MONSTER_TYPE_MAX + 1> slain{}; // by MonsterTypeId
-	std::array<int, ITEM_KIND_COUNT> drunk{}; // by ItemKind, the potions only
+	std::array<int, ITEM_KIND_COUNT> drunk{}; // by ItemKind, the potions only (the food eaten too)
 	std::array<int, ITEM_KIND_COUNT> weaponDealt{}; // by ItemKind, the weapons only: HP their hits took
 	std::vector<int> levelMs;
 };

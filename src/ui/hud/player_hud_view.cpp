@@ -13,7 +13,7 @@ PlayerHud::Slot quickSlot(const ScreenWorld& world, QuickKind kind, const std::s
 	PlayerHud::Slot slot;
 	slot.key = key;
 	if (std::optional<ItemKind> potion = items.QuickChoice(kind)) {
-		slot.icon = PlayerHud::Icon::Potion;
+		slot.icon = isFood(*potion) ? PlayerHud::Icon::Meat : PlayerHud::Icon::Potion; // plan hunter-onuris
 		slot.tint = Inventory::PotionColor(*potion);
 		slot.count = world.bag.Count(*potion);
 	}

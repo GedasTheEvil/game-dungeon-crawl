@@ -6,7 +6,7 @@ Flat glyphs with an ink outline, drawn at 4x and downsampled. Cell order must ma
 src/level/ui/hud_icon.h: the potion, amulet, ring, daze, the Isis ward, the status drop, the flame and Montu's blessing, then from cell 8 on the real weapons only (club .. spear, the ranged ones; the test weapons borrow a cell, weaponIcon), then from cell
 21 on the amulets by AmuletType, from cell 37 on the curses by Curse (src/level/rules/curses.h), then the blessings of
 Ptah, Amun and Serket, then a monster's terrain moods (an arrow up, an arrow down), Sekhmet's wrath (a lioness) and the
-Charm of Bes (his face). The weapons lie diagonally, the grip bottom left. The flask is white: the HUD tints it with the
+Charm of Bes (his face), then the hunter's meat (plan hunter-onuris). The weapons lie diagonally, the grip bottom left. The flask is white: the HUD tints it with the
 potion colour.
 """
 
@@ -843,15 +843,37 @@ def bes_charm():
     return img
 
 
+def meat():
+    """A joint of meat (plan hunter-onuris): the muscle low left, the shank bone up to the right with its knuckle. White
+    and light grey: the HUD tints it with the meat's colour, raw or cooked, as the potions'."""
+    img = Image.new("RGBA", (S, S))
+    d = ImageDraw.Draw(img)
+    bone = [(250, 262), (392, 120)]
+    d.line(bone, fill=INK, width=56)
+    d.line(bone, fill=GLASS, width=56 - 2 * LINE)
+    for cx, cy in ((378, 92), (420, 134)):
+        d.ellipse([cx - 40, cy - 40, cx + 40, cy + 40], fill=GLASS, outline=INK, width=LINE)
+    body = Image.new("RGBA", (S, S))
+    b = ImageDraw.Draw(body)
+    b.ellipse([56, 150, 376, 380], fill=WHITE, outline=INK, width=LINE)
+    b.chord([90, 168, 356, 300], 200, 340, fill=GLASS)  # the fat cap on top
+    b.arc([90, 168, 356, 300], 200, 340, fill=INK, width=LINE)
+    body = body.rotate(38, resample=Image.BICUBIC, center=(216, 265))
+    img.alpha_composite(body)
+    return img
+
+
 CURSE_ICONS = [weakness, clumsiness, vulnerability, fatigue, disease, slowness, palsy, insanity]
 
 # Order = atlas cell = PlayerHud::Icon; None: an empty cell. The amulets from cell 21 on (Icon::FirstAmulet), the
 # curses from cell 37 on (Icon::FirstCurse), the blessings of Ptah, Amun and Serket after them (Icon::PtahBlessing),
-# a monster's terrain moods, Sekhmet's wrath and a monster charmed by Bes (plan unique-skills).
+# a monster's terrain moods, Sekhmet's wrath and a monster charmed by Bes (plan unique-skills), the meat (plan
+# hunter-onuris).
 ICONS = [potion, amulet, ring, daze, isis_ward, drop_icon, burning, montu_blessing,
          club, dagger, sword, khopesh, epsilon_axe, duckbill_axe, mace, spear,
          bow, composite_bow, sling, throwing_stick, javelin] + AMULET_ICONS + CURSE_ICONS + [
-         ptah_blessing, amun_blessing, serket_blessing, terrain_native, terrain_hostile, sekhmet_wrath, bes_charm]
+         ptah_blessing, amun_blessing, serket_blessing, terrain_native, terrain_hostile, sekhmet_wrath, bes_charm,
+         meat]
 
 def main(path):
     atlas = Image.new("RGBA", (CELL * GRID_X, CELL * GRID_Y), (0, 0, 0, 0))

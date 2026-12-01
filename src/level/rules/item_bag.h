@@ -159,7 +159,7 @@ class ItemBag {
 	// the worn one stays worn (the caller applies amuletBonus(Worn())).
 	bool Upgrade(ItemKind kind, bool alive, AtShrine shrine);
 	// What could be offered (plan shrine-offerings): a weapon's copies past the ones its top level took (none below
-	// MAX_WEAPON_LEVEL: they still count towards it), an amulet's or a ring's not worn, all of a potion's.
+	// MAX_WEAPON_LEVEL: they still count towards it), an amulet's or a ring's not worn, all of a potion's; no food.
 	[[nodiscard]] int Spares(ItemKind kind) const;
 	[[nodiscard]] bool CanOffer(ItemKind kind, bool alive, AtShrine shrine) const;
 	bool Offer(ItemKind kind, bool alive, AtShrine shrine); // one spare gone; the caller gives offerXP
@@ -170,6 +170,8 @@ class ItemBag {
 	// The points the spares of an amulet's type could pay to upgrade it: the ones of its tier or lower, but the
 	// amulet itself and the worn one.
 	[[nodiscard]] int UpgradePoints(ItemKind amulet) const;
+	// Plan hunter-onuris: all the raw meat becomes cooked meat (found, its note); how many pieces, 0 for none.
+	int Cook(Journal& journal);
 	// The potion the quick-drink key would take (quickPotion), counting from `current` of `max`.
 	[[nodiscard]] std::optional<ItemKind> QuickChoice(QuickKind kind, int current, int max) const;
 

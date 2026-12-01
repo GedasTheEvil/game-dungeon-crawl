@@ -14,7 +14,7 @@ namespace {
 constexpr int MAX_SAVED_SLOTS = 256; // a sanity bound on a save's slot count, well above ITEM_KIND_COUNT
 static_assert(ITEM_KIND_COUNT <= MAX_SAVED_SLOTS, "a save holds every item kind");
 
-bool heals(ItemKind kind) { return kind == ItemKind::SmallHealth || kind == ItemKind::LargeHealth; }
+bool heals(ItemKind kind) { return kind == ItemKind::SmallHealth || kind == ItemKind::LargeHealth || isFood(kind); }
 bool restoresStamina(ItemKind kind) { return kind == ItemKind::SmallStamina || kind == ItemKind::LargeStamina; }
 } // namespace
 
@@ -359,6 +359,8 @@ int ItemBag::Spares(ItemKind kind) const {
 		return std::max(0, Count(kind) - (worn == kind ? 1 : 0));
 	if (isRing(kind))
 		return std::max(0, Count(kind) - HandsWearing(kind));
+	if (isFood(kind)) // plan hunter-onuris: the gods want no scraps from the hunt
+		return 0;
 	return Count(kind); // a potion: nothing wears it
 }
 
@@ -397,10 +399,22 @@ bool ItemBag::Merge(ItemKind ring, bool alive, AtShrine shrine) {
 	return true;
 }
 
+int ItemBag::Cook(Journal& journal) {
+	const int pieces = Count(ItemKind::RawMeat);
+	if (pieces <= 0)
+		return 0;
+	counts[itemIndex(ItemKind::RawMeat)] = 0;
+	Find(ItemKind::CookedMeat, journal);
+	counts[itemIndex(ItemKind::CookedMeat)] += pieces - 1;
+	return pieces;
+}
+
 std::optional<ItemKind> ItemBag::QuickChoice(QuickKind kind, int current, int max) const {
 	bool health = kind == QuickKind::Health;
 	int small = Count(health ? ItemKind::SmallHealth : ItemKind::SmallStamina);
 	int large = Count(health ? ItemKind::LargeHealth : ItemKind::LargeStamina);
+	if (health) // plan hunter-onuris: meat for a scratch
+		return quickHeal(current, max, small, large, {Count(ItemKind::CookedMeat), Count(ItemKind::RawMeat)});
 	return quickPotion(kind, current, max, small, large);
 }
 

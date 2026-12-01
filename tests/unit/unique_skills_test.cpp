@@ -104,8 +104,10 @@ TEST_CASE("unique-skills: a character may learn its own unique skills, never the
 	CHECK(guide.stats.heka.Learnable().size() == 21);
 	CHECK(learnable(guide.stats.heka, SkillId::CharmOfBes));
 	CHECK_FALSE(learnable(guide.stats.heka, SkillId::WrathOfSekhmet));
-	const Started hunter("hunter"); // the hunter's own comes with plan hunter-onuris
-	CHECK(hunter.stats.heka.Learnable().size() == 20);
+	const Started hunter("hunter");
+	CHECK(hunter.stats.heka.Learnable().size() == 21);
+	CHECK(learnable(hunter.stats.heka, SkillId::HuntOfOnuris)); // plan hunter-onuris
+	CHECK_FALSE(learnable(guide.stats.heka, SkillId::HuntOfOnuris));
 	for (const Started* s : {&archeologist, &guard, &guide, &hunter})
 		CHECK(std::ranges::is_sorted(s->stats.heka.Learnable()));
 }

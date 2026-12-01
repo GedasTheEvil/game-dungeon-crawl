@@ -23,6 +23,7 @@ enum class Interaction : std::uint8_t {
 	Weigh, // the scales of the judgment, not weighed yet (plan weighing-of-the-heart)
 	// Plan character-select: a character without the journal at an inscription or a name gate; their own line.
 	Look,
+	Cook, // plan hunter-onuris: raw meat in the bag, a flame within a cell (Dungeon::CookMeat)
 };
 
 // The prompt's verb: "Open", "Pull", ...; empty for None.
@@ -58,6 +59,8 @@ constexpr const char* interactionVerb(Interaction verb) {
 		return "Be weighed";
 	case Interaction::Look:
 		return "Look";
+	case Interaction::Cook:
+		return "Cook meat";
 	}
 	std::unreachable();
 }

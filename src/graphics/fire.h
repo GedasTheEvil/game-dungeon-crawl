@@ -20,6 +20,7 @@ struct FireRamp {
 namespace Fire {
 extern const FireRamp FLAME_RAMP; // white-yellow, yellow, orange, red, embers, grey smoke
 extern const FireRamp VENOM_RAMP; // the same shape in greens, close to VENOM_GREEN
+extern const FireRamp SMOKE_RAMP; // grey smoke only, no flame (plan hunter-onuris: meat cooking)
 } // namespace Fire
 
 struct FireStyle {
@@ -56,6 +57,8 @@ constexpr FireStyle BOLT_TRAIL = {10, 300.f, 0.8f, 3.f, 2.f, 0.8f, 0.2f};
 constexpr FireStyle BOLT_SPLAT = {40, 450.f, 2.5f, 9.f, 3.4f, 2.f, 0.5f};
 // Khepri's burning dung ball (plan scarab-dung-ball): flames all over the ball's face, licking up off it.
 constexpr FireStyle SUN_BALL = {30, 420.f, 4.f, 7.f, 3.4f, 1.2f, 0.2f};
+// Meat cooked at a flame (plan hunter-onuris): a thick puff of grey smoke rising off it, Hazards::cooks.
+constexpr FireStyle COOK_SMOKE = {36, 1000.f, 3.f, 28.f, 7.f, 4.f, 0.7f, &SMOKE_RAMP};
 // A floor set burning by Babi's big coal (plan babi-boss): low tongues of flame over a patch of the floor.
 constexpr FireStyle FLOOR_BLAZE = {26, 650.f, 4.5f, 9.f, 3.4f, 1.6f, 0.45f};
 

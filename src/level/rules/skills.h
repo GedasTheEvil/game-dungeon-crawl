@@ -41,8 +41,10 @@ enum class SkillId : std::uint8_t {
 	// Plan unique-skills: one character's own (CharacterDef::unique), the others never see them.
 	WrathOfSekhmet, // the guard's: a monster's hit makes the next melee blow harder (PlayerStats::LightWrath)
 	CharmOfBes, // the guide's: snakes, scorpions and spiders leave the guide alone (Dungeon::updateCharm)
+	HuntOfOnuris, // plan hunter-onuris, the hunter's: slain beasts leave meat (Dungeon::rollKillDrops,
+				  // MonsterKind::part)
 };
-constexpr int SKILL_COUNT = 24;
+constexpr int SKILL_COUNT = 25;
 
 // The stat skills' gains (plan heka-surplus), applied where the stat is computed (PlayerStats).
 constexpr int SKILL_HEALTH_PERCENT = 25;
@@ -72,6 +74,12 @@ constexpr int WRATH_BONUS_PERCENT_2 = 80;
 // poison lands at this percent of its chance on the guide. One rank (the user's play-test: two heka to avoid some
 // snakes and scorpions is never worth it).
 constexpr int BES_POISON_PERCENT = 25;
+
+// Hunt of Onuris (plan hunter-onuris): a kill of a kind with a part (MonsterKind::part) leaves it at this percent; a
+// boss leaves HUNT_BOSS_PARTS of its kin's, always. Cooked meat heals more at rank II (PotionEffect).
+constexpr int HUNT_PART_PERCENT = 60;
+constexpr int HUNT_PART_PERCENT_2 = 80;
+constexpr int HUNT_BOSS_PARTS = 2;
 
 // Rank II (plan skill-upgrades): a second heka on a learnt skill adds 75%..125% of rank I. The values per rank are
 // here; a chance's rank II gain is a share of the failure left (rankTwoChance), so nothing becomes sure.

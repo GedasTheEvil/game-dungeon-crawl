@@ -35,6 +35,7 @@ enum class Icon : std::uint8_t {
 	TerrainHostile,
 	SekhmetWrath, // the Wrath of Sekhmet lit (plan unique-skills): a lioness under the sun disc
 	BesCharm, // a monster calmed by the Charm of Bes (plan unique-skills): his face
+	Meat, // plan hunter-onuris: a joint of meat, white like the potion, tinted raw or cooked
 	None = 0xff
 };
 // The cells hold the real weapons only (no cell per test weapon: plan hud-ranged-weapon-icons), so a kind maps by a

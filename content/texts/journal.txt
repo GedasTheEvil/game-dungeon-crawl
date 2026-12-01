@@ -547,6 +547,16 @@ title: Charm of Bes
 text: Bes keeps the crawling things off me, as he kept them off my grandmother's door. Scorpions, snakes and spiders
 	let me pass, close as I like, until I hurt them, and their venom seldom takes.
 
+[note.hunt-of-onuris]
+title: Hunt of Onuris
+text: Nothing that bleeds goes to waste. More than half the beasts I kill leave a piece of meat worth carrying: rats,
+	bats, snakes, crocodiles, baboons. Their kings leave two. Mummies, stone and beetles leave nothing.
+
+[note.meat]
+title: Meat
+text: A bite of raw meat heals a tenth of my health. Held over a brazier, a torch or a lamp it cooks through and heals
+	twice as much. When I am only scratched, H eats meat before it drinks a potion.
+
 [note.shrine-of-montu]
 title: The Shrine of Montu
 text: Another little naos, this one painted red. Montu stands in it with a falcon's head and the sun on it, his

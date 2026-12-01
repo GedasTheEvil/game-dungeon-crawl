@@ -106,6 +106,15 @@ lore2: cool on the skin.
 lore1: Tefnut's own rain.
 lore2: The Eye's fire hisses out.
 
+# The hunter's meat (plan hunter-onuris).
+[item.raw-meat]
+lore1: Nothing that bleeds
+lore2: goes to waste.
+
+[item.cooked-meat]
+lore1: Smoke and fat,
+lore2: the hunter's feast.
+
 [item.amulet-strength]
 lore1: A jackal's tooth
 lore2: on a cord. Bite back.

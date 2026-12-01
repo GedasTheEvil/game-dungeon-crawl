@@ -36,6 +36,7 @@ struct RunRecord {
 	int favoriteWeaponDealt = 0;
 	std::vector<std::pair<std::string, int>> slain; // monster name, count
 	std::vector<std::pair<std::string, int>> potions; // potion name, count
+	std::vector<std::pair<std::string, int>> food; // food name, count (plan hunter-onuris: the hunter's meat)
 	std::vector<int> levelMs; // [level - 1]: time in play there
 	int inscriptions = 0;
 	int treasures = 0;
@@ -54,6 +55,7 @@ struct RunRecord {
 
 	[[nodiscard]] int SlainTotal() const;
 	[[nodiscard]] int PotionsTotal() const;
+	[[nodiscard]] int FoodTotal() const;
 };
 
 // The run of `stats` at its win.

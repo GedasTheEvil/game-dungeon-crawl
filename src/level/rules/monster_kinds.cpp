@@ -420,6 +420,7 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .weight = 1,
 	 .heightQuarters = 1,
 	 .wading = Wading::Unaffected,
+	 .part = ItemKind::RawMeat, // plan hunter-onuris
 	 .meleeCurses = {CurseEntry{Curse::Disease, CurseGrade::Lesser, 10}},
 	 .walkStride = RAT_STRIDE,
 	 .answersCall = true,
@@ -450,6 +451,7 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .stepQuarters = 1,
 	 .wading = Wading::Unaffected,
 	 .bleed = {BleedTier::Medium},
+	 .part = ItemKind::RawMeat, // plan hunter-onuris
 	 .meleeCurses =
 		 {CurseEntry{Curse::Disease, CurseGrade::Greater, 3}, CurseEntry{Curse::Disease, CurseGrade::Lesser, 15}},
 	 .walkStride = RAT_STRIDE,
@@ -483,6 +485,7 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .heightQuarters = 1,
 	 .native = Terrains{Terrain::Darkness},
 	 .hostile = Terrains{Terrain::Fire},
+	 .part = ItemKind::RawMeat, // plan hunter-onuris
 	 .meleeCurses = {CurseEntry{Curse::Fatigue, CurseGrade::Lesser, 10}},
 	 .generated = {2, 6, 3}},
 	{.id = MonsterGiantBat,
@@ -509,6 +512,7 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .native = Terrains{Terrain::Darkness},
 	 .hostile = Terrains{Terrain::Fire},
 	 .bleed = {BleedTier::Medium},
+	 .part = ItemKind::RawMeat, // plan hunter-onuris
 	 .meleeCurses = {CurseEntry{Curse::Fatigue, CurseGrade::Lesser, 15}},
 	 .screech = GIANT_BAT_SCREECH,
 	 .generated = {6, 10, 2}},
@@ -750,6 +754,7 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .weight = 3,
 	 .wading = Wading::Swimmer,
 	 .native = Terrains{Terrain::Water},
+	 .part = ItemKind::RawMeat, // plan hunter-onuris
 	 .walkStride = CROCODILE_STRIDE,
 	 .hold = CROCODILE_HOLD},
 	// Small and quick like the rat, a slower sting that poisons; levels from the scorpion queen's (plan
@@ -811,6 +816,7 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .native = Terrains{Terrain::Water},
 	 .poison = PoisonTier::Medium,
 	 .poisonResistPercent = POISONER_RESIST,
+	 .part = ItemKind::RawMeat, // plan hunter-onuris
 	 .ranged = RangedRules{10, PoisonTier::Medium, 1.2f, 3500, 0.41f, 0.87f}, // release: frame 7 of 18
 	 .riseMs = 750,
 	 .walkStride = COBRA_STRIDE,
@@ -840,6 +846,7 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .native = Terrains{Terrain::Water},
 	 .poison = PoisonTier::Medium,
 	 .poisonResistPercent = POISONER_RESIST,
+	 .part = ItemKind::RawMeat, // plan hunter-onuris
 	 .ranged =
 		 RangedRules{
 			 .damage = 12,
@@ -1182,6 +1189,7 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .wading = Wading::Swimmer,
 	 .native = Terrains{Terrain::Water},
 	 .hostile = Terrains{Terrain::Sand},
+	 .part = ItemKind::RawMeat, // plan hunter-onuris
 	 .walkStride = HIPPO_STRIDE,
 	 .charge = ChargeRules{HIPPO_CHARGE_MIN, HIPPO_CHARGE_MAX, HIPPO_CHARGE_SPEED}},
 	// The living ushabti (plan living-ushabti), the overseer of the servant figures buried to work for the dead: it
@@ -1310,6 +1318,7 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .native = Terrains{Terrain::Fire},
 	 .hostile = Terrains{Terrain::Water},
 	 .bleed = {BleedTier::Medium},
+	 .part = ItemKind::RawMeat, // plan hunter-onuris
 	 .ranged =
 		 RangedRules{
 			 .damage = 24,
@@ -1652,6 +1661,11 @@ PotionDrop monsterPotionDrop(const MonsterKind& kind) {
 	else if (item == ItemKind::LesserFireWard)
 		item = ItemKind::GreaterFireWard;
 	return {item, kin.potionDropPercent};
+}
+
+std::optional<ItemKind> monsterPart(const MonsterKind& kind) {
+	const MonsterKind& own = kind.isBoss() ? KINDS[static_cast<size_t>(kind.kin - 1)] : kind;
+	return kind.bloodless || own.bloodless ? std::nullopt : own.part;
 }
 
 bool playsSound(const MonsterKind& kind, CharacterSound sound) {

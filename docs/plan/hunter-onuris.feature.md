@@ -1,6 +1,6 @@
 # Hunt of Onuris: the hunter's skill, meat from kills, eaten raw or cooked at a flame
 
-Status: draft 2026-11-30, size L, needs first: [unique-skills](solved/unique-skills.feature.md). Needs first: [kill-drop-bundle](solved/kill-drop-bundle.feature.md).
+Status: implemented 2026-12-01, waiting for the user's play-test. Was: draft 2026-11-30, size L, needs first: [unique-skills](solved/unique-skills.feature.md). Needs first: [kill-drop-bundle](solved/kill-drop-bundle.feature.md).
 
 ## Idea
 
@@ -63,10 +63,33 @@ Open points (implementer's choice, report them):
   kinds' rate, not the big ones'.
 * Meat spoiling (raw meat rots after a few minutes) was not asked for; leave it out unless the healing is too much.
 
+## Done
+
+* Start table: raw meat from rat, giant rat, bat, giant bat, crocodile, hippo, cobra, giant cobra, baboon; their bosses
+  (Bat of Shezmu, Sobek, Seth, Apep, Babi) leave two pieces. None from scarabs, scorpions, spiders, the sand worm, the
+  egg cluster and every bloodless kind (`monsterPart`). The giant scorpion and the scorpion queen wait for
+  [hunter-stingers](hunter-stingers.feature.draft.sonet.md).
+* Meat is two potion kinds at the end of the potions' group (`ItemKind::RawMeat`, `CookedMeat`, file ids potion 13
+  and 14, `isFood`): the bag, the save, the inventory's tab and slots come with it. Eat (not Drink), its own card line
+  ("Food, raw / cooked"), rank II's 25 % on the card; no offering (the gods want no scraps); not found yet, its slot
+  says "Only a hunter's kill leaves it". Chests, levels, the editor, mimics and `bin/balance` never hand it out
+  (weight 0, `mimicLoot` false, no chest bonuses round a kill's meat).
+* The quick key: no new binding. H eats meat (cooked first) while health is over 60 %, a potion below, meat when no
+  potion is left (`quickHeal`); the HUD's heal slot shows the joint then.
+* Cooking: the flame within a cell along the row, a brazier first among as near ones (`Dungeon::FlameNear`). "Cook
+  meat" comes before the brazier's "Light arrows": a hunter with a bow cooks, then lights. Sizzle, a puff of grey
+  smoke over the flame (`Fire::COOK_SMOKE`, 1.2 s), the status line.
+* The run's stats count food apart (`RunStats::EatenTotal`, the Hall of Records' "Food" list).
+* Open points: the rates stay as asked (60 %, 80 %); no spoiling. Play-test the early levels for too much healing.
+* Assets: `build_meat` (`tools/blender/models/items.py`, textures `meat_raw`, `meat_cooked`), the HUD's meat cell and
+  the skill icon (`tools/textures/hud_icons.py`, `skill_icons.py`), `tools/audio/meat_sounds.py` (eat, sizzle).
+* Tests: `tests/unit/hunter_onuris_test.cpp`, the screenshot scenario `tests/scenarios/hunter_onuris.txt`.
+
 ## Play-test
 
-* `bin/game --play tests/play/hunter-onuris.txt`: the hunter with the skill, rats, bats, a crocodile and a brazier.
-* Kill a few: more than half leave raw meat; a mummy or a scarab leaves none.
-* Eat raw meat: chewing sound, a little health back.
-* Walk to the brazier: "Cook meat" shows; cook: all raw meat turns cooked; eat one: twice the health back.
-* Away from any flame the inventory's Cook button is greyed.
+* `bin/game --play tests/play/hunter-onuris.txt`: the hunter with the skill (a heka left for rank II), a little hurt.
+* Kill the rats and the bat: more than half leave raw meat on a bundle; the scarab and the mummy leave none.
+* Eat raw meat (inventory: Eat, or H): a chewing sound, 10 % of health back; away from a flame its Cook button is greyed.
+* Walk to the brazier (col 18): "Cook meat" shows; cook: all raw meat turns cooked, a sizzle and a puff of smoke; eat
+  one: twice the health back.
+* Kill the cobra, the crocodile and the giants: meat again; learn rank II on the Heka screen: 80 %, cooked heals 25 %.

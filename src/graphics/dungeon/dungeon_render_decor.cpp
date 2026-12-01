@@ -3,6 +3,7 @@
 #include "dungeon_view.h"
 #include "world_draw.h"
 #include "../../level/tuning/gameplay_monster_kinds.h"
+#include "../../level/tuning/gameplay_environment.h"
 #include "../../level/tuning/gameplay_world.h"
 #include "../../level/files/names.h"
 #include "../assets.h"
@@ -328,6 +329,26 @@ void DungeonView::drawFires(const CellRect& drawn) {
 				const float fade = 1.f - static_cast<float>(age) / static_cast<float>(SNUFF_MS);
 				Fire::draw(*f.fire, ox + f.x, oy + f.y, f.z, f.seed, fade * fade);
 			}
+	}
+	// Meat cooked at a flame (plan hunter-onuris): a puff of smoke off it, thinning out.
+	for (const Dungeon::Motion& m : d.hazards.cooks) {
+		const int age = now - m.startMs;
+		const int i = m.cell % Dungeon::MAP_WIDTH, j = m.cell / Dungeon::MAP_WIDTH;
+		Flame flames[MAX_CELL_FLAMES];
+		if (age < 0 || age >= COOK_SMOKE_MS || !drawn.contains(static_cast<float>(i) + 0.5f, j) ||
+			flamesAt(d.decoration, m.cell, flames) == 0)
+			continue;
+		const FlameSource f = flameSource(flames[0]);
+		const float fade = 1.f - static_cast<float>(age) / static_cast<float>(COOK_SMOKE_MS);
+		Fire::draw(
+			Fire::COOK_SMOKE,
+			static_cast<float>(i - col0) * RenderConfig::TILE_SIZE + f.x,
+			static_cast<float>(j - row0) * RenderConfig::TILE_SIZE + f.y +
+				RenderConfig::TILE_SIZE * 0.2f, // over the flame
+			f.z,
+			f.seed ^ static_cast<uint32_t>(m.startMs),
+			fade
+		);
 	}
 }
 // In the prop's frame (drawDecorTile): the track turned round the ring's centre, then each lit chevron over its dark

@@ -394,12 +394,33 @@ constexpr std::array<ItemDef, FIRST_AMULET> ITEMS = {{
 		  .mimicLoot = false}},
 	{.file = {ItemType::POTION, 12},
 	 .text = {"Greater Dew of Tefnut", "Dew+", "greater fire ward", "Douses, fire hurts 90% less for 2 min"},
+	 .potion =
+		 {.gain = {.fireWardPercent = PotionEffect::GREATER_FIRE_WARD_PERCENT, .douse = true},
+		  .model = PotionModel::Hes,
+		  .texture = "potion_greater_fire_ward",
+		  .colour = {0.55f, 0.92f, 0.88f},
+		  .note = FieldNote::FireWard,
+		  .generatedWeight = 0,
+		  .mimicLoot = false}},
+	// Meat (plan hunter-onuris): only a kill with the Hunt of Onuris leaves it; a flame cooks it.
+	{.file = {ItemType::POTION, 13},
+	 .text = {"Raw Meat", "Raw", "raw meat", "Heals 10% of max health"},
+	 .potion =
+		 {.gain = {.healPercent = PotionEffect::RAW_MEAT_HEAL_PERCENT},
+		  .model = PotionModel::Meat,
+		  .texture = "meat_raw",
+		  .colour = {0.78f, 0.22f, 0.22f},
+		  .note = FieldNote::Meat,
+		  .generatedWeight = 0,
+		  .mimicLoot = false}},
+	{.file = {ItemType::POTION, 14},
+	 .text = {"Cooked Meat", "Meat", "cooked meat", "Heals 20% of max health"},
 	 .potion = {
-		 .gain = {.fireWardPercent = PotionEffect::GREATER_FIRE_WARD_PERCENT, .douse = true},
-		 .model = PotionModel::Hes,
-		 .texture = "potion_greater_fire_ward",
-		 .colour = {0.55f, 0.92f, 0.88f},
-		 .note = FieldNote::FireWard,
+		 .gain = {.healPercent = PotionEffect::COOKED_MEAT_HEAL_PERCENT},
+		 .model = PotionModel::Meat,
+		 .texture = "meat_cooked",
+		 .colour = {0.6f, 0.36f, 0.16f},
+		 .note = FieldNote::Meat,
 		 .generatedWeight = 0,
 		 .mimicLoot = false
 	 }},
@@ -852,6 +873,7 @@ constexpr std::array<PotionModelDef, POTION_MODEL_COUNT> POTION_MODELS = {{
 	{"potion_cobra", 5.f, 16.f, "potion_cobra_glass"},
 	{"potion_ankh", 5.5f, 17.5f},
 	{"potion_hes", 5.f, 16.f},
+	{"meat", 5.f, 16.f}, // plan hunter-onuris
 }};
 } // namespace
 

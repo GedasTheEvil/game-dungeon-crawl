@@ -1,0 +1,71 @@
+# Plan hunter-onuris: the hunter with the Hunt of Onuris kills two rats and a bat: raw meat on linen bundles; it eats
+# one on H (a scratch: meat before a potion), cooks the rest at the brazier (a puff of smoke), the inventory shows both
+# joints, raw meat's Cook button, and the HUD's heal slot shows the cooked joint.
+level tests/levels/hunter_onuris
+character hunter
+god
+heka 1
+learn hunt_of_onuris
+prop 18 brazier
+walk to 3.0
+wait 600
+killmonster
+wait 200
+killmonster
+wait 200
+killmonster
+wait 1500
+screenshot bundles
+walk to 4.0
+interact
+wait 100
+walk to 4.6
+interact
+wait 100
+walk to 5.2
+interact
+wait 100
+walk to 5.8
+interact
+wait 100
+walk to 6.4
+interact
+wait 100
+walk to 7.0
+interact
+wait 100
+walk to 7.6
+interact
+wait 100
+walk to 8.2
+interact
+wait 100
+expect potion13 >= 1
+give potion 13 2
+key i
+wait 2
+select raw_meat
+wait 2
+screenshot inventory_raw
+key esc
+wait 2
+hurt 5
+key h
+wait 300
+expect potion13 >= 1
+walk to 17.5
+wait 300
+screenshot cook_prompt
+interact
+wait 300ms
+screenshot cook_smoke
+expect potion13 == 0
+expect potion14 >= 1
+hurt 5
+wait 100
+screenshot hud_cooked
+key i
+wait 2
+select cooked_meat
+wait 2
+screenshot inventory_cooked

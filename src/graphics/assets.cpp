@@ -361,6 +361,8 @@ void loadDecor(DecorSet& decor) {
 
 void loadSounds(SoundBank& sounds) {
 	sounds.drink_s.Load(MEDIA_DIR "sounds/items/potion_drink.wav");
+	sounds.eat.Load(MEDIA_DIR "sounds/items/meat_eat.wav");
+	sounds.sizzle.Load(MEDIA_DIR "sounds/items/meat_sizzle.wav");
 	sounds.amulet_s.Load(MEDIA_DIR "sounds/items/amulet.wav");
 	sounds.keyPickup.Load(MEDIA_DIR "sounds/mechanisms/key_pickup.wav");
 	sounds.gateOpen.Load(MEDIA_DIR "sounds/mechanisms/gate_open.wav");
@@ -614,6 +616,10 @@ Sound& SoundBank::Of(WorldSound sound) {
 		return amulet_s;
 	case WorldSound::Drink:
 		return drink_s;
+	case WorldSound::Eat:
+		return eat;
+	case WorldSound::Sizzle:
+		return sizzle;
 	case WorldSound::LandSoft:
 		return landSoft;
 	case WorldSound::LandHard:

@@ -111,6 +111,9 @@ void Dungeon::Interact() {
 	case Interaction::Light:
 		lightArrows();
 		break;
+	case Interaction::Cook:
+		CookMeat();
+		break;
 	case Interaction::Turn:
 		TurnMirror();
 		break;
@@ -187,6 +190,9 @@ Interaction Dungeon::InteractVerb() const {
 		return sim.journal->HasNote(FieldNote::HeartLight) || sim.journal->HasNote(FieldNote::HeartHeavy)
 				   ? Interaction::None
 				   : Interaction::Weigh;
+	// Plan hunter-onuris: before the brazier's arrows, so a hunter with a bow cooks first, then lights them.
+	if (sim.items->Count(ItemKind::RawMeat) > 0 && FlameNear() >= 0)
+		return Interaction::Cook;
 	const OwnedWeapons& owned = sim.items->Owned();
 	if (prop == DECOR_BRAZIER && (owned[static_cast<size_t>(itemIndex(ItemKind::SelfBow))] ||
 								  owned[static_cast<size_t>(itemIndex(ItemKind::CompositeBow))]))

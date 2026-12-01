@@ -14,6 +14,7 @@ constexpr std::array<SkillId, 2> ARCHEOLOGIST_UNIQUE{SkillId::Hieroglyphs, Skill
 constexpr std::array<SkillId, 1> GUARD_UNIQUE{SkillId::WrathOfSekhmet};
 constexpr std::array<SkillId, 1> GUIDE_UNIQUE{SkillId::CharmOfBes};
 constexpr std::array<SkillId, 1> HUNTER_SKILLS{SkillId::SharpArrows}; // Arrows of Satet
+constexpr std::array<SkillId, 1> HUNTER_UNIQUE{SkillId::HuntOfOnuris}; // plan hunter-onuris
 constexpr std::array<ItemKind, 2> GUARD_ITEMS{ItemKind::Khopesh, ItemKind::Sling};
 constexpr std::array<ItemKind, 2> HUNTER_ITEMS{ItemKind::Dagger, ItemKind::SelfBow}; // the knife and its ranged twin
 
@@ -40,7 +41,17 @@ const std::array<CharacterDef, 4> CHARACTERS{{
 	 GUARD_ITEMS,
 	 ItemKind::Khopesh,
 	 Unlock::None},
-	{"hunter", "Hunter", "hunter", false, 0, 0, HUNTER_SKILLS, {}, HUNTER_ITEMS, ItemKind::Dagger, Unlock::None},
+	{"hunter",
+	 "Hunter",
+	 "hunter",
+	 false,
+	 0,
+	 0,
+	 HUNTER_SKILLS,
+	 HUNTER_UNIQUE,
+	 HUNTER_ITEMS,
+	 ItemKind::Dagger,
+	 Unlock::None},
 	{"guide", "Local guide", "guide", false, 0, GUIDE_XP_PERCENT, {}, GUIDE_UNIQUE, {}, std::nullopt, Unlock::None},
 }};
 

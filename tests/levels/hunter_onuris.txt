@@ -1,0 +1,10 @@
+; Hunt of Onuris (plan hunter-onuris, tests/play/hunter-onuris.txt): the hunter (col 1), two rats and a bat (cols 4, 5,
+; 8), a scarab and a mummy (cols 11, 14: no meat), a brazier the play script puts in col 18, a cobra (col 22), a
+; crocodile in a pool (cols 25-31, the crocodile in col 28), a giant rat and a giant bat (cols 34, 36).
+########################################
+#S..tt..f..s..u.......c.....C.....T.F.E#
+########################################
+structure
+########################################
+#........................~~~~~~~.......#
+#########################=======########

@@ -11,6 +11,10 @@ constexpr float SAND_SPEED_FACTOR = 0.75f;
 constexpr int SAND_STEP_MS = 380; // between the sounds and dust puffs of the steps in sand
 constexpr int SAND_PUFF_MS = 700;
 constexpr int LANDING_PUFF_MS = 900; // a fall's puff of a landing heap's matter (plan soft-landing)
+// Cooking (plan hunter-onuris, Dungeon::CookMeat): a flame up to this many cells along the player's row cooks the meat;
+// a puff of smoke rises from it for COOK_SMOKE_MS.
+constexpr int COOK_REACH_CELLS = 1;
+constexpr int COOK_SMOKE_MS = 1200;
 constexpr int SPRINT_PUFF_MS =
 	220; // between the dust puffs of a sprint on a dry floor (plan sprint-toon-blur-and-extras)
 // Quicksand (Dungeon::updateQuicksand): standing in it the player sinks. The walk starts at QUICKSAND_SPEED_FACTOR and

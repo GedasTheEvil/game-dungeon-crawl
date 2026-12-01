@@ -62,6 +62,7 @@ constexpr const char* SORT_HINTS[SORT_ORDER_COUNT] = {"", "Sort by name", "Stron
 
 ItemKind kindOf(int slot) { return itemAt(slot); }
 bool isPotion(int slot) { return ::isPotion(kindOf(slot)); }
+bool isRawMeat(int slot) { return kindOf(slot) == ItemKind::RawMeat; } // plan hunter-onuris: Eat and Cook
 bool isWeapon(int slot) { return ::isWeapon(kindOf(slot)); }
 bool isAmulet(int slot) { return ::isAmulet(kindOf(slot)); }
 bool isRing(int slot) { return ::isRing(kindOf(slot)); }
@@ -167,6 +168,7 @@ bool Inventory::CanUse(int slot, const char** reason) const {
 	UseBlock block = bag.Block(kindOf(slot), bagUser(world.player));
 	if (reason != nullptr)
 		*reason = block != UseBlock::None ? blockReason(block)
+				  : isFood(kindOf(slot))  ? "Eat"
 				  : isPotion(slot)		  ? "Drink"
 				  : isAmulet(slot)		  ? (bag.Worn() == kindOf(slot) ? "Take off" : "Wear")
 				  : isRing(slot)		  ? (bag.RingOn(Hand::Left) == kindOf(slot) ? "Take off" : "Left hand")
@@ -185,7 +187,7 @@ bool Inventory::ReadyAtShrine(int slot) const {
 }
 
 ShrineRow Inventory::ShrineButtons() const {
-	if (!Shrine() || !bag.Found(kindOf(selectedSlot)))
+	if (!Shrine() || !bag.Found(kindOf(selectedSlot)) || isFood(kindOf(selectedSlot))) // no offering of food
 		return ShrineRow::None;
 	return isRing(selectedSlot) ? ShrineRow::OfferMerge : ShrineRow::Offer;
 }
@@ -323,7 +325,23 @@ GridOrder Inventory::Order(ItemGroup group) const {
 }
 
 bool Inventory::TwoButtons() const {
-	return isWeapon(selectedSlot) || isRing(selectedSlot) || (isAmulet(selectedSlot) && ReadyAtShrine(selectedSlot));
+	return isWeapon(selectedSlot) || isRing(selectedSlot) || isRawMeat(selectedSlot) ||
+		   (isAmulet(selectedSlot) && ReadyAtShrine(selectedSlot));
+}
+
+// Plan hunter-onuris: raw meat's second button, at a flame (Dungeon::FlameNear).
+bool Inventory::CanCook() const {
+	return world.player.Alive() && bag.Count(ItemKind::RawMeat) > 0 && world.dungeon.FlameNear() >= 0;
+}
+
+void Inventory::Cook() {
+	const HeldItems before = Held();
+	const std::string cooked = world.dungeon.CookMeat();
+	if (cooked.empty())
+		return;
+	KeepPlaces(before);
+	Select(itemIndex(ItemKind::CookedMeat));
+	ShowToast(cooked);
 }
 
 void Inventory::ScrollBy(int rows) {
@@ -448,6 +466,8 @@ void Inventory::MouseFunction(int button, int state, int x, int y) {
 	case Target::UpgradeButton:
 		if (isRing(selectedSlot))
 			WearOnHand(selectedSlot, Hand::Right);
+		else if (isRawMeat(selectedSlot))
+			Cook();
 		else
 			Upgrade(selectedSlot);
 		return;
@@ -833,11 +853,16 @@ std::string Inventory::DetailKind() const {
 	}
 	if (isWeapon(selectedSlot))
 		return std::string(!isRanged(kind) ? "Close combat" : "Ranged") + ", level " + std::to_string(bag.Level(kind));
+	if (isFood(kind)) // plan hunter-onuris
+		return kind == ItemKind::RawMeat ? "Food, raw" : "Food, cooked";
 	return "Potion";
 }
 
 void Inventory::DrawPotionDetails(const ItemText& info) {
-	textCentered(body, DETAIL_PANEL.cx(), STAT_Y, info.effect, INK);
+	std::string effect = info.effect;
+	if (const ItemKind kind = kindOf(selectedSlot); isFood(kind)) // the Hunt of Onuris's rank II cooks it better
+		effect = "Heals " + std::to_string(foodGain(kind, world.player.stats.heka).healPercent) + "% of max health";
+	textCentered(body, DETAIL_PANEL.cx(), STAT_Y, effect.c_str(), INK);
 }
 
 void Inventory::DrawRingDetails(const ItemText& info) {
@@ -966,8 +991,9 @@ void Inventory::DrawDetails() {
 	if (!found) { // nothing that tells what it is
 		textCentered(title, cx, PLINTH_Y + 3.f, "?", INK_FADED);
 		textCentered(heading, cx, 77.5f, "Unknown", INK_FADED);
-		textCentered(small, cx, LORE_Y, "Still hidden somewhere", INK_FADED);
-		textCentered(small, cx, LORE_Y - 3.4f, "in the tomb...", INK_FADED);
+		const bool food = isFood(kindOf(selectedSlot)); // plan hunter-onuris: no chest holds it
+		textCentered(small, cx, LORE_Y, food ? "Only a hunter's kill" : "Still hidden somewhere", INK_FADED);
+		textCentered(small, cx, LORE_Y - 3.4f, food ? "leaves it..." : "in the tomb...", INK_FADED);
 		DrawDetailRules();
 		return;
 	}
@@ -1034,6 +1060,8 @@ void Inventory::DrawButtons() {
 			bag.RingOn(Hand::Right) == kindOf(selectedSlot) ? "Take off" : "Right hand",
 			canUse
 		);
+	else if (isRawMeat(selectedSlot))
+		DrawButton(Target::UpgradeButton, CanCook() ? "Cook" : "Needs a flame", CanCook());
 	else if (TwoButtons()) // an amulet ready away from a shrine: where to go
 		DrawButton(
 			Target::UpgradeButton,

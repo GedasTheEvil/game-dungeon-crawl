@@ -47,6 +47,10 @@ enum class ItemKind : std::uint8_t {
 	WaterBlessing, // plan water-blessing-potion: the Blessing of Hapi
 	LesserFireWard, // plan fire-ward-potion: the Dew of Tefnut
 	GreaterFireWard,
+	// Plan hunter-onuris: food, in the potions' tab. Only a kill with the hunter's skill leaves it (MonsterKind::part);
+	// raw meat is cooked at a flame (Dungeon::CookMeat).
+	RawMeat,
+	CookedMeat,
 	// The amulets (plan amulets), one inventory row per type: lesser, minor, normal, grand.
 	StrengthLesser, // the first amulet
 	StrengthMinor,
@@ -153,6 +157,8 @@ constexpr bool isWeapon(ItemKind kind) { return itemIndex(kind) < WEAPON_KIND_CO
 constexpr bool isPotion(ItemKind kind) {
 	return itemIndex(kind) >= WEAPON_KIND_COUNT && itemIndex(kind) < FIRST_AMULET;
 }
+// Food (plan hunter-onuris): a potion that is eaten (eatFood), not drunk; never in loot, levels or the editor.
+constexpr bool isFood(ItemKind kind) { return kind == ItemKind::RawMeat || kind == ItemKind::CookedMeat; }
 constexpr bool isAmulet(ItemKind kind) { return itemIndex(kind) >= FIRST_AMULET && itemIndex(kind) < FIRST_RING; }
 constexpr bool isRing(ItemKind kind) { return itemIndex(kind) >= FIRST_RING; }
 constexpr bool isRanged(ItemKind kind) { return itemIndex(kind) >= itemIndex(ItemKind::SelfBow) && isWeapon(kind); }
@@ -295,8 +301,9 @@ struct WeaponDef {
 
 // The vessels the potions come in (tools/blender/models/items.py). Several potions share one, each with its own
 // texture: look-alikes differ by the colour of the liquid.
-enum class PotionModel : std::uint8_t { Flask, Lotus, Pilgrim, Canopic, Cobra, Ankh, Hes };
-constexpr int POTION_MODEL_COUNT = 7;
+// Meat (plan hunter-onuris): a joint of meat, raw or cooked by its texture.
+enum class PotionModel : std::uint8_t { Flask, Lotus, Pilgrim, Canopic, Cobra, Ankh, Hes, Meat };
+constexpr int POTION_MODEL_COUNT = 8;
 
 struct PotionModelDef {
 	const char* model; // media/models/items/<model>.md3
@@ -381,7 +388,20 @@ constexpr int WATER_BLESSING_MS = 120000; // the Blessing of Hapi; twice as long
 constexpr int LESSER_FIRE_WARD_PERCENT = 50;
 constexpr int GREATER_FIRE_WARD_PERCENT = 90;
 constexpr int FIRE_WARD_FLOOR = 10;
+// Meat (plan hunter-onuris): raw heals this share of max health, cooked more; the Hunt of Onuris's rank II cooks it
+// better.
+constexpr int RAW_MEAT_HEAL_PERCENT = 10;
+constexpr int COOKED_MEAT_HEAL_PERCENT = 20;
+constexpr int COOKED_MEAT_HEAL_PERCENT_2 = 25;
 } // namespace PotionEffect
+
+// What eating the food gives (plan hunter-onuris): its potionGain, cooked meat more at the Hunt of Onuris's rank II.
+[[nodiscard]] inline PotionGain foodGain(ItemKind food, const Heka& heka) {
+	PotionGain gain = potionGain(food);
+	if (food == ItemKind::CookedMeat && heka.Rank(SkillId::HuntOfOnuris) == 2)
+		gain.healPercent = PotionEffect::COOKED_MEAT_HEAL_PERCENT_2;
+	return gain;
+}
 
 // One amulet is worn at a time; it gives its bonus while it is on. All tiers of a type share the model.
 enum class AmuletType : std::uint8_t {

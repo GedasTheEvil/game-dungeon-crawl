@@ -54,6 +54,8 @@ struct Hazards {
 	std::vector<Hole> puffs; // dust kicked up by a step in sand (plan desert-chapter), for SAND_PUFF_MS
 	std::vector<Hole> pours; // sand falls pouring down, from the warning's end, for SAND_POUR_MS + SAND_POUR_TAIL_MS
 	std::vector<Landing> landings; // for LANDING_PUFF_MS
+	std::vector<CellMotion>
+		cooks; // a flame meat was just cooked at (plan hunter-onuris): a puff of smoke, COOK_SMOKE_MS
 
 	void Clear(); // a level or save was loaded
 	// Drops the holes, sprays, puffs, landings and pours that ran out by now.

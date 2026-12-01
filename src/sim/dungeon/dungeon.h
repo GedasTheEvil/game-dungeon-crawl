@@ -959,6 +959,13 @@ class Dungeon {
 	// A wall torch on (col, row) or none, over whatever the scatter picked (the scenario command torch). False: out of
 	// the level.
 	bool PlaceTorch(int col, int row, bool on);
+	// Plan hunter-onuris: the cell (map index) of the flame among the decorations (a brazier, a wall torch, an oil
+	// lamp; not a burning floor or body) within COOK_REACH_CELLS of the player along their row, the nearest (a brazier
+	// first among as near ones); -1 for none.
+	[[nodiscard]] int FlameNear() const;
+	// All the raw meat in the bag cooked at the flame near (FlameNear): a sizzle, a puff of smoke there, the status
+	// line, which it returns. Empty (nothing done) without a flame or raw meat.
+	std::string CookMeat();
 	// Within LIGHT_SHUN_CELLS along the row of a flame among the decorations (a wall torch, a brazier, an oil lamp) or
 	// of a sunlit cell (Sunlit): a light shunner keeps out (plan camel-spider). torches false: only a brazier's flame
 	// and the sun count.

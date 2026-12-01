@@ -219,6 +219,9 @@ DetailColumns detailColumns(const RunRecord& r) {
 	};
 	for (const DetailLine& l : countLines("Potions", r.potions, r.PotionsTotal()))
 		found.push_back(l);
+	if (!r.food.empty()) // plan hunter-onuris: only a hunter's run eats
+		for (const DetailLine& l : countLines("Food", r.food, r.FoodTotal()))
+			found.push_back(l);
 	found.push_back({true, "Skills (" + number(static_cast<int>(r.skills.size())) + ")", ""});
 	if (r.skills.empty())
 		found.push_back({false, "None", ""});

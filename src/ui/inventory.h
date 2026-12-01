@@ -74,6 +74,8 @@ class Inventory final : public UiScreen {
 	[[nodiscard]] Item* Model(ItemKind kind) const;
 	[[nodiscard]] bool CanUse(int slot, const char** reason) const;
 	[[nodiscard]] bool CanUpgrade(int slot) const;
+	[[nodiscard]] bool CanCook() const; // plan hunter-onuris: raw meat held, a flame near
+	void Cook(); // all the raw meat cooked (Dungeon::CookMeat), cooked meat selected
 	// The god whose shrine the player stands at (plan shrine-offerings): amulets upgrade, rings merge and spares are
 	// offered only there.
 	[[nodiscard]] std::optional<God> Shrine() const;

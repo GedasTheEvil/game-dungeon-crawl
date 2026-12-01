@@ -165,8 +165,10 @@ enum class FieldNote : unsigned char {
 	FireWard, // the first Dew of Tefnut, lesser or greater (plan fire-ward-potion)
 	WrathOfSekhmet, // plan unique-skills: the guard's and the guide's own, learnt (no journal: kept in the data only)
 	CharmOfBes,
+	HuntOfOnuris, // plan hunter-onuris: the hunter's own, learnt
+	Meat, // the first raw or cooked meat
 };
-constexpr int FIELD_NOTE_COUNT = 97 + AMULET_TYPE_COUNT + RING_GEM_COUNT;
+constexpr int FIELD_NOTE_COUNT = 99 + AMULET_TYPE_COUNT + RING_GEM_COUNT;
 // The hour note of a zone (ZoneId as an int; isZone).
 [[nodiscard]] constexpr FieldNote hourNote(int zone) {
 	return static_cast<FieldNote>(static_cast<int>(FieldNote::HourFirst) + zone);

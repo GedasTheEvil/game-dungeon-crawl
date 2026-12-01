@@ -9,6 +9,7 @@ void Hazards::Clear() {
 	chestGas.clear();
 	webs.clear();
 	snuffs.clear();
+	cooks.clear();
 	blazes.clear();
 	holes.clear();
 	sprays.clear();
@@ -25,6 +26,7 @@ void Hazards::ExpireMarks(int now) {
 	expire(puffs, SAND_PUFF_MS);
 	expire(landings, LANDING_PUFF_MS);
 	expire(pours, SAND_POUR_MS + SAND_POUR_TAIL_MS);
+	expire(cooks, COOK_SMOKE_MS);
 }
 int Hazards::WebAt(int cell) const {
 	for (size_t k = 0; k < webs.size(); k++)

@@ -37,7 +37,14 @@ void RunStats::AddPlayMs(int ms, int level) {
 
 int RunStats::SlainTotal() const { return std::ranges::fold_left(slain, 0, std::plus{}); }
 
-int RunStats::DrunkTotal() const { return std::ranges::fold_left(drunk, 0, std::plus{}); }
+int RunStats::DrunkTotal() const {
+	int total = 0;
+	for (int i = 0; i < ITEM_KIND_COUNT; i++)
+		total += isFood(itemAt(i)) ? 0 : drunk[static_cast<size_t>(i)];
+	return total;
+}
+
+int RunStats::EatenTotal() const { return Eaten(ItemKind::RawMeat) + Eaten(ItemKind::CookedMeat); }
 
 int RunStats::PlayMs() const { return std::ranges::fold_left(levelMs, 0, std::plus{}); }
 

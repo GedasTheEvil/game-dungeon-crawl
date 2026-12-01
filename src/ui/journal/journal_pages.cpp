@@ -1,5 +1,6 @@
 // Each section's page drawing of the journal; the book, ribbons, page turns and input are in journal_view.cpp.
 #include "journal_view.h"
+#include "../../level/ui/short_number.h"
 #include "journal_internal.h"
 #include "../../render/gl/default_shaders.h"
 #include "../../render/gl/gl_includes.h"
@@ -281,7 +282,7 @@ void JournalScreen::DrawRiddle(const Rect& p, int index, bool answerHovered, boo
 		textCentered(hand, cx, p.y + 19.f, "Answer: ?", PENCIL);
 		beginShapes();
 		Rect b = tile(answerRect(p.x < RIGHT_PAGE.x ? 0 : 1), TileStyle::Lapis, answerHovered, answerHeld);
-		std::string label = "Answer  +" + std::to_string(r.lateXP) + " XP";
+		std::string label = "Answer  +" + shortNumber(r.lateXP) + " XP";
 		beginText();
 		textCenteredIn(body, b, label.c_str(), answerHovered ? TEXT_HOVER : GOLD);
 		beginShapes();

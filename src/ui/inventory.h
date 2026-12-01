@@ -33,7 +33,8 @@ class Inventory final : public UiScreen {
 		UpgradeButton,
 		OfferButton,
 		MergeButton,
-		Guard // a stats card guard cell (plan armor-split): only its tooltip
+		Guard, // a stats card guard cell (plan armor-split): only its tooltip
+		Xp // the XP figure (plan large-number-display): only its tooltip
 	};
 
 	static constexpr int NO_SLOT = -1;

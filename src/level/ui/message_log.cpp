@@ -1,11 +1,16 @@
 #include "message_log.h"
+#include "short_number.h"
 #include <algorithm>
 #include <cctype>
 #include <optional>
 
 int StatusMessage::LifeMs() const { return tone == StatusTone::Plain ? MessageLog::PLAIN_MS : MessageLog::TONED_MS; }
 
-std::string StatusMessage::Shown() const { return repeats > 1 ? text + " (x" + std::to_string(repeats) + ")" : text; }
+// The numbers before " XP" shortened (plan large-number-display); the text keeps the raw number for the merge.
+std::string StatusMessage::Shown() const {
+	const std::string shown = shortXpNumbers(text);
+	return repeats > 1 ? shown + " (x" + std::to_string(repeats) + ")" : shown;
+}
 
 namespace {
 // An XP gain, "<prefix><N> XP" on one line: where its number starts, and the number.
@@ -22,7 +27,7 @@ std::optional<XpGain> xpGain(const std::string& text) {
 	size_t start = end;
 	while (start > 0 && std::isdigit(static_cast<unsigned char>(text[start - 1])) != 0)
 		start--;
-	if (start == end || end - start > 6)
+	if (start == end || end - start > 9)
 		return std::nullopt;
 	return XpGain{start, std::stoi(text.substr(start, end - start))};
 }

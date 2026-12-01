@@ -92,6 +92,7 @@ Hit hitAt(const GridOrder& order, int scroll, bool twoButtons, ShrineRow shrineR
 	for (int i = 0; i < GUARD_COUNT; i++)
 		if (guardRect(i).contains(x, y))
 			hit.guard = i;
+	hit.xp = XP_RECT.contains(x, y);
 	if (!twoButtons) {
 		if (WIDE_BUTTON.contains(x, y))
 			hit.button = Button::Use;

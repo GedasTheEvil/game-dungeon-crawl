@@ -64,6 +64,9 @@ using GridOrder = std::vector<ItemKind>;
 // GUARD_TYPES order (stab, cut, smash, fire): the share of a hit the player does not take, its make-up on hover.
 constexpr float STATS_RULE_Y = 25.6f; // the bronze rule over the card
 constexpr float STATS_ROW_Y[3] = {22.4f, 18.6f, 14.8f}; // baselines: level and attributes, health and stamina, guard
+// The XP figure beside the level bar (plan large-number-display): this level's XP over what it needs, short; the total
+// in full on hover.
+constexpr Rect XP_RECT = {41.f, STATS_ROW_Y[0] - 0.6f, 18.f, 3.4f};
 constexpr int GUARD_COUNT = 4;
 constexpr DamageType GUARD_TYPES[GUARD_COUNT] =
 	{DamageType::Pierce, DamageType::Slash, DamageType::Blunt, DamageType::Fire};
@@ -90,6 +93,7 @@ struct Hit {
 	int tab = NO_HIT;
 	int sort = NO_HIT; // a SortOrder past Found
 	int guard = NO_HIT; // a stats card guard cell (guardRect)
+	bool xp = false; // the XP figure (XP_RECT)
 	Button button = Button::None;
 };
 [[nodiscard]] Hit hitAt(const GridOrder& order, int scroll, bool twoButtons, ShrineRow shrineRow, float x, float y);

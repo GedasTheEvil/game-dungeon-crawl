@@ -1,4 +1,5 @@
 #include "records_view.h"
+#include "../../level/ui/short_number.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -66,7 +67,7 @@ Rect rowRect(int visibleRow) {
 
 float detailColumn(int column) { return DETAIL_LEFT + static_cast<float>(column) * (DETAIL_COLUMN_W + COLUMN_GAP); }
 
-std::string number(int n) { return std::to_string(n); }
+std::string number(int n) { return shortNumber(n); }
 
 // A detail column: headings and label / value rows, drawn top down; a row with a skill icon (icon >= 0) is taller.
 struct DetailLine {

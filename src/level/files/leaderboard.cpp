@@ -1,4 +1,5 @@
 #include "leaderboard.h"
+#include "../ui/short_number.h"
 #include "../../core/logger.h"
 #include "../rules/player_stats.h"
 #include "../campaign.h"
@@ -222,7 +223,7 @@ std::string scoreText(const RunRecord& r, RecordOrder order) {
 	case RecordOrder::Time:
 		return formatPlayTime(r.playMs);
 	case RecordOrder::Xp:
-		return std::to_string(r.xp);
+		return shortNumber(r.xp);
 	case RecordOrder::Explored:
 		return std::to_string(explorationScore(r));
 	}

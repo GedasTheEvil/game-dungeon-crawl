@@ -1,4 +1,5 @@
 #include "inventory.h"
+#include "../level/ui/short_number.h"
 #include "../render/gl/batch.h"
 #include "../render/gl/matrix_stack.h"
 #include "../level/rules/player_stats.h"
@@ -208,7 +209,7 @@ void Inventory::AskOffer(int slot) {
 							 std::string(itemText(kind).name);
 	const int xp = offerXP(kind, world.player.stats.CurrentXP());
 	confirm.Ask(
-		"Offer " + what + " to " + godDef(*god).name + " for " + std::to_string(xp) + " XP? It is gone for good.",
+		"Offer " + what + " to " + godDef(*god).name + " for " + shortNumber(xp) + " XP? It is gone for good.",
 		[this, kind] { Offer(kind); }
 	);
 }
@@ -397,6 +398,7 @@ void Inventory::UpdateHover(float x, float y) {
 		: hit.tab != NO_HIT				? Pick{Target::Tab, hit.tab}
 		: hit.sort != NO_HIT			? Pick{Target::SortButton, hit.sort}
 		: hit.guard != NO_HIT			? Pick{Target::Guard, hit.guard}
+		: hit.xp						? Pick{Target::Xp}
 		: hit.button == Button::Use		? Pick{Target::UseButton}
 		: hit.button == Button::Upgrade ? Pick{Target::UpgradeButton}
 		: hit.button == Button::Offer	? Pick{Target::OfferButton}
@@ -447,8 +449,9 @@ void Inventory::MouseFunction(int button, int state, int x, int y) {
 	}
 	if (state == MOUSE_DOWN) {
 		// Any button on a slot; only the left one on the rest, a dimmed tab takes none.
-		const bool takes = at.target == Target::Slot || (button == MOUSE_LEFT_BUTTON && at.target != Target::Guard &&
-														 (at.target != Target::Tab || TabEnabled(groupAt(at.index))));
+		const bool takes = at.target == Target::Slot ||
+						   (button == MOUSE_LEFT_BUTTON && at.target != Target::Guard && at.target != Target::Xp &&
+							(at.target != Target::Tab || TabEnabled(groupAt(at.index))));
 		pointer.Down(takes ? at : Pick{}, button);
 		if (at.target == Target::Slot)
 			Select(at.index);
@@ -492,6 +495,7 @@ void Inventory::MouseFunction(int button, int state, int x, int y) {
 			Use(fired.index);
 		return;
 	case Target::Guard:
+	case Target::Xp:
 	case Target::None:
 		return;
 	}
@@ -1143,7 +1147,14 @@ void Inventory::DrawStatus() {
 	};
 	snprintf(buf, sizeof(buf), "%d", s->CurrentLevel());
 	labelValue(x0, ROW_A, "Level", buf);
-	snprintf(buf, sizeof(buf), "%d/%d", static_cast<int>(s->CurrentXP()), static_cast<int>(levelEnd));
+	const double levelStart = PlayerStats::LevelXP(s->CurrentLevel());
+	snprintf(
+		buf,
+		sizeof(buf),
+		"%s/%s",
+		shortNumber(static_cast<long long>(s->CurrentXP() - levelStart)).c_str(),
+		shortNumber(static_cast<long long>(levelEnd - levelStart)).c_str()
+	);
 	text(small, 41.5f, ROW_A, buf, GOLD);
 	snprintf(buf, sizeof(buf), "%d", s->CurrentMight());
 	labelValue(66.f, ROW_A, "Might", buf);
@@ -1151,7 +1162,7 @@ void Inventory::DrawStatus() {
 	labelValue(80.f, ROW_A, "Dmg", buf);
 
 	text(small, x0, ROW_B, "Health", GOLD_DIM);
-	snprintf(buf, sizeof(buf), "%d/%d", s->CurrentHP(), s->CurrentMaxHP());
+	snprintf(buf, sizeof(buf), "%s/%s", shortNumber(s->CurrentHP()).c_str(), shortNumber(s->CurrentMaxHP()).c_str());
 	text(small, 41.5f, ROW_B, buf, GOLD);
 	text(small, 54.f, ROW_B, "Stamina", GOLD_DIM);
 	snprintf(buf, sizeof(buf), "%d/%d", world.player.stats.Stamina(), world.player.stats.MaxStamina());
@@ -1166,6 +1177,8 @@ void Inventory::DrawStatus() {
 		text(small, x, ROW_C, label, hoveredGuard == i ? LABEL : GOLD_DIM);
 		text(small, x + small.TextWidth(label) + 1.2f, ROW_C, guardText(type, s->resist, armor).c_str(), GOLD);
 	}
+	if (pointer.hovered.target == Target::Xp)
+		tooltip(XP_RECT, "Total XP: " + groupedNumber(static_cast<long long>(s->CurrentXP())));
 	if (hoveredGuard >= 0)
 		tooltip(guardRect(hoveredGuard), guardTooltip(GUARD_TYPES[hoveredGuard], s->resist, armor));
 	beginShapes();

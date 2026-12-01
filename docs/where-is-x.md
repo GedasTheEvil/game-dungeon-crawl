@@ -8,6 +8,7 @@ gets its row. A feature's numbers (speeds, ranges, timings) sit in `level/tuning
 
 | Feature | Files |
 |---|---|
+| Large numbers short (20k, 5m, 1b): the helper, the inventory XP line and its total-XP tooltip, the status lines' XP, the riddle reward, the HUD and inventory HP, the hall of records | `shortNumber`, `groupedNumber`, `shortXpNumbers` (`level/ui/short_number.*`), `Inventory::DrawStatus` (`ui/inventory.cpp`), `XP_RECT` (`level/ui/inventory_layout.h`), `StatusMessage::Shown` (`level/ui/message_log.cpp`), `scoreText` (`level/files/leaderboard.cpp`), `number` (`ui/menu/records_view.cpp`) |
 | Monster type: stats, damage mix, resistances, abilities, threat | `level/rules/monster_kinds.*` (one row per type) |
 | Monster AI decisions (chase, flee, bite, lurk, ranged attack) | `sim/monster/monster_ai.cpp` |
 | Light shunners (the camel spider, the tiny spider): lit cells, the stop at the light, the run for the dark, no climb path through the light | `Dungeon::Lit` (`sim/dungeon/dungeon_decor.cpp`), `Dungeon::walkerStops`, `wayOutOfLight`, `followPath` (`ClimbAbility::avoids`), `climbDown` (`sim/dungeon/dungeon_walkers.cpp`) |

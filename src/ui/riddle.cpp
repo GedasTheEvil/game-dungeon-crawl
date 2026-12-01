@@ -1,4 +1,5 @@
 #include "riddle.h"
+#include "../level/ui/short_number.h"
 #include "../state/game_state.h"
 #include "../state/ui_context.h"
 #include "../core/logger.h"
@@ -198,11 +199,11 @@ void Riddle::KeyboardF(unsigned char key, int mouseX, int mouseY) {
 			world.saves.Autosave(AutosaveMoment::Riddle); // plan autosave
 			if (late) {
 				ui.screen = Screen::Journal;
-				ui.journal.ShowToast("Riddle answered, got " + std::to_string(reward) + " XP");
+				ui.journal.ShowToast("Riddle answered, got " + shortNumber(reward) + " XP");
 				return;
 			}
 			ui.screen = Screen::Gameplay;
-			world.Status("Riddle answered, got " + std::to_string(reward) + " XP");
+			world.Status("Riddle answered, got " + shortNumber(reward) + " XP");
 		} else {
 			misses++;
 			if (!nameGate && misses >= HINT_AFTER_MISSES)
@@ -275,7 +276,7 @@ void Riddle::DrawScroll() {
 	beginText();
 	textCentered(heading, cx, 77.f, r.theme.c_str(), INK);
 	char rewardText[32];
-	snprintf(rewardText, sizeof(rewardText), late ? "Late answer %d XP" : "Reward %d XP", reward);
+	snprintf(rewardText, sizeof(rewardText), late ? "Late answer %s XP" : "Reward %s XP", shortNumber(reward).c_str());
 	textCentered(small, cx, 72.5f, nameGate ? "Whoever knows the name opens the way" : rewardText, INK_RED);
 
 	std::vector<std::string> lines;

@@ -1,0 +1,6 @@
+# A late-game player (level 60, XP past 2.6m) three steps left of an unanswered riddle: walk right 3, interact.
+seed 1
+god
+level tests/levels/riddle
+riddles tests/riddles/test.txt
+xp 2700000

@@ -1,0 +1,26 @@
+# Plan large-number-display: the inventory XP line shows this level's XP short, its tooltip the total; the riddle
+# reward and the status line are short.
+seed 1
+god
+level tests/levels/riddle
+riddles tests/riddles/test.txt
+# Level 60 is at 2.66m XP.
+xp 2700000
+expect xp == 2700000
+key i
+wait 5
+mouse 31 23
+wait 30
+screenshot inventory_tooltip
+key esc
+wait 5
+walk right 3
+interact
+wait 5
+expect riddle == 1
+screenshot reward
+key 4
+key 2
+key enter
+wait 10
+screenshot status

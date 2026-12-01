@@ -1,6 +1,6 @@
 # Large numbers shortened with k, m, b
 
-Status: draft 2026-12-01, size M, needs nothing first.
+Status: implemented 2026-12-01, waiting for the user's play-test. Was: draft 2026-12-01, size M, needs nothing first.
 
 ## Idea
 
@@ -39,9 +39,8 @@ level 95. Max HP is close to 10000 at level 95 and passes it in a longer run.
 
 ## Play-test
 
-* `bin/game --play tests/play/large-number-display.txt`: a script that sets a late-game player (level 60, XP past
-  2.6m) next to an unanswered riddle.
-* Open the inventory: the XP line shows this level's XP like `210k/350k`, not `2664680/3012345`. Hover it: a
-  tooltip shows the total XP in full.
-* Answer the riddle: the `+N XP` line is shortened (`+117k XP`).
-* The hall of records (menu) shows your old run's XP as `19m` and damage dealt as `1m`.
+* `bin/game --play tests/play/large-number-display.txt`: a level 60 player (2.7m XP) three steps left of an unanswered riddle.
+* Open the inventory (`i`): the XP line shows this level's XP like `35k/203k`, not `2700000/...`. Hover it: a tooltip
+  shows `Total XP: 2,700,000`.
+* Walk right 3, `e` at the riddle: the scroll says `Reward 61k XP`. Answer 42: the status line says `got 61k XP`.
+* Main menu, hall of records (needs a finished run): XP and damage dealt show short (`19m`, `1m`).

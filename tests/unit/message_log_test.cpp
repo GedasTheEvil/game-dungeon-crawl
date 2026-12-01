@@ -69,3 +69,12 @@ TEST_CASE("the log keeps the last 50 lines of the level the player is on") {
 	CHECK(log.Log().size() == 1);
 	CHECK(log.Level() == 4);
 }
+
+TEST_CASE("an XP gain over 9999 shows short, the merge adds the raw numbers (plan large-number-display)") {
+	MessageLog log;
+	log.Push("Gained 5000 XP", StatusTone::Plain, 0, 1);
+	log.Push("Gained 7000 XP", StatusTone::Plain, 100, 1);
+	CHECK(shownAt(log, 200) == std::vector<std::string>{"Gained 12k XP"});
+	log.Push("Riddle answered, got 117999 XP", StatusTone::Plain, 300, 1);
+	CHECK(shownAt(log, 400).back() == "Riddle answered, got 117k XP");
+}

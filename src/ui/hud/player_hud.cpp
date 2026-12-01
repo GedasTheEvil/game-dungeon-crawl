@@ -1,4 +1,5 @@
 #include "player_hud.h"
+#include "../../level/ui/short_number.h"
 #include "../../graphics/status_card.h"
 #include "../../render/lighting.h"
 #include "../../core/timer.h"
@@ -426,7 +427,7 @@ void draw(
 
 	beginText();
 	char hp[24];
-	snprintf(hp, sizeof(hp), "%d / %d", std::max(view.hp, 0), view.maxHp);
+	snprintf(hp, sizeof(hp), "%s / %s", shortNumber(std::max(view.hp, 0)).c_str(), shortNumber(view.maxHp).c_str());
 	float y = HEALTH_BAR.cy() - NUMBERS_DROP;
 	text(numbers, NUMBERS_X + 0.3f, y - 0.3f, hp, BLACK);
 	text(numbers, NUMBERS_X, y, hp, GOLD_BRIGHT);

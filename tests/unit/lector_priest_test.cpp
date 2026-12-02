@@ -196,13 +196,14 @@ TEST_CASE("lector-priest: the top level stops the raise; anyone else's prayer ra
 	CHECK_FALSE(guard.Told("sceptre"));
 }
 
-TEST_CASE("lector-priest: about a self-bow at the start, past a top composite bow at its top") {
+TEST_CASE("lector-priest: half again a self-bow at the start, past a top composite bow at its top") {
 	const int top = topWeaponLevel(SCEPTRE);
 	CHECK(top > MAX_WEAPON_LEVEL);
 	const int bowStart = fightDamage(ItemKind::SelfBow, 1);
 	const int sceptreStart = fightDamage(SCEPTRE, 1);
-	CHECK(sceptreStart * 100 <= bowStart * 130); // the first levels stay fair
-	CHECK(sceptreStart * 100 >= bowStart * 80);
+	// The post-campaign reward: it should feel better than a bow from the start, yet not trivialise the first levels.
+	CHECK(sceptreStart * 100 <= bowStart * 200);
+	CHECK(sceptreStart * 100 >= bowStart * 120);
 	const int compositeTop = fightDamage(ItemKind::CompositeBow, MAX_WEAPON_LEVEL);
 	CHECK(fightDamage(SCEPTRE, top) > compositeTop);
 	CHECK(fightDamage(SCEPTRE, top - 1) <= fightDamage(SCEPTRE, top));

@@ -82,7 +82,7 @@ What makes the character different:
 
 ## Implementation notes
 
-* Numbers: damage 8, growth 25% a level, 5 shots, range 3 tiles, min range 0.6, mix blunt 40 / fire 40 / pierce 20,
+* Numbers: damage 8, growth 25% a level, 5 shots, range 3 tiles, min range 0.3 (was 0.6, halved after review), mix blunt 40 / fire 40 / pierce 20,
   top level 22 (`WeaponDef::topLevel`; others keep `MAX_WEAPON_LEVEL` 5). One level per shrine: the campaign has 29
   shrines (lvl7 to lvl54), so the top (21 raises) comes at the 21st shrine (lvl43) if he prays at every one, later
   with some missed. Over a 20 s fight with the shot recovery: level 1 within 80..130% of a self-bow, level 22 past a

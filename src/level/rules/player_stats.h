@@ -324,7 +324,12 @@ class PlayerStats {
 	Heka heka; // bosses' points and the skills bought with them
 	RunStats run; // what this run did since New Game, for the leaderboard (plan leaderboard)
 	void Dump(std::ostream& f) const;
+	// Reads what Dump wrote, from any build since the tags: a missing tagged line takes its default, an unknown one is
+	// skipped, the order does not matter (plan old-saves-load). Stops before the bag's INV line.
 	void LoadDump(std::istream& f);
+
+  private:
+	void LoadSorted(std::istream& f); // LoadDump's reader: the head numbers, then the tagged lines in Dump's order
 };
 
 #endif

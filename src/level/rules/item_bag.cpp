@@ -519,13 +519,16 @@ void ItemBag::Load(std::istream& in) {
 
 	std::string tok;
 	in >> tok;
-	if (tok !=
-		"INV9") { // a save from before the file ids, or from a newer build: refused (plan refactor-item-bag-load)
+	SavedTail tail;
+	if (tok == "INV9") {
+		ReadRecords(in);
+		tail = ReadTail(in);
+	} else if (tok.size() == 4 && tok.starts_with("INV") && tok[3] >= '2' && tok[3] <= '8')
+		ReadPositional(in, tok, tail); // a save from before the file ids (plan old-saves-load)
+	else { // neither: a broken save
 		in.setstate(std::ios::failbit);
 		return;
 	}
-	ReadRecords(in);
-	const SavedTail tail = ReadTail(in);
 
 	for (int slot = 0; slot < ITEM_KIND_COUNT; slot++)
 		found[slot] = found[slot] || counts[slot] > 0;

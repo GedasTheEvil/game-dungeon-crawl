@@ -2,7 +2,10 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <sstream>
+#include <string_view>
 #include <utility>
+#include "../files/save_lines.h"
 #include "../tuning/gameplay_skills.h"
 #include "../tuning/gameplay_world.h"
 #include "progression.h"
@@ -606,7 +609,33 @@ void PlayerStats::Dump(std::ostream& f) const {
 	run.Dump(f);
 }
 
+namespace {
+// The tagged lines of the player's part, in the order Dump writes them and LoadSorted reads them (plan
+// old-saves-load). A new tagged line goes here too: one not listed is skipped on a load.
+constexpr std::string_view SAVED_TAGS[] = {"POISON",  "BLEED",	 "RESIST", "WATER",		"FIREWARD",	 "COAT",
+										   "ISIS",	  "GODS",	 "BOONS",  "ARMOR",		"CHARACTER", "DIFFICULTY",
+										   "SHRINES", "HEKA",	 "CURSES", "RUN",		"RUN2",		 "NAMES",
+										   "DEATHS",  "SECRETS", "HINTS",  "OFFERINGS", "WEAPONS",	 "LOOKS"};
+} // namespace
+
 void PlayerStats::LoadDump(std::istream& f) {
+	std::string head; // the rest of the level number's line: level, XP, armour, max HP, HP, might, stamina
+	std::getline(f, head);
+	std::istringstream numbers(head);
+	double number = 0; // XP is a float ("1e+06")
+	int count = 0;
+	while (numbers >> number)
+		count++;
+	constexpr int HEAD_NUMBERS = 6; // stamina came later
+	if (count < HEAD_NUMBERS) { // a broken save: its reader sees it
+		f.setstate(std::ios::failbit);
+		return;
+	}
+	std::istringstream sorted(head + '\n' + sortTaggedLines(f, SAVED_TAGS, "INV"));
+	LoadSorted(sorted);
+}
+
+void PlayerStats::LoadSorted(std::istream& f) {
 	int armor = 0;
 	f >> level >> XP >> armor >> MaxHP >> vitals.hp >> Might;
 	Armor = armorAll(armor); // a save from before the armor split: the one number on every type

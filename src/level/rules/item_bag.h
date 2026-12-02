@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <iosfwd>
 #include <optional>
+#include <string>
 #include <vector>
 #include <utility>
 
@@ -105,6 +106,9 @@ class ItemBag {
 	void ReadRecords(std::istream& in); // Load's parts: the per-item records, the tail, then what it says is worn
 	static SavedTail ReadTail(std::istream& in);
 	void Equip(const SavedTail& tail);
+	// A bag from before the file ids (INV2 to INV8, the user's saves of October and early November; plan
+	// old-saves-load): one column per item in the order of that time. item_bag_legacy.cpp.
+	void ReadPositional(std::istream& in, const std::string& tag, SavedTail& tail);
 
   public:
 	ItemBag() { Reset(); }

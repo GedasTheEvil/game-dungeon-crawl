@@ -241,12 +241,20 @@ TEST_CASE("the bag survives a save and a load") {
 	CHECK(loaded.Stamp(ItemKind::Club) > loaded.Stamp(ItemKind::LargeStamina));
 }
 
-TEST_CASE("a save from before the file ids (INV2 to INV8, or none) is refused cleanly") {
-	for (const char* old :
-		 {"INV2 11 1 0 0 0 2 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 0\n",
-		  "INV8 1 1 1 1 1 0 0 0 0 0 0 0 0\n",
-		  "1 1 0 0 3 0 0 0 0 1 1\n",
-		  "INVX 0 1 0 0 0 0 0 0 0 0 0\n"}) {
+TEST_CASE("a bag from before the file ids (INV2 to INV8) loads by its columns (plan old-saves-load)") {
+	std::stringstream file("INV2 11 1 0 0 0 2 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 0\n");
+	ItemBag bag;
+	bag.Add(ItemKind::Spear);
+	bag.Load(file);
+	CHECK(file);
+	CHECK(bag.Count(ItemKind::Club) == 1); // the columns of the saves from before the Egyptian weapons
+	CHECK(bag.Count(ItemKind::SmallHealth) == 2);
+	CHECK(bag.Count(ItemKind::LargeStamina) == 1);
+	CHECK(bag.Count(ItemKind::Spear) == 0);
+}
+
+TEST_CASE("a bag without a known tag is refused cleanly") {
+	for (const char* old : {"1 1 0 0 3 0 0 0 0 1 1\n", "INVX 0 1 0 0 0 0 0 0 0 0 0\n"}) {
 		std::stringstream file(old);
 		ItemBag bag;
 		bag.Add(ItemKind::Spear);

@@ -302,29 +302,23 @@ void tabIcon(ScreenTab tab, float cx, float cy, float s, Color c) {
 	}
 }
 
-void screenTabs(Font& small, ScreenTab open, int hovered, int held, bool journalNew, const char* journalShut) {
+void screenTabs(Font& small, ScreenTab open, int hovered, int held, bool journalNew) {
 	beginShapes();
-	constexpr Color SHUT = {0.36f, 0.29f, 0.20f};
 	for (int tab = 0; tab < SCREEN_TAB_COUNT; tab++) {
-		const bool shut = journalShut != nullptr && static_cast<ScreenTab>(tab) == ScreenTab::Journal;
 		bool active = static_cast<int>(open) == tab;
-		bool isHovered = hovered == tab && !active && !shut;
-		const TileStyle style = shut ? TileStyle::Disabled : (active ? TileStyle::Lapis : TileStyle::Stone);
+		bool isHovered = hovered == tab && !active;
+		const TileStyle style = active ? TileStyle::Lapis : TileStyle::Stone;
 		Rect r = tile(screenTabRect(tab), style, isHovered, isHovered && held == tab);
-		Color c = shut ? SHUT : (isHovered ? GOLD_BRIGHT : GOLD);
+		Color c = isHovered ? GOLD_BRIGHT : GOLD;
 		tabIcon(static_cast<ScreenTab>(tab), r.x + 3.3f, r.cy(), 1.8f, c);
 		beginText();
-		textMiddle(small, r.x + 6.4f, r.cy(), TAB_KEYS[tab], shut ? SHUT : (isHovered ? TEXT_HOVER : GOLD));
+		textMiddle(small, r.x + 6.4f, r.cy(), TAB_KEYS[tab], isHovered ? TEXT_HOVER : GOLD);
 		beginShapes();
-		if (journalNew && !shut && static_cast<ScreenTab>(tab) == ScreenTab::Journal)
+		if (journalNew && static_cast<ScreenTab>(tab) == ScreenTab::Journal)
 			newMark(r.x + r.w - 1.f, r.y + r.h - 1.f, 1.3f);
 	}
 	if (hovered >= 0)
-		tooltip(
-			screenTabRect(hovered),
-			journalShut != nullptr && static_cast<ScreenTab>(hovered) == ScreenTab::Journal ? journalShut
-																							: TAB_NAMES[hovered]
-		);
+		tooltip(screenTabRect(hovered), TAB_NAMES[hovered]);
 }
 
 Rect tile(Rect r, TileStyle style, bool hovered, bool held) {

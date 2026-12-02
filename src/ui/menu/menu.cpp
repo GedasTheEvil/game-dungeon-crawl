@@ -116,11 +116,6 @@ constexpr std::array<MenuButton, 7> IN_GAME_BUTTONS = {{
 	{"Main Menu", Icon::Pyramid, MenuAction::MainMenu, false},
 }};
 
-// A button greyed out: the journal of a character without one (plan character-select).
-bool journalShut(const ScreenWorld& world, MenuAction action) {
-	return action == MenuAction::Journal && !world.player.stats.Character().HasJournal();
-}
-
 struct ButtonList {
 	const MenuButton* buttons;
 	int count;
@@ -254,24 +249,20 @@ void MainMenu::DrawButtons() {
 	ButtonList buttons = menuButtons(world, inGame, extrasD);
 	for (int i = 0; i < buttons.count; i++) {
 		const MenuButton& b = buttons[i];
-		const bool shut = journalShut(world, b.action);
 		bool isHovered = pointer.hovered == i;
 		bool held = pointer.Held(i);
-		const TileStyle style = shut ? TileStyle::Disabled : (b.primary ? TileStyle::Lapis : TileStyle::Stone);
-		Rect r = tile(buttonRect(i, buttons.count), style, isHovered && !shut, held && !shut);
+		const TileStyle style = b.primary ? TileStyle::Lapis : TileStyle::Stone;
+		Rect r = tile(buttonRect(i, buttons.count), style, isHovered, held);
 
 		Rect well = iconWell(r, 1.3f);
 		fillRect(well, b.primary ? LAPIS_DARK : WELL, b.primary ? LAPIS_HELD_BOTTOM : WELL, 0.9f);
-		strokeRect(well, isHovered && !shut ? GOLD : GOLD_DIM, 0.8f, 1.f);
-		constexpr Color SHUT = {0.36f, 0.29f, 0.20f};
-		drawIcon(b.icon, well.cx(), well.cy(), well.h * 0.3f, shut ? SHUT : (isHovered ? GOLD_BRIGHT : GOLD));
+		strokeRect(well, isHovered ? GOLD : GOLD_DIM, 0.8f, 1.f);
+		drawIcon(b.icon, well.cx(), well.cy(), well.h * 0.3f, isHovered ? GOLD_BRIGHT : GOLD);
 
 		beginText();
-		Color c = shut ? SHUT : (isHovered ? TEXT_HOVER : (b.primary ? GOLD : LABEL));
+		Color c = isHovered ? TEXT_HOVER : (b.primary ? GOLD : LABEL);
 		textMiddle(heading, well.x + well.w + 4.f, r.cy(), b.label, c);
 		beginShapes();
-		if (shut && isHovered)
-			tooltip(r, journalOwners());
 	}
 }
 
@@ -581,10 +572,6 @@ void MainMenu::Activate(int target) {
 		ui.screen = Screen::Gameplay;
 		break;
 	case MenuAction::Journal:
-		if (journalShut(world, MenuAction::Journal)) {
-			ShowToast(journalOwners() + ": no journal to open");
-			break;
-		}
 		ui.screen = Screen::Journal;
 		openedJournal = true;
 		break;

@@ -1,6 +1,6 @@
 // Plan character-select: the characters' table and start (stats, skills, bag, the weapon in hand), their bonuses,
-// the journal the archeologist's alone (the skills it needs barred for the others, the look at an inscription, the name
-// gate shut), the save, the leaderboard's character and unlocks, the `character` command and the select screen's
+// the journal the archeologist's in full (the skills it needs barred for the others, the look at an inscription, the
+// name gate shut), the save, the leaderboard's character and unlocks, the `character` command and the select screen's
 // carousel.
 #include "../../external/doctest/doctest.h"
 #include "../../src/level/files/leaderboard.h"
@@ -138,7 +138,7 @@ TEST_CASE("character-select: Words of Thoth and Wisdom of Seshat are the journal
 		Started other(id);
 		other.stats.heka.Earn(5);
 		other.stats.heka.Earn(10);
-		CHECK_FALSE(other.stats.Character().HasJournal());
+		CHECK_FALSE(other.stats.Character().Keeps(JournalPart::Inscriptions));
 		for (SkillId skill : {SkillId::Hieroglyphs, SkillId::WisdomOfSeshat}) {
 			CHECK(other.stats.heka.Barred(skill));
 			CHECK_FALSE(other.stats.heka.CanLearn(skill));

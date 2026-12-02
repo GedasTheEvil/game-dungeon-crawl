@@ -1,0 +1,7 @@
+; Plan journal-for-everyone (tests/scenarios/journal_for_everyone.txt, tests/play/journal-for-everyone.txt): the player
+; (col 1), inscription 1 (col 4, the guard only looks at it), torn page 1 on its skeleton (col 8), the exit. Built with
+; tools/level/ascii2level.py.
+def i 15 1 0
+########################################
+#S..i...=.....E#########################
+########################################

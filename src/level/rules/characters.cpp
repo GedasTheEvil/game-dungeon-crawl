@@ -23,6 +23,9 @@ constexpr std::array<SkillId, 1> LECTOR_SKILLS{SkillId::Hieroglyphs};
 constexpr std::array<SkillId, 1> LECTOR_UNIQUE{SkillId::Hieroglyphs};
 constexpr std::array<ItemKind, 1> LECTOR_ITEMS{ItemKind::WasSceptre};
 
+// Plan journal-for-everyone: a torn page picked up off the floor needs no scholar, every character keeps it.
+constexpr JournalParts EXPEDITION_ONLY = journalBit(JournalPart::Expedition);
+
 const std::array<CharacterDef, 5> CHARACTERS{{
 	{"archeologist",
 	 "Archeologist",
@@ -38,7 +41,7 @@ const std::array<CharacterDef, 5> CHARACTERS{{
 	{"guard",
 	 "Guard",
 	 "guard",
-	 JOURNAL_NONE,
+	 EXPEDITION_ONLY,
 	 GUARD_MAX_HP_PERCENT,
 	 0,
 	 {},
@@ -49,7 +52,7 @@ const std::array<CharacterDef, 5> CHARACTERS{{
 	{"hunter",
 	 "Hunter",
 	 "hunter",
-	 JOURNAL_NONE,
+	 EXPEDITION_ONLY,
 	 0,
 	 0,
 	 HUNTER_SKILLS,
@@ -60,7 +63,7 @@ const std::array<CharacterDef, 5> CHARACTERS{{
 	{"guide",
 	 "Local guide",
 	 "guide",
-	 JOURNAL_NONE,
+	 EXPEDITION_ONLY,
 	 0,
 	 GUIDE_XP_PERCENT,
 	 {},
@@ -68,11 +71,12 @@ const std::array<CharacterDef, 5> CHARACTERS{{
 	 {},
 	 std::nullopt,
 	 Unlock::None},
-	// Plan lector-priest: unlocked by any won campaign; his journal holds the inscriptions alone.
+	// Plan lector-priest: unlocked by any won campaign; his journal holds the inscriptions (and the torn pages, plan
+	// journal-for-everyone).
 	{"lector",
 	 "Lector priest",
 	 "lector",
-	 journalBit(JournalPart::Inscriptions),
+	 journalBit(JournalPart::Inscriptions) | EXPEDITION_ONLY,
 	 0,
 	 0,
 	 LECTOR_SKILLS,
@@ -143,14 +147,6 @@ const char* unlockText(Unlock unlock) {
 		return "Finish the campaign";
 	}
 	return "";
-}
-
-std::string journalOwners() {
-	std::string names;
-	for (const CharacterDef& def : CHARACTERS)
-		if (def.HasJournal())
-			names += (names.empty() ? "" : " and ") + std::string(def.name);
-	return names + " only";
 }
 
 bool anyNewKept(const Journal& journal, const CharacterDef& def) {

@@ -1,5 +1,5 @@
 # Plan priest-name-gate, for `bin/game --play tests/play/priest-name-gate.txt`: the lector priest on the name gate test
 # level, god mode. Walk right to the cartouche (x 5.5), press interact to read it, then walk to the gate (x 10.5).
+level tests/levels/name_gate
 character lector
 god
-level tests/levels/name_gate

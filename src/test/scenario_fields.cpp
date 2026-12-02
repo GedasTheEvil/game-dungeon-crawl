@@ -118,6 +118,10 @@ float Scenario::fieldValue(const Command& cmd) {
 		return static_cast<float>(Game().player->stats.run.deaths);
 	case Field::DeathScreen:
 		return Game().ui.screen == Screen::Death ? 1.f : 0.f;
+	case Field::MapScreen: // plan map-needs-seshat
+		return Game().ui.screen == Screen::Map ? 1.f : 0.f;
+	case Field::Answer: // plan map-needs-seshat
+		return static_cast<float>(Game().ui.riddle->Answer().size());
 	case Field::EndingScreen: // plan ending-choice
 		return Game().ui.screen == Screen::Ending ? 1.f : 0.f;
 	case Field::Ending: // the newest record's: 0 Immortal, 1 Renounced; -1 no record

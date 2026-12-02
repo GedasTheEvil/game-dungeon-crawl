@@ -80,10 +80,11 @@ TEST_CASE("character-select: four characters, the archeologist first, each with 
 	CHECK(missingTexts().empty());
 }
 
-TEST_CASE("character-select: each one's start: the club for all, the archeologist Words of Thoth for free") {
+TEST_CASE("character-select: each one's start: the club for all, the archeologist Wisdom of Seshat for free") {
 	const Started archeologist("archeologist");
-	CHECK(archeologist.stats.heka.Has(SkillId::Hieroglyphs));
-	CHECK(archeologist.stats.heka.Granted(SkillId::Hieroglyphs));
+	CHECK(archeologist.stats.heka.Has(SkillId::WisdomOfSeshat)); // plan map-needs-seshat
+	CHECK(archeologist.stats.heka.Granted(SkillId::WisdomOfSeshat));
+	CHECK_FALSE(archeologist.stats.heka.Has(SkillId::Hieroglyphs));
 	CHECK(archeologist.stats.heka.Free() == 0); // no heka spent on it
 	CHECK(archeologist.stats.heka.Spent() == 0);
 	CHECK(archeologist.bag.Count(ItemKind::Club) == 1);
@@ -132,23 +133,22 @@ TEST_CASE("character-select: the guide's XP gain, the others' none") {
 	CHECK(guard.stats.CurrentXP() == 200);
 }
 
-TEST_CASE("character-select: Words of Thoth and Wisdom of Seshat are the journal keeper's alone") {
+TEST_CASE("character-select: Words of Thoth is the readers' alone, Wisdom of Seshat everyone's") {
 	for (const char* id : {"guard", "hunter", "guide"}) {
 		CAPTURE(id);
 		Started other(id);
 		other.stats.heka.Earn(5);
 		other.stats.heka.Earn(10);
 		CHECK_FALSE(other.stats.Character().Keeps(JournalPart::Inscriptions));
-		for (SkillId skill : {SkillId::Hieroglyphs, SkillId::WisdomOfSeshat}) {
-			CHECK(other.stats.heka.Barred(skill));
-			CHECK_FALSE(other.stats.heka.CanLearn(skill));
-			CHECK_FALSE(other.stats.Learn(skill, true)); // not even forced
-		}
+		CHECK(other.stats.heka.Barred(SkillId::Hieroglyphs));
+		CHECK_FALSE(other.stats.heka.CanLearn(SkillId::Hieroglyphs));
+		CHECK_FALSE(other.stats.Learn(SkillId::Hieroglyphs, true)); // not even forced
 		CHECK(other.stats.heka.CanLearn(SkillId::Stun));
+		CHECK(other.stats.heka.CanLearn(SkillId::WisdomOfSeshat)); // plan map-needs-seshat
 	}
 	Started archeologist("archeologist");
 	archeologist.stats.heka.Earn(5);
-	CHECK(archeologist.stats.heka.CanLearn(SkillId::WisdomOfSeshat)); // with a heka, as before
+	CHECK(archeologist.stats.heka.CanLearn(SkillId::Hieroglyphs)); // plan map-needs-seshat: for a heka
 }
 
 TEST_CASE("character-select: no character chosen is the archeologist, as every script before") {
@@ -230,7 +230,7 @@ TEST_CASE("character-select: a name gate stays shut for a character without the 
 	REQUIRE(archeologist.WalkTo(9.5f));
 	CHECK(archeologist.dungeon.InteractVerb() == Interaction::Answer);
 	REQUIRE(archeologist.WalkTo(4.5f));
-	CHECK(archeologist.dungeon.InteractVerb() == Interaction::Read); // Words of Thoth from the start
+	CHECK(archeologist.dungeon.InteractVerb() == Interaction::Copy); // plan map-needs-seshat: Thoth for a heka
 }
 
 TEST_CASE("character-select: the record says who won; an unlock reads the records") {

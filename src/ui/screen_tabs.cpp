@@ -47,7 +47,8 @@ void Draw(UIContext& screens) {
 		static_cast<ui::ScreenTab>(open),
 		tabs.hovered,
 		tabs.pressed,
-		anyNewKept(screens.world.journal, screens.world.player.stats.Character())
+		anyNewKept(screens.world.journal, screens.world.player.stats.Character()),
+		!screens.world.player.stats.heka.HasMap()
 	);
 	ui::endScreen();
 }
@@ -63,7 +64,8 @@ bool Mouse(UIContext& screens, int button, int state, int x, int y) {
 	}
 	if (!tabs.Pressing())
 		return false;
-	if (const int fired = tabs.Up(tabs.hovered, button); fired >= 0) {
+	if (const int fired = tabs.Up(tabs.hovered, button);
+		fired >= 0 && (TAB_SCREENS[fired] != Screen::Map || screens.world.player.stats.heka.HasMap())) {
 		screens.screen = TAB_SCREENS[fired];
 		screens.menu.openedJournal = false;
 		tabs.Clear(); // the new screen's strip has it under the mouse, but not hovered until it moves

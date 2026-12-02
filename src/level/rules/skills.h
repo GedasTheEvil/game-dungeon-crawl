@@ -155,6 +155,8 @@ class Heka {
 		const int rank = Rank(id);
 		return rank == 2 ? two : (rank == 1 ? one : none);
 	}
+	// Plan map-needs-seshat: the draft map opens only with the Wisdom of Seshat (exploration is recorded anyway).
+	[[nodiscard]] bool HasMap() const { return Has(SkillId::WisdomOfSeshat); }
 	// One that the stamina-skill toggle switches: flaming arrows, power hit.
 	[[nodiscard]] bool HasStaminaSkill() const { return Has(SkillId::FlamingArrows) || Has(SkillId::PowerHit); }
 	// Not learnt yet, not sealed, not barred, and a heka free.

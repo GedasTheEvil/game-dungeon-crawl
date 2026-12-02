@@ -271,6 +271,7 @@ void drawTooltip(Font& small, int now) {
 
 namespace {
 constexpr const char* TAB_NAMES[SCREEN_TAB_COUNT] = {"Inventory", "Draft map", "Journal", "Heka (skills)"};
+constexpr const char* MAP_LOCKED_TEXT = "Draft map: learn Wisdom of Seshat";
 constexpr const char* TAB_KEYS[SCREEN_TAB_COUNT] = {"I", "M", "J", "K"};
 
 void bar(float x0, float y0, float x1, float y1, Color c) { fillRect({x0, y0, x1 - x0, y1 - y0}, c, c, 1.f); }
@@ -302,23 +303,27 @@ void tabIcon(ScreenTab tab, float cx, float cy, float s, Color c) {
 	}
 }
 
-void screenTabs(Font& small, ScreenTab open, int hovered, int held, bool journalNew) {
+void screenTabs(Font& small, ScreenTab open, int hovered, int held, bool journalNew, bool mapLocked) {
 	beginShapes();
 	for (int tab = 0; tab < SCREEN_TAB_COUNT; tab++) {
 		bool active = static_cast<int>(open) == tab;
-		bool isHovered = hovered == tab && !active;
-		const TileStyle style = active ? TileStyle::Lapis : TileStyle::Stone;
+		const bool locked = mapLocked && static_cast<ScreenTab>(tab) == ScreenTab::Map;
+		bool isHovered = hovered == tab && !active && !locked;
+		const TileStyle style = locked ? TileStyle::Disabled : (active ? TileStyle::Lapis : TileStyle::Stone);
 		Rect r = tile(screenTabRect(tab), style, isHovered, isHovered && held == tab);
-		Color c = isHovered ? GOLD_BRIGHT : GOLD;
+		Color c = locked ? BRONZE : (isHovered ? GOLD_BRIGHT : GOLD);
 		tabIcon(static_cast<ScreenTab>(tab), r.x + 3.3f, r.cy(), 1.8f, c);
 		beginText();
-		textMiddle(small, r.x + 6.4f, r.cy(), TAB_KEYS[tab], isHovered ? TEXT_HOVER : GOLD);
+		textMiddle(small, r.x + 6.4f, r.cy(), TAB_KEYS[tab], locked ? BRONZE : (isHovered ? TEXT_HOVER : GOLD));
 		beginShapes();
 		if (journalNew && static_cast<ScreenTab>(tab) == ScreenTab::Journal)
 			newMark(r.x + r.w - 1.f, r.y + r.h - 1.f, 1.3f);
 	}
 	if (hovered >= 0)
-		tooltip(screenTabRect(hovered), TAB_NAMES[hovered]);
+		tooltip(
+			screenTabRect(hovered),
+			mapLocked && static_cast<ScreenTab>(hovered) == ScreenTab::Map ? MAP_LOCKED_TEXT : TAB_NAMES[hovered]
+		);
 }
 
 Rect tile(Rect r, TileStyle style, bool hovered, bool held) {

@@ -1,6 +1,6 @@
 # Draft map only with Wisdom of Seshat, the archeologist starts with it
 
-Status: draft 2026-12-02, size M, needs nothing first.
+Status: implemented 2026-12-02, waiting for the user's play-test. Was: draft 2026-12-02, size M, needs nothing first.
 
 ## Idea
 
@@ -54,5 +54,19 @@ the usual one heka.
   [M] opens the map; inscriptions are not translated until Thoth is learnt (spend heka, read one).
 * A guard (no Seshat): [M] and the map tab do nothing, the tab greyed with its hint. Learn Wisdom of Seshat on the
   Heka screen: the map opens with the cells walked so far.
-* A play script (`tests/play/map-needs-seshat.txt`) with Seshat and a riddle answered before: the sphinx's answer
-  box already holds the answer; one met but not answered opens empty.
+* `bin/game --play tests/play/map-needs-seshat.txt` (the guard, 5 heka): [M] does nothing, the tab greyed; learn
+  Seshat on [K], [M] opens. Gate 1: Esc. Gate 2: the box is empty, answer "man". Gate 3: "man" is already typed in.
+
+## Done
+
+* Archeologist starts with Wisdom of Seshat (granted); Words of Thoth unique to her and the lector priest, one heka.
+  Seshat learnable by every character.
+* Royal name: name gates stay shut for every character without the riddles page (`characterGateLine`, plan
+  character-select), so Seshat's name in the margin only matters for the archeologist; the margin note itself does not
+  read the journal. Nothing changed there.
+* Pre-fill: `seshatAnswer` (journal.h); every character's journal records the riddles met (`Keeps` only hides pages),
+  so no new save data. Unit test `tests/unit/map_needs_seshat_test.cpp`, scenario `tests/scenarios/map_needs_seshat.txt`
+  (new expect fields `map_screen`, `answer`).
+* Map gate: [M] and the pad's map button say "No map: learn Wisdom of Seshat" in the status line; the tab is a
+  `Disabled` tile with that tooltip, a click does nothing. There is no tab cycling to skip.
+* Campaign: the level checker does not model Thoth; nothing on an exit path needs reading.

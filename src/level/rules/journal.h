@@ -104,6 +104,10 @@ struct ExpeditionPage {
 	int level = 0; // campaign level where it was found
 };
 
+// The answer typed in for the player when a riddle is dealt again (plan map-needs-seshat): with the Wisdom of Seshat,
+// the first accepted answer of a riddle solved before; else empty. Every character's journal records the riddles.
+[[nodiscard]] std::string seshatAnswer(const JournalRiddle& entry, bool seshat);
+
 // One tenth of the gate's reward (riddleXP), at least 50.
 [[nodiscard]] int lateRiddleXP(int gateXP);
 

@@ -129,7 +129,10 @@ void Riddle::Ask() {
 	note.level = world.dungeon.LevelNumber();
 	note.lateXP = lateRiddleXP(reward);
 	journalIndex = world.journal.MeetRiddle(note);
-	answer.clear();
+	// Plan map-needs-seshat: a riddle solved before and dealt again opens with its answer typed in.
+	answer = seshatAnswer(world.journal.Riddles().at(journalIndex), Seshat());
+	if (answer.size() > MAX_TYPED)
+		answer.resize(MAX_TYPED);
 	misses = 0;
 	if (Seshat()) { // the Wisdom of Seshat (plan heka-surplus): the hint at once
 		misses = HINT_AFTER_MISSES;

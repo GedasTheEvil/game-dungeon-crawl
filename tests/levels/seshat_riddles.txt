@@ -1,0 +1,4 @@
+; Three riddle gates on one corridor (plan map-needs-seshat): cols 4, 8 and 12, the exit at 16.
+########################################
+#S..?...?...?...E#######################
+########################################

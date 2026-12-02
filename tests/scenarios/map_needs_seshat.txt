@@ -1,0 +1,56 @@
+# Plan map-needs-seshat: the guard has no draft map until he learns Wisdom of Seshat; three gates deal the same riddle
+# (tests/riddles/seshat.txt): walked away from at the first, the second opens empty; solved there, the third has it typed in.
+seed 1
+god
+level tests/levels/seshat_riddles
+riddles tests/riddles/seshat.txt
+character guard
+wait 30
+key m
+wait 5
+expect map_screen == 0
+key i
+wait 5
+screenshot tabs_locked
+key m
+wait 5
+expect map_screen == 0
+key i
+wait 5
+heka 5
+learn wisdom_of_seshat
+key m
+wait 5
+expect map_screen == 1
+screenshot map_open
+key m
+wait 5
+expect map_screen == 0
+walk right 3
+interact
+wait 5
+expect riddle == 1
+expect answer == 0
+key esc
+wait 5
+walk right 4
+interact
+wait 5
+expect riddle == 1
+expect answer == 0
+key m
+key a
+key n
+key enter
+wait 5
+expect riddle == 0
+expect journal_solved == 1
+walk right 4
+interact
+wait 5
+expect riddle == 1
+expect answer == 3
+screenshot prefilled
+key enter
+wait 5
+expect riddle == 0

@@ -57,7 +57,8 @@ lore: Mafdet, the cheetah who runs down snakes, lends her feet. Not in water or 
 rank2: Rank II: she runs beside you. Walk and sprint 35% faster.
 
 [skill.wisdom-of-seshat]
-lore: Seshat measured every temple: riddle hints at once, the royal name, sealed rooms on the map.
+lore: Seshat measured every temple: the draft map, riddle hints at once, answers remembered, the royal name, sealed rooms
+	on the map.
 
 [skill.disarm-trap]
 lore: Containers' traps fail 4 times in 5, trapped ones and mimics glow red up close, none is empty.

@@ -491,8 +491,9 @@ text: Mafdet runs down snakes and lends me her feet: a fifth faster walking and 
 
 [note.wisdom-of-seshat]
 title: Wisdom of Seshat
-text: Seshat measured every temple before it was built, so she knows its hidden rooms. A riddle shows its hint at
-	once. A name gate tells me the name it wants. Near a sealed room, its plan draws itself on my map.
+text: Seshat measured every temple before it was built, so she knows its hidden rooms. I draw the map of where I
+	walked. A riddle shows its hint at once, and one I answered before comes back to me. A name gate tells me the
+	name it wants. Near a sealed room, its plan draws itself on my map.
 
 [note.disarm-trap]
 title: Disarm trap

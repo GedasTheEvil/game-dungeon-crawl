@@ -25,7 +25,7 @@ const std::array<SkillDef, SKILL_COUNT> SKILLS = {{
 	{"Djed of Ptah", "Armor +5", "Armor +10", false},
 	{"Breath of Shu", "Max stamina +25%", "Max stamina +50%", false},
 	{"Speed of Mafdet", "Walk and sprint 20% faster", "Walk and sprint 35% faster", false},
-	{"Wisdom of Seshat", "Hints, names, sealed rooms", nullptr, false},
+	{"Wisdom of Seshat", "Map, hints, names, sealed rooms", nullptr, false},
 	{"Disarm trap", "Chest traps fail, mimics shown", nullptr, false},
 	// Plan skill-quiver-of-neith: more shots, back faster (PlayerStats::Shots, ShotRecoveryPace).
 	{"Quiver of Neith",

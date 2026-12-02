@@ -139,6 +139,10 @@ bool pressBinding(BindAction action) {
 			Game().ApplyWorldEvents();
 			return true;
 		}
+		if (target == Screen::Map && screen != Screen::Map && !Game().player->stats.heka.HasMap()) {
+			Game().ShowStatus("No map: learn Wisdom of Seshat"); // plan map-needs-seshat
+			return true;
+		}
 		screen = screen == target ? Screen::Gameplay : target;
 		Game().ui.menu.openedJournal = false;
 		return true;

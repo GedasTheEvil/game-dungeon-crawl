@@ -43,6 +43,12 @@ bool readLines(std::istream& in, std::vector<std::string>& lines) {
 }
 } // namespace
 
+std::string seshatAnswer(const JournalRiddle& entry, bool seshat) {
+	if (!seshat || !entry.solved || entry.answers.empty())
+		return {};
+	return entry.answers.front();
+}
+
 int lateRiddleXP(int gateXP) { return std::max(gateXP / 10, MIN_LATE_XP); }
 
 size_t Journal::MeetRiddle(const JournalRiddle& riddle) {

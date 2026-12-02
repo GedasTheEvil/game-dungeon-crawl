@@ -5,7 +5,7 @@
 
 [character.archeologist]
 who: Came for the statue, stayed for the curse. Keeps a journal of everything.
-bonus: Keeps the whole journal, reads hieroglyphs
+bonus: Keeps the whole journal, draws the map (Wisdom of Seshat)
 
 [character.guard]
 who: Hired to keep the dig safe. Has kept worse places safe.

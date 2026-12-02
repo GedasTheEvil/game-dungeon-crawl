@@ -9,9 +9,11 @@
 #include <utility>
 
 namespace {
-constexpr std::array<SkillId, 1> ARCHEOLOGIST_SKILLS{SkillId::Hieroglyphs};
-// Plan unique-skills: reading needs somewhere to copy to, riddle hints and the royal names live in the journal.
-constexpr std::array<SkillId, 2> ARCHEOLOGIST_UNIQUE{SkillId::Hieroglyphs, SkillId::WisdomOfSeshat};
+// Plan map-needs-seshat: she starts with Wisdom of Seshat (the draft map), Words of Thoth costs her a heka; Seshat is
+// no longer hers alone, every character can learn it.
+constexpr std::array<SkillId, 1> ARCHEOLOGIST_SKILLS{SkillId::WisdomOfSeshat};
+// Plan unique-skills: reading needs somewhere to copy to.
+constexpr std::array<SkillId, 1> ARCHEOLOGIST_UNIQUE{SkillId::Hieroglyphs};
 constexpr std::array<SkillId, 1> GUARD_UNIQUE{SkillId::WrathOfSekhmet};
 constexpr std::array<SkillId, 1> GUIDE_UNIQUE{SkillId::CharmOfBes};
 constexpr std::array<SkillId, 1> HUNTER_SKILLS{SkillId::SharpArrows}; // Arrows of Satet

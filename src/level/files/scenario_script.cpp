@@ -756,7 +756,9 @@ const std::vector<FieldDef>& fieldDefs() {
 		{"quicksave", Field::Quicksave},
 		{"latest_save", Field::LatestSave},
 		{"skill_card_lines", Field::SkillCardLines},
-		{"hints", Field::Hints}
+		{"hints", Field::Hints},
+		{"map_screen", Field::MapScreen},
+		{"answer", Field::Answer}
 	};
 	return DEFS;
 }

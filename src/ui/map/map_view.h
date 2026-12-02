@@ -5,11 +5,11 @@
 #include "map_zoom.h"
 #include "../screen_world.h"
 
-// The archaeologist's draft map ([M]): a pencil sketch on papyrus of the cells explored on this level
-// (Dungeon::Explored). Walls are hatched and outlined, ladders, doors, chests, traps and mechanisms get a symbol,
-// keys, gates and levers are drawn in their lock colour. A legend slip beside the sheet names the symbols drawn so far.
-// The wheel and + / - zoom, a drag and the arrows pan (plan map-symbols-and-zoom). The game is paused while it is
-// open.
+// The draft map ([M], only with the Wisdom of Seshat, plan map-needs-seshat): a pencil sketch on papyrus of the cells
+// explored on this level (Dungeon::Explored). Walls are hatched and outlined, ladders, doors, chests, traps and
+// mechanisms get a symbol, keys, gates and levers are drawn in their lock colour. A legend slip beside the sheet names
+// the symbols drawn so far. The wheel and + / - zoom, a drag and the arrows pan (plan map-symbols-and-zoom). The game
+// is paused while it is open.
 struct UIContext;
 
 class DraftMap final : public UiScreen {

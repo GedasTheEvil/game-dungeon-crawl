@@ -1,0 +1,7 @@
+# Riddle file for tests/play/map-needs-seshat.txt: one riddle, so every gate deals it again.
+theme: Sphinx
+
+Q: What walks on four legs at dawn, two at noon and three at dusk?
+A: man
+A: a man
+H: You are one.

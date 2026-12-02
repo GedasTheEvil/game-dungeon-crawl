@@ -47,6 +47,7 @@ class Riddle {
 	void AskLate(size_t journalIndex); // a journal riddle not solved yet, for its late XP
 	// A name gate asks for the level's name (plan secret-name-gates); the right one opens it (Dungeon::SpeakName).
 	void AskName(const RoyalName& name);
+	[[nodiscard]] const std::string& Answer() const { return answer; } // what the answer box holds
 	void Draw();
 	void KeyboardF(unsigned char key, int x, int y);
 };

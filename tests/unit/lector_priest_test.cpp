@@ -80,7 +80,7 @@ TEST_CASE("lector-priest: his row: the sceptre in hand, the club, Words of Thoth
 	CHECK(bag.Count(ItemKind::Club) == 1); // his melee weapon
 	CHECK(stats.heka.Has(SkillId::Hieroglyphs));
 	CHECK(stats.heka.Granted(SkillId::Hieroglyphs));
-	CHECK(stats.heka.Barred(SkillId::WisdomOfSeshat)); // the archeologist's
+	CHECK_FALSE(stats.heka.Barred(SkillId::WisdomOfSeshat)); // plan map-needs-seshat: everyone's
 	CHECK_FALSE(stats.heka.Barred(SkillId::Hieroglyphs));
 	CHECK(mayLearn(characterDef(DEFAULT_CHARACTER), SkillId::Hieroglyphs)); // a unique skill two rows list
 	for (const char* other : {"guard", "hunter", "guide"})

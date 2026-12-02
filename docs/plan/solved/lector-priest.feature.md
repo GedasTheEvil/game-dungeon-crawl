@@ -1,7 +1,7 @@
 # Lector priest: an unlockable character with a staff that grows at shrines
 
-Status: implemented 2026-12-01, waiting for the user's play-test. Was: draft 2026-11-30, size L, needs first: [character-select](solved/character-select.feature.md),
-[unique-skills](solved/unique-skills.feature.md).
+Status: solved 2026-12-02 (play-tested by the user). Was: implemented 2026-12-01, waiting for the user's play-test. Was: draft 2026-11-30, size L, needs first: [character-select](character-select.feature.md),
+[unique-skills](unique-skills.feature.md).
 
 ## Idea
 
@@ -110,8 +110,8 @@ What makes the character different:
 * Models: `tools/blender/models/lector.py` (shaved head, bare chest, knee-length pleated kilt, the lector's white sash
   with red edges, a broad collar, gold armlets, a papyrus roll case on the hip; no headwear), the sceptre
   `build_was_sceptre` in `items.py`. The shot reuses the generic weapon swing (raised back, swung forward), no clip.
-* Scenarios: `tests/scenarios/lector_priest.txt` (shrines, inscription, journal, bolts),
-  `tests/scenarios/lector_priest_select.txt` (the locked card).
+* Scenarios: `tests/scenarios/solved/lector_priest.txt` (shrines, inscription, journal, bolts),
+  `tests/scenarios/solved/lector_priest_select.txt` (the locked card).
 
 ## Play-test
 

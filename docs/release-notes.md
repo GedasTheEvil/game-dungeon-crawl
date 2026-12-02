@@ -113,3 +113,9 @@ Features:
 Features:
 
 * `large-number-display`: Large numbers shortened with k, m, b
+
+## 1.15.0 (2026-12-02)
+
+Features:
+
+* `lector-priest`: Lector priest: an unlockable character with a staff that grows at shrines

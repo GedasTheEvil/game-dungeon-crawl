@@ -1,6 +1,0 @@
-# Plan weapon-type-mixed, for `bin/game --play tests/play/weapon-type-mixed.txt`: the lector priest (the was-sceptre in
-# the bag) with a khopesh to compare, in the club's test level; open the inventory with I.
-seed 1
-level tests/levels/classic1
-character lector
-give melee 4

@@ -1,5 +1,0 @@
-# Plan journal-for-everyone, for `bin/game --play tests/play/journal-for-everyone.txt`: the guard on
-# tests/levels/journal_for_everyone: an inscription at col 4 (he only looks at it), a torn page on a skeleton at col 8.
-seed 1
-level tests/levels/journal_for_everyone
-character guard

@@ -1,11 +1,11 @@
 # Journal of found pages for every character
 
-Status: implemented 2026-12-02, waiting for the user's play-test. Was: draft 2026-12-02, size M, needs nothing first.
+Status: solved 2026-12-02 (play-tested by the user). Was: implemented 2026-12-02, waiting for the user's play-test. Was: draft 2026-12-02, size M, needs nothing first.
 
 ## Idea
 
 Today only the archeologist and the lector priest have a journal
-([character-select](solved/character-select.feature.md), [lector-priest](solved/lector-priest.feature.md)). The guard, the
+([character-select](character-select.feature.md), [lector-priest](lector-priest.feature.md)). The guard, the
 hunter and the guide get no journal at all: the journal key and tab are greyed out ("Archeologist and Lector priest
 only"), torn expedition pages are picked up but go nowhere, and inscriptions are only looked at.
 A torn page picked up off the floor needs no scholar: every character keeps the Expedition pages. Inscriptions

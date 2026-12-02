@@ -69,3 +69,10 @@ The load fails ("broken save file", `SaveService::Read`); the game stays as it w
   weapons in the bag; the character is the archeologist.
 * `bin/game`, Load Slot 4 (level 10) and Slot 5 (level 16): each opens at its level with its items.
 * Save one into another slot, quit, load that: it loads.
+
+## Play-test feedback
+
+### Round 1 (2026-12-02)
+
+- [ ] the level 16 save (Slot 5) has no learned skills and no heka: huge nerf for continuing an older game, investigate
+- [ ] both old saves are the archeologist but lack the start skill (Wisdom of Seshat, map): apply the character's start defaults to old saves

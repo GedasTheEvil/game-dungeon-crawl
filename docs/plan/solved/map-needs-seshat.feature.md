@@ -1,6 +1,6 @@
 # Draft map only with Wisdom of Seshat, the archeologist starts with it
 
-Status: implemented 2026-12-02, waiting for the user's play-test. Was: draft 2026-12-02, size M, needs nothing first.
+Status: solved 2026-12-02 (play-tested by the user). Was: implemented 2026-12-02, waiting for the user's play-test. Was: draft 2026-12-02, size M, needs nothing first.
 
 ## Idea
 
@@ -65,7 +65,7 @@ the usual one heka.
   character-select), so Seshat's name in the margin only matters for the archeologist; the margin note itself does not
   read the journal. Nothing changed there.
 * Pre-fill: `seshatAnswer` (journal.h); every character's journal records the riddles met (`Keeps` only hides pages),
-  so no new save data. Unit test `tests/unit/map_needs_seshat_test.cpp`, scenario `tests/scenarios/map_needs_seshat.txt`
+  so no new save data. Unit test `tests/unit/map_needs_seshat_test.cpp`, scenario `tests/scenarios/solved/map_needs_seshat.txt`
   (new expect fields `map_screen`, `answer`).
 * Map gate: [M] and the pad's map button say "No map: learn Wisdom of Seshat" in the status line; the tab is a
   `Disabled` tile with that tooltip, a click does nothing. There is no tab cycling to skip.

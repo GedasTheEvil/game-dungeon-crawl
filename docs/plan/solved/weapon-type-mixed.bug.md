@@ -1,8 +1,8 @@
 # Inventory weapon damage type overflows the detail panel
 
-Status: implemented 2026-12-02, waiting for the user's play-test. Was: draft 2026-12-02, size S, needs nothing first.
+Status: solved 2026-12-02 (play-tested by the user). Was: implemented 2026-12-02, waiting for the user's play-test. Was: draft 2026-12-02, size S, needs nothing first.
 
-Screenshot: [sceptre-overflow.png](screenshots/sceptre-overflow.png).
+Screenshot: [sceptre-overflow.png](../screenshots/sceptre-overflow.png).
 
 ## Repro
 

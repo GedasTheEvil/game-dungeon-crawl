@@ -1,9 +1,0 @@
-# Plan map-needs-seshat, for `bin/game --play tests/play/map-needs-seshat.txt`: the guard (no Seshat) on
-# tests/levels/seshat_riddles, three gates that all ask the same riddle (tests/riddles/seshat.txt; answer: man).
-# [M] does nothing, the map tab is greyed. Learn Wisdom of Seshat on the Heka screen (K): the map opens.
-# Gate 1: walk away (Esc). Gate 2: the box is empty (met, not solved), answer it. Gate 3: the answer is typed in.
-seed 1
-level tests/levels/seshat_riddles
-riddles tests/riddles/seshat.txt
-character guard
-heka 5

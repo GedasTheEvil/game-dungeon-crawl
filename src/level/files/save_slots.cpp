@@ -2,6 +2,8 @@
 #include "../rules/run_stats.h"
 #include "../../core/logger.h"
 #include <algorithm>
+#include <cctype>
+#include <cstdlib>
 #include <map>
 #include <sstream>
 #include <cstdio>
@@ -23,6 +25,16 @@ bool fileTime(const std::string& path, std::string& when) {
 	return true;
 }
 } // namespace
+
+int SaveSlots::ReadVersion(std::istream& in) {
+	const auto at = in.tellg();
+	std::string word;
+	if (in >> word && word.size() > 1 && word[0] == 'v' && std::isdigit(static_cast<unsigned char>(word[1])))
+		return std::atoi(word.c_str() + 1);
+	in.clear();
+	in.seekg(at);
+	return 1;
+}
 
 std::string SaveSlots::FileName(int slot) { return "saves/save" + std::to_string(slot) + ".sav"; }
 
@@ -52,7 +64,8 @@ SaveSlots::Info SaveSlots::DescribeFile(const std::string& path) {
 	if (first != FILE_TAG) { // a save from before the tag: the level comes first
 		f.clear();
 		f.seekg(0);
-	}
+	} else
+		(void)ReadVersion(f);
 	if (!(f >> info.level >> info.characterLevel)) {
 		info.level = std::max(info.level, 0);
 		info.characterLevel = 0;

@@ -1,0 +1,131 @@
+// Plan old-saves-load: a save made by any released version from 1.6.1 on loads in every later one, and so do the
+// user's older ones. tests/saves/old/ holds a save per released tag (tests/saves/old/README.md) and the user's own: a
+// format change that breaks one fails here.
+#include "../../external/doctest/doctest.h"
+#include "../../src/level/files/leaderboard.h"
+#include "../../src/level/files/save_slots.h"
+#include "../../src/sim/dungeon/dungeon_save.h"
+#include "sim_world.h"
+#include <fstream>
+#include <sstream>
+#include <string>
+
+namespace {
+constexpr const char* OLD_SAVES = "tests/saves/old/";
+
+struct Expected {
+	const char* file;
+	int level;
+	const char* character;
+	int hp;
+	int bagKinds; // the kinds the bag holds one or more of
+};
+
+int kindsHeld(const ItemBag& bag) {
+	int kinds = 0;
+	for (int i = 0; i < ITEM_KIND_COUNT; i++)
+		kinds += bag.Count(itemAt(i)) > 0 ? 1 : 0;
+	return kinds;
+}
+
+std::string saved(SimWorld& world) {
+	std::ostringstream out;
+	UiViewState view;
+	writeSaveGame(out, SaveParts{world.dungeon, world.player, world.items, world.journal, view});
+	return out.str();
+}
+
+// Puts `line` and a newline before the first line that starts with `before`.
+std::string insertLine(std::string save, const std::string& before, const std::string& line) {
+	const size_t at = save.find('\n' + before);
+	REQUIRE(at != std::string::npos);
+	return save.insert(at + 1, line + '\n');
+}
+} // namespace
+
+TEST_CASE("every old save fixture loads with its level, character, HP and bag (plan old-saves-load)") {
+	const Expected saves[] = {
+		// The released tags' saves (level 3, a dagger and 3 healing potions given, 7 HP lost).
+		{"v1.6.1.sav", 3, "archeologist", 43, 3},
+		{"v1.7.0.sav", 3, "archeologist", 43, 3},
+		{"v1.8.0.sav", 3, "archeologist", 43, 3},
+		{"v1.9.0.sav", 3, "archeologist", 43, 3},
+		{"v1.10.0.sav", 3, "archeologist", 43, 3},
+		{"v1.12.0.sav", 3, "archeologist", 43, 3},
+		{"v1.13.0.sav", 3, "archeologist", 43, 3},
+		{"v1.14.0.sav", 3, "archeologist", 43, 3},
+		{"v1.15.0.sav", 3, "archeologist", 43, 3},
+		{"v1.16.0.sav", 3, "archeologist", 43, 3},
+		// The user's own: Slot 4 (save3.sav, 2026-10-31, INV8), Slot 5 (save4.sav, 2026-10-08: no SAVEGAME tag, INV4),
+		// Slot 6 (save5.sav, 2026-11-15, a new game).
+		{"user-save3.sav", 10, "archeologist", 534, 22},
+		{"user-save4.sav", 16, "archeologist", 643, 14},
+		{"user-save5.sav", 1, "archeologist", 50, 1},
+	};
+	for (const Expected& e : saves) {
+		CAPTURE(std::string(e.file));
+		SimWorld world;
+		REQUIRE(world.Load("tests/levels/win_run"));
+		std::string text;
+		REQUIRE(readWholeFile(std::string(OLD_SAVES) + e.file, text));
+		UiViewState view;
+		REQUIRE(loadSaveGame(text, SaveParts{world.dungeon, world.player, world.items, world.journal, view}));
+		CHECK(world.dungeon.LevelNumber() == e.level);
+		CHECK(std::string(world.player.stats.Character().id) == e.character);
+		CHECK(world.player.stats.vitals.hp == e.hp);
+		CHECK(kindsHeld(world.items) == e.bagKinds);
+		world.WaitTicks(30); // the loaded level runs
+		CHECK(world.player.Alive());
+		world.SaveAndLoad(); // and saves again in this build's format
+		CHECK(world.dungeon.LevelNumber() == e.level);
+	}
+}
+
+TEST_CASE("a save's tagged lines load in any order; a newer build's unknown ones are skipped (plan old-saves-load)") {
+	SimWorld world;
+	REQUIRE(world.Load("tests/levels/win_run"));
+	world.player.stats.run.AddPlayMs(5000, world.dungeon.LevelNumber());
+	world.items.Add(ItemKind::Spear);
+	world.player.stats.run.deaths = 3;
+	UiViewState view;
+	const SaveParts parts{world.dungeon, world.player, world.items, world.journal, view};
+	const std::string good = saved(world);
+	REQUIRE(good.starts_with("SAVEGAME v" + std::to_string(SaveSlots::VERSION) + " "));
+
+	// The player's part: a new tag, and a line moved.
+	std::string newer = insertLine(good, "HEKA ", "FUTURE 1 2 3");
+	const size_t armor = newer.find("\nARMOR ");
+	const size_t armorEnd = newer.find('\n', armor + 1);
+	const std::string armorLine = newer.substr(armor + 1, armorEnd - armor - 1);
+	newer.erase(armor + 1, armorLine.size() + 1);
+	newer = insertLine(newer, "INV9", armorLine);
+	// The settings: a new tag; after the journal, a newer build's part; a newer version.
+	newer = insertLine(newer, "FACING ", "NEWSETTING 4");
+	newer = insertLine(newer, std::string(SaveSlots::END_TAG), "LATER 5 6");
+	const std::string head = "SAVEGAME v" + std::to_string(SaveSlots::VERSION);
+	newer.replace(0, head.size(), "SAVEGAME v" + std::to_string(SaveSlots::VERSION + 1));
+
+	CHECK(loadSaveGame(newer, parts));
+	CHECK(saved(world) == good);
+	CHECK(world.items.Count(ItemKind::Spear) == 1);
+
+	// The run's later lines are each on their own: one missing leaves the next ones read.
+	const size_t names = good.find("\nNAMES ");
+	REQUIRE(names != std::string::npos);
+	std::string noNames = good;
+	noNames.erase(names + 1, good.find('\n', names + 1) - names);
+	world.player.stats.run.deaths = 0;
+	REQUIRE(loadSaveGame(noNames, parts));
+	CHECK(world.player.stats.run.deaths == 3);
+}
+
+TEST_CASE("the user's leaderboard of 1.0.0 reads without a skipped line (plan old-saves-load)") {
+	std::ifstream file(std::string(OLD_SAVES) + "user-leaderboard.txt");
+	REQUIRE(file);
+	std::vector<std::string> warnings;
+	const std::vector<RunRecord> records = readRecords(file, warnings);
+	CHECK(warnings.empty());
+	REQUIRE(records.size() == 1);
+	CHECK(records[0].character == "archeologist"); // from before the characters
+	CHECK(records[0].difficulty == "normal");
+}

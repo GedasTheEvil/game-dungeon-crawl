@@ -6,6 +6,7 @@
 // Nor is the quick save (plan quick-save): F5 writes it, F9 loads it.
 
 #include <array>
+#include <istream>
 #include <optional>
 #include <string>
 
@@ -25,6 +26,12 @@ class SaveSlots {
 	// starts with the level number.
 	static constexpr const char* FILE_TAG = "SAVEGAME";
 	static constexpr const char* END_TAG = "END";
+	// The save format's version, after FILE_TAG as "v2" (plan old-saves-load). 1: a save with the tag but no version,
+	// 0: one without the tag. A change to the format raises it, gives what an older save lacks a default and adds a
+	// fixture to tests/saves/old/ (docs/development.md, Save games).
+	static constexpr int VERSION = 2;
+	// Right after FILE_TAG: the version word if there is one (else the stream is put back and it is 1).
+	static int ReadVersion(std::istream& in);
 
 	static constexpr const char* AUTOSAVE = "saves/autosave.sav"; // a scenario's goes to its output directory
 

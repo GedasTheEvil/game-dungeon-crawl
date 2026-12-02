@@ -151,61 +151,30 @@ void RunStats::LoadDump(std::istream& in) {
 	}
 	loaded.campaign = isCampaign != 0;
 	*this = loaded;
-	// From the secret name gates on (plan secret-name-gates).
-	const auto names = in.tellg();
-	if (!(in >> tag) || tag != "NAMES" || !(in >> nameSeed)) {
+	// The later tagged lines, each on its own (plan old-saves-load: one missing leaves the next ones read): the secret
+	// name gates (plan secret-name-gates), the autosave (plan autosave), the leaderboard's secrets (plan
+	// leaderboard-secrets), the first hints (plan controls-help), the offering gifts (plan offering-gift), the
+	// favourite weapon (plan endgame-stats-skills-weapon), the characters (plan character-select).
+	const auto tagged = [&in](const char* name, auto read) {
+		const auto at = in.tellg();
+		std::string word;
+		if (in >> word && word == name && read())
+			return;
 		in.clear();
-		in.seekg(names);
-		nameSeed = 0;
-		return;
-	}
-	// From the autosave on (plan autosave).
-	const auto deathsAt = in.tellg();
-	if (!(in >> tag) || tag != "DEATHS" || !(in >> deaths)) {
-		in.clear();
-		in.seekg(deathsAt);
-		deaths = 0;
-		return;
-	}
-	// From the leaderboard's secrets on (plan leaderboard-secrets).
-	const auto secretsAt = in.tellg();
-	if (!(in >> tag) || tag != "SECRETS" || !(in >> secrets)) {
-		in.clear();
-		in.seekg(secretsAt);
-		secrets = 0;
-		return;
-	}
-	// From the first hints on (plan controls-help).
-	const auto hintsAt = in.tellg();
-	if (!(in >> tag) || tag != "HINTS" || !(in >> hints)) {
-		in.clear();
-		in.seekg(hintsAt);
-		hints = 0;
-		return;
-	}
-	// From the offering gifts on (plan offering-gift).
-	const auto offeringsAt = in.tellg();
-	if (!(in >> tag) || tag != "OFFERINGS" || !(in >> offerings)) {
-		in.clear();
-		in.seekg(offeringsAt);
-		offerings = 0;
-		return;
-	}
-	// From the favourite weapon on (plan endgame-stats-skills-weapon).
-	const auto weaponsAt = in.tellg();
-	if (!(in >> tag) || tag != "WEAPONS" || !loadByFile(in, weaponDealt)) {
-		in.clear();
-		in.seekg(weaponsAt);
+		in.seekg(at);
+	};
+	tagged("NAMES", [&] { return static_cast<bool>(in >> nameSeed); });
+	tagged("DEATHS", [&] { return static_cast<bool>(in >> deaths); });
+	tagged("SECRETS", [&] { return static_cast<bool>(in >> secrets); });
+	tagged("HINTS", [&] { return static_cast<bool>(in >> hints); });
+	tagged("OFFERINGS", [&] { return static_cast<bool>(in >> offerings); });
+	tagged("WEAPONS", [&] {
+		if (loadByFile(in, weaponDealt))
+			return true;
 		weaponDealt = {};
-		return;
-	}
-	// From the characters on (plan character-select).
-	const auto looksAt = in.tellg();
-	if (!(in >> tag) || tag != "LOOKS" || !(in >> looks)) {
-		in.clear();
-		in.seekg(looksAt);
-		looks = 0;
-	}
+		return false;
+	});
+	tagged("LOOKS", [&] { return static_cast<bool>(in >> looks); });
 }
 
 bool RunStats::SetDeaths(std::string& save, int count) {

@@ -73,7 +73,7 @@ TEST_CASE("a broken save leaves the game as it was; a good one loads") {
 	CHECK(loadSaveGame(good, parts));
 	CHECK(saved(world) == good);
 	// A save from before the tags (plan save-load-safety) has no end to check.
-	const std::string tag = std::string(SaveSlots::FILE_TAG) + " ";
+	const std::string tag = std::string(SaveSlots::FILE_TAG) + " v" + std::to_string(SaveSlots::VERSION) + " ";
 	REQUIRE(good.starts_with(tag));
 	REQUIRE(loadSaveGame(now, parts));
 	CHECK(loadSaveGame(cutEnd.substr(tag.size()), parts));

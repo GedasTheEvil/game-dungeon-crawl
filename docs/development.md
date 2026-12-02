@@ -254,6 +254,25 @@ The facts live in one table each; the compiler and the unit tests point at the r
 * Then the docs: the unit tests (`tests/unit/docs_test.cpp`) fail until `tools/editor/readme.md` and
   `docs/levels.md` list it.
 
+## Save games
+
+Players keep their saves across versions: a save made by any release from 1.6.1 on must load in every later one
+([old-saves-load](plan/old-saves-load.bug.md)). The format (`writeSaveGame`, `src/sim/dungeon/dungeon_save.cpp`):
+`SAVEGAME v<N>` (`SaveSlots::VERSION`), the level number, the player's part (tagged lines, `PlayerStats::Dump`), the
+bag (`INV9`), the dungeon, the settings (tagged lines), the journal (its own version), `END`.
+
+* New data goes on a tagged line of its own (`TAG values...`), read only when the tag is there: an older save lacks it
+  and the data takes its default (as `CHARACTER`: the archeologist). A tag of the player's part goes into
+  `SAVED_TAGS` (`player_stats.cpp`) in its write order; the settings' into `readSetting`. The readers skip a tag they
+  do not know (a newer build's) and take the tagged lines in any order.
+* Never change what an existing tag's line holds: give the new form a new tag (`RUN` → `RUN2`) and keep reading the old.
+* A change of the format raises `SaveSlots::VERSION` and adds a fixture: a save of the new build in `tests/saves/old/`
+  and its row in `old_saves_load_test.cpp` (level, character, HP, bag). After a release, add its save
+  ([tests/saves/old/README.md](../tests/saves/old/README.md)). `make check` then fails on a change that breaks an old save.
+* A failed load logs the part and the byte where it failed (`game.log`, "Broken save").
+* The leaderboard (`saves/leaderboard.txt`, `key=value` lines) follows the same rule: a new key with a default, an
+  unknown key kept.
+
 ## Assets
 
 * `media/models/<category>/` - Quake 3 MD3 models (`characters`, `monsters`, `items`, `props`, `traps`, `decorations`, `ladders`, `mechanisms`). Monsters use `<name>.md3` (move), `<name>_att.md3` (attack), `<name>_die.md3` (death), optional `<name>_idle.md3` (idle) and, by kind, `_jump`, `_climb`, `_rise`, `_att_ranged` (`sim/model/model_info.h`).

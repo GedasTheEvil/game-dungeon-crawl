@@ -1,6 +1,6 @@
 # Old saves fail to load
 
-Status: draft 2026-12-02, size L, prio high, needs nothing first.
+Status: implemented 2026-12-02, waiting for the user's play-test. Was: draft 2026-12-02, size L, prio high, needs nothing first.
 
 Since 1.6.1 (tag 2026-11-24) the user's kid plays the game: from then on, a save made by any released version must
 keep loading in every later version. Data the old save lacks gets a default (no character: the archeologist, as
@@ -38,6 +38,26 @@ The load fails ("broken save file", `SaveService::Read`); the game stays as it w
 * The leaderboard and game list (`saves/leaderboard.txt`, `gamelist.dat`) change format too (the working tree has
   changes in `leaderboard.cpp`): same rule, check they read old files.
 
+## Done (2026-12-02)
+
+* What failed (the new "Broken save" log line: part, byte, next token): only the bag. The menu's Slot 4 and Slot 5
+  are `save3.sav` (2026-10-31, `INV8`) and `save4.sav` (2026-10-08, `INV4`, no `SAVEGAME`); the reader of the
+  positional bags (`INV2` to `INV8`) was dropped on 2026-11-16 (plan refactor-item-bag-load). `save5.sav` (Slot 6,
+  a fresh level 1 game) already loaded. Back: `ItemBag::ReadPositional` (`item_bag_legacy.cpp`), the item order of
+  that time frozen in a table, so a new `ItemKind` moves nothing.
+* Every save of the user loads (autosave, quicksave, save0 to save5), in the unit test (the three old ones) and in
+  the game (`loadgame`, each at its level with its HP).
+* The format: `SAVEGAME v2` (`SaveSlots::VERSION`; no version: 1, no tag: 0). The player's part is read as tagged
+  lines up to the bag (`sortTaggedLines`, `SAVED_TAGS`): any order, a missing one takes its default, an unknown one is
+  skipped (logged). The run's later lines (`NAMES` to `LOOKS`) no longer stop at the first missing one. The settings
+  are tagged lines in any order too, unknown skipped; a newer build's part after the journal is skipped up to `END`.
+  The dungeon's part stays positional (its later parts already read when there).
+* Fixtures: `tests/saves/old/`, a save per released tag from 1.6.1 on (each built in a temporary worktree, a
+  scenario saved on level 3) and the user's three old saves and leaderboard; `old_saves_load_test.cpp`.
+* Docs: development.md, Save games. The leaderboard reads its 1.0.0 file with no skipped line (unknown keys were
+  already kept, missing ones default). `gamelist.dat` is no longer read since plan save-load-safety (the slots
+  read the saves' heads): nothing to keep.
+
 ## Fixed when
 
 * A test that names the plan fails before the fix and passes after it: it loads the old save fixtures.
@@ -45,5 +65,7 @@ The load fails ("broken save file", `SaveService::Read`); the game stays as it w
 
 ## Play-test
 
-* `bin/game`, Load slot 4, then slot 5: each opens at its level with its items; the character is the archeologist.
-* Save, quit, load again: it loads.
+* `bin/game --play tests/play/old-saves-load.txt`: the October save (Slot 5) opens on level 16, 643 HP, seven
+  weapons in the bag; the character is the archeologist.
+* `bin/game`, Load Slot 4 (level 10) and Slot 5 (level 16): each opens at its level with its items.
+* Save one into another slot, quit, load that: it loads.

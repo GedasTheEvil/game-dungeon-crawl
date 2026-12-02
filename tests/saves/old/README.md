@@ -1,0 +1,24 @@
+# Old save fixtures
+
+Plan old-saves-load: `tests/unit/old_saves_load_test.cpp` loads each and checks its level, character, HP and bag.
+Never edit one: it stands for a save a player has.
+
+* `v<tag>.sav`: a save of each released tag from 1.6.1 on: the tag built in a worktree, then
+  `bin/game --no-sound fixture.txt` (below) wrote it. Add one per release.
+* `user-save3.sav`, `user-save4.sav`, `user-save5.sav`: the user's own (slots 4, 5 and 6), from before 1.0.0:
+  October's INV8 and INV4 bags, the second without the `SAVEGAME` tag.
+* `user-leaderboard.txt`: the user's leaderboard of 1.0.0.
+
+The scenario that wrote the tags' saves:
+
+```
+level 3
+wait 30
+give potion 0 3
+give melee 1
+xp 300
+hurt 7
+walk right 2
+wait 30
+savegame /tmp/osl/out.sav
+```

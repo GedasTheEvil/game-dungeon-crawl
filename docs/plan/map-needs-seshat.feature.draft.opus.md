@@ -9,11 +9,26 @@ The user (2026-12-02): the draft map is no longer automatic. It works only after
 archeologist's starting skill instead of Words of Thoth. The archeologist can still learn Words of Thoth, but pays
 heka for it like any skill.
 
+The user (2026-12-02, refine): Seshat is no longer the archeologist's own: every character can learn it. New part of
+it: a sphinx riddle that repeats one met before (as in the journal) comes with its answer pre-filled.
+
 ## Plan
 
 * Archeologist's starting skills (`ARCHEOLOGIST_SKILLS`, `src/level/rules/characters.cpp`): `WisdomOfSeshat` instead
-  of `Hieroglyphs`. Both stay in `ARCHEOLOGIST_UNIQUE` (Thoth learnable for heka, its usual cost on the Heka screen).
-  The lector priest keeps Thoth at start (unchanged).
+  of `Hieroglyphs`. Thoth stays in `ARCHEOLOGIST_UNIQUE` (learnable for heka, its usual cost on the Heka screen);
+  `WisdomOfSeshat` leaves it: every character can learn Seshat. The lector priest keeps Thoth at start (unchanged).
+* Seshat for the others: the map, the sealed rooms, the hint at once and the pre-filled answer work for every
+  character. The royal name at a name gate's scroll: check that it works without the journal (only the archeologist
+  keeps the riddle and name pages, `CharacterDef::Keeps`); the scroll can tell the name aloud (a toast / the margin
+  note in `Riddle::AskName`) when the journal page is not kept. Fix `unique_skills_test` and the glossary rows
+  (unique skill, Archeologist, Wisdom of Seshat).
+* Pre-filled answer (`Riddle::Ask`, `ui/riddle.cpp`): with Seshat, a riddle dealt again (the fallback deck reshuffles
+  every riddle once the zone deck is spent; same question as one in `world.journal.Riddles()`, or any record of riddles
+  met) opens with its answer already typed in the answer box (`answer`, the first of `answers`); the player only
+  confirms. The repeat must be found for every character, also one whose journal doesn't show the riddles: if
+  `Journal::MeetRiddle` stores only for a keeper, keep the met questions where every character has them. Without
+  Seshat, nothing changes. A unit test: a repeat with Seshat is pre-filled, without it is empty, a first meeting is
+  empty.
 * Map gate: without Seshat, [M], the map tab (`ui/screen_tabs.cpp`) and the pad button do not open the draft map.
   The tab shows greyed out (as a barred Heka card does), a short line on it or a toast "No map: learn Wisdom of
   Seshat" (implementer's choice, one look with the other screens, docs/ui.md). The tab cycling skips it.
@@ -32,13 +47,15 @@ heka for it like any skill.
 
 Open points (implementer's choice unless the user says otherwise):
 
-* Seshat is the archeologist's unique skill: the guard, hunter, guide and lector priest then never get a map.
-  Intended? Alternative: drop Seshat from `ARCHEOLOGIST_UNIQUE` so anyone can buy it (the hint and royal-name parts
-  then need the journal, which only the archeologist keeps: the others get the map and sealed rooms only).
+* Pre-fill a repeat only if it was answered before, or any repeat met (also one walked away from)? Default: any
+  repeat met before, Seshat knows it.
 * Thoth's heka cost: the current cost, or cheaper since it was a free start before.
 
 ## Play-test
 
 * `bin/game --level 1`, new archeologist: the Heka screen shows Wisdom of Seshat learnt, Words of Thoth learnable.
   [M] opens the map; inscriptions are not translated until Thoth is learnt (spend heka, read one).
-* A guard (no Seshat): [M] and the map tab do nothing, the tab greyed with its hint.
+* A guard (no Seshat): [M] and the map tab do nothing, the tab greyed with its hint. Learn Wisdom of Seshat on the
+  Heka screen: the map opens with the cells walked so far.
+* A play script (`tests/play/map-needs-seshat.txt`) with Seshat and a riddle met before: the sphinx's answer box
+  already holds the answer.

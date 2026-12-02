@@ -1,6 +1,6 @@
 # Inventory weapon damage type overflows the detail panel
 
-Status: draft 2026-12-02, size S, needs nothing first.
+Status: implemented 2026-12-02, waiting for the user's play-test. Was: draft 2026-12-02, size S, needs nothing first.
 
 Screenshot: [sceptre-overflow.png](screenshots/sceptre-overflow.png).
 
@@ -45,3 +45,4 @@ in small text one after another: `smash 40%  stab 20%  fire 4…` runs past the 
 * Select the Was-Sceptre: Type says `mixed`, inside the page.
 * Hover Type: tooltip lists smash 40%, fire 40%, stab 20%.
 * Select a plain weapon (e.g. a khopesh): Type row unchanged.
+* Select a Shrines-row weapon (the Was-Sceptre): `next 10` stays inside the page.

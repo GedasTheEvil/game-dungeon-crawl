@@ -19,6 +19,7 @@
 #include <array>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <utility>
 #include <vector>
 
@@ -399,6 +400,7 @@ void Inventory::UpdateHover(float x, float y) {
 		: hit.sort != NO_HIT			? Pick{Target::SortButton, hit.sort}
 		: hit.guard != NO_HIT			? Pick{Target::Guard, hit.guard}
 		: hit.xp						? Pick{Target::Xp}
+		: hit.type						? Pick{Target::Type}
 		: hit.button == Button::Use		? Pick{Target::UseButton}
 		: hit.button == Button::Upgrade ? Pick{Target::UpgradeButton}
 		: hit.button == Button::Offer	? Pick{Target::OfferButton}
@@ -496,6 +498,7 @@ void Inventory::MouseFunction(int button, int state, int x, int y) {
 		return;
 	case Target::Guard:
 	case Target::Xp:
+	case Target::Type:
 	case Target::None:
 		return;
 	}
@@ -951,20 +954,26 @@ void Inventory::DrawWeaponDetails() {
 		return static_cast<int>(std::lround(10000.0 / w.motion.AttackMs()));
 	};
 	constexpr float ROW = 2.8f;
-	const float typeY = STAT_Y + 2.5f * ROW;
-	// The damage mix, the main type first: what the monsters' resistances work on.
+	const float typeY = WEAPON_TYPE_Y;
+	static_assert(WEAPON_TYPE_Y == STAT_Y + 2.5f * ROW);
+	// The damage mix, the main type first: what the monsters' resistances work on. Past the panel it reads "mixed"
+	// (plan weapon-type-mixed), the tooltip has the types.
 	const DamageMix& mix = shown.mix;
-	const auto main = std::to_underlying(mainType(mix));
+	const std::vector<size_t> types = mixTypes(mix);
 	text(body, labelX, typeY, "Type", INK_FADED);
-	snprintf(buf, sizeof(buf), "%s %d%%", DAMAGE_TYPE_NAMES[main], mix[main]);
-	text(body, valueX, typeY, buf, INK);
-	float minorX = valueX + body.TextWidth(buf) + 1.5f;
-	for (size_t t = 0; t < DAMAGE_TYPE_COUNT; t++) {
-		if (t == main || mix[t] <= 0)
-			continue;
-		snprintf(buf, sizeof(buf), "%s %d%%", DAMAGE_TYPE_NAMES[t], mix[t]);
-		text(small, minorX, typeY + 0.2f, buf, INK_FADED);
-		minorX += small.TextWidth(buf) + 1.5f;
+	const auto bodyWidth = [&](const char* s) { return body.TextWidth(s); };
+	const auto smallWidth = [&](const char* s) { return small.TextWidth(s); };
+	if (!typeRowFits(mix, bodyWidth, smallWidth)) {
+		text(body, valueX, typeY, "mixed", INK);
+	} else {
+		const std::string main = typeShare(mix, types[0]);
+		text(body, valueX, typeY, main.c_str(), INK);
+		float minorX = valueX + body.TextWidth(main.c_str()) + WEAPON_TYPE_GAP;
+		for (size_t i = 1; i < types.size(); i++) {
+			const std::string minor = typeShare(mix, types[i]);
+			text(small, minorX, typeY + 0.2f, minor.c_str(), INK_FADED);
+			minorX += small.TextWidth(minor.c_str()) + WEAPON_TYPE_GAP;
+		}
 	}
 	statRow(typeY - ROW, "Damage", shownDamage, EquippedDamage());
 	statRow(typeY - 2 * ROW, "Speed", attacksPerSecond(shown), attacksPerSecond(current), "/s");
@@ -980,8 +989,12 @@ void Inventory::DrawWeaponDetails() {
 			return;
 		}
 		text(body, valueX, copiesY, "Pray to raise", INK);
+		// "next 10 dmg" ran past the panel (plan weapon-type-mixed): the short "next 10" when it does not fit.
+		const float nextX = valueX + body.TextWidth("Pray to raise") + 1.5f;
 		snprintf(buf, sizeof(buf), "next %d dmg", weaponDamage(kindOf(selectedSlot), shown.damage, level + 1));
-		text(small, valueX + body.TextWidth("Pray to raise") + 1.5f, copiesY + 0.2f, buf, INK_FADED);
+		if (nextX + small.TextWidth(buf) > WEAPON_TYPE_RIGHT)
+			*strrchr(buf, ' ') = '\0';
+		text(small, nextX, copiesY + 0.2f, buf, INK_FADED);
 		return;
 	}
 	text(body, labelX, copiesY, "Copies", INK_FADED);
@@ -1190,6 +1203,11 @@ void Inventory::DrawStatus() {
 	}
 	if (pointer.hovered.target == Target::Xp)
 		tooltip(XP_RECT, "Total XP: " + groupedNumber(static_cast<long long>(s->CurrentXP())));
+	if (pointer.hovered.target == Target::Type && bag.Found(kindOf(selectedSlot)) && !isPotion(selectedSlot) &&
+		!isRing(selectedSlot) && !isAmulet(selectedSlot)) {
+		if (const std::string mixText = typeTooltip(weaponDef(kindOf(selectedSlot)).mix); !mixText.empty())
+			tooltip(WEAPON_TYPE_RECT, mixText);
+	}
 	if (hoveredGuard >= 0)
 		tooltip(guardRect(hoveredGuard), guardTooltip(GUARD_TYPES[hoveredGuard], s->resist, armor));
 	beginShapes();

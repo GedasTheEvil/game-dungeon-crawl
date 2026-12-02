@@ -34,7 +34,8 @@ class Inventory final : public UiScreen {
 		OfferButton,
 		MergeButton,
 		Guard, // a stats card guard cell (plan armor-split): only its tooltip
-		Xp // the XP figure (plan large-number-display): only its tooltip
+		Xp, // the XP figure (plan large-number-display): only its tooltip
+		Type // a weapon's Type row (plan weapon-type-mixed): only its tooltip
 	};
 
 	static constexpr int NO_SLOT = -1;

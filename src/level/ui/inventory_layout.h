@@ -8,6 +8,7 @@
 #include "../rules/item_bag.h"
 #include "scroll_bar.h"
 #include "../rules/items.h"
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -81,6 +82,25 @@ constexpr float GUARD_W = 21.f; // a cell, from its label to the next one's
 // only "cut: 10a"; fire has no armour: "fire: 20%", "fire: 0%". A second line says what the parts are.
 [[nodiscard]] std::string guardTooltip(DamageType type, const Resistances& resist, const ArmorPoints& armor);
 
+// The weapon details' Type row (plan weapon-type-mixed): the damage mix, the main type first, then the minor ones; it
+// ends at WEAPON_TYPE_RIGHT, past that it reads "mixed" and the tooltip lists the types.
+constexpr float WEAPON_TYPE_Y = 44.4f; // its baseline
+constexpr float WEAPON_TYPE_X = DETAIL_PANEL.x + 30; // where the value starts
+constexpr float WEAPON_TYPE_RIGHT = DETAIL_PANEL.x + DETAIL_PANEL.w - 4; // the panel's inner right edge
+constexpr float WEAPON_TYPE_GAP = 1.5f; // between the main type and each minor one
+constexpr Rect WEAPON_TYPE_RECT =
+	{DETAIL_PANEL.x + 9, WEAPON_TYPE_Y - 0.6f, WEAPON_TYPE_RIGHT - DETAIL_PANEL.x - 9, 3.4f};
+using TextWidth = std::function<float(const char*)>;
+// One type of the mix as "smash 40%".
+[[nodiscard]] std::string typeShare(const DamageMix& mix, size_t type);
+// Whether the whole row (the main type in the body font, each minor one in the small font, the gaps) ends inside
+// WEAPON_TYPE_RIGHT.
+[[nodiscard]] bool typeRowFits(const DamageMix& mix, const TextWidth& bodyWidth, const TextWidth& smallWidth);
+// The types of the mix, the main one first, then by share, biggest first; those with no share left out.
+[[nodiscard]] std::vector<size_t> mixTypes(const DamageMix& mix);
+// Its tooltip, one type per line: "smash 40%\nfire 40%\nstab 20%"; empty for a one-type mix.
+[[nodiscard]] std::string typeTooltip(const DamageMix& mix);
+
 // The shrine row's buttons: none (away from a shrine, or a potion), Offer, Offer and Merge (a ring).
 enum class ShrineRow : std::uint8_t { None, Offer, OfferMerge };
 
@@ -94,6 +114,7 @@ struct Hit {
 	int sort = NO_HIT; // a SortOrder past Found
 	int guard = NO_HIT; // a stats card guard cell (guardRect)
 	bool xp = false; // the XP figure (XP_RECT)
+	bool type = false; // the weapon details' Type row (WEAPON_TYPE_RECT)
 	Button button = Button::None;
 };
 [[nodiscard]] Hit hitAt(const GridOrder& order, int scroll, bool twoButtons, ShrineRow shrineRow, float x, float y);

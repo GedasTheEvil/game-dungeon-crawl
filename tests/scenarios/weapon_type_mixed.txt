@@ -1,0 +1,19 @@
+# Plan weapon-type-mixed: the Was-Sceptre's Type row (smash 40%, stab 20%, fire 40%) does not fit the detail panel: it
+# reads "mixed", the hover tooltip lists the three types. A khopesh keeps the plain line.
+seed 1
+god
+level tests/levels/classic1
+character lector
+key i
+select was-sceptre
+wait 300ms
+screenshot sceptre
+mouse 78 45
+wait 300ms
+screenshot sceptre_tooltip
+give melee 4
+select khopesh
+mouse 5 5
+wait 300ms
+screenshot khopesh
+quit

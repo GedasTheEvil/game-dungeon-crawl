@@ -78,6 +78,39 @@ std::string guardTooltip(DamageType type, const Resistances& resist, const Armor
 		   " armour";
 }
 
+std::string typeShare(const DamageMix& mix, size_t type) {
+	return std::string(DAMAGE_TYPE_NAMES[type]) + " " + std::to_string(mix[type]) + "%";
+}
+
+std::vector<size_t> mixTypes(const DamageMix& mix) {
+	const auto main = static_cast<size_t>(std::to_underlying(mainType(mix)));
+	std::vector<size_t> types;
+	for (size_t t = 0; t < DAMAGE_TYPE_COUNT; t++)
+		if (t != main && mix[t] > 0)
+			types.push_back(t);
+	std::stable_sort(types.begin(), types.end(), [&](size_t a, size_t b) { return mix[a] > mix[b]; });
+	types.insert(types.begin(), main);
+	return types;
+}
+
+bool typeRowFits(const DamageMix& mix, const TextWidth& bodyWidth, const TextWidth& smallWidth) {
+	const std::vector<size_t> types = mixTypes(mix);
+	float end = WEAPON_TYPE_X + bodyWidth(typeShare(mix, types[0]).c_str()) + WEAPON_TYPE_GAP;
+	for (size_t i = 1; i < types.size(); i++)
+		end += smallWidth(typeShare(mix, types[i]).c_str()) + WEAPON_TYPE_GAP;
+	return end - WEAPON_TYPE_GAP <= WEAPON_TYPE_RIGHT;
+}
+
+std::string typeTooltip(const DamageMix& mix) {
+	const std::vector<size_t> types = mixTypes(mix);
+	if (types.size() < 2)
+		return "";
+	std::string text;
+	for (size_t t : types)
+		text += (text.empty() ? "" : "\n") + typeShare(mix, t);
+	return text;
+}
+
 Hit hitAt(const GridOrder& order, int scroll, bool twoButtons, ShrineRow shrineRow, float x, float y) {
 	Hit hit;
 	for (ItemKind kind : order)
@@ -93,6 +126,7 @@ Hit hitAt(const GridOrder& order, int scroll, bool twoButtons, ShrineRow shrineR
 		if (guardRect(i).contains(x, y))
 			hit.guard = i;
 	hit.xp = XP_RECT.contains(x, y);
+	hit.type = WEAPON_TYPE_RECT.contains(x, y);
 	if (!twoButtons) {
 		if (WIDE_BUTTON.contains(x, y))
 			hit.button = Button::Use;

@@ -72,7 +72,7 @@ TEST_CASE("character-select: four characters, the archeologist first, each with 
 			CHECK_FALSE(characterLookLine(def, 0).starts_with("["));
 			CHECK(characterLookLine(def, 1) != characterLookLine(def, 0));
 		}
-		if (!def.Keeps(JournalPart::Riddles)) // and at a name gate (plan lector-priest: he reads, but no royal names)
+		if (!def.Keeps(JournalPart::Inscriptions)) // and at a name gate (plan priest-name-gate: readers speak the name)
 			CHECK_FALSE(characterGateLine(def).starts_with("["));
 	}
 	CHECK_FALSE(characterIndex("nobody").has_value());
@@ -231,6 +231,24 @@ TEST_CASE("character-select: a name gate stays shut for a character without the 
 	CHECK(archeologist.dungeon.InteractVerb() == Interaction::Answer);
 	REQUIRE(archeologist.WalkTo(4.5f));
 	CHECK(archeologist.dungeon.InteractVerb() == Interaction::Copy); // plan map-needs-seshat: Thoth for a heka
+}
+
+TEST_CASE("priest-name-gate: the lector priest, who reads the cartouche, speaks the name at a name gate") {
+	SimWorld priest;
+	loadAs(priest, "lector");
+	REQUIRE(priest.WalkTo(9.5f));
+	CHECK(priest.dungeon.InteractVerb() == Interaction::Answer);
+	priest.Interact();
+	priest.WaitTicks(1);
+	CHECK(std::any_of(priest.said.begin(), priest.said.end(), [](const WorldEvent& e) {
+		return e.kind == WorldEvent::Kind::AskName;
+	}));
+	CHECK_FALSE(priest.Told(characterGateLine(priest.player.stats.Character())));
+
+	for (const CharacterDef& def : characters()) { // the gate line is for who does not read: nobody lost the gate
+		CAPTURE(def.id);
+		CHECK((def.Keeps(JournalPart::Inscriptions) || !characterGateLine(def).starts_with("[")));
+	}
 }
 
 TEST_CASE("character-select: the record says who won; an unlock reads the records") {

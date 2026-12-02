@@ -232,8 +232,8 @@ Interaction Dungeon::InteractVerb() const {
 	case GateExit:
 		return Interaction::Enter;
 	case GateTeleport:
-		if (isNameGate(here)) // only the archeologist speaks a royal name (plan character-select)
-			return KeepsJournal(JournalPart::Riddles) ? Interaction::Answer : Interaction::Look;
+		if (isNameGate(here)) // whoever reads the cartouche speaks a royal name (plan character-select)
+			return KeepsJournal(JournalPart::Inscriptions) ? Interaction::Answer : Interaction::Look;
 		return !sim.player->jump.jumping && !sim.player->jump.falling && teleportPartner(map, MapIndex(col, row)) >= 0
 				   ? Interaction::Enter
 				   : Interaction::None;
@@ -446,7 +446,9 @@ void Dungeon::useGate() {
 		startTravel(true);
 		break;
 	case GateTeleport:
-		if (isNameGate(here) && !KeepsJournal(JournalPart::Riddles)) // plan character-select: shut for good
+		if (isNameGate(here) && !KeepsJournal(
+									JournalPart::Inscriptions
+								)) // plan priest-name-gate: the readers speak it, the others stay shut
 			sim.events->Status("%s", characterGateLine(sim.player->stats.Character()).c_str());
 		else if (isNameGate(here)) { // plan secret-name-gates
 			// The Wisdom of Seshat (plan heka-surplus) knows the name: the journal gets the cartouche's page, the

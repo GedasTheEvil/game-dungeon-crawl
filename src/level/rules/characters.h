@@ -41,8 +41,9 @@ struct CharacterDef {
 	const char* model; // media/models/characters/<model>*.md3, media/textures/characters/<model>.png
 	// The journal's sections kept (plan lector-priest; journal-for-everyone: Expedition for all): its screen shows
 	// them alone. The Diary: the prologue and the epilogue. Inscriptions: they are read (the others look at one,
-	// characterLookLine). Creatures: the "Journal: ..." toasts of a hit, a poison, a kill. Riddles: the royal names, so
-	// the name gates (the others get characterGateLine). Expedition: the torn pages' "(journal)".
+	// characterLookLine), and a name gate hears its royal name (plan priest-name-gate; the others get
+	// characterGateLine). Creatures: the "Journal: ..." toasts of a hit, a poison, a kill. Riddles: the riddle pages.
+	// Expedition: the torn pages' "(journal)".
 	JournalParts journal;
 	int maxHpPercent; // on top of the max HP, with the amulet's and the skills' (PlayerStats::CurrentMaxHP)
 	int xpPercent; // more XP from every gain (PlayerStats::AddXP)

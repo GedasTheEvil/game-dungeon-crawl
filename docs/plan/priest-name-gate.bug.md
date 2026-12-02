@@ -1,6 +1,6 @@
 # Lector priest cannot speak the name at a name gate
 
-Status: draft 2026-12-02, size S, needs nothing first.
+Status: implemented 2026-12-02, waiting for the user's play-test. Was: draft 2026-12-02, size S, needs nothing first.
 
 From the user's play-test: the lector priest has Words of Thoth and the royal name in his journal (the name
 cartouche's inscription page), yet the name gate does not let him enter the name. Session recording: likely
@@ -46,4 +46,7 @@ names come from read inscriptions, which the priest keeps.
 
 ## Play-test
 
-*
+Run `bin/game --play tests/play/priest-name-gate.txt` (the lector priest on the name gate test level).
+* Walk to the cartouche and read it (interact): the page lands in the journal's Inscriptions.
+* Walk to the name gate and interact: the name scroll opens (not a gate line); the right name opens the way.
+* Start as the guard, hunter or guide: the gate still says their own line, no scroll.

@@ -7,6 +7,7 @@
 // a little nearer (its polygon offset) to come over it. That depth would hide what is drawn behind later, so the
 // contours wait for the end of the opaque scene (queueContour, drawContours).
 #include "dungeon_view.h"
+#include "../../render/shadow_maps.h"
 #include "world_draw.h"
 #include "../assets.h"
 #include "../../render/lighting.h"
@@ -29,6 +30,8 @@ constexpr float CONTOUR_OFFSET_STEP = 2.f;
 } // namespace
 
 void DungeonView::queueContour(float strength, std::function<void(int texture)> draw) {
+	if (ShadowMaps::capturing())
+		return; // the shadow casters' walk (plan model-shadows): the real draw queues it
 	Contour c{{}, strength, std::move(draw)};
 	c.modelview = gMv.top().m;
 	contours.push_back(std::move(c));

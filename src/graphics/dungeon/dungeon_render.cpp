@@ -13,6 +13,7 @@
 #include "../../sim/model/render_config.h"
 #include "../fire.h"
 #include "../../render/lighting.h"
+#include "../../render/shadow_maps.h"
 #include "../../level/tile_defs.h"
 #include "../../level/tuning/gameplay_trap_damage.h"
 #include "../../level/tuning/gameplay_traps.h"
@@ -310,7 +311,7 @@ void DungeonView::drawContainedItem(ItemKind kind, const ContainerDef& def) {
 	item->scale = potion ? scale : ring ? RING_CHEST_SCALE : std::max(scale, CHEST_MIN_SCALE);
 	gMv.translate(0, def.itemLift + (potion ? POTION_CHEST_LIFT : ring ? RING_CHEST_LIFT : 0.f), 0);
 	item->Draw();
-	if (item->HasPart()) {
+	if (item->HasPart() && !ShadowMaps::capturing()) {
 		ItemPartDraw draw{{}, item, item->rotA, item->scale};
 		draw.modelview = gMv.top().m;
 		itemParts.push_back(draw);
@@ -662,7 +663,58 @@ void DungeonView::pushLevelFrame() const {
 	);
 	gMv.translate(RenderConfig::TILE_SIZE * 2, RenderConfig::TILE_RENDER_Y, 0);
 }
-void DungeonView::Draw(const HitboxView* hitboxes) {
+// The prop and the object of cell (i, j), in the tile loop's frame: what stands in a shaped cell stands on the floor
+// under its middle (plan subcell-physics), in half water on the basin floor; a ladder runs on up out of it.
+void DungeonView::drawCellModels(int i, int j) {
+	const Tile tile = d.MapAt(i, j);
+	const float raised = hasShape(tile) ? floorHeight(tile, 0.5f) * RenderConfig::TILE_SIZE : 0.f;
+	gMv.push();
+	gMv.translate(0, raised, 0);
+	drawDecorTile(i, j);
+	gMv.pop();
+	const bool sunk = inHalfWater(tile) && tile.type != Ladder && raised == 0.f;
+	gMv.push();
+	gMv.translate(0, tile.type == Ladder ? 0.f : (sunk ? -RenderConfig::WATER_BASIN_DEPTH : raised), 0);
+	drawTileContent(i, j);
+	gMv.pop();
+}
+// The models walked as Draw draws them, recorded as the shadow maps' casters, not drawn (plan model-shadows): the
+// props and objects of the cells, the drops, the monsters and balls, and what the caller adds (the player). Nothing
+// reaches the screen: the colour is masked and the depth cleared after.
+void DungeonView::captureCasters(const CellRect& drawn, const std::function<void()>& extraCasters) {
+	const ViewWindow v = d.view();
+	std::array<GLboolean, 4> mask{};
+	glGetBooleanv(GL_COLOR_WRITEMASK, mask.data());
+	glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
+	ShadowMaps::beginCapture();
+	gMv.push();
+	for (int j = drawn.row0; j < drawn.row0 + drawn.rows; j++)
+		for (int i = drawn.col0; i < drawn.col0 + drawn.cols; i++) {
+			if (!d.IsInBounds(i, j))
+				continue;
+			gMv.push();
+			gMv.translate(
+				RenderConfig::TILE_SIZE * static_cast<float>(i - v.originCol),
+				RenderConfig::TILE_SIZE * static_cast<float>(j - v.originRow),
+				0
+			);
+			drawCellModels(i, j);
+			gMv.pop();
+		}
+	gMv.pop();
+	drawFloorDrops(drawn);
+	gMv.push();
+	gMv.translate(-RenderConfig::TILE_SIZE, 0, 0);
+	DrawMonsters(drawn);
+	drawBalls();
+	gMv.pop();
+	if (extraCasters)
+		extraCasters();
+	ShadowMaps::endCapture();
+	glColorMask(mask[0], mask[1], mask[2], mask[3]);
+	glClear(GL_DEPTH_BUFFER_BIT);
+}
+void DungeonView::Draw(const HitboxView* hitboxes, const std::function<void()>& extraCasters) {
 	pushLevelFrame();
 
 	const ViewWindow v = d.view();
@@ -687,6 +739,8 @@ void DungeonView::Draw(const HitboxView* hitboxes) {
 	addFireVentLights(drawn);
 	addPoisonDripLights(drawn);
 	addStargateLights(drawn);
+	if (ShadowMaps::enabled()) // Realistic shadows (plan model-shadows): the maps need the models first
+		captureCasters(drawn, extraCasters);
 	Lighting::commit();
 
 	gMv.push(); // the loop walks the frame from tile to tile, from the drawn window's first cell
@@ -699,22 +753,10 @@ void DungeonView::Draw(const HitboxView* hitboxes) {
 		for (int i = drawn.col0; i < drawn.col0 + drawn.cols; i++) {
 			drawCellSurfaces(i, j); // outside the level: rock
 			if (d.IsInBounds(i, j)) {
-				const Tile tile = d.MapAt(i, j);
-				// What stands in a shaped cell stands on the floor under its middle (plan subcell-physics).
-				const float raised = hasShape(tile) ? floorHeight(tile, 0.5f) * RenderConfig::TILE_SIZE : 0.f;
 				drawDecalTile(i, j);
-				gMv.push();
-				gMv.translate(0, raised, 0);
-				drawDecorTile(i, j);
-				gMv.pop();
-				castDecorShadow(i, j);
 				drawTorchTile(i, j);
-				// What stands in half water stands on the basin floor; a ladder runs on up out of it.
-				const bool sunk = inHalfWater(tile) && tile.type != Ladder && raised == 0.f;
-				gMv.push();
-				gMv.translate(0, tile.type == Ladder ? 0.f : (sunk ? -RenderConfig::WATER_BASIN_DEPTH : raised), 0);
-				drawTileContent(i, j);
-				gMv.pop();
+				drawCellModels(i, j);
+				castDecorShadow(i, j);
 			}
 			gMv.translate(RenderConfig::TILE_SIZE, 0, 0);
 		}

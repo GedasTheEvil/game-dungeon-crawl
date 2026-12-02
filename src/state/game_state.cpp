@@ -1,3 +1,4 @@
+#include "../render/shadow_maps.h"
 #include "game_state.h"
 #include "ui_context.h"
 #include "../graphics/loading_text.h"
@@ -205,11 +206,15 @@ void GameState::NewGame(int character) {
 		ui.screen = Screen::Journal;
 	}
 }
+void GameState::ApplyShadows() {
+	dungeonView.SetShadows(settings.graphics.shadows == ShadowQuality::Basic);
+	ShadowMaps::setEnabled(settings.graphics.shadows == ShadowQuality::Realistic);
+}
 void GameState::ApplySettings(bool save) {
 	Ink::setToon(settings.graphics.toon);
 	Particles::shown = settings.graphics.blood;
 	Lighting::setFlicker(settings.graphics.lightFlicker);
-	dungeonView.SetShadows(settings.graphics.shadows);
+	ApplyShadows();
 	AnimatedModel::SetAnimationRate(settings.display.animationRate);
 	FrameRate::set(settings.display.frameRate);
 	dungeon.SetCutScenes(settings.graphics.cutScenes);

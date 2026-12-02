@@ -48,11 +48,12 @@ const char* onOff(bool on) { return on ? "on" : "off"; }
 struct Key {
 	const char* section;
 	const char* name;
-	enum class Kind : std::uint8_t { Bool, Int, Font } kind;
+	enum class Kind : std::uint8_t { Bool, Int, Font, Shadows } kind;
 	int lo, hi;
 	bool* boolean;
 	int* integer;
 	UiFont* font = nullptr;
+	ShadowQuality* shadows = nullptr;
 };
 
 std::vector<Key> keysOf(Settings& s) {
@@ -69,7 +70,7 @@ std::vector<Key> keysOf(Settings& s) {
 		{"graphics", "toon", K::Bool, 0, 0, &s.graphics.toon, nullptr},
 		{"graphics", "blood", K::Bool, 0, 0, &s.graphics.blood, nullptr},
 		{"graphics", "light_flicker", K::Bool, 0, 0, &s.graphics.lightFlicker, nullptr},
-		{"graphics", "shadows", K::Bool, 0, 0, &s.graphics.shadows, nullptr},
+		{"graphics", "shadows", K::Shadows, 0, 0, nullptr, nullptr, nullptr, &s.graphics.shadows},
 		{"graphics", "cut_scenes", K::Bool, 0, 0, &s.graphics.cutScenes, nullptr},
 		{"graphics", "camera_recenter", K::Bool, 0, 0, &s.graphics.cameraRecenter, nullptr},
 		{"mouse", "sensitivity", K::Int, MIN_MOUSE_SENSITIVITY, MAX_MOUSE_SENSITIVITY, nullptr, &s.mouse.sensitivity},
@@ -111,6 +112,11 @@ std::string readKey(Settings& settings, const std::string& section, const std::s
 				return name + ": '" + value + "' is not parchment / dejavu-condensed-bold";
 			return "";
 		}
+		if (key.kind == Key::Kind::Shadows) {
+			if (!parseShadowQuality(value, *key.shadows))
+				return name + ": '" + value + "' is not off / basic / realistic";
+			return "";
+		}
 		if (key.kind == Key::Kind::Bool && !parseBool(value, *key.boolean))
 			return name + ": '" + value + "' is not on / off";
 		if (key.kind == Key::Kind::Int && !parseInt(value, key.lo, key.hi, *key.integer))
@@ -130,6 +136,32 @@ bool parseUiFont(const std::string& name, UiFont& out) {
 	for (UiFont font : {UiFont::Parchment, UiFont::DejavuCondensedBold})
 		if (lower(name) == uiFontName(font)) {
 			out = font;
+			return true;
+		}
+	return false;
+}
+
+const char* shadowQualityName(ShadowQuality quality) {
+	switch (quality) {
+	case ShadowQuality::Off:
+		return "off";
+	case ShadowQuality::Basic:
+		return "basic";
+	case ShadowQuality::Realistic:
+		return "realistic";
+	}
+	return "basic";
+}
+
+bool parseShadowQuality(const std::string& name, ShadowQuality& out) {
+	const std::string v = lower(name);
+	if (v == "on") {
+		out = ShadowQuality::Basic;
+		return true;
+	}
+	for (ShadowQuality q : {ShadowQuality::Off, ShadowQuality::Basic, ShadowQuality::Realistic})
+		if (v == shadowQualityName(q)) {
+			out = q;
 			return true;
 		}
 	return false;
@@ -234,7 +266,7 @@ std::string writeSettings(const Settings& settings) {
 	out << "toon = " << onOff(settings.graphics.toon) << "\n";
 	out << "blood = " << onOff(settings.graphics.blood) << "\n";
 	out << "light_flicker = " << onOff(settings.graphics.lightFlicker) << "\n";
-	out << "shadows = " << onOff(settings.graphics.shadows) << "\n";
+	out << "shadows = " << shadowQualityName(settings.graphics.shadows) << "\n";
 	out << "cut_scenes = " << onOff(settings.graphics.cutScenes) << "\n";
 	out << "camera_recenter = " << onOff(settings.graphics.cameraRecenter) << "\n";
 	out << "\n; Mouse look speed in percent (20-300), invert_y on/off.\n[mouse]\n";

@@ -44,23 +44,41 @@ Either way:
 
 ## Implemented
 
-* Contact shadows only (the base the draft suggests): one soft patch per model, drawn after the opaque scene with
-  depth writes off (no ink lines), premultiplied so the haze takes it far away. No projected or mapped shadows: the
-  contact ones read well from the low camera, cost one quad per model, and stay the same with any number of lights.
-  No quality level.
-* Casters: the monsters (not hidden ones under the sand), the player, the rolling dung balls, the props (not the web,
-  the water props, the landing heaps), the containers, the kill-drop bundles, the dragged stones, the mirror stands.
-  Keys and pages float: none.
-* The patch finds the floor under it in the map (a step, a platform, sub-cells), shrinks to 45 % and fades out over
-  2.5 tiles of height, stops at a ledge or a step face, none over a shaft or on deep water, under the water of a
-  basin at 45 %, on a sand drift's top. Toon mode: hard edged, a little lighter.
-* Options > Graphics > Shadows (`shadows` in `[graphics]`, default on), scenario command `shadows on|off`.
-* Scenario `tests/scenarios/model_shadows.txt`; the render snapshots refreshed, a snapshot of the Graphics tab added.
+Options > Graphics > Shadows is a choice of three (user, 2026-12-02, after the first play-test: "the circle blob is
+not what I had in mind"; keep it as the basic level, so low-end laptops run it too): `shadows = off / basic / realistic`
+in `[graphics]` (an old `on` reads as basic), default **basic**; scenario command `shadows off|basic|realistic`.
+
+* **Basic**: contact shadows, one soft patch per model, drawn after the opaque scene with depth writes off (no ink
+  lines), premultiplied so the haze takes it far away. Casters: the monsters (not hidden ones under the sand), the
+  player, the rolling dung balls, the props (not the web, the water props, the landing heaps), the containers, the
+  kill-drop bundles, the dragged stones, the mirror stands. The patch finds the floor under it in the map (a step, a
+  platform, sub-cells), shrinks to 45 % and fades out over 2.5 tiles of height, stops at a ledge or a step face, none
+  over a shaft or on deep water, under a basin's water at 45 %, on a sand drift's top. Toon: hard edged.
+* **Realistic**: shadow maps (`ShadowMaps`, `src/render/shadow_maps.cpp`). Every model draw of the frame (the cells'
+  props and objects, the drops, the monsters, the balls, the player and the weapon in hand) is first walked and
+  recorded, not drawn (`DungeonView::captureCasters`, `AnimatedModel::draw`); `Lighting::commit` then renders a
+  512 x 512 depth cube map round each of the 6 casting lights nearest the view's middle (culled per face), and the
+  world shader darkens what a model hides from each light, with an 8-tap soft edge, a normal offset and a bias
+  against acne. So the shadows land on the floor, the walls, the ceiling and on the models themselves, long and
+  stretched by a torch, turning as the player walks by. Which lights cast (`LightDef::shadow`): torches, braziers,
+  oil lamps, light shafts, sun beams at full; the player's own light at 0.8 (its silhouettes on the back wall are what
+  reads best from the side camera; at full the club held by the chest blacked out a whole wall patch); burning bodies
+  and shots none. A light farther than 260 eye units from the view's middle casts none, fading over the last 70.
+  Only the models cast: the level's own walls and blocks do not (the lights still reach through them as before).
+  Cost on llvmpipe at 1280 x 720 (worst case, no GPU): about 26 ms a frame off, 30 basic, 60 realistic.
+* Scenario `tests/scenarios/model_shadows.txt` (each level side by side); the render snapshots: the Graphics tab, the
+  props at Realistic (`world-props_shadows_realistic`).
 
 ## Play-test
 
-* `bin/game --level 3`: walk past the torches; the player and the monsters have a dark patch on the floor under them,
-  a jump shrinks and fades it.
-* Jars, statues and chests sit on the floor with a patch; flames, beams and the floating keys have none.
-* F1 toon mode: the patches are hard edged and still fit the look.
-* Options > Graphics > Shadows off: they are gone; on again, back; the choice stays after a restart.
+* `bin/game --level 3`, Options > Graphics > Shadows: Realistic. Walk past the torches: the player, the monsters and
+  the props throw shadows on the floor and the back wall that stretch and turn with the lights; a jump lifts them off.
+* Basic: a soft patch under each figure and prop instead; Off: none. Each stays after a restart.
+* F1 toon mode at each level: the shadows still fit the look (hard edged at Basic).
+* Realistic on a weaker machine: the frame rate stays playable (the frame rate cap off shows it).
+
+## Play-test feedback
+
+### Round 1 (2026-12-02)
+
+- [x] The circle blob is not what was meant: realistic shadows of the player, monsters and map objects, from the lights. Keep the blob as Basic: the option is Off / Basic / Realistic, so low-end laptops run it too

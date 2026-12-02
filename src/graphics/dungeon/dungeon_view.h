@@ -17,7 +17,9 @@ struct Assets;
 class DungeonView {
   public:
 	DungeonView(const Dungeon& dungeon, Assets& assets) : d(dungeon), assets(assets) {}
-	void Draw(const HitboxView* hitboxes = nullptr); // hitboxes: the debug view, nullptr when off
+	// hitboxes: the debug view, nullptr when off. extraCasters: draws what else throws a shadow (the player) in the
+	// frame Draw is called in, for the shadow maps (plan model-shadows, Realistic).
+	void Draw(const HitboxView* hitboxes = nullptr, const std::function<void()>& extraCasters = {});
 	// The water over everything in it (the player too), see-through: after the player, in Draw's frame.
 	void DrawWater();
 	// Options > Graphics > Shadows (plan model-shadows): off, no contact shadow is cast or drawn. On at start.
@@ -123,6 +125,8 @@ class DungeonView {
 	// opened.
 	[[nodiscard]] float nameGateAlpha(int cell) const;
 	void drawTileContent(int i, int j); // the fixture on the back wall, then what stands in the cell, by tile type
+	void drawCellModels(int i, int j); // the cell's prop and object, raised or sunk to its floor
+	void captureCasters(const CellRect& drawn, const std::function<void()>& extraCasters);
 	void drawFixture(int i, int j);
 	void drawAnkhTile();
 	void drawDoorTile(int i, int j); // a sphinx gate: entrance, exit, riddle or empty

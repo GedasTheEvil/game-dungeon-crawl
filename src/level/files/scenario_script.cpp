@@ -164,6 +164,18 @@ bool parseUiFont(const Args& args, Command& cmd) {
 	return true;
 }
 
+// off|basic|realistic -> a = 0 / 1 / 2, ShadowQuality's order (plan model-shadows).
+bool parseShadows(const Args& args, Command& cmd) {
+	if (args.size() != 1)
+		return false;
+	for (const auto& [name, value] : {std::pair{"off", 0.f}, std::pair{"basic", 1.f}, std::pair{"realistic", 2.f}})
+		if (args[0] == name) {
+			cmd.a = value;
+			return true;
+		}
+	return false;
+}
+
 // attack [up]: the key pressed (a = 0), or let go (a = 1): a power hit's charge swings (plan skill-power-hit).
 bool parseAttack(const Args& args, Command& cmd) {
 	if (args.size() > 1 || (args.size() == 1 && args[0] != "up"))
@@ -583,7 +595,7 @@ const std::vector<CommandDef>& commandDefs() {
 		{"interact", CommandType::Interact, noArgs, ""},
 		{"camera", CommandType::Camera, twoNumbers, "<rotM> <rotN>"},
 		{"toon", CommandType::Toon, onOff, "<on|off>"},
-		{"shadows", CommandType::Shadows, onOff, "<on|off>"},
+		{"shadows", CommandType::Shadows, parseShadows, "<off|basic|realistic>"},
 		{"toonblurfirst", CommandType::ToonBlurFirst, onOff, "<on|off>"},
 		{"uifont", CommandType::UiFont, parseUiFont, "<parchment|dejavu>"},
 		{"cutscenes", CommandType::CutScenes, onOff, "<on|off>"},

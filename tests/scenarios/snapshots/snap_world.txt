@@ -1,6 +1,6 @@
 # Render snapshots (plan render-snapshots): the world's draw paths on the test levels: water, sand, drips, sun shafts
 # and mirrors, gates and levers, props, containers, fire and lights, an inscription and the interact prompt,
-# Disarm trap's contour.
+# Disarm trap's contour, the models' shadows at Realistic (plan model-shadows).
 resolution 640 360
 seed 1
 god
@@ -58,6 +58,10 @@ wait 30
 walk right 5
 wait 5
 screenshot props_chests
+shadows realistic
+wait 1
+screenshot props_shadows_realistic
+shadows basic
 walk right 4
 wait 5
 screenshot props_spikes

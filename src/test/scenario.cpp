@@ -398,8 +398,8 @@ void runSetupCommand(const Command& cmd) {
 		report(cmd, true, "");
 		return;
 	case CommandType::Shadows: // Options > Graphics > Shadows (plan model-shadows)
-		Game().settings.graphics.shadows = cmd.a > 0.5f;
-		Game().dungeonView.SetShadows(cmd.a > 0.5f);
+		Game().settings.graphics.shadows = static_cast<ShadowQuality>(std::lround(cmd.a));
+		Game().ApplyShadows();
 		report(cmd, true, "");
 		return;
 	case CommandType::UiFont: // Options > Display > Text font (plan sharp-text-ttf)

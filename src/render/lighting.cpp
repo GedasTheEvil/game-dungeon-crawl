@@ -12,6 +12,7 @@
 #include "../core/timer.h"
 #include "ink.h"
 #include "gl/matrix_stack.h"
+#include "shadow_maps.h"
 
 namespace {
 constexpr int MAX_LIGHTS = 16;
@@ -67,6 +68,11 @@ uniform float uOrtho; // 1 = an orthographic view (the inventory): the eye looks
 uniform int uLightCount;
 uniform vec4 uLightPos[MAX_LIGHTS]; // eye space xyz, radius in w
 uniform vec3 uLightColor[MAX_LIGHTS];
+// The lights with a shadow map (plan model-shadows): their index in uLightPos, how strongly the shadows show.
+uniform int uShadowCount;
+uniform int uShadowLight[MAX_SHADOWS];
+uniform float uShadowStrength[MAX_SHADOWS];
+SHADOW_SAMPLERS
 in vec3 vPos;
 in vec3 vNormal;
 in vec4 vColour;
@@ -85,6 +91,29 @@ vec3 toonLight(vec3 light) {
 	float band = 0.12 + 0.33 * smoothstep(0.15 - w, 0.15 + w, i) + 0.55 * smoothstep(0.5 - w, 0.5 + w, i);
 	float shade = 1.0 - smoothstep(0.12, 0.45, band);
 	return mix(hue, vec3(0.55, 0.6, 1.0), shade * 0.6) * band;
+}
+const float SHADOW_BIAS = 0.8; // world units the receiver may sit behind the stored depth, against acne
+const float SHADOW_NORMAL_OFFSET = 0.6; // the lookup starts this far off the surface along its normal
+const float SHADOW_SOFT = 0.35; // the penumbra's sample spread, world units, grown with the distance
+// The share of the light from a mapped light that reaches p: 8 taps round the direction, the hardware's 2 x 2 compare.
+float softShadow(samplerCubeShadow map, vec3 d, float far) {
+	float dist = length(d);
+	float ref = (dist - SHADOW_BIAS) / far;
+	float r = SHADOW_SOFT * (1.0 + dist * 0.02);
+	float lit = 0.0;
+	for (int k = 0; k < 8; k++) {
+		vec3 o = vec3((k & 1) == 0 ? -1.0 : 1.0, (k & 2) == 0 ? -1.0 : 1.0, (k & 4) == 0 ? -1.0 : 1.0);
+		lit += texture(map, vec4(d + o * r, ref));
+	}
+	return lit / 8.0;
+}
+// 1: light i reaches p unhindered (no map, or nothing in the way).
+float shadowOf(int i, vec3 p) {
+	if (uShadowCount == 0)
+		return 1.0;
+	vec3 d = p - uLightPos[i].xyz;
+	float far = uLightPos[i].w;
+SHADOW_LOOKUPS	return 1.0;
 }
 void main() {
 	vec4 tex = texture(uTex, vUv);
@@ -115,10 +144,13 @@ void main() {
 		float dist = length(d);
 		vec3 l = d / max(dist, 0.001);
 		float k = clamp(1.0 - dist / uLightPos[i].w, 0.0, 1.0);
+		if (k <= 0.0)
+			continue;
 		float lambert = max(dot(n, l), 0.0) * 0.7 + 0.3; // wrapped, so grazing walls still glow
-		light += uLightColor[i] * (k * k * lambert);
+		float lit = k * k * shadowOf(i, vPos + n * SHADOW_NORMAL_OFFSET);
+		light += uLightColor[i] * (lit * lambert);
 		if (metal > 0.0)
-			shine += uLightColor[i] * (k * k * pow(max(dot(n, normalize(l + eye)), 0.0), METAL_SHININESS));
+			shine += uLightColor[i] * (lit * pow(max(dot(n, normalize(l + eye)), 0.0), METAL_SHININESS));
 	}
 	if (uToon > 0.5) {
 		float grey = dot(base.rgb, vec3(0.299, 0.587, 0.114));
@@ -136,7 +168,25 @@ void main() {
 struct Light {
 	float x, y, z, radius;
 	float r, g, b;
+	float shadow; // LightDef::shadow
 };
+
+// The fragment shader with its shadow maps' samplers and lookups written out: GLSL 330 indexes no sampler array by a
+// variable.
+std::string fragmentSource() {
+	std::string samplers, lookups;
+	for (int s = 0; s < ShadowMaps::MAX_SHADOWS; s++) {
+		const std::string n = std::to_string(s);
+		samplers += "uniform samplerCubeShadow uShadow" + n + ";\n";
+		lookups += "\tif (uShadowCount > " + n + " && uShadowLight[" + n +
+				   "] == i)\n\t\treturn mix(1.0, softShadow(uShadow" + n + ", d, far), uShadowStrength[" + n + "]);\n";
+	}
+	std::string src = std::string("const int MAX_SHADOWS = ") + std::to_string(ShadowMaps::MAX_SHADOWS) + ";\n" +
+					  FRAGMENT_SRC;
+	src.replace(src.find("SHADOW_SAMPLERS"), std::string("SHADOW_SAMPLERS").size(), samplers);
+	src.replace(src.find("SHADOW_LOOKUPS"), std::string("SHADOW_LOOKUPS").size(), lookups);
+	return src;
+}
 
 // What the vertex shader hands the fragment shader (a wide line's geometry shader passes them on).
 constexpr WideLines::Varying VARYINGS[] = {{"vec3", "vPos"}, {"vec3", "vNormal"}, {"vec4", "vColour"}, {"vec2", "vUv"}};
@@ -155,6 +205,7 @@ struct Program {
 	GLuint id = 0;
 	GLint ambient = -1, fog = -1, fogStart = -1, emissive = -1, toon = -1, count = -1, pos = -1, colour = -1;
 	GLint blend = -1, metalMask = -1, ortho = -1, alphaRef = -1;
+	GLint shadowCount = -1, shadowLight = -1, shadowStrength = -1;
 	GLint mvp = -1, modelView = -1, normalMatrix = -1, tint = -1;
 	WideLines::Uniforms lines;
 	bool fresh = false; // has the frame's atmosphere and lights (begin and commit clear it)
@@ -170,6 +221,9 @@ struct State {
 	int lightCount = 0;
 	float pos[MAX_LIGHTS * 4] = {};
 	float colour[MAX_LIGHTS * 3] = {};
+	int shadowCount = 0; // the lights with a shadow map (plan model-shadows)
+	std::array<int, ShadowMaps::MAX_SHADOWS> shadowLight{};
+	std::array<float, ShadowMaps::MAX_SHADOWS> shadowStrength{};
 	WideLines::LineStyle outline; // setOutline
 };
 
@@ -187,7 +241,7 @@ Program build(WideLines::Stage stage) {
 	const char* const version = "#version 330 core\n";
 	const std::string vertex = version + WideLines::vertexDefines(stage, VARYINGS) + VERTEX_SRC;
 	const std::string fragment = version + std::string(WideLines::fragmentDefines(stage)) +
-								 WideLines::FRAGMENT_COVERAGE + FRAGMENT_SRC;
+								 WideLines::FRAGMENT_COVERAGE + fragmentSource();
 	const std::string geometry = WideLines::geometrySource(stage, VARYINGS, version);
 	p.id = linkProgram("Lighting", vertex.c_str(), fragment.c_str(), geometry.empty() ? nullptr : geometry.c_str());
 	if (p.id == 0)
@@ -210,8 +264,13 @@ Program build(WideLines::Stage stage) {
 	p.modelView = at("uModelView");
 	p.normalMatrix = at("uNormalMatrix");
 	p.tint = at("uTint");
+	p.shadowCount = at("uShadowCount");
+	p.shadowLight = at("uShadowLight");
+	p.shadowStrength = at("uShadowStrength");
 	glUseProgram(p.id);
 	glUniform1i(at("uTex"), 0);
+	for (int s = 0; s < ShadowMaps::MAX_SHADOWS; s++)
+		glUniform1i(at(("uShadow" + std::to_string(s)).c_str()), ShadowMaps::FIRST_UNIT + s);
 	glUniform1f(p.alphaRef, -1.f);
 	glUseProgram(0);
 	return p;
@@ -245,6 +304,11 @@ void uploadFrame(const Program& p) {
 	if (gState.lightCount > 0) {
 		glUniform4fv(p.pos, gState.lightCount, gState.pos);
 		glUniform3fv(p.colour, gState.lightCount, gState.colour);
+	}
+	glUniform1i(p.shadowCount, gState.shadowCount);
+	if (gState.shadowCount > 0) {
+		glUniform1iv(p.shadowLight, gState.shadowCount, gState.shadowLight.data());
+		glUniform1fv(p.shadowStrength, gState.shadowCount, gState.shadowStrength.data());
 	}
 }
 
@@ -295,7 +359,8 @@ void Lighting::add(float x, float y, float z, const LightDef& def, uint32_t seed
 		return;
 	const Vec4 eye = gMv.top() * Vec4{x, y, z, 1.f};
 	float k = flicker(seed, def.flicker);
-	gLights[gLightCount++] = {eye.x, eye.y, eye.z, def.radius * (0.95f + 0.05f * k), def.r * k, def.g * k, def.b * k};
+	gLights[gLightCount++] =
+		{eye.x, eye.y, eye.z, def.radius * (0.95f + 0.05f * k), def.r * k, def.g * k, def.b * k, def.shadow};
 }
 
 // Over MAX_LIGHTS, the ones nearest to the first light added (the player's) win.
@@ -326,6 +391,17 @@ void Lighting::commit() {
 		*c++ = l.b;
 	}
 	gState.lightCount = gLightCount;
+	// The models' shadows (plan model-shadows): the maps of the nearest casting lights, from the models captured.
+	std::array<float, MAX_LIGHTS> casts{};
+	for (int i = 0; i < gLightCount; i++)
+		casts[static_cast<size_t>(i)] = gLights[i].shadow;
+	std::array<ShadowMaps::Slot, ShadowMaps::MAX_SHADOWS> slots{};
+	gState.shadowCount = gState.ortho > 0.5f ? 0
+											 : ShadowMaps::render(gState.pos, casts.data(), gLightCount, slots.data());
+	for (int s = 0; s < gState.shadowCount; s++) {
+		gState.shadowLight[static_cast<size_t>(s)] = slots[static_cast<size_t>(s)].light;
+		gState.shadowStrength[static_cast<size_t>(s)] = slots[static_cast<size_t>(s)].strength;
+	}
 	for (Program& p : gPrograms)
 		p.fresh = false;
 }

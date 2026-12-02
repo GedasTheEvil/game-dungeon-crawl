@@ -6,6 +6,7 @@
 #include <vector>
 #include "animated_model.h"
 #include "lighting.h"
+#include "shadow_maps.h"
 #include "textures.h"
 #include "gl/gl_context.h"
 #include "gl/gl_includes.h"
@@ -69,6 +70,22 @@ void AnimatedModel::draw(
 	// its normals.
 	auto positions = [&](int frame) { return 2 * sizeof(float) * vertices + static_cast<size_t>(frame) * frameBytes; };
 	// The blend toward the next key frame is the world shader's (the default programs draw key frame a).
+	if (program == &Lighting::use && ShadowMaps::capturing()) { // a shadow caster (plan model-shadows): kept, not drawn
+		ShadowMaps::Caster c;
+		c.vao = vao;
+		c.vbo = vbo;
+		c.positionsA = positions(f.a);
+		c.positionsB = positions(f.b);
+		c.blend = f.t > 0.f && f.b != f.a ? f.t : 0.f;
+		c.indices = static_cast<int>(mesh.indices.size());
+		c.modelView = gMv.top();
+		c.centre[0] = bound[0];
+		c.centre[1] = bound[1];
+		c.centre[2] = bound[2];
+		c.radius = bound[3];
+		ShadowMaps::capture(c);
+		return;
+	}
 	const bool blend = f.t > 0.f && f.b != f.a && Lighting::setBlend(f.t);
 	if (program(style, gProj.top(), gMv.top())) {
 		glBindVertexArray(vao);
@@ -148,6 +165,22 @@ void AnimatedModel::Compile(bool keepFrames) {
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 
 	compiled = true;
+	if (mesh.vertexCount > 0) { // the bounding sphere, before the frames go
+		const std::vector<float>& v = mesh.frames[0].v;
+		std::array<float, 3> lo{v[0], v[1], v[2]}, hi = lo;
+		for (size_t i = 0; i < v.size(); i += 3)
+			for (size_t k = 0; k < 3; k++) {
+				lo[k] = std::min(lo[k], v[i + k]);
+				hi[k] = std::max(hi[k], v[i + k]);
+			}
+		constexpr float POSE_REACH = 1.3f; // an attack's or a death's frames reach past frame 0
+		bound = {
+			(lo[0] + hi[0]) / 2.f,
+			(lo[1] + hi[1]) / 2.f,
+			(lo[2] + hi[2]) / 2.f,
+			POSE_REACH * std::hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2.f
+		};
+	}
 	// The buffer holds its own copy. Frame 0 stays for the measures (YRange, HalfXZ, Vertex).
 	if (!keepFrames) {
 		mesh.frames.resize(1);

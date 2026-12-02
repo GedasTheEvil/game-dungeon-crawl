@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 #include "../../render/gl/gl_includes.h"
 #include "../../game/window.h"
@@ -52,7 +53,10 @@ constexpr std::array<OptionRow, 6> GRAPHICS_ROWS = {{
 	{OptionId::Toon, OptionKind::Switch, "Toon shading", "Cel bands and ink outlines (F1)"},
 	{OptionId::Blood, OptionKind::Switch, "Blood", "Blood splashes of hits and deaths"},
 	{OptionId::LightFlicker, OptionKind::Switch, "Light flicker", "Torches, braziers and lamps flicker"},
-	{OptionId::Shadows, OptionKind::Switch, "Shadows", "Figures and props cast a shadow on the floor"},
+	{OptionId::Shadows,
+	 OptionKind::Choice,
+	 "Shadows",
+	 "Basic: a patch under each figure; Realistic: cast by the lights"},
 	{OptionId::CutScenes, OptionKind::Switch, "Cut-scenes", "The view goes to a far gate as it opens"},
 }};
 // Plan settings-extras: the mouse rows, and the camera's recentre beside them.
@@ -93,6 +97,8 @@ OptionRows optionRows(int tab) {
 
 // The poses a second the Animation rate row steps through; 0: the key frames only (plan model-frame-interpolation).
 constexpr std::array<int, 4> ANIMATION_RATES = {0, 24, 30, 60};
+// The Shadows row's choices, in ShadowQuality's order (plan model-shadows).
+constexpr std::array<const char*, 3> SHADOW_LABELS = {"Off", "Basic", "Realistic"};
 // The choices the Frame rate row steps through (plan frame-rate-cap).
 constexpr std::array<int, 4> FRAME_RATES = {FRAME_RATE_MONITOR, 30, 60, FRAME_RATE_UNLIMITED};
 
@@ -107,8 +113,6 @@ bool& switchOf(const ScreenWorld& world, OptionId id) {
 		return s.graphics.blood;
 	case OptionId::LightFlicker:
 		return s.graphics.lightFlicker;
-	case OptionId::Shadows:
-		return s.graphics.shadows;
 	case OptionId::CutScenes:
 		return s.graphics.cutScenes;
 	case OptionId::CameraRecenter:
@@ -283,6 +287,8 @@ void MainMenu::DrawRows() {
 			);
 			if (windowSize)
 				std::snprintf(value, sizeof(value), "%d x %d", settings.display.width, settings.display.height);
+			else if (row.id == OptionId::Shadows) // plan model-shadows
+				std::snprintf(value, sizeof(value), "%s", SHADOW_LABELS[std::to_underlying(settings.graphics.shadows)]);
 			else if (row.id == OptionId::UiFont)
 				std::snprintf(
 					value,
@@ -481,6 +487,10 @@ void MainMenu::ActivateOption(int row, int step) {
 			display.frameRate = at == FRAME_RATES.end() || at + 1 == FRAME_RATES.end() ? FRAME_RATES[0] : *(at + 1);
 		else
 			display.frameRate = at == FRAME_RATES.end() || at == FRAME_RATES.begin() ? FRAME_RATES.back() : *(at - 1);
+	} else if (option.id == OptionId::Shadows) { // plan model-shadows: Off, Basic, Realistic, round
+		const int n = static_cast<int>(SHADOW_LABELS.size());
+		const int at = (std::to_underlying(world.settings.graphics.shadows) + (step < 0 ? n - 1 : 1)) % n;
+		world.settings.graphics.shadows = static_cast<ShadowQuality>(at);
 	} else if (option.id == OptionId::UiFont) {
 		// Two fonts: either step goes to the other (plan ui-font-setting); the screens reload theirs as they draw.
 		display.uiFont = display.uiFont == UiFont::Parchment ? UiFont::DejavuCondensedBold : UiFont::Parchment;

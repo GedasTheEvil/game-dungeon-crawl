@@ -9,10 +9,16 @@
 
 // The sheet of the UI's body and small text (plan ui-font-setting); titles and headings stay parchment.
 enum class UiFont : std::uint8_t { Parchment, DejavuCondensedBold };
+// Options > Graphics > Shadows (plan model-shadows): none, a soft patch under each model (low-end machines), or
+// shadow maps from the nearest lights.
+enum class ShadowQuality : std::uint8_t { Off, Basic, Realistic };
 // Its name in settings.ini: "parchment", "dejavu-condensed-bold".
 [[nodiscard]] const char* uiFontName(UiFont font);
 // The font of a name, case-insensitive; false (out untouched) when unknown.
 [[nodiscard]] bool parseUiFont(const std::string& name, UiFont& out);
+[[nodiscard]] const char* shadowQualityName(ShadowQuality quality); // "off", "basic", "realistic"
+// Also "on" (basic), as the switch it was.
+[[nodiscard]] bool parseShadowQuality(const std::string& name, ShadowQuality& out);
 
 // What saves/settings.ini holds (docs/settings.md): the Options choices. GL-free; src/state/settings.h reads and
 // writes the file.
@@ -36,7 +42,7 @@ struct Settings {
 		bool toon = false; // cel bands and ink outlines (F1)
 		bool blood = true; // the blood splashes
 		bool lightFlicker = true; // torches, braziers and lamps flicker
-		bool shadows = true; // the models' contact shadows on the floor (plan model-shadows)
+		ShadowQuality shadows = ShadowQuality::Basic; // the models' shadows (plan model-shadows)
 		bool cutScenes = true; // the camera shows a gate a lever opened off the screen (plan cinematic-effects)
 		bool cameraRecenter = true; // a look-key peek eases back when left alone (plan controls-smoothing)
 	} graphics;

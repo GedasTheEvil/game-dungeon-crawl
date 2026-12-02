@@ -57,11 +57,26 @@ TEST_CASE("sections, keys, comments and booleans") {
 	CHECK(s.graphics.toon);
 	CHECK_FALSE(s.graphics.blood);
 	CHECK_FALSE(s.graphics.lightFlicker);
-	CHECK_FALSE(s.graphics.shadows); // plan model-shadows
+	CHECK(s.graphics.shadows == ShadowQuality::Off); // plan model-shadows
 	CHECK_FALSE(s.graphics.cutScenes);
 	CHECK_FALSE(s.graphics.cameraRecenter);
 	CHECK(s.sound.music == 0);
 	CHECK(s.sound.effects == 55);
+}
+
+TEST_CASE("the shadows setting: off, basic, realistic, and on as basic") { // plan model-shadows
+	CHECK(Settings{}.graphics.shadows == ShadowQuality::Basic);
+	CHECK(parse("[graphics]\nshadows = realistic\n").graphics.shadows == ShadowQuality::Realistic);
+	CHECK(parse("[graphics]\nshadows = Basic\n").graphics.shadows == ShadowQuality::Basic);
+	CHECK(parse("[graphics]\nshadows = off\nshadows = on\n").graphics.shadows == ShadowQuality::Basic);
+	std::vector<std::string> warnings;
+	CHECK(parse("[graphics]\nshadows = ultra\n", warnings).graphics.shadows == ShadowQuality::Basic);
+	CHECK(warnings.size() == 1);
+	for (ShadowQuality q : {ShadowQuality::Off, ShadowQuality::Basic, ShadowQuality::Realistic}) {
+		Settings s;
+		s.graphics.shadows = q;
+		CHECK(parse(writeSettings(s)).graphics.shadows == q);
+	}
 }
 
 TEST_CASE("a bad value warns and keeps the default") {

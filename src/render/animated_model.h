@@ -23,6 +23,8 @@ class AnimatedModel {
 	unsigned vbo = 0; // the frames' vertices, after Compile
 	unsigned ibo = 0; // the triangles' indices
 	unsigned vao = 0; // the vertex array over them (plan gl-core-world)
+	// Frame 0's bounding sphere (Compile), grown for the poses that reach past it: a shadow map's culling.
+	std::array<float, 4> bound{0.f, 0.f, 0.f, 0.f};
 	// Binds the program (a Batch::Program) and draws the key frames of p from the vertex array.
 	using Program = bool (*)(const DefaultShader::Style& style, const Mat4& projection, const Mat4& modelView);
 	void draw(const AnimPlayback& p, int textureId, const DefaultShader::Style& style, Program program) const;

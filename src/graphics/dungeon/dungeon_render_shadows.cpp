@@ -10,6 +10,7 @@
 #include "../../sim/player.h"
 #include "../../render/ink.h"
 #include "../../render/lighting.h"
+#include "../../render/shadow_maps.h"
 #include "../../sim/model/render_config.h"
 #include "../../level/decor.h"
 #include "../../render/gl/gl_includes.h"
@@ -73,7 +74,7 @@ bool castsShadow(int decor) { return decor != DECOR_WEB && !isWaterProp(decor) &
 } // namespace
 
 void DungeonView::castShadow(const ShadowCaster& caster) {
-	if (shadowsOn && caster.rx > 0.f && caster.rz > 0.f)
+	if (shadowsOn && !ShadowMaps::capturing() && caster.rx > 0.f && caster.rz > 0.f)
 		shadows.push_back(caster);
 }
 

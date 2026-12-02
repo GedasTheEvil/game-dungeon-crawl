@@ -19,18 +19,22 @@ struct LightDef {
 	float r, g, b;
 	float radius; // world units, the light is zero beyond it
 	float flicker; // 0 = steady, 1 = strong fire flicker
+	// How dark the models' shadows from its light are (plan model-shadows, Shadows: Realistic), 0 none: full for the
+	// fixed flames and the daylight; half for the player's own light (a lantern's: what is held near it would black out
+	// half the wall); none from a burning body or a shot.
+	float shadow = 0.f;
 };
 
 // A burning body by its burn tier, weak to strong (plan fire-burn-tiers): dim and small, as before, bright and wide.
 constexpr LightDef BURNING[3] =
 	{{1.f, 0.6f, 0.28f, 50.f, 0.5f}, {1.f, 0.55f, 0.2f, 80.f, 0.7f}, {1.f, 0.45f, 0.15f, 120.f, 0.9f}};
-constexpr LightDef PLAYER = {0.85f, 0.7f, 0.52f, 95.f, 0.f};
-constexpr LightDef TORCH = {1.0f, 0.62f, 0.28f, 115.f, 0.6f};
-constexpr LightDef BRAZIER = {1.0f, 0.55f, 0.22f, 140.f, 0.8f};
-constexpr LightDef OIL_LAMP = {1.0f, 0.68f, 0.35f, 60.f, 0.5f};
-constexpr LightDef LIGHT_SHAFT = {0.9f, 0.78f, 0.55f, 80.f, 0.f}; // daylight through a crack (plan desert-chapter)
+constexpr LightDef PLAYER = {0.85f, 0.7f, 0.52f, 95.f, 0.f, 0.8f};
+constexpr LightDef TORCH = {1.0f, 0.62f, 0.28f, 115.f, 0.6f, 1.f};
+constexpr LightDef BRAZIER = {1.0f, 0.55f, 0.22f, 140.f, 0.8f, 1.f};
+constexpr LightDef OIL_LAMP = {1.0f, 0.68f, 0.35f, 60.f, 0.5f, 1.f};
+constexpr LightDef LIGHT_SHAFT = {0.9f, 0.78f, 0.55f, 80.f, 0.f, 1.f}; // daylight through a crack (plan desert-chapter)
 constexpr LightDef SUNBEAM =
-	{1.0f, 0.86f, 0.6f, 75.f, 0.f}; // a beam of sunlight, a lit sun disc (plan sunlight-mirrors)
+	{1.0f, 0.86f, 0.6f, 75.f, 0.f, 1.f}; // a beam of sunlight, a lit sun disc (plan sunlight-mirrors)
 
 // The air of the level's zone (plan zone-looks, ZoneLook): the light where no lamp reaches, the haze far away.
 struct Atmosphere {

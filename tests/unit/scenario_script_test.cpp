@@ -30,7 +30,7 @@ const std::map<std::string, std::string> EXAMPLES = {
 	{"interact", "interact"},
 	{"camera", "camera 10 -5"},
 	{"toon", "toon on"},
-	{"shadows", "shadows off"},
+	{"shadows", "shadows realistic"},
 	{"toonblurfirst", "toonblurfirst on"},
 	{"uifont", "uifont dejavu"},
 	{"cutscenes", "cutscenes on"},

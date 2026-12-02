@@ -294,6 +294,19 @@ void drawGameplay() {
 		Lighting::add(playerX, playerY + 45, -30, {c.r * k, c.g * k, c.b * k, 150.f, 0.f}, 0);
 	}
 
+	const float sink = Game().dungeon.PlayerSink(); // wading: down in the water's basin, the weapon with them
+	// The player as it is drawn below, for the shadow maps (plan model-shadows, Realistic).
+	const Mat4 cameraView = gMv.top();
+	auto playerCaster = [&cameraView, playerX, playerY, sink] {
+		gMv.push();
+		gMv.load(cameraView);
+		gMv.translate(playerX, playerY - sink, 0);
+		Game().playerView.Draw(*Game().player, Game().assets.textures);
+		if (Game().player->Alive() && !Game().player->climbing())
+			drawWeapon();
+		gMv.pop();
+	};
+
 	gMv.push();
 	gMv.translate(-200, 0.0, -10); // the player (drawn at x 0) at mapX
 
@@ -302,11 +315,10 @@ void drawGameplay() {
 		const ItemKind kind = Game().bag.Equipped();
 		hitboxes = HitboxView{Game().player->stats.WeaponReach(kind), !isRanged(kind), Game().camera.Facing()};
 	}
-	Game().dungeonView.Draw(hitboxes ? &*hitboxes : nullptr);
+	Game().dungeonView.Draw(hitboxes ? &*hitboxes : nullptr, playerCaster);
 
 	gMv.pop();
 
-	const float sink = Game().dungeon.PlayerSink(); // wading: down in the water's basin, the weapon with them
 	gMv.push();
 	gMv.translate(playerX, playerY - sink, 0);
 	Game().playerView.Draw(*Game().player, Game().assets.textures);

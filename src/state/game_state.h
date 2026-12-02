@@ -105,6 +105,9 @@ class GameState {
 	void SyncCharacterModel();
 	// Hands the graphics and sound choices to the renderer and the mixer; with `save`, writes the file too.
 	void ApplySettings(bool save);
+	// Options > Graphics > Shadows into the drawing: the patches (Basic) or the shadow maps (Realistic), plan
+	// model-shadows.
+	void ApplyShadows();
 	[[gnu::format(printf, 2, 3)]] void ShowStatus(const char* format, ...);
 	void PushStatus(const std::string& text, StatusTone tone); // into the messages, on the level the player is on
 	void ApplyWorldEvents(); // plays, shows and writes down what is in events; runs after input and each tick

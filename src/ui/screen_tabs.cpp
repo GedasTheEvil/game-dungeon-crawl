@@ -47,8 +47,7 @@ void Draw(UIContext& screens) {
 		static_cast<ui::ScreenTab>(open),
 		tabs.hovered,
 		tabs.pressed,
-		anyNewKept(screens.world.journal, screens.world.player.stats.Character()),
-		screens.world.player.stats.Character().HasJournal() ? nullptr : journalOwners().c_str()
+		anyNewKept(screens.world.journal, screens.world.player.stats.Character())
 	);
 	ui::endScreen();
 }
@@ -65,8 +64,6 @@ bool Mouse(UIContext& screens, int button, int state, int x, int y) {
 	if (!tabs.Pressing())
 		return false;
 	if (const int fired = tabs.Up(tabs.hovered, button); fired >= 0) {
-		if (TAB_SCREENS[fired] == Screen::Journal && !screens.world.player.stats.Character().HasJournal())
-			return true; // plan character-select: the archeologist's alone
 		screens.screen = TAB_SCREENS[fired];
 		screens.menu.openedJournal = false;
 		tabs.Clear(); // the new screen's strip has it under the mouse, but not hovered until it moves

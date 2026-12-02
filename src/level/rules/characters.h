@@ -27,21 +27,20 @@ enum class Unlock : std::uint8_t {
 };
 
 // Plan lector-priest: the journal's sections a character keeps, a bit per JournalPart (journalBit) and one for the log
-// (JOURNAL_LOG). None: no journal at all (the screen greyed out, "<name> only").
+// (JOURNAL_LOG). Every row keeps one at least (plan journal-for-everyone: the torn pages), so everyone has the journal.
 using JournalParts = std::uint8_t;
 [[nodiscard]] constexpr JournalParts journalBit(JournalPart part) {
 	return static_cast<JournalParts>(1u << static_cast<unsigned>(part));
 }
 constexpr JournalParts JOURNAL_LOG = 1u << JOURNAL_PART_COUNT;
-constexpr JournalParts JOURNAL_NONE = 0;
 constexpr JournalParts JOURNAL_ALL = (1u << (JOURNAL_PART_COUNT + 1)) - 1;
 
 struct CharacterDef {
 	const char* id; // the save, the `character` command, the texts' key (content/texts/characters.txt)
 	const char* name; // shown on the select screen
 	const char* model; // media/models/characters/<model>*.md3, media/textures/characters/<model>.png
-	// The journal's sections kept (plan lector-priest; character-select's "has journal"): any opens its screen on them
-	// alone. The Diary: the prologue and the epilogue. Inscriptions: they are read (the others look at one,
+	// The journal's sections kept (plan lector-priest; journal-for-everyone: Expedition for all): its screen shows
+	// them alone. The Diary: the prologue and the epilogue. Inscriptions: they are read (the others look at one,
 	// characterLookLine). Creatures: the "Journal: ..." toasts of a hit, a poison, a kill. Riddles: the royal names, so
 	// the name gates (the others get characterGateLine). Expedition: the torn pages' "(journal)".
 	JournalParts journal;
@@ -57,7 +56,6 @@ struct CharacterDef {
 
 	[[nodiscard]] bool Keeps(JournalPart part) const { return (journal & journalBit(part)) != 0; }
 	[[nodiscard]] bool KeepsLog() const { return (journal & JOURNAL_LOG) != 0; }
-	[[nodiscard]] bool HasJournal() const { return journal != JOURNAL_NONE; }
 };
 
 [[nodiscard]] std::span<const CharacterDef> characters();
@@ -83,8 +81,6 @@ constexpr int DEFAULT_CHARACTER = 0;
 [[nodiscard]] const std::string& characterLookLine(const CharacterDef& def, unsigned pick);
 [[nodiscard]] const std::string& characterGateLine(const CharacterDef& def);
 // The unlock's condition in words ("Win the campaign as the archeologist"); empty for none.
-// Plan lector-priest: "Archeologist only": who keeps a journal, for the greyed-out journal's tooltip and toast.
-[[nodiscard]] std::string journalOwners();
 // Plan lector-priest: new entries in a section the character keeps (the HUD's and the tab's mark).
 [[nodiscard]] bool anyNewKept(const Journal& journal, const CharacterDef& def);
 [[nodiscard]] const char* unlockText(Unlock unlock);

@@ -1,0 +1,21 @@
+# Plan journal-for-everyone: the guard has a journal (the J key opens it, Expedition its only section); he only looks
+# at an inscription (nothing written), the torn page goes into his journal.
+seed 1
+god
+level tests/levels/journal_for_everyone
+character guard
+wait 10
+key j
+wait 10
+screenshot journal_empty
+key j
+wait 2
+walk to 4.5
+interact
+wait 2
+walk to 8.5
+wait 5
+screenshot page_taken
+key j
+wait 10
+screenshot journal_page

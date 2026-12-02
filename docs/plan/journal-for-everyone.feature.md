@@ -1,6 +1,6 @@
 # Journal of found pages for every character
 
-Status: draft 2026-12-02, size M, needs nothing first.
+Status: implemented 2026-12-02, waiting for the user's play-test. Was: draft 2026-12-02, size M, needs nothing first.
 
 ## Idea
 
@@ -40,6 +40,7 @@ writing stays his: the diary, the creatures, the riddles, the field notes and th
 
 ## Play-test
 
-* New Game as the guard: the journal key opens a journal with the Expedition section only.
+* `bin/game --play tests/play/journal-for-everyone.txt` (the guard), or New Game as the guard: the journal key, tab and
+  menu entry open a journal with the Expedition section only.
 * An inscription is only looked at, as before. Pick up a torn page: it shows under Expedition.
 * The archeologist's journal is unchanged; the lector's now has Expedition too.

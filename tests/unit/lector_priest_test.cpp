@@ -231,19 +231,14 @@ TEST_CASE("lector-priest: the bolt's blunt, fire and pierce: no monster shrugs a
 	}
 }
 
-TEST_CASE("lector-priest: his journal is the inscriptions alone; he reads, a name gate stays shut") {
+TEST_CASE("lector-priest: his journal is the inscriptions and the torn pages; he reads, a name gate stays shut") {
 	const CharacterDef& def = characterDef(lectorIndex());
-	CHECK(def.HasJournal());
 	CHECK(def.Keeps(JournalPart::Inscriptions));
+	CHECK(def.Keeps(JournalPart::Expedition)); // plan journal-for-everyone
 	for (const JournalPart part :
-		 {JournalPart::Diary,
-		  JournalPart::Creatures,
-		  JournalPart::Riddles,
-		  JournalPart::FieldNotes,
-		  JournalPart::Expedition})
+		 {JournalPart::Diary, JournalPart::Creatures, JournalPart::Riddles, JournalPart::FieldNotes})
 		CHECK_FALSE(def.Keeps(part));
 	CHECK_FALSE(def.KeepsLog());
-	CHECK(journalOwners().contains("Lector priest"));
 
 	Journal journal;
 	journal.Begin(); // the prologue: new in the diary, not his

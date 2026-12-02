@@ -269,6 +269,9 @@ bag (`INV9`), the dungeon, the settings (tagged lines), the journal (its own ver
 * A change of the format raises `SaveSlots::VERSION` and adds a fixture: a save of the new build in `tests/saves/old/`
   and its row in `old_saves_load_test.cpp` (level, character, HP, bag). After a release, add its save
   ([tests/saves/old/README.md](../tests/saves/old/README.md)). `make check` then fails on a change that breaks an old save.
+* A default that depends on the run, not a constant, is filled in on load: the character's start skills of this build
+  (a character that gets a new one gets it in its old saves too), and the heka of the boss levels below the saved one
+  that a save lacks (`Heka::CatchUp`; a save from before the skills has none).
 * A failed load logs the part and the byte where it failed (`game.log`, "Broken save").
 * The leaderboard (`saves/leaderboard.txt`, `key=value` lines) follows the same rule: a new key with a default, an
   unknown key kept.

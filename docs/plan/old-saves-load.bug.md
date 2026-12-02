@@ -68,11 +68,18 @@ The load fails ("broken save file", `SaveService::Read`); the game stays as it w
 * `bin/game --play tests/play/old-saves-load.txt`: the October save (Slot 5) opens on level 16, 643 HP, seven
   weapons in the bag; the character is the archeologist.
 * `bin/game`, Load Slot 4 (level 10) and Slot 5 (level 16): each opens at its level with its items.
+* Heka screen (K) on each: Wisdom of Seshat learnt (the map opens, M); Slot 5 has 3 heka free, Slot 4 its 2 heka
+  (one skill learnt, one free).
 * Save one into another slot, quit, load that: it loads.
 
 ## Play-test feedback
 
 ### Round 1 (2026-12-02)
 
-- [ ] the level 16 save (Slot 5) has no learned skills and no heka: huge nerf for continuing an older game, investigate
-- [ ] both old saves are the archeologist but lack the start skill (Wisdom of Seshat, map): apply the character's start defaults to old saves
+- [x] the level 16 save (Slot 5) has no learned skills and no heka: huge nerf for continuing an older game, investigate
+  Found: that save (2026-10-08) is from before the skills, it has no `HEKA` line. Fixed: a save on level N passed
+  every boss gate below it, so a load earns the heka it lacks (`Heka::CatchUp`): 3 on level 16 (bosses of 4, 9, 13),
+  free to spend on the Heka screen. Slot 4 already had its 2 (levels 4 and 9) and its learnt skill.
+- [x] both old saves are the archeologist but lack the start skill (Wisdom of Seshat, map): apply the character's start defaults to old saves
+  Fixed: every load grants the character's start skills of this build (no heka spent), also to the released tags'
+  saves (1.10.0 to 1.16.0: the archeologist got Seshat only in 1.17).

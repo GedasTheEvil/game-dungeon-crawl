@@ -159,6 +159,7 @@ bool readSaveGame(std::istream& in, const SaveParts& parts) {
 	stats.LoadDump(in);
 	if (!in)
 		return broken(in, "the player's stats");
+	stats.heka.CatchUp(levelNumber); // plan old-saves-load: a save from before the skills has no heka
 	parts.bag.Load(in);
 	if (!in)
 		return broken(in, "the bag");

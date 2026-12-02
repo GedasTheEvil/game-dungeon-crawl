@@ -167,6 +167,9 @@ class Heka {
 		granted |= bit(id);
 	}
 	[[nodiscard]] bool Granted(SkillId id) const { return (granted & bit(id)) != 0; }
+	// Plan old-saves-load: a save on campaign level `level` passed every boss gate below it. One with fewer heka
+	// (from before the skills: none) earns the ones it lacks, boss level by boss level.
+	void CatchUp(int level);
 	// Plan unique-skills: skills this character cannot learn (another character's unique skill, CharacterDef::unique;
 	// a disabled card on the Heka screen); set with the character, not saved.
 	void Bar(SkillId id) { barred |= bit(id); }

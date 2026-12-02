@@ -62,6 +62,16 @@ bool Heka::Earn(int level) {
 	return true;
 }
 
+void Heka::CatchUp(int level) {
+	std::vector<int> passed; // the boss levels below it that give a heka
+	for (const Zone& zone : ZONES)
+		if (zone.boss != MonsterTypeId{} && zone.last < level && zone.last != CAMPAIGN_LEVELS)
+			passed.push_back(zone.last);
+	for (int boss : passed)
+		if (Earned() < static_cast<int>(passed.size()))
+			Earn(boss);
+}
+
 int Heka::Learnt() const { return std::popcount(learned); }
 
 int Heka::Spent() const { return std::popcount(learned & ~granted) + std::popcount(upgraded); }

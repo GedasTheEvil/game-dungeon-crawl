@@ -749,6 +749,10 @@ void PlayerStats::LoadSorted(std::istream& f) {
 			MarkShrineRaised(at);
 		}
 	heka.LoadDump(f);
+	// Plan old-saves-load: the character's start skills of this build, also for a save from before them (or before
+	// the one it got later: the archeologist's Wisdom of Seshat).
+	for (SkillId skill : Character().skills)
+		heka.Grant(skill);
 	SetStamina(loadedStamina); // clamped to the max, which needs the boons and the skills
 	curses.LoadDump(f);
 	run.LoadDump(f);

@@ -10,6 +10,12 @@
 #include <string>
 
 namespace {
+
+// A new game's start skills: a load grants the character's (plan old-saves-load), so a round trip keeps them.
+void grantStartSkills(SimWorld& world) {
+	for (SkillId skill : world.player.stats.Character().skills)
+		world.player.stats.heka.Grant(skill);
+}
 std::string saved(SimWorld& world) {
 	std::ostringstream out;
 	UiViewState view;
@@ -49,6 +55,7 @@ TEST_CASE("a broken save leaves the game as it was; a good one loads") {
 	SimWorld world; // a rat at col 3, a chest at col 6
 	world.player.god = true;
 	REQUIRE(world.Load("tests/levels/win_run"));
+	grantStartSkills(world);
 	world.WaitTicks(30);
 	UiViewState view;
 	const SaveParts parts{world.dungeon, world.player, world.items, world.journal, view};
@@ -86,6 +93,7 @@ TEST_CASE("a save cut after the stats, or with an unknown bag tag, does not thro
 	SimWorld world;
 	world.player.god = true;
 	REQUIRE(world.Load("tests/levels/win_run"));
+	grantStartSkills(world);
 	UiViewState view;
 	const SaveParts parts{world.dungeon, world.player, world.items, world.journal, view};
 	const std::string good = saved(world);

@@ -69,6 +69,12 @@ void DungeonView::drawMirrorTile(int i, int j) {
 	if (set.mirrorPointer != nullptr)
 		set.mirrorPointer->Show();
 	gMv.pop();
+	if (set.mirrorStand != nullptr) {
+		XZBox box = set.mirrorStand->Footprint(0);
+		box.minX += d.dragShift(cell);
+		box.maxX += d.dragShift(cell);
+		castPropShadow(box, i, j);
+	}
 }
 void DungeonView::drawSunDiscTile(int i, int j) {
 	const MechanismSet& set = assets.mechanisms;

@@ -1,0 +1,49 @@
+# Kept (docs/testing.md) while plan model-shadows waits for its play-test: the contact shadows of the player, a
+# monster, props and containers; a jump shrinks and fades the player's; toon mode; the Shadows option off.
+resolution 1280 720
+seed 1
+god
+peace
+level 3 at 10 41
+wait 30
+prop 12 osiris
+prop 11 pottery
+torch 11 on
+wait 1s
+screenshot start
+shadows off
+wait 2
+screenshot start_off
+shadows on
+jump
+wait 9
+screenshot jump
+wait 1s
+toon on
+wait 2
+screenshot toon
+toon off
+level tests/levels/props
+wait 30
+walk right 1
+wait 5
+screenshot chests
+walk right 3
+wait 5
+screenshot chests_b
+# A flyer: the bat roosting high up casts a small faint one, swooping a darker one.
+level tests/levels/bats
+wait 5
+walk right 3.65
+screenshot bat_roost
+walk right 0.2
+wait 18
+screenshot bat_swoop
+# Over a shaft: the player down the ladder, no floor under them, no patch in the void.
+level tests/levels/climb_up
+wait 30
+walk to 6.45
+walk down 1
+wait 5
+screenshot ladder_shaft
+quit

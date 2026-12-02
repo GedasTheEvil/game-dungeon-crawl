@@ -29,6 +29,7 @@ enum class CommandType : unsigned char {
 	Interact,
 	Camera,
 	Toon,
+	Shadows, // plan model-shadows
 	ToonBlurFirst,
 	UiFont,
 	CutScenes,

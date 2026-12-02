@@ -267,6 +267,14 @@ void DungeonView::DrawTreasureTile(int i, int j) {
 		world().colour(shade, shade * 0.9f, shade * 0.85f);
 	}
 	container.Draw(d.containerOpening(cell));
+	castItemShadow(
+		container,
+		i,
+		j,
+		(RenderConfig::ITEM_OFFSET_X - RenderConfig::TILE_HALF) / RenderConfig::TILE_SIZE + look.x + d.dragShift(cell),
+		(RenderConfig::ITEM_OFFSET_Z - Item::DRAW_DEPTH) / RenderConfig::TILE_SIZE + 1.f + look.z,
+		look.yaw
+	);
 	if (const float near = d.containerOutlineAt(cell); near > 0.f) // Disarm trap (plan heka-surplus)
 		queueContour(near, [&container, yaw = look.yaw, pose = d.containerOpening(cell)](int texture) {
 			container.rotA = yaw; // the prototype is shared: its angle is only borrowed
@@ -333,6 +341,14 @@ void DungeonView::drawFloorDrops(const CellRect& drawn) {
 		);
 		bundle.rotA = 0.f;
 		bundle.Draw(1.f); // placed open
+		castItemShadow(
+			bundle,
+			col,
+			drop.row,
+			drop.x - static_cast<float>(col) - 0.5f,
+			(RenderConfig::ITEM_OFFSET_Z - Item::DRAW_DEPTH) / RenderConfig::TILE_SIZE + 1.f,
+			0.f
+		);
 		if (!drop.taken)
 			drawContainedItem(drop.item, def);
 		gMv.pop();
@@ -691,6 +707,7 @@ void DungeonView::Draw(const HitboxView* hitboxes) {
 				gMv.translate(0, raised, 0);
 				drawDecorTile(i, j);
 				gMv.pop();
+				castDecorShadow(i, j);
 				drawTorchTile(i, j);
 				// What stands in half water stands on the basin floor; a ladder runs on up out of it.
 				const bool sunk = inHalfWater(tile) && tile.type != Ladder && raised == 0.f;
@@ -720,6 +737,8 @@ void DungeonView::Draw(const HitboxView* hitboxes) {
 	if (hitboxes != nullptr)
 		drawHitboxes(*hitboxes);
 	gMv.pop();
+	castMoverShadows();
+	drawShadows(); // on the opaque floor, under the see-through effects
 
 	drawFires(drawn);
 	drawFireJets(drawn);

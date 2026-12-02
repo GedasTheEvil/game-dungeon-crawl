@@ -249,6 +249,11 @@ void DungeonView::drawStoneTile(int i, int j) {
 	gMv.rotate(static_cast<float>(cell % 5) * 70.f, 0, 1, 0);
 	showModel(assets.mechanisms.rock.get());
 	gMv.pop();
+	if (const AnimatedModel* rock = assets.mechanisms.rock.get()) { // turned: round, as wide as its widest
+		const auto [hx, hz] = rock->HalfXZ(0);
+		const float half = std::max(hx, hz), x = d.dragShift(cell);
+		castPropShadow({x - half, x + half, ROCK_DEPTH - half, ROCK_DEPTH + half}, i, j);
+	}
 }
 void DungeonView::drawWallSpikesTile(int i, int j) {
 	gMv.push();

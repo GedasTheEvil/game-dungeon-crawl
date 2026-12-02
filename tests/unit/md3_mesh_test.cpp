@@ -28,6 +28,11 @@ TEST_CASE("an indexed MD3 mesh measures as the expanded one did") {
 	CHECK(mesh.YRange(0).second == 0.517589092f);
 	CHECK(mesh.HalfXZ(0).first == 0.118994184f);
 	CHECK(mesh.HalfXZ(0).second == 0.186242133f);
+	const XZBox box = mesh.Footprint(0); // plan model-shadows: HalfXZ is the farther side of it
+	CHECK(std::max(-box.minX, box.maxX) == mesh.HalfXZ(0).first);
+	CHECK(std::max(-box.minZ, box.maxZ) == mesh.HalfXZ(0).second);
+	CHECK(box.minX < box.maxX);
+	CHECK(box.minZ < box.maxZ);
 	CHECK(mesh.YRange(19).first == 0.f);
 	CHECK(mesh.YRange(19).second == 0.517842412f);
 }

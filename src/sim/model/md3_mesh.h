@@ -17,6 +17,11 @@ struct ModelNormalization {
 	float x = 0.0f, y = 0.0f, z = 0.0f;
 };
 
+// A frame's extent on the floor plane (plan model-shadows: a prop's contact shadow covers it).
+struct XZBox {
+	float minX = 0.f, maxX = 0.f, minZ = 0.f, maxZ = 0.f;
+};
+
 // The vertex data of an MD3 file (tools/blender/md3.py writes them), without GL: the vertices of every surface once
 // per frame, and the triangles as indices into them. AnimatedModel draws it; the sim reads its measures (ModelInfo).
 class Md3Mesh {
@@ -38,6 +43,7 @@ class Md3Mesh {
 	void Normalize(const ModelNormalization& n);
 	[[nodiscard]] std::pair<float, float> YRange(int f) const; // lowest and highest y of frame f
 	[[nodiscard]] std::pair<float, float> HalfXZ(int f) const; // farthest |x| and |z| of frame f from the origin
+	[[nodiscard]] XZBox Footprint(int f) const; // lowest and highest x and z of frame f
 	[[nodiscard]] std::array<float, 3> Vertex(int f, int i) const; // vertex i of frame f
 	[[nodiscard]] int TriangleCount() const { return static_cast<int>(indices.size() / 3); }
 };

@@ -397,6 +397,11 @@ void runSetupCommand(const Command& cmd) {
 		Ink::setToon(cmd.a > 0.5f);
 		report(cmd, true, "");
 		return;
+	case CommandType::Shadows: // Options > Graphics > Shadows (plan model-shadows)
+		Game().settings.graphics.shadows = cmd.a > 0.5f;
+		Game().dungeonView.SetShadows(cmd.a > 0.5f);
+		report(cmd, true, "");
+		return;
 	case CommandType::UiFont: // Options > Display > Text font (plan sharp-text-ttf)
 		Game().settings.display.uiFont = cmd.a > 0.5f ? UiFont::DejavuCondensedBold : UiFont::Parchment;
 		ui::setBodyFont(Game().settings.display.uiFont);
@@ -872,6 +877,7 @@ bool runInstant(const Command& cmd) {
 	case CommandType::Camera:
 	case CommandType::Motion:
 	case CommandType::Toon:
+	case CommandType::Shadows:
 	case CommandType::ToonBlurFirst:
 	case CommandType::UiFont:
 	case CommandType::CutScenes:

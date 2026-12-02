@@ -36,6 +36,7 @@ struct Settings {
 		bool toon = false; // cel bands and ink outlines (F1)
 		bool blood = true; // the blood splashes
 		bool lightFlicker = true; // torches, braziers and lamps flicker
+		bool shadows = true; // the models' contact shadows on the floor (plan model-shadows)
 		bool cutScenes = true; // the camera shows a gate a lever opened off the screen (plan cinematic-effects)
 		bool cameraRecenter = true; // a look-key peek eases back when left alone (plan controls-smoothing)
 	} graphics;

@@ -5,8 +5,10 @@
 // over the GL-free Dungeon (src/sim/), and the state only the drawing keeps. A friend of Dungeon: the draw members read
 // its state as they did when they were its own (dungeon_render*.cpp). GameState owns one, as it owns the PlayerView.
 #include "../../sim/dungeon/dungeon.h"
+#include "../../render/textures.h"
 #include <array>
 #include <functional>
+#include <optional>
 #include <vector>
 
 class Item;
@@ -18,6 +20,8 @@ class DungeonView {
 	void Draw(const HitboxView* hitboxes = nullptr); // hitboxes: the debug view, nullptr when off
 	// The water over everything in it (the player too), see-through: after the player, in Draw's frame.
 	void DrawWater();
+	// Options > Graphics > Shadows (plan model-shadows): off, no contact shadow is cast or drawn. On at start.
+	void SetShadows(bool on) { shadowsOn = on; }
 
   private:
 	const Dungeon& d;
@@ -38,6 +42,32 @@ class DungeonView {
 	};
 	std::vector<ItemPartDraw> itemParts; // this frame's, from DrawTreasureTile
 	CellRect drawnCells; // the cells the last Draw drew, for DrawWater
+	// Contact shadows (plan model-shadows, dungeon_render_shadows.cpp): a soft dark patch on the floor under each
+	// model, cast while the models are drawn, drawn after the opaque scene (castShadow, drawShadows).
+	struct ShadowCaster {
+		float x, y; // map units: the middle of its foot, its bottom
+		float z; // world units in Draw's frame: the middle of its depth
+		float rx, rz; // world units: the half sizes of the patch
+		float strength; // 1 a solid body's
+	};
+	std::vector<ShadowCaster> shadows; // this frame's, drawn and cleared by drawShadows
+	bool shadowsOn = true;
+	std::array<Texture, 2> shadowTex; // the patch: soft, and hard edged for toon mode; made on the first draw
+	bool shadowTexMade = false;
+	void castShadow(const ShadowCaster& caster);
+	// A prop standing on cell (i, j)'s floor over box: tiles in its prop space (x from the cell's middle, z from the
+	// back wall).
+	void castPropShadow(const XZBox& box, int i, int j, float strength = 1.f);
+	void castDecorShadow(int i, int j); // the cell's prop, as drawDecorTile draws it
+	// An item drawn by Item::Draw (a container, a bundle) at (x, z) of cell (i, j)'s prop space, turned yaw degrees.
+	void castItemShadow(const Item& item, int i, int j, float x, float z, float yaw);
+	void castMoverShadows(); // the monsters, the player, the rolling balls
+	void drawShadows(); // Draw's frame, after the opaque scene
+	// The top of what a shadow lands on under (x, y), map units, at most SHADOW_REACH under y; none over a shaft or on
+	// deep water.
+	[[nodiscard]] std::optional<float> shadowFloor(float x, float y) const;
+	// The map x span round x where the floor stays at `top` (no ledge, no step), at most reach to each side.
+	[[nodiscard]] std::pair<float, float> shadowRun(float x, float top, float reach) const;
 	// A deep water cell's water inside its rock slabs, in world units from the cell's corner (WATER_SLAB).
 	struct WaterBox {
 		float left, right, bottom;

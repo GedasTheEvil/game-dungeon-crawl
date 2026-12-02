@@ -59,6 +59,8 @@ class Item {
 	void sharePart(const Item& owner);
 	void sharePart(const Item& owner, Rgb tint);
 	[[nodiscard]] bool HasPart() const { return part.mdl != nullptr; }
+	// The model's extent on the floor plane, in its own units (before scale and rotA; plan model-shadows).
+	[[nodiscard]] XZBox Footprint() const { return mdl != nullptr ? mdl->Footprint(0) : XZBox{}; }
 	// The second part where Draw draws the first: alpha blended, no depth write; a gem unlit with a slow additive
 	// glint, glass lit. Leaves blending off and depth writes on. Nothing without one.
 	void DrawPart();

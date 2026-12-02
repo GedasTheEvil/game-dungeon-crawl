@@ -143,6 +143,7 @@ enum class OptionId : std::uint8_t {
 	Toon,
 	Blood,
 	LightFlicker,
+	Shadows, // plan model-shadows
 	CutScenes,
 	CameraRecenter,
 	MouseSensitivity,

@@ -209,6 +209,7 @@ void GameState::ApplySettings(bool save) {
 	Ink::setToon(settings.graphics.toon);
 	Particles::shown = settings.graphics.blood;
 	Lighting::setFlicker(settings.graphics.lightFlicker);
+	dungeonView.SetShadows(settings.graphics.shadows);
 	AnimatedModel::SetAnimationRate(settings.display.animationRate);
 	FrameRate::set(settings.display.frameRate);
 	dungeon.SetCutScenes(settings.graphics.cutScenes);

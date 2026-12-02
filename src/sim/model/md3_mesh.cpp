@@ -259,6 +259,19 @@ std::pair<float, float> Md3Mesh::HalfXZ(int f) const {
 	}
 	return half;
 }
+XZBox Md3Mesh::Footprint(int f) const {
+	if (vertexCount == 0)
+		return {};
+	const std::vector<float>& v = frames[f].v;
+	XZBox box{v[0], v[0], v[2], v[2]};
+	for (int i = 0; i < vertexCount * 3; i += 3) {
+		box.minX = std::min(box.minX, v[i]);
+		box.maxX = std::max(box.maxX, v[i]);
+		box.minZ = std::min(box.minZ, v[i + 2]);
+		box.maxZ = std::max(box.maxZ, v[i + 2]);
+	}
+	return box;
+}
 void Md3Mesh::Translate(float x, float y, float z) {
 	for (VF& frame : frames) {
 		for (int i = 0; i < vertexCount * 3; i += 3) {

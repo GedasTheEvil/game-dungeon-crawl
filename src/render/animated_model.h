@@ -61,6 +61,7 @@ class AnimatedModel {
 	[[nodiscard]] std::pair<float, float> YRange(int f) const { return mesh.YRange(f); }
 	// Farthest |x| and |z| of frame f from the origin.
 	[[nodiscard]] std::pair<float, float> HalfXZ(int f) const { return mesh.HalfXZ(f); }
+	[[nodiscard]] XZBox Footprint(int f) const { return mesh.Footprint(f); } // lowest and highest x and z of frame f
 	[[nodiscard]] int VertexCount() const { return mesh.vertexCount; }
 	[[nodiscard]] int TriangleCount() const { return mesh.TriangleCount(); }
 	// Vertex i of frame f (see Compile).

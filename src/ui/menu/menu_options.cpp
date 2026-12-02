@@ -47,11 +47,12 @@ constexpr std::array<OptionRow, 7> DISPLAY_ROWS = {{
 	 "Record sessions",
 	 "The last 10 sessions kept in saves/recordings, for bug reports; from the next start"},
 }};
-constexpr std::array<OptionRow, 5> GRAPHICS_ROWS = {{
+constexpr std::array<OptionRow, 6> GRAPHICS_ROWS = {{
 	{OptionId::MotionEffects, OptionKind::Switch, "Motion effects", "Sprint blur, wider view and darker edges"},
 	{OptionId::Toon, OptionKind::Switch, "Toon shading", "Cel bands and ink outlines (F1)"},
 	{OptionId::Blood, OptionKind::Switch, "Blood", "Blood splashes of hits and deaths"},
 	{OptionId::LightFlicker, OptionKind::Switch, "Light flicker", "Torches, braziers and lamps flicker"},
+	{OptionId::Shadows, OptionKind::Switch, "Shadows", "Figures and props cast a shadow on the floor"},
 	{OptionId::CutScenes, OptionKind::Switch, "Cut-scenes", "The view goes to a far gate as it opens"},
 }};
 // Plan settings-extras: the mouse rows, and the camera's recentre beside them.
@@ -106,6 +107,8 @@ bool& switchOf(const ScreenWorld& world, OptionId id) {
 		return s.graphics.blood;
 	case OptionId::LightFlicker:
 		return s.graphics.lightFlicker;
+	case OptionId::Shadows:
+		return s.graphics.shadows;
 	case OptionId::CutScenes:
 		return s.graphics.cutScenes;
 	case OptionId::CameraRecenter:

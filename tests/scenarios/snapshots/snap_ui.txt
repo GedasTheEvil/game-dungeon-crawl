@@ -27,6 +27,9 @@ screenshot options_gamepad
 click 55.9 76.5
 wait 2
 screenshot options_display
+click 68.8 76.5
+wait 2
+screenshot options_graphics
 click 81.8 76.5
 wait 2
 screenshot options_sound

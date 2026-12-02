@@ -61,6 +61,7 @@ unit tests or parks them (above). Each has a one-line why in its first comment.
 | Scenario | Guards | Why a unit test cannot |
 |---|---|---|
 | `smoke` | level 1 loads, the player walks both ways, frames render | needs the whole game and a window (cheap guard, always run) |
+| `model_shadows` | the contact shadows: player, props, containers, a flyer, a jump, toon, the option off, a shaft (plan model-shadows, waiting for its play-test) | the look is in the screenshots |
 
 `tools/run_scenarios.sh` runs the scripts in parallel, each under its own `xvfb-run` when it is installed.
 Each game starts through the load gate `tools/load_gate.sh`, the one `make tidy` and the build use too: before a
@@ -152,6 +153,7 @@ its getter in `src/test/scenario_fields.cpp`. The unit tests fail until this pag
 | `camera M N` | Set the camera `rotM`/`rotN` (not clamped). |
 | `motion on\|off` | Options > Graphics > Motion effects (sprint blur, FOV kick, vignette). On by default; scenarios never read or write `saves/settings.ini` ([settings.md](settings.md)): they run with the default settings and key bindings. |
 | `toon on\|off` | Toon shading (F1): cel-banded lights and ink outlines. |
+| `shadows on\|off` | Options > Graphics > Shadows ([model-shadows](plan/model-shadows.feature.md)): the contact shadows under the figures and the props. On by default. |
 | `uifont parchment\|dejavu` | Options > Display > Text font: the body and small text in parchment (default) or DejaVu, TrueType at the drawn pixel size (plan sharp-text-ttf). Not saved. |
 | `toonblurfirst on\|off` | Toon mode's sprint blur before the ink lines (on) or over the finished picture (off, default); plan sprint-toon-blur-and-extras. |
 | `cutscenes on\|off` | Options > Graphics > Cut-scenes: a lever or a boss's death that opens a gate off the screen shows it ([cinematic effects](plan/solved/cinematic-effects.md)). Off in scenarios, so their timings stay; any `key` skips a cut-scene playing. |

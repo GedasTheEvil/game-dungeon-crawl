@@ -1,6 +1,6 @@
 # Shadows for models: monsters, player, decor
 
-Status: draft 2026-12-01, size L, needs nothing first.
+Status: implemented 2026-12-02, waiting for the user's play-test. Was: draft 2026-12-01, size L, needs nothing first.
 
 ## Idea
 
@@ -42,10 +42,25 @@ Either way:
   A quality level on top is the implementer's choice.
 * A scenario with screenshots: a monster by a torch, the player mid-jump, a statue, a flyer, a climber on a wall.
 
+## Implemented
+
+* Contact shadows only (the base the draft suggests): one soft patch per model, drawn after the opaque scene with
+  depth writes off (no ink lines), premultiplied so the haze takes it far away. No projected or mapped shadows: the
+  contact ones read well from the low camera, cost one quad per model, and stay the same with any number of lights.
+  No quality level.
+* Casters: the monsters (not hidden ones under the sand), the player, the rolling dung balls, the props (not the web,
+  the water props, the landing heaps), the containers, the kill-drop bundles, the dragged stones, the mirror stands.
+  Keys and pages float: none.
+* The patch finds the floor under it in the map (a step, a platform, sub-cells), shrinks to 45 % and fades out over
+  2.5 tiles of height, stops at a ledge or a step face, none over a shaft or on deep water, under the water of a
+  basin at 45 %, on a sand drift's top. Toon mode: hard edged, a little lighter.
+* Options > Graphics > Shadows (`shadows` in `[graphics]`, default on), scenario command `shadows on|off`.
+* Scenario `tests/scenarios/model_shadows.txt`; the render snapshots refreshed, a snapshot of the Graphics tab added.
+
 ## Play-test
 
-* `bin/game --level 3` (or a play script by a torch-lit room with a monster and a statue).
-* Walk past a torch: the player and the monsters have a shadow on the floor under them; a jump shrinks and fades it.
-* Statues, jars and chests sit on the floor with a shadow; flames and beams have none.
-* F1 toon mode: the shadows still fit the look.
-* Options: turn Shadows off, they are gone; on again, back. The choice stays after a restart. 
+* `bin/game --level 3`: walk past the torches; the player and the monsters have a dark patch on the floor under them,
+  a jump shrinks and fades it.
+* Jars, statues and chests sit on the floor with a patch; flames, beams and the floating keys have none.
+* F1 toon mode: the patches are hard edged and still fit the look.
+* Options > Graphics > Shadows off: they are gone; on again, back; the choice stays after a restart.

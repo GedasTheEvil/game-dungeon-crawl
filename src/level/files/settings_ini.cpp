@@ -69,6 +69,7 @@ std::vector<Key> keysOf(Settings& s) {
 		{"graphics", "toon", K::Bool, 0, 0, &s.graphics.toon, nullptr},
 		{"graphics", "blood", K::Bool, 0, 0, &s.graphics.blood, nullptr},
 		{"graphics", "light_flicker", K::Bool, 0, 0, &s.graphics.lightFlicker, nullptr},
+		{"graphics", "shadows", K::Bool, 0, 0, &s.graphics.shadows, nullptr},
 		{"graphics", "cut_scenes", K::Bool, 0, 0, &s.graphics.cutScenes, nullptr},
 		{"graphics", "camera_recenter", K::Bool, 0, 0, &s.graphics.cameraRecenter, nullptr},
 		{"mouse", "sensitivity", K::Int, MIN_MOUSE_SENSITIVITY, MAX_MOUSE_SENSITIVITY, nullptr, &s.mouse.sensitivity},
@@ -233,6 +234,7 @@ std::string writeSettings(const Settings& settings) {
 	out << "toon = " << onOff(settings.graphics.toon) << "\n";
 	out << "blood = " << onOff(settings.graphics.blood) << "\n";
 	out << "light_flicker = " << onOff(settings.graphics.lightFlicker) << "\n";
+	out << "shadows = " << onOff(settings.graphics.shadows) << "\n";
 	out << "cut_scenes = " << onOff(settings.graphics.cutScenes) << "\n";
 	out << "camera_recenter = " << onOff(settings.graphics.cameraRecenter) << "\n";
 	out << "\n; Mouse look speed in percent (20-300), invert_y on/off.\n[mouse]\n";

@@ -45,7 +45,8 @@ TEST_CASE("the quick potions sit on the number row by the weapons, the old keys 
 TEST_CASE("sections, keys, comments and booleans") {
 	Settings s = parse(
 		"; comment\n# another\n\n[display]\n window_width = 1280 \nwindow_height=720\nfullscreen = on\n"
-		"[Graphics]\nmotion_effects = 0\ntoon = true\nblood = off\nlight_flicker = no\ncut_scenes = off\n"
+		"[Graphics]\nmotion_effects = 0\ntoon = true\nblood = off\nlight_flicker = no\nshadows = off\ncut_scenes = "
+		"off\n"
 		"camera_recenter = off\n"
 		"[sound]\nmusic_volume = 0\neffects_volume = 55\r\n"
 	);
@@ -56,6 +57,7 @@ TEST_CASE("sections, keys, comments and booleans") {
 	CHECK(s.graphics.toon);
 	CHECK_FALSE(s.graphics.blood);
 	CHECK_FALSE(s.graphics.lightFlicker);
+	CHECK_FALSE(s.graphics.shadows); // plan model-shadows
 	CHECK_FALSE(s.graphics.cutScenes);
 	CHECK_FALSE(s.graphics.cameraRecenter);
 	CHECK(s.sound.music == 0);

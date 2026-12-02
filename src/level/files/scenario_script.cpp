@@ -583,6 +583,7 @@ const std::vector<CommandDef>& commandDefs() {
 		{"interact", CommandType::Interact, noArgs, ""},
 		{"camera", CommandType::Camera, twoNumbers, "<rotM> <rotN>"},
 		{"toon", CommandType::Toon, onOff, "<on|off>"},
+		{"shadows", CommandType::Shadows, onOff, "<on|off>"},
 		{"toonblurfirst", CommandType::ToonBlurFirst, onOff, "<on|off>"},
 		{"uifont", CommandType::UiFont, parseUiFont, "<parchment|dejavu>"},
 		{"cutscenes", CommandType::CutScenes, onOff, "<on|off>"},

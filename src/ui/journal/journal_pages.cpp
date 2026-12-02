@@ -355,7 +355,9 @@ void JournalScreen::DrawCreature(const Rect& p, int index) {
 	// The form, filled in as it is learnt.
 	if (c.killed)
 		label("KILLED", INK_RED);
-	formField(handSmall, textX, y, "HP", c.killed ? "~" + std::to_string(rough(t.maxHealth)) : "");
+	// The HP as they meet it: the run's difficulty's share (plan difficulty-multipliers).
+	const int hp = std::max(1, scaled(t.maxHealth, world.player.stats.Difficulty().monsterHpPercent));
+	formField(handSmall, textX, y, "HP", c.killed ? "~" + std::to_string(rough(hp)) : "");
 	formField(handSmall, textX + FORM_COLUMN, y, "HITS", c.hitBy ? "~" + std::to_string(rough(t.damage)) : "");
 	y -= ROW_STEP;
 	if (c.tried != 0)

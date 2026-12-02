@@ -40,7 +40,7 @@ struct ScreenWorld {
 	InscriptionBook& inscriptions;
 	const PlayerView& playerView; // every character's model (the character select's previews)
 	std::function<void(bool save)> applySettings; // GameState::ApplySettings: the graphics and sound choices
-	std::function<void(int)> newGame; // GameState::NewGame, with the characters() row
+	std::function<void(int, int)> newGame; // GameState::NewGame, with the characters() and difficulties() rows
 	const bool& alwaysGift; // every offering brings a gift (GameState::alwaysGift, scenario `gifts on`)
 	const Caps& caps; // the key caps' names: the keyboard's or the last used gamepad's (GameState::caps)
 	const Caps& padFamily; // the last used gamepad's family (GameState::padFamily)

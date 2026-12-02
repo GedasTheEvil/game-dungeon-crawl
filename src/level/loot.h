@@ -68,7 +68,9 @@ constexpr int KILL_DROP_CHANCE = 5;
 constexpr int BOSS_STRENGTH_POTION_PERCENT = 50;
 // The potions a kill leaves (plan monster-health-drops), minions and mimics too: `potion` at `percent`
 // (monsterPotionDrop), then for a boss Might or Armor at BOSS_STRENGTH_POTION_PERCENT.
-std::vector<ItemKind> RollKillPotions(ItemKind potion, int percent, bool boss, Rng& rng);
+// strengthPercent: the boss's extra potion's chance (plan difficulty-multipliers scales it).
+std::vector<ItemKind>
+RollKillPotions(ItemKind potion, int percent, bool boss, Rng& rng, int strengthPercent = BOSS_STRENGTH_POTION_PERCENT);
 
 // The chest a killed monster on level `level` leaves, if any: a boss's amulet (RollBossAmulet), else ringPercent
 // (MonsterKind::ringDropPercent) a ring (RollRing), else a copy of a weapon the player already has (`owned`, by

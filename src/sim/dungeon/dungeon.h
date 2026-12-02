@@ -382,9 +382,7 @@ class Dungeon {
 	[[nodiscard]] int climbEnd(int col, int row) const; // the row a climb from (col, row) runs to, along climbPath
 	ClimbMap climbPath; // the last path followPath built
 	void clearMonsters(); // a level or save was loaded: the old level's monsters, missiles and shots are gone
-	[[nodiscard]] MonsterLinks monsterLinks() const {
-		return {sim.player, sim.journal, sim.events, levelNumber, &sim.random->gameplay};
-	}
+	[[nodiscard]] MonsterLinks monsterLinks() const;
 	// The player's weapon, arrow or a scenario's hit on mon: the journal learns how the weapon's main type works on it
 	// (mix; nullptr: untyped), and a kill is rewarded (rewardKill). exactHit (a test weapon, plan test-weapons; a typed
 	// hit): the hit takes exactly 1 HP, not what the amulets, resistances, a stun or the weapon's damage make of dmg;

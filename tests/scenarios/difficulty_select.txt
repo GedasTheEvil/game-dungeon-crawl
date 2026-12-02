@@ -1,0 +1,35 @@
+# Difficulty on the character select (plan difficulty-multipliers): the row under the carousel, Normal first; Up
+# focuses it, Right picks Hard, its left arrow clicked twice Easy, Start starts on Easy (the archeologist's 50 max
+# health x1.5).
+level tests/levels/classic1
+wait 10
+key esc
+wait 2
+click 50 15.3
+wait 2
+click 50 74
+wait 5
+mouse 50 50
+wait 2
+screenshot select_normal
+key up
+wait 2
+key right
+wait 2
+screenshot select_hard
+mouse 22.6 24.4
+wait 2
+screenshot hover_left_arrow
+click 22.6 24.4
+wait 2
+click 22.6 24.4
+wait 2
+mouse 50 50
+wait 2
+screenshot select_easy
+click 71 13.5
+wait 20
+dump
+expect level == 1
+expect maxhp == 75
+expect hp == 75

@@ -33,4 +33,18 @@ Rect characterArrow(bool right) {
 	return {x, CHARACTER_CARD_Y, CHARACTER_ARROW_W, CHARACTER_CARD_H};
 }
 
+Rect difficultyArrow(bool right) {
+	const float x = DIFFICULTY_ROW.x + DIFFICULTY_LABEL_W + (right ? DIFFICULTY_ARROW_W + DIFFICULTY_NAME_W : 0.f);
+	return {x, DIFFICULTY_ROW.y, DIFFICULTY_ARROW_W, DIFFICULTY_ROW.h};
+}
+
+Rect difficultyName() {
+	return {
+		DIFFICULTY_ROW.x + DIFFICULTY_LABEL_W + DIFFICULTY_ARROW_W,
+		DIFFICULTY_ROW.y,
+		DIFFICULTY_NAME_W,
+		DIFFICULTY_ROW.h
+	};
+}
+
 } // namespace ui

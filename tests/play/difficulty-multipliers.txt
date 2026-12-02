@@ -1,0 +1,8 @@
+# Plan difficulty-multipliers, for `bin/game --play tests/play/difficulty-multipliers.txt`: campaign level 1 on Easy
+# (the archeologist's 50 max health x1.5 = 75), so a kill and the HUD show the Easy numbers at once. For Hard, change
+# the `difficulty` line to `difficulty hard` (38 max health, monsters with 1.3 times their health), or start a New
+# Game from the menu and pick the difficulty under the characters.
+seed 1
+level 1
+campaign
+difficulty easy

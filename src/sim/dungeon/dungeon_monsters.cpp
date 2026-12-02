@@ -345,6 +345,17 @@ bool Dungeon::AttackNearest(int damage, const DamageMix& mix, float reach, int d
 }
 // A monster tile came into view: its monster appears, unless it is already there. Uses a free slot, else the slot
 // of a dead monster.
+// Plan difficulty-multipliers: the run's monster health share goes with them.
+MonsterLinks Dungeon::monsterLinks() const {
+	return {
+		sim.player,
+		sim.journal,
+		sim.events,
+		levelNumber,
+		&sim.random->gameplay,
+		sim.player ? sim.player->stats.Difficulty().monsterHpPercent : 100
+	};
+}
 bool Dungeon::SpawnMonster(int i, int j) {
 	const Tile tile = Map(static_cast<float>(i), static_cast<float>(j));
 	const int typeId = tile.attr;
@@ -567,6 +578,9 @@ void Dungeon::rewardKill(Monster& mon) {
 std::vector<ItemKind> Dungeon::rollKillDrops(const Monster& mon) {
 	const MonsterType& type = *mon.Type();
 	std::vector<ItemKind> items;
+	// Plan difficulty-multipliers: every chance scaled by the difficulty's drop share, at most 100 %. A boss's chest
+	// is sure on every difficulty.
+	const int drops = sim.player->stats.Difficulty().dropPercent;
 	// The weapon, a boss's amulet or ring: not a minion's, not a mimic's (it leaves its own chest, updateMimicChest).
 	if (!mon.Minion() && !ambushes(type.locomotion))
 		if (const std::optional<ItemKind> weapon = RollKillDrop(
@@ -574,22 +588,29 @@ std::vector<ItemKind> Dungeon::rollKillDrops(const Monster& mon) {
 				sim.items->Owned(),
 				levelNumber,
 				sim.random->gameplay,
-				type.ringDropPercent,
-				killDropPercent
+				scaledChance(type.ringDropPercent, drops),
+				scaledChance(killDropPercent, drops)
 			))
 			items.push_back(*weapon);
 	// The potion: every kill, a minion's and a mimic's too (plan monster-health-drops). A boss's summons are capped
 	// (BossRules::summonCap), so they cannot farm it.
 	const PotionDrop potion = monsterPotionDrop(type);
-	for (const ItemKind item : RollKillPotions(potion.item, potion.percent, type.isBoss(), sim.random->gameplay))
+	for (const ItemKind item : RollKillPotions(
+			 potion.item,
+			 scaledChance(potion.percent, drops),
+			 type.isBoss(),
+			 sim.random->gameplay,
+			 scaledChance(BOSS_STRENGTH_POTION_PERCENT, drops)
+		 ))
 		items.push_back(item);
 	// The Hunt of Onuris (plan hunter-onuris, the hunter's): its body part, last; a boss's two always, a minion none
 	// (no farming a summoner). No roll without the skill, so the stream stays as it was.
 	const Heka& heka = sim.player->stats.heka;
 	if (const std::optional<ItemKind> part = monsterPart(type);
 		part && heka.Has(SkillId::HuntOfOnuris) && !mon.Minion()) {
-		const int pieces = type.isBoss() ? (isFood(*part) ? HUNT_BOSS_PARTS : 1)
-										 : (sim.random->gameplay.percent(HUNT_PART_PERCENT) ? 1 : 0);
+		const int pieces = type.isBoss()
+							   ? (isFood(*part) ? HUNT_BOSS_PARTS : 1)
+							   : (sim.random->gameplay.percent(scaledChance(HUNT_PART_PERCENT, drops)) ? 1 : 0);
 		items.insert(items.end(), static_cast<size_t>(pieces), *part);
 	}
 	return items;

@@ -12,6 +12,7 @@
 #include "run_stats.h"
 #include "../shrines.h"
 #include "characters.h"
+#include "difficulty.h"
 #include "../terrain.h"
 #include "skills.h"
 #include "world_events.h"
@@ -48,6 +49,7 @@ class PlayerStats {
 	int max_stamina_percent = 0; // inscription boons' (plan inscription-boons), on top of the level's max
 	AmuletBonus amulet; // the worn amulet's (Wear); Armor, MaxHP and Might above are without it
 	int character = DEFAULT_CHARACTER; // plan character-select: the row in characters(), saved
+	int difficulty = DEFAULT_DIFFICULTY; // plan difficulty-multipliers: the row in difficulties(), saved
 	int regen_carry_ms = 0; // regeneration time not yet turned into HP
 	RingBonus rings; // the worn rings' (WearRings)
 	int ring_regen_carry = 0; // the garnets' ms x HP an hour not yet turned into HP
@@ -139,7 +141,8 @@ class PlayerStats {
 		const int percent = amulet.maxHpPercent + Character().maxHpPercent +
 							heka.ByRank(SkillId::KaOfOsiris, SKILL_HEALTH_PERCENT, SKILL_HEALTH_PERCENT_2) +
 							(Blessed(God::Amun) ? AMUN_MAX_HP_PERCENT : 0);
-		return cursedMaxHP(MaxHP + MaxHP * percent / 100, curses);
+		// Plan difficulty-multipliers: the difficulty's share on top of all the rest, so the ratio holds as it grows.
+		return cursedMaxHP(scaled(MaxHP + MaxHP * percent / 100, Difficulty().maxHpPercent), curses);
 	}
 	// Spends a heka on the skill (Heka::Learn); a health or stamina skill gives the new share of the max on top (no
 	// heal beyond it). False: nothing learnt. Serket's favour cures a running poison and the Blessing of Isis lifts
@@ -163,13 +166,22 @@ class PlayerStats {
 	void AddXP(int xp, WorldEvents& events); // a level up shows its status line and writes the levels note
 	// XP earned in play (kills, inscriptions, riddles, offerings): AddXP of XPGain(xp). Returns what was added.
 	int GainXP(int xp, WorldEvents& events);
-	// xp with the character's XP gain on top (plan character-select), rounded down; the status lines show it.
-	[[nodiscard]] int XPGain(int xp) const { return xp * (100 + Character().xpPercent) / 100; }
+	// xp with the character's XP gain on top (plan character-select) and the difficulty's (plan
+	// difficulty-multipliers), rounded down; the status lines show it. Every XP earned in play passes here.
+	[[nodiscard]] int XPGain(int xp) const {
+		return xp * (100 + Character().xpPercent) * Difficulty().xpPercent / 10000;
+	}
 	// Plan character-select: who the player is. SetCharacter also bars the other characters' unique skills
 	// (plan unique-skills).
 	void SetCharacter(int index);
 	[[nodiscard]] int CharacterIndex() const { return character; }
 	[[nodiscard]] const CharacterDef& Character() const { return characterDef(character); }
+	// Plan difficulty-multipliers: fixed for the run (startAs, a load, a script's `difficulty`).
+	void SetDifficulty(int index) {
+		difficulty = index >= 0 && std::cmp_less(index, difficulties().size()) ? index : DEFAULT_DIFFICULTY;
+	}
+	[[nodiscard]] int DifficultyIndex() const { return difficulty; }
+	[[nodiscard]] const DifficultyDef& Difficulty() const { return difficultyDef(difficulty); }
 	void Heal(int hpPart); // percent of max HP
 	void HealFully() { // any heal stops the bleeding (plan bleeding)
 		vitals.hp = CurrentMaxHP();

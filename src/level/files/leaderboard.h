@@ -50,6 +50,7 @@ struct RunRecord {
 	int deaths = 0; // plan autosave; 0 in a record from before it
 	int looks = 0; // inscriptions looked at without the journal (plan character-select)
 	std::string character = "archeologist"; // plan character-select: who won; the archeologist before it
+	std::string difficulty = "normal"; // plan difficulty-multipliers: its id; Normal before it
 	RunEnding ending = RunEnding::Immortal; // plan ending-choice; Immortal in a record from before it
 	bool placeholder = false; // the empty board's "Spirit of Exploration", never written
 
@@ -77,10 +78,19 @@ constexpr int EXPLORE_LOOK_POINTS = 5; // plan character-select: a look at an in
 // The secrets of the whole campaign: the name gates in content/levels/lvl1 .. lvl<CAMPAIGN_LEVELS> (read once).
 [[nodiscard]] int campaignSecretTotal();
 
+// Plan difficulty-multipliers: the record's difficulty row (Normal for an unknown id).
+[[nodiscard]] const DifficultyDef& recordDifficulty(const RunRecord& r);
+// The value the board ranks by in that order, the difficulty's score share in it, rounded to whole points: XP (the
+// XP gain's share taken out first, so Easy's extra XP does not count twice) and Explored times the score share;
+// Time (lower is better) the play time in ms divided by it.
+[[nodiscard]] long long recordScore(const RunRecord& r, RecordOrder order);
+
 [[nodiscard]] std::string formatPlayTime(int ms); // "h:mm:ss"
-// The score column in that order: the play time, the XP, the exploration score; "-" for the placeholder.
+// The score column in that order: the real play time (the difficulty is its own column), the scored XP and
+// exploration score (recordScore); "-" for the placeholder.
 [[nodiscard]] std::string scoreText(const RunRecord& r, RecordOrder order);
-// Indexes into `records`, best first: time ascending; XP and exploration descending, ties the faster run first.
+// Indexes into `records`, best first by recordScore: time ascending; XP and exploration descending, ties the faster
+// run first.
 [[nodiscard]] std::vector<int> rankRecords(const std::vector<RunRecord>& records, RecordOrder order);
 
 // Plan character-select: what a character's row needs to be picked is done (a won run as the archeologist, ...).

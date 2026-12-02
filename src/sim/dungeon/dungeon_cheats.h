@@ -12,6 +12,9 @@ class DungeonCheats {
 							   // kill-monster-command)
 	bool SetNearestMonsterHealth(int hp); // no hit, no reward; false if none (plan monster-hp-command)
 	bool SetBossHealth(int hp); // ... the boss in play's; false if none
+	// Scenario `difficulty` (plan difficulty-multipliers): every living monster's max health with the player's
+	// difficulty, as if it had spawned with it, at full health.
+	void ApplyDifficulty();
 	void HurtBoss(int dmg); // the boss in play takes a hit, as from the player
 	// The living monster nearest the player, or the boss in play, is poisoned, as by the player (it may shrug it off).
 	void PoisonNearestMonster(PoisonTier tier);

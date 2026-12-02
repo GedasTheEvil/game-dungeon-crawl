@@ -77,6 +77,10 @@ bool readField(RunRecord& r, const std::string& key, const std::string& value) {
 		r.character = value;
 		return true;
 	}
+	if (key == "difficulty") { // plan difficulty-multipliers
+		r.difficulty = value;
+		return true;
+	}
 	if (key == "favorite_weapon") { // plan endgame-stats-skills-weapon
 		r.favoriteWeapon = value;
 		return true;
@@ -169,6 +173,7 @@ RunRecord recordOf(const PlayerStats& stats, std::string name, std::string date,
 	r.deaths = run.deaths;
 	r.looks = run.looks;
 	r.character = stats.Character().id;
+	r.difficulty = stats.Difficulty().id;
 	r.ending = run.ending; // plan ending-choice
 	if (const std::optional<ItemKind> weapon = run.FavoriteWeapon()) { // plan endgame-stats-skills-weapon
 		r.favoriteWeapon = itemText(*weapon).name;
@@ -218,6 +223,24 @@ std::string formatPlayTime(int ms) {
 	return text;
 }
 
+const DifficultyDef& recordDifficulty(const RunRecord& r) {
+	return difficultyDef(difficultyIndex(r.difficulty).value_or(DEFAULT_DIFFICULTY));
+}
+
+long long recordScore(const RunRecord& r, RecordOrder order) {
+	const DifficultyDef& d = recordDifficulty(r);
+	const long long score = d.scorePercent;
+	switch (order) {
+	case RecordOrder::Time:
+		return (static_cast<long long>(r.playMs) * 100 + score / 2) / score;
+	case RecordOrder::Xp: // r.xp * 100 / xpPercent * score / 100
+		return (static_cast<long long>(r.xp) * score + d.xpPercent / 2) / d.xpPercent;
+	case RecordOrder::Explored:
+		return (static_cast<long long>(explorationScore(r)) * score + 50) / 100;
+	}
+	return 0;
+}
+
 std::string scoreText(const RunRecord& r, RecordOrder order) {
 	if (r.placeholder)
 		return "-";
@@ -225,9 +248,9 @@ std::string scoreText(const RunRecord& r, RecordOrder order) {
 	case RecordOrder::Time:
 		return formatPlayTime(r.playMs);
 	case RecordOrder::Xp:
-		return shortNumber(r.xp);
+		return shortNumber(static_cast<int>(recordScore(r, order)));
 	case RecordOrder::Explored:
-		return std::to_string(explorationScore(r));
+		return std::to_string(recordScore(r, order));
 	}
 	return "";
 }
@@ -235,14 +258,13 @@ std::string scoreText(const RunRecord& r, RecordOrder order) {
 std::vector<int> rankRecords(const std::vector<RunRecord>& records, RecordOrder order) {
 	std::vector<int> ranked(records.size());
 	std::iota(ranked.begin(), ranked.end(), 0);
-	auto value = [&](const RunRecord& r) {
-		return order == RecordOrder::Xp ? r.xp : order == RecordOrder::Explored ? explorationScore(r) : 0;
-	};
 	std::stable_sort(ranked.begin(), ranked.end(), [&](int a, int b) {
 		const RunRecord& ra = records[static_cast<size_t>(a)];
 		const RunRecord& rb = records[static_cast<size_t>(b)];
-		if (value(ra) != value(rb))
-			return value(ra) > value(rb);
+		const long long va = recordScore(ra, order);
+		const long long vb = recordScore(rb, order);
+		if (va != vb)
+			return order == RecordOrder::Time ? va < vb : va > vb;
 		return ra.playMs < rb.playMs;
 	});
 	return ranked;
@@ -318,6 +340,7 @@ void writeRecord(std::ostream& out, const RunRecord& r) {
 		<< "deaths=" << r.deaths << '\n'
 		<< "looks=" << r.looks << '\n'
 		<< "character=" << r.character << '\n'
+		<< "difficulty=" << r.difficulty << '\n'
 		<< "ending=" << (r.ending == RunEnding::Renounced ? ENDING_RENOUNCED : ENDING_IMMORTAL) << '\n'
 		<< "level_ms=" << list(r.levelMs, [](int ms) { return std::to_string(ms); }) << '\n';
 	for (const auto& [kind, count] : r.slain)

@@ -596,6 +596,7 @@ void PlayerStats::Dump(std::ostream& f) const {
 	f << "BOONS " << max_stamina_percent << "\n";
 	f << "ARMOR " << Armor[0] << " " << Armor[1] << " " << Armor[2] << "\n"; // per type (plan armor-split)
 	f << "CHARACTER " << Character().id << "\n"; // plan character-select
+	f << "DIFFICULTY " << Difficulty().id << "\n"; // plan difficulty-multipliers
 	f << "SHRINES " << raised_at.size(); // plan lector-priest: the shrines that raised the was-sceptre
 	for (const ShrinePlace& at : raised_at)
 		f << " " << at.level << " " << at.col << " " << at.row;
@@ -698,6 +699,13 @@ void PlayerStats::LoadDump(std::istream& f) {
 		id.clear();
 	}
 	SetCharacter(characterIndex(id).value_or(DEFAULT_CHARACTER)); // before the heka: it keeps the bars
+	const auto picked = f.tellg();
+	if (!(f >> tag) || tag != "DIFFICULTY" || !(f >> id)) { // a save from before the difficulty: Normal
+		f.clear();
+		f.seekg(picked);
+		id.clear();
+	}
+	SetDifficulty(difficultyIndex(id).value_or(DEFAULT_DIFFICULTY));
 	raised_at.clear();
 	const auto shrines = f.tellg();
 	size_t count = 0;

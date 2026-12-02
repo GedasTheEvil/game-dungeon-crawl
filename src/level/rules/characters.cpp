@@ -160,10 +160,11 @@ bool anyNewKept(const Journal& journal, const CharacterDef& def) {
 	return false;
 }
 
-void startAs(int index, PlayerStats& stats, ItemBag& bag) {
+void startAs(int index, PlayerStats& stats, ItemBag& bag, int difficulty) {
 	stats = PlayerStats{};
 	bag.Reset();
 	stats.SetCharacter(index);
+	stats.SetDifficulty(difficulty);
 	const CharacterDef& def = stats.Character();
 	for (SkillId skill : def.skills)
 		stats.heka.Grant(skill);

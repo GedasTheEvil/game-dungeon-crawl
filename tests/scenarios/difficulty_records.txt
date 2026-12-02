@@ -1,0 +1,46 @@
+# Plan difficulty-multipliers: a won campaign run on Hard; the Hall of Records shows its difficulty in its own column
+# and in the run's details, the XP order its scored XP.
+seed 1
+god
+level tests/levels/win_run
+campaign
+difficulty hard
+wait 30
+walk to 2.2
+attack
+wait 700ms
+attack
+wait 700ms
+attack
+wait 700ms
+attack
+wait 700ms
+attack
+wait 1s
+expect nearest == 0
+walk to 9.5
+interact
+wait 100ms
+expect ending_screen == 1
+key enter
+wait 500ms
+expect won == 1
+key backspace
+key H
+key a
+key r
+key d
+key y
+key enter
+wait 100ms
+expect records == 1
+key esc
+wait 100ms
+screenshot hall
+click 37.6 76.5
+wait 100ms
+screenshot hall_xp
+click 50 65.5
+wait 100ms
+screenshot detail
+quit

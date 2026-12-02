@@ -1,6 +1,6 @@
 # Difficulty setting: multipliers for player health, monster health, XP and drops
 
-Status: draft 2026-11-30, size M, needs [character-select](solved/character-select.feature.md) first.
+Status: implemented 2026-12-02, waiting for the user's play-test. Was: draft 2026-11-30, size M, needs [character-select](solved/character-select.feature.md) first.
 
 ## Idea
 
@@ -59,16 +59,30 @@ potions and traps. This plan uses other knobs and puts the pick on the select sc
 * Boss abilities: no new abilities. Bosses get the monster health multiplier like every monster.
 
 Open points and decisions:
-* Names: Easy / Normal / Hard, or names that fit the theme ("Pilgrim", "Explorer", "Tomb raider")?
+* Names: Easy / Normal / Hard (implementer, 2026-12-02): plain words read at once on the select screen; themed names
+  would need a line each to say which is which.
 * Unlocks: the difficulty does not affect them, for now (the user, 2026-11-30). A character unlocked on Easy is
   unlocked.
 
+## Implementation notes (2026-12-02)
+
+* Table: `src/level/rules/difficulty.*` (next to the character table in `rules/`, not `tuning/`: it is a table of
+  rows like `characters()`), the draft's start values.
+* XP: in `PlayerStats::XPGain`, the one gate every XP earned in play passes (kills, riddles, inscriptions,
+  offerings, stargate; the status lines show it). `AddXP` stays as given, for the scenario `xp`.
+* Monster health: `MonsterLinks::healthPercent` from the player's difficulty, applied in `Monster::Spawn`. The
+  journal's creature page shows the HP as met on the run's difficulty.
+* Drops: the weapon drop, the ring, the kill potion, the boss's strength potion and the hunter's body part chances,
+  each clamped to 100 %. The boss's amulet chest is sure on every difficulty.
+* Select screen: the row at the panel's foot (cards a little shorter); Up focuses it, Left / Right choose, a click on
+  an arrow steps, a click or Enter on the name goes round.
+* Hall of Records: a Difficulty column and a details row. Scenario command `difficulty <id>`.
+
 ## Play-test
 
-* `tests/play/difficulty-multipliers.txt` or New game: the select screen has the difficulty row, Normal is picked by
-  default; change it with keys and mouse.
-* Easy: the HUD shows more max health; a monster takes more hits to die on Hard than on Easy; the XP bar fills faster
-  on Easy.
-* Kill monsters on Easy and on Hard: more weapon chests on Easy.
-* Save, quit, load: same difficulty. After a win, the Hall of Records shows the difficulty and the score with its
-  multiplier.
+* `bin/game --play tests/play/difficulty-multipliers.txt` (level 1 on Easy): the HUD says 75 max health; a rat takes
+  fewer hits than on Normal, the XP bar fills a quarter faster.
+* Main menu, New Game: the difficulty row under the characters, Normal picked. Up then Left / Right, or the arrows
+  with the mouse, change it. Start on Hard: 38 max health, monsters need more hits, fewer weapon chests.
+* Save, quit, load: same difficulty (the max health stays). After a win the Hall of Records shows a Difficulty
+  column, the run's details a Difficulty row, and the XP and Explored scores with the difficulty's share.

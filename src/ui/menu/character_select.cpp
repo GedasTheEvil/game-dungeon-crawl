@@ -18,7 +18,7 @@ using namespace ui;
 
 constexpr float SPIN_DEG_PER_MS = 0.045f; // the picked one turns once in 8 s
 constexpr float STANDING_ANGLE = -25.f; // the others stand turned a little towards the picked one
-constexpr float MODEL_HEIGHT = 33.f; // canvas units: the model is 1 tall
+constexpr float MODEL_HEIGHT = 30.f; // canvas units: the model is 1 tall
 constexpr float MODEL_FOOT = 8.5f; // above the card's bottom: the name under the feet
 constexpr float NAME_Y = 2.2f; // the name's baseline above the card's bottom
 constexpr float MODEL_AMBIENT = 0.7f;
@@ -42,12 +42,19 @@ bool CharacterSelect::Unlocked(int index) const { return world.leaderboard.Unloc
 
 void CharacterSelect::Open() {
 	selected = DEFAULT_CHARACTER;
+	difficulty = DEFAULT_DIFFICULTY;
 	angle = 0.f;
 	lastMs = -1;
 	playback.assign(static_cast<size_t>(Count()), ClipPlayback{});
 }
 
 void CharacterSelect::Step(int by) { selected = std::clamp(selected + by, 0, Count() - 1); }
+
+void CharacterSelect::StepDifficulty(int by) {
+	difficulty = std::clamp(difficulty + by, 0, static_cast<int>(difficulties().size()) - 1);
+}
+
+Rect CharacterSelect::DifficultyRow() { return difficultyName(); }
 
 std::optional<int> CharacterSelect::Pick(std::string& refused) const {
 	if (!Unlocked(selected)) {
@@ -60,6 +67,12 @@ std::optional<int> CharacterSelect::Pick(std::string& refused) const {
 int CharacterSelect::TargetAt(float cx, float cy) const {
 	if (START_BUTTON.contains(cx, cy))
 		return START;
+	if (difficultyArrow(false).contains(cx, cy))
+		return DIFFICULTY_LEFT;
+	if (difficultyArrow(true).contains(cx, cy))
+		return DIFFICULTY_RIGHT;
+	if (difficultyName().contains(cx, cy))
+		return DIFFICULTY;
 	if (charactersLeft(Count(), selected) && characterArrow(false).contains(cx, cy))
 		return LEFT;
 	if (charactersRight(Count(), selected) && characterArrow(true).contains(cx, cy))
@@ -75,6 +88,14 @@ std::optional<int> CharacterSelect::Activate(int target, std::string& refused) {
 		return Pick(refused);
 	if (target == LEFT || target == RIGHT) {
 		Step(target == LEFT ? -1 : 1);
+		return std::nullopt;
+	}
+	if (target == DIFFICULTY_LEFT || target == DIFFICULTY_RIGHT) {
+		StepDifficulty(target == DIFFICULTY_LEFT ? -1 : 1);
+		return std::nullopt;
+	}
+	if (target == DIFFICULTY) {
+		difficulty = (difficulty + 1) % static_cast<int>(difficulties().size());
 		return std::nullopt;
 	}
 	if (target >= CARD_BASE) {
@@ -121,6 +142,7 @@ void CharacterSelect::Draw(Font& heading, Font& body, Font& small, int hovered, 
 			const float x1 = right ? r.x + r.w - 0.6f : r.x + 0.6f;
 			triangle(x0, r.cy() + 3.f, x0, r.cy() - 3.f, x1, r.cy(), c, 1.f);
 		}
+	drawDifficultyShapes(hovered, pressed);
 	const bool startHovered = hovered == START;
 	const Rect start = tile(START_BUTTON, TileStyle::Lapis, startHovered, pressed == START);
 
@@ -139,8 +161,31 @@ void CharacterSelect::Draw(Font& heading, Font& body, Font& small, int hovered, 
 	else
 		textCentered(body, CHARACTER_PANEL.cx(), CHARACTER_BONUS_Y, unlockText(def.unlock), LABEL_DIM);
 	textCenteredIn(heading, start, "Start", startHovered ? TEXT_HOVER : GOLD);
+	drawDifficultyText(body, hovered);
 	(void)small;
 	beginShapes();
+}
+
+// Plan difficulty-multipliers: the row's arrows, dim at the ends, and the name's tile.
+void CharacterSelect::drawDifficultyShapes(int hovered, int pressed) const {
+	const int last = static_cast<int>(difficulties().size()) - 1;
+	for (const bool right : {false, true}) {
+		const Rect r = difficultyArrow(right);
+		const bool end = right ? difficulty >= last : difficulty <= 0;
+		const Color c = end ? LABEL_DIM : hovered == (right ? DIFFICULTY_RIGHT : DIFFICULTY_LEFT) ? GOLD_BRIGHT : GOLD;
+		const float x0 = right ? r.x + 1.f : r.x + r.w - 1.f;
+		const float x1 = right ? r.x + r.w - 1.f : r.x + 1.f;
+		triangle(x0, r.cy() + 2.f, x0, r.cy() - 2.f, x1, r.cy(), c, 1.f);
+	}
+	tile(difficultyName(), TileStyle::Stone, hovered == DIFFICULTY, pressed == DIFFICULTY);
+}
+
+void CharacterSelect::drawDifficultyText(Font& body, int hovered) const {
+	const DifficultyDef& def = difficultyDef(difficulty);
+	textCenteredIn(body, difficultyName(), def.name, hovered == DIFFICULTY ? TEXT_HOVER : GOLD);
+	const float baseline = DIFFICULTY_ROW.y + 1.f; // as the name's in its tile
+	text(body, DIFFICULTY_ROW.x, baseline, "Difficulty", LABEL_DIM);
+	text(body, difficultyArrow(true).x + DIFFICULTY_ARROW_W + 2.f, baseline, def.line, LABEL);
 }
 
 // Each card's model, standing on the card, the picked one turning; a locked one a dark silhouette. Their own depth

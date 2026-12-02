@@ -5,6 +5,7 @@
 // a script's `character` command). One row a character, any count: what sets them apart is data here, the rules ask
 // the row (journal, multipliers, start skills and items), never which character it is.
 
+#include "difficulty.h"
 #include "items.h"
 #include "journal_ids.h"
 #include "skills.h"
@@ -90,7 +91,7 @@ constexpr int DEFAULT_CHARACTER = 0;
 
 // A new run's start as `index`: the stats and the bag fresh (as New Game), then the row's start skills and items, the
 // weapon in hand, the character set (its multipliers, the other characters' unique skills barred). The journal is the
-// caller's (New Game begins it).
-void startAs(int index, PlayerStats& stats, ItemBag& bag);
+// caller's (New Game begins it). The difficulty (plan difficulty-multipliers) is set before the heal: its max health.
+void startAs(int index, PlayerStats& stats, ItemBag& bag, int difficulty = DEFAULT_DIFFICULTY);
 
 #endif

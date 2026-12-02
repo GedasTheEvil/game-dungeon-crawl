@@ -683,9 +683,17 @@ void runPlayerCommand(const Command& cmd) {
 		PlayerStats& stats = Game().player->stats;
 		const RunStats run = stats.run;
 		Game().itemCommands.Reset();
-		startAs(cmd.ticks, stats, Game().bag);
+		startAs(cmd.ticks, stats, Game().bag, stats.DifficultyIndex()); // the difficulty kept
 		stats.run = run;
 		Game().SyncCharacterModel();
+		report(cmd, true, stateLine());
+		return;
+	}
+	case CommandType::Difficulty: { // plan difficulty-multipliers: as picked at New Game; the level's monsters too
+		PlayerStats& stats = Game().player->stats;
+		stats.SetDifficulty(cmd.ticks);
+		stats.HealFully();
+		DungeonCheats(Game().dungeon).ApplyDifficulty();
 		report(cmd, true, stateLine());
 		return;
 	}
@@ -941,6 +949,7 @@ bool runInstant(const Command& cmd) {
 	case CommandType::Daze:
 	case CommandType::Campaign:
 	case CommandType::Character:
+	case CommandType::Difficulty:
 	case CommandType::Curse:
 	case CommandType::Poison:
 	case CommandType::Bleed:

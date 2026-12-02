@@ -32,6 +32,7 @@ constexpr float ROW_H = 4.3f;
 constexpr float RANK_X = 3.f; // from the row's left edge
 constexpr float NAME_X = 16.f;
 constexpr float ENDING_X = 70.f; // plan ending-choice: past a 20-letter name
+constexpr float DIFFICULTY_X = 92.f; // plan difficulty-multipliers: past "Renounced"
 constexpr float SCORE_RIGHT = 4.f; // from the row's right edge
 
 // Detail: four columns of headings and their rows; the last one the time per level, in two halves. The columns
@@ -190,6 +191,7 @@ DetailColumns detailColumns(const RunRecord& r) {
 	std::vector<DetailLine> run = {
 		{true, "Run", ""},
 		{false, "Time", real ? formatPlayTime(r.playMs) : "-"},
+		{false, "Difficulty", real ? recordDifficulty(r).name : "-"}, // plan difficulty-multipliers
 		{false, "Player level", number(r.playerLevel)},
 		{false, "XP", value(r.xp)},
 		{false, "Max health", value(r.maxHp)},
@@ -419,6 +421,7 @@ void RecordsView::drawList(Font& heading, Font& body, Font& small, int hovered, 
 	text(small, header.x + RANK_X, HEADER_Y, "Rank", LABEL);
 	text(small, header.x + NAME_X, HEADER_Y, "Name", LABEL);
 	text(small, header.x + ENDING_X, HEADER_Y, "Ending", LABEL);
+	text(small, header.x + DIFFICULTY_X, HEADER_Y, "Difficulty", LABEL);
 	text(small, header.x + header.w - SCORE_RIGHT - small.TextWidth(scoreName), HEADER_Y, scoreName, LABEL);
 	beginShapes();
 
@@ -453,6 +456,13 @@ void RecordsView::drawList(Font& heading, Font& body, Font& small, int hovered, 
 			r.placeholder					   ? "-"
 			: r.ending == RunEnding::Renounced ? "Renounced"
 											   : "Immortal",
+			isHovered ? TEXT_HOVER : LABEL_DIM
+		);
+		text(
+			body,
+			band.x + DIFFICULTY_X,
+			band.y + 0.9f,
+			r.placeholder ? "-" : recordDifficulty(r).name,
 			isHovered ? TEXT_HOVER : LABEL_DIM
 		);
 		text(

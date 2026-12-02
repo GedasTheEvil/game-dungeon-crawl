@@ -492,6 +492,14 @@ bool parseCharacter(const Args& args, Command& cmd) { // plan character-select: 
 	return index.has_value();
 }
 
+bool parseDifficulty(const Args& args, Command& cmd) { // plan difficulty-multipliers: an id of difficulties()
+	if (args.size() != 1)
+		return false;
+	const std::optional<int> index = difficultyIndex(args[0]);
+	cmd.ticks = index.value_or(0);
+	return index.has_value();
+}
+
 bool parseCurse(const Args& args, Command& cmd) {
 	if (args.empty() || args.size() > 2 || (args.size() == 2 && args[1] != "greater"))
 		return false;
@@ -529,6 +537,7 @@ bool isPlaySetupCommand(CommandType type) {
 	case CommandType::Curse:
 	case CommandType::Campaign:
 	case CommandType::Character:
+	case CommandType::Difficulty:
 	case CommandType::Poison:
 	case CommandType::Hurt:
 	case CommandType::Tire:
@@ -574,6 +583,7 @@ bool isPlaySetupCommand(CommandType type) {
 
 const std::vector<CommandDef>& commandDefs() {
 	static const std::string CHARACTER_USAGE = "<id>: " + characterIds(); // plan character-select
+	static const std::string DIFFICULTY_USAGE = "<id>: " + difficultyIds(); // plan difficulty-multipliers
 	static const std::vector<CommandDef> DEFS = {
 		{"resolution", CommandType::Resolution, parseResolution, "<width> <height>"},
 		{"seed", CommandType::Seed, numberAtLeast<0>, "<non-negative integer>"},
@@ -670,6 +680,7 @@ const std::vector<CommandDef>& commandDefs() {
 		 "<skill> [2]: stun, eye_of_horus, serkets_favour, ... (its name, _ for spaces); 2: learn it and rank II"},
 		{"curse", CommandType::Curse, parseCurse, "<weakness|clumsiness|...|insanity> [greater]"},
 		{"character", CommandType::Character, parseCharacter, CHARACTER_USAGE.c_str()},
+		{"difficulty", CommandType::Difficulty, parseDifficulty, DIFFICULTY_USAGE.c_str()},
 		{"campaign", CommandType::Campaign, noArgs, ""},
 		{"speakname", CommandType::SpeakName, noArgs, ""},
 		{"autosave", CommandType::Autosave, noArgs, ""},

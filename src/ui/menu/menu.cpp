@@ -325,6 +325,8 @@ std::vector<MainMenu::Placed> MainMenu::Targets() const {
 		return targets;
 	}
 	if (charactersD) { // the carousel's keys are its own (KeyPressed); Enter starts, Esc backs out
+		// Plan difficulty-multipliers: Up reaches the difficulty row, whose Left / Right are its own.
+		targets.push_back({CHARACTER_BASE + CharacterSelect::DIFFICULTY, CharacterSelect::DifficultyRow()});
 		targets.push_back({CHARACTER_BASE + CharacterSelect::START, CharacterSelect::StartButton()});
 		targets.push_back({BACK, BACK_BUTTON});
 		return targets;
@@ -793,7 +795,7 @@ void MainMenu::BackOut() {
 void MainMenu::StartAs(int character) {
 	ResetSubScreens();
 	ui.screen = Screen::Gameplay;
-	world.newGame(character);
+	world.newGame(character, characterSelect.Difficulty());
 	inGame = true;
 }
 
@@ -841,10 +843,20 @@ void MainMenu::SpecialKeyPressed(int key) {
 }
 
 // The character select (plan character-select): Left / Right choose, Enter starts as the picked one (on the Back
-// button: backs out), Up / Down move between Start and Back.
+// button: backs out), Up / Down move between the difficulty row, Start and Back. On the difficulty row (plan
+// difficulty-multipliers) Left / Right choose the difficulty, Enter the next one.
 void MainMenu::CharacterKey(NavKey key) {
+	const bool onDifficulty = pointer.hovered == CHARACTER_BASE + CharacterSelect::DIFFICULTY;
 	if (key == NavKey::Left || key == NavKey::Right) {
-		characterSelect.Step(key == NavKey::Left ? -1 : 1);
+		if (onDifficulty)
+			characterSelect.StepDifficulty(key == NavKey::Left ? -1 : 1);
+		else
+			characterSelect.Step(key == NavKey::Left ? -1 : 1);
+		return;
+	}
+	if (key == NavKey::Activate && onDifficulty) {
+		std::string none;
+		(void)characterSelect.Activate(CharacterSelect::DIFFICULTY, none);
 		return;
 	}
 	if (key == NavKey::Activate && pointer.hovered != BACK) {

@@ -167,11 +167,11 @@ RollKillDrop(bool boss, const OwnedWeapons& owned, int level, Rng& rng, int ring
 	return pickOwned(owned, WEAPON_KIND_COUNT, rng);
 }
 
-std::vector<ItemKind> RollKillPotions(ItemKind potion, int percent, bool boss, Rng& rng) {
+std::vector<ItemKind> RollKillPotions(ItemKind potion, int percent, bool boss, Rng& rng, int strengthPercent) {
 	std::vector<ItemKind> potions;
 	if (rng.percent(percent))
 		potions.push_back(potion);
-	if (boss && rng.percent(BOSS_STRENGTH_POTION_PERCENT))
+	if (boss && rng.percent(strengthPercent))
 		potions.push_back(rng.percent(50) ? ItemKind::Might : ItemKind::Armor);
 	return potions;
 }

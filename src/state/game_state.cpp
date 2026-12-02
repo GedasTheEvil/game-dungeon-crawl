@@ -54,7 +54,7 @@ GameState::GameState()
 			  inscriptions,
 			  playerView,
 			  [this](bool save) { ApplySettings(save); },
-			  [this](int character) { NewGame(character); },
+			  [this](int character, int difficulty) { NewGame(character, difficulty); },
 			  alwaysGift,
 			  caps,
 			  padFamily
@@ -180,14 +180,15 @@ void GameState::ApplyWorldEvents() {
 }
 void GameState::SyncCharacterModel() { playerView.Use(player->stats.CharacterIndex(), *player); }
 
-void GameState::NewGame(int character) {
+void GameState::NewGame(int character, int difficulty) {
 	PlayerHud::reset();
 	messages.Clear();
 	itemCommands.Reset();
 	startAs(
 		character,
 		player->stats,
-		bag
+		bag,
+		difficulty
 	); // the stats and the bag fresh, the character's start (plan character-select)
 	SyncCharacterModel();
 	player->stats.run.campaign = true; // from New Game on level 1: the win goes on the leaderboard

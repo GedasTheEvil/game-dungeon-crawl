@@ -3,6 +3,7 @@
 
 #include "../model/model_info.h"
 #include "../particles.h"
+#include "../../level/rules/difficulty.h"
 #include "../../level/tuning/gameplay_shared.h"
 #include "../../core/timer.h"
 #include "../../level/rules/trap_hurt.h"
@@ -51,6 +52,7 @@ struct MonsterLinks {
 	WorldEvents* events = nullptr;
 	int level = 1;
 	Rng* random = nullptr; // the gameplay stream: whether a poisoned bite poisons (the player's amulet)
+	int healthPercent = 100; // plan difficulty-multipliers: the type's max health scaled at the spawn
 };
 
 // A monster on the level. Map units are tiles; x is relative to the spawn tile's column.
@@ -66,7 +68,7 @@ class Monster {
 	float x = 0.f;
 	// HP, poison, fire, water, the trap ramp and carry, the stun (plan shared-vitals).
 	Vitals vitals;
-	int maxHpOverride = 0; // `monsterhp` above the type's max; 0: the type's
+	int maxHp = 0; // the type's at the spawn, with the difficulty's share; `monsterhp` raises it
 	ModelState state = ModelState::Move;
 	int facing = 0; // -1 left, 0 the camera, +1 right
 	float walked = 0.f; // tiles its last step went (Seek, Flee, BackOff); 0: it stood
@@ -176,12 +178,13 @@ class Monster {
 	[[nodiscard]] int SummonedMs() const { return summonMs; } // < 0: not summoned
 	[[nodiscard]] Summon SummonedBy() const { return summonedBy; }
 	[[nodiscard]] const MonsterType* Type() const { return type; }
-	// The type's max HP, or what `monsterhp` set (scenario tests: above the type's max, the health bar follows).
-	[[nodiscard]] int MaxHealth() const { return maxHpOverride > 0 ? maxHpOverride : type->maxHealth; }
+	// The type's max HP with the difficulty's share (plan difficulty-multipliers), or what `monsterhp` set (scenario
+	// tests: above it, the health bar follows).
+	[[nodiscard]] int MaxHealth() const { return maxHp; }
 	// Scenario tests: the HP is hp (>= 1); above the max the max grows with it. No hit, no reward.
 	void SetHealth(int hp) {
 		vitals.hp = std::max(1, hp);
-		maxHpOverride = std::max(vitals.hp, type->maxHealth);
+		maxHp = std::max(vitals.hp, maxHp);
 	}
 	[[nodiscard]] bool Active() const { return type != nullptr; }
 	[[nodiscard]] int Col() const { return col; }
@@ -190,6 +193,12 @@ class Monster {
 	// The player at map y py is on its row (a climber halfway up a ladder: by its height).
 	[[nodiscard]] bool sameRow(float py) const;
 	[[nodiscard]] int Health() const { return vitals.hp; }
+	// Scenario `difficulty` (plan difficulty-multipliers): the type's max health with this share, as at a spawn, and
+	// full.
+	void ScaleHealth(int percent) {
+		maxHp = std::max(1, scaled(type->maxHealth, percent));
+		vitals.hp = maxHp;
+	}
 	// A loaded save's health for it (plan save-live-monsters), just spawned: 1 to its max.
 	void RestoreHealth(int hp) { vitals.hp = std::clamp(hp, 1, MaxHealth()); }
 	// A light shunner (MonsterKind::shunsLight) fears the light at full HP only: any damage ends it for good (plan

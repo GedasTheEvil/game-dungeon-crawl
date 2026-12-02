@@ -88,6 +88,7 @@ enum class CommandType : unsigned char {
 	Curse,
 	Campaign,
 	Character, // plan character-select
+	Difficulty, // plan difficulty-multipliers
 	SpeakName,
 	Autosave,
 	Quit,

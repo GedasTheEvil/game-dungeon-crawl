@@ -119,3 +119,9 @@ Features:
 Features:
 
 * `lector-priest`: Lector priest: an unlockable character with a staff that grows at shrines
+
+## 1.16.0 (2026-12-02)
+
+Features:
+
+* `model-shadows`: Shadows for models: monsters, player, decor

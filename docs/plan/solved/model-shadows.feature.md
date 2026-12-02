@@ -1,6 +1,6 @@
 # Shadows for models: monsters, player, decor
 
-Status: implemented 2026-12-02, waiting for the user's play-test. Was: draft 2026-12-01, size L, needs nothing first.
+Status: solved 2026-12-02 (play-tested by the user). Was: implemented 2026-12-02, waiting for the user's play-test. Was: draft 2026-12-01, size L, needs nothing first.
 
 ## Idea
 
@@ -14,7 +14,7 @@ toon bands (F1) and ink outlines. No shadow maps, no blob shadows: "shadow" in `
 ## Plan
 
 Pick the approach after a look at the scene and a cost test (llvmpipe in the scenario runs is slow: watch
-`SCENARIO_TIMES`, [performance-testing.md](../performance-testing.md)). Options, cheapest first:
+`SCENARIO_TIMES`, [performance-testing.md](../../performance-testing.md)). Options, cheapest first:
 
 * **Contact (blob) shadows**: a soft dark ellipse on the floor under each model, sized by its footprint, fading with
   its height above the floor (a flyer, a leap, a climber high up: smaller, fainter). Cheap, works with any number of
@@ -38,7 +38,7 @@ Either way:
 * Fits the look: dark and soft, a little cool like the toon's dark band; in toon mode a hard edged one; ink outlines
   do not outline it.
 * A Shadows on/off option in Options, required (user, 2026-12-01): saved with the other settings
-  ([settings.md](../settings.md)), the screen per [ui.md](../ui.md). Off: no shadow draw at all (no cost). Default on.
+  ([settings.md](../../settings.md)), the screen per [ui.md](../../ui.md). Off: no shadow draw at all (no cost). Default on.
   A quality level on top is the implementer's choice.
 * A scenario with screenshots: a monster by a torch, the player mid-jump, a statue, a flyer, a climber on a wall.
 
@@ -66,7 +66,7 @@ in `[graphics]` (an old `on` reads as basic), default **basic**; scenario comman
   and shots none. A light farther than 260 eye units from the view's middle casts none, fading over the last 70.
   Only the models cast: the level's own walls and blocks do not (the lights still reach through them as before).
   Cost on llvmpipe at 1280 x 720 (worst case, no GPU): about 26 ms a frame off, 30 basic, 60 realistic.
-* Scenario `tests/scenarios/model_shadows.txt` (each level side by side); the render snapshots: the Graphics tab, the
+* Scenario `tests/scenarios/solved/model_shadows.txt` (each level side by side); the render snapshots: the Graphics tab, the
   props at Realistic (`world-props_shadows_realistic`).
 
 ## Play-test

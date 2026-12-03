@@ -120,8 +120,10 @@ void Heka::Dump(std::ostream& out) const {
 
 void Heka::LoadDump(std::istream& in) {
 	const unsigned keepBarred = barred; // the character's, set before the load
+	const int keepBonus = bonus; // the difficulty's, set before the load (plan easy-start-heka)
 	*this = Heka{};
 	barred = keepBarred;
+	bonus = keepBonus;
 	const auto start = in.tellg();
 	std::string tag;
 	size_t count = 0;

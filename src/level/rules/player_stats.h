@@ -179,6 +179,7 @@ class PlayerStats {
 	// Plan difficulty-multipliers: fixed for the run (startAs, a load, a script's `difficulty`).
 	void SetDifficulty(int index) {
 		difficulty = index >= 0 && std::cmp_less(index, difficulties().size()) ? index : DEFAULT_DIFFICULTY;
+		heka.SetBonus(Difficulty().startHeka); // plan easy-start-heka
 	}
 	[[nodiscard]] int DifficultyIndex() const { return difficulty; }
 	[[nodiscard]] const DifficultyDef& Difficulty() const { return difficultyDef(difficulty); }

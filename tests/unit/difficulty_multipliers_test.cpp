@@ -266,3 +266,23 @@ TEST_CASE("difficulty-multipliers: the select screen's row sits in the panel, un
 	for (const CharacterCard& card : characterCards(5, 0))
 		CHECK_FALSE(card.rect.overlaps(DIFFICULTY_ROW));
 }
+
+TEST_CASE("easy-start-heka: Easy starts with one free heka, Normal and Hard none; counted, never saved") {
+	Started easy("guard", "easy");
+	CHECK(easy.stats.heka.Earned() == 0);
+	CHECK(easy.stats.heka.Free() == 1);
+	CHECK(Started("guard", "normal").stats.heka.Free() == 0);
+	CHECK(Started("guard", "hard").stats.heka.Free() == 0);
+
+	std::stringstream saved;
+	easy.stats.Dump(saved);
+	PlayerStats loaded;
+	loaded.LoadDump(saved);
+	CHECK(loaded.DifficultyIndex() == difficultyOf("easy"));
+	CHECK(loaded.heka.Free() == 1); // once, not twice
+	CHECK(loaded.heka.Earned() == 0);
+
+	const SkillId skill = loaded.heka.Learnable().front();
+	CHECK(loaded.heka.Learn(skill));
+	CHECK(loaded.heka.Free() == 0);
+}

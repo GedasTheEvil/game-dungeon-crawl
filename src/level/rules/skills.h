@@ -144,7 +144,10 @@ class Heka {
 	// reward, plan heka-surplus). True when it gave one.
 	bool Earn(int level);
 	[[nodiscard]] int Earned() const { return static_cast<int>(levels.size()); }
-	[[nodiscard]] int Free() const { return Earned() - Spent(); }
+	[[nodiscard]] int Free() const { return Earned() + bonus - Spent(); }
+	// Plan easy-start-heka: heka free on top of the bosses', from the difficulty (PlayerStats::SetDifficulty); never
+	// saved, so Earned() stays the boss count.
+	void SetBonus(int count) { bonus = count; }
 	[[nodiscard]] int Spent() const; // learnt skills and rank IIs
 	[[nodiscard]] int Learnt() const; // skills learnt, whatever the rank
 	[[nodiscard]] bool Has(SkillId id) const { return (learned & bit(id)) != 0; }
@@ -195,6 +198,7 @@ class Heka {
 
   private:
 	std::vector<int> levels; // campaign levels whose boss gave a heka
+	int bonus = 0; // the difficulty's start heka, not saved
 	unsigned learned = 0; // bit per SkillId
 	unsigned upgraded = 0; // bit per SkillId: rank II, a subset of learned
 	unsigned granted = 0; // bit per SkillId: the character's start skills, no heka spent, a subset of learned

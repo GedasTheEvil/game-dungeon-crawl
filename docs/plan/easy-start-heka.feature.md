@@ -1,6 +1,6 @@
 # Easy start: one free heka at the start of a run
 
-Status: draft 2026-12-03, size S, needs nothing first.
+Status: implemented 2026-12-03, waiting for the user's play-test. Was: draft 2026-12-03, size S, needs nothing first.
 
 ## Idea
 

@@ -19,6 +19,7 @@ struct DifficultyDef {
 	int xpPercent; // every XP gain, on top of the character's (PlayerStats::XPGain)
 	int dropPercent; // a kill's drop chances (Dungeon::rollKillDrops), each at most 100 %
 	int scorePercent; // the Hall of Records' score in every order (recordScore)
+	int startHeka; // heka free at the start, on top of the bosses' (plan easy-start-heka; Heka::SetBonus)
 };
 
 [[nodiscard]] std::span<const DifficultyDef> difficulties();

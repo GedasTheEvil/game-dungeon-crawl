@@ -1,4 +1,0 @@
-# Plan old-saves-load, for `bin/game --play tests/play/old-saves-load.txt`: the user's save of 2026-10-08 (Slot 5,
-# before the SAVEGAME tag, an INV4 bag) loaded: level 16, 643 HP, the club, sword, khopesh, spear, bow, stick, javelin.
-level 1
-loadgame tests/saves/old/user-save4.sav

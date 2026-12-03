@@ -257,7 +257,7 @@ The facts live in one table each; the compiler and the unit tests point at the r
 ## Save games
 
 Players keep their saves across versions: a save made by any release from 1.6.1 on must load in every later one
-([old-saves-load](plan/old-saves-load.bug.md)). The format (`writeSaveGame`, `src/sim/dungeon/dungeon_save.cpp`):
+([old-saves-load](plan/solved/old-saves-load.bug.md)). The format (`writeSaveGame`, `src/sim/dungeon/dungeon_save.cpp`):
 `SAVEGAME v<N>` (`SaveSlots::VERSION`), the level number, the player's part (tagged lines, `PlayerStats::Dump`), the
 bag (`INV9`), the dungeon, the settings (tagged lines), the journal (its own version), `END`.
 

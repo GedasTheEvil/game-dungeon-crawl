@@ -125,3 +125,17 @@ Features:
 Features:
 
 * `model-shadows`: Shadows for models: monsters, player, decor
+
+## 1.17.2 (2026-12-03)
+
+Features:
+
+* `difficulty-multipliers`: Difficulty setting: multipliers for player health, monster health, XP and drops
+* `journal-for-everyone`: Journal of found pages for every character
+* `map-needs-seshat`: Draft map only with Wisdom of Seshat, the archeologist starts with it
+
+Bugs:
+
+* `old-saves-load`: Old saves fail to load
+* `priest-name-gate`: Lector priest cannot speak the name at a name gate
+* `weapon-type-mixed`: Inventory weapon damage type overflows the detail panel

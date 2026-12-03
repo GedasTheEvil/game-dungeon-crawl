@@ -1,6 +1,6 @@
 # Old saves fail to load
 
-Status: implemented 2026-12-02, waiting for the user's play-test. Was: draft 2026-12-02, size L, prio high, needs nothing first.
+Status: solved 2026-12-03 (play-tested by the user). Was: implemented 2026-12-02, waiting for the user's play-test. Was: draft 2026-12-02, size L, prio high, needs nothing first.
 
 Since 1.6.1 (tag 2026-11-24) the user's kid plays the game: from then on, a save made by any released version must
 keep loading in every later version. Data the old save lacks gets a default (no character: the archeologist, as

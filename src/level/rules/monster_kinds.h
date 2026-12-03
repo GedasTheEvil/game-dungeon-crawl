@@ -390,6 +390,9 @@ struct MonsterKind {
 	std::optional<ChargeRules> charge; // it charges along its row (Charge)
 	std::optional<RoarRules> roar; // a charger roars a sandstorm as its stun ends
 	std::optional<KnockRules> knock; // its blows may throw the player back (KnockRules)
+	// The share of a knockback (plan skill-knockback, the Horns of Khnum) it does not give: the heavy ones; 100: it
+	// stands. A boss never moves.
+	int knockResist = 0;
 	std::optional<CallRules> call; // it calls the pack once, when hurt (CallRules)
 	bool answersCall = false; // a pack call within reach alerts it (the rats)
 	// The Charm of Bes (plan unique-skills, the guide's) calms it: snakes, scorpions and spiders, never a boss or a

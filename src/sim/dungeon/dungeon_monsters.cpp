@@ -23,7 +23,8 @@ void Dungeon::UpdateMonsters() {
 			continue;
 		noteMonsterEvents(mon);
 		updateMonsterTerrain(mon);
-		if (updateMonsterAirborne(mon) || updateMimicChest(mon) || updateCharm(mon) || updateMonsterAttack(mon))
+		if (updateMonsterAirborne(mon) || updateMonsterPush(mon) || updateMimicChest(mon) || updateCharm(mon) ||
+			updateMonsterAttack(mon))
 			continue;
 		updateWalker(mon);
 	}
@@ -33,6 +34,10 @@ void Dungeon::noteMonsterEvents(Monster& mon) {
 		callPack(mon);
 	if (const std::optional<KnockDue> knock = mon.TakeKnock()) // plan monster-knockback: away from it
 		knockPlayer(mapX < mon.CentreX() ? -1 : 1, knock->tiles, knock->lost, mon.Type()->id);
+	if (!mon.Alive() && mon.PushCredit()) { // plan skill-knockback: knocked to its death, the player's kill
+		mon.ClearPushCredit();
+		rewardKill(mon, "Pushed to its death");
+	}
 	if (!mon.Alive())
 		markSlain(mon); // also a trap's or the poison's kill
 	if (const std::vector<ItemKind> drops = mon.TakeDrop(); !drops.empty())
@@ -457,6 +462,7 @@ void Dungeon::playerHit(
 		venomHit(mon, by, coat);
 		stunRoll(mon, *mix, wasLurking);
 		bleedRoll(mon, *mix, by);
+		knockbackRoll(mon, *mix, by, weapon);
 	}
 	mon.Struggle(); // a scorpion that holds the player lets go sooner
 }
@@ -562,14 +568,18 @@ void Dungeon::markSlain(const Monster& mon) {
 	if (spawn.type == MonsterSpawn)
 		setObject(spawn, slainObject(spawn.attr));
 }
-void Dungeon::rewardKill(Monster& mon) {
+void Dungeon::rewardKill(Monster& mon, const char* how) {
+	mon.ClearPushCredit(); // once (plan skill-knockback)
 	markSlain(mon);
 	const MonsterType& type = *mon.Type();
 	if (sim.journal->KillCreature(type.id, levelNumber) && KeepsJournal(JournalPart::Creatures)) // journal-new-mark
 		sim.events->Status("Journal: %s, photo and HP noted", type.name);
 	sim.player->stats.run.Slay(type.id);
 	const int xp = sim.player->stats.XPGain(mon.Minion() ? MinionXP(type.xp) : type.xp);
-	sim.events->Status("Gained %d XP", xp);
+	if (how != nullptr)
+		sim.events->Status("%s: %d XP", how, xp);
+	else
+		sim.events->Status("Gained %d XP", xp);
 	sim.player->stats.AddXP(xp, *sim.events);
 	// A tomb curse (plan trapped-chests): smashing a living ushabti, not a boss's, may curse; the trap ward stops it.
 	if (type.id == MonsterUshabti && !mon.Minion() && sim.random->gameplay.percent(TOMB_CURSE_PERCENT) &&

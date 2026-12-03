@@ -47,6 +47,10 @@ class DungeonCheats {
 	// Heavy blows throw the player back or not (on by default; kept over level loads): off for the tests that pin
 	// the player in front of a giant to check something else.
 	void SetKnocks(bool on) { d.knocksOn = on; }
+	// Horns of Khnum (plan skill-knockback): the living monster nearest the player is knocked back, as by a hit that
+	// rolled the skill's chance. False: none.
+	bool KnockNearest();
+	bool KnockBoss(); // ... the boss in play
 
   private:
 	Dungeon& d;

@@ -63,7 +63,7 @@ SKILL_ICONS = [
     "blessing_of_isis", "flaming_arrows", "ka_of_osiris", "strength_of_montu", "djed_of_ptah", "breath_of_shu",
     "speed_of_mafdet", "wisdom_of_seshat", "disarm_trap", "quiver_of_neith", "bleed",
     "arrows_of_satet", "sting_of_serket", "fang_of_wadjet", "touch_of_imhotep", "wrath_of_sekhmet", "charm_of_bes",
-    "hunt_of_onuris",
+    "hunt_of_onuris", "horns_of_khnum",
 ]  # fmt: skip
 
 # hud_icons.png: 8 columns of 128 px (PlayerHud::Icon, src/level/ui/hud_icon.h). status_cards.png: blessing, condition,

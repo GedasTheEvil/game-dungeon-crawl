@@ -43,8 +43,9 @@ enum class SkillId : std::uint8_t {
 	CharmOfBes, // the guide's: snakes, scorpions and spiders leave the guide alone (Dungeon::updateCharm)
 	HuntOfOnuris, // plan hunter-onuris, the hunter's: slain beasts leave meat (Dungeon::rollKillDrops,
 				  // MonsterKind::part)
+	HornsOfKhnum, // plan skill-knockback: melee and sling hits may knock a foe back (Dungeon::knockbackRoll)
 };
-constexpr int SKILL_COUNT = 25;
+constexpr int SKILL_COUNT = 26;
 
 // The stat skills' gains (plan heka-surplus), applied where the stat is computed (PlayerStats).
 constexpr int SKILL_HEALTH_PERCENT = 25;
@@ -110,6 +111,10 @@ template <typename R> [[nodiscard]] bool besPoisonLands(const Heka& heka, bool c
 	const int percent = besPoisonPercent(heka, charmable);
 	return percent >= 100 || rng.percent(percent);
 }
+
+// Horns of Khnum (plan skill-knockback): the percent a hit that does not kill knocks the monster back, by the skill's
+// rank (0: none), the weapon's blunt share in percent, a full power hit.
+[[nodiscard]] int knockbackChance(int rank, int bluntPercent, bool fullPower);
 
 struct SkillDef {
 	const char* name;

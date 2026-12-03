@@ -35,6 +35,8 @@ void Monster::Spawn(const MonsterType& kind, int spawnCol, int spawnRow, const M
 	callDue = false;
 	blowsLanded = 0;
 	knockDue.reset();
+	push = Knocked{};
+	pushCreditUntilMs = -1;
 	minion = false;
 	summonMs = -1;
 	// A rooted one (the plant, the egg cluster) dormant too, until it notices the player (plan missing-idle-clips).
@@ -443,4 +445,21 @@ bool LoadMonsterTypes(MonsterTypes& types) {
 		loaded = LoadClips(kind.model, ClipFilesOf(kind), type.model) && loaded;
 	}
 	return loaded;
+}
+
+void Monster::Push(int dir, float tiles, int ms, int creditMs) {
+	const int ticks = std::max(1, ms / UPDATE_TICK_MS);
+	push = {tiles, dir, tiles / static_cast<float>(ticks)};
+	pushCreditUntilMs = GameClock::now() + creditMs;
+	biteAtMs = -1; // a knock spends its bite
+	biteDir = 0;
+	attackTimer.Reset();
+	alerted = true;
+	enter(ModelState::Idle);
+}
+
+float Monster::PushStep() {
+	const float step = std::min(push.left, push.step);
+	push.left -= step;
+	return step * static_cast<float>(push.dir);
 }

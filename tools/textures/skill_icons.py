@@ -399,11 +399,31 @@ def hunt_of_onuris():
     return img
 
 
+def horns_of_khnum():
+    """Plan skill-knockback: Khnum's ram head from the front, a bronze horn curled at each side: the butt that knocks
+    a foe back."""
+    img, d = canvas()
+    for side in (-1, 1):  # from the crown up and over, out and down, curling in
+        cx, cy = 256 + side * 130, 230
+        pts = []
+        for t in range(0, 41):
+            a = math.radians(210 + 8.5 * t)
+            r = 100 - 1.9 * t
+            pts.append((cx + side * r * math.cos(a), cy + r * math.sin(a)))
+        stroke(d, pts, BRONZE, 40)
+    d.polygon([(176, 150), (336, 150), (312, 360), (256, 470), (200, 360)], fill=BONE, outline=INK, width=LINE)
+    d.polygon([(224, 410), (288, 410), (256, 478)], fill=DARK, outline=INK, width=LINE)  # the muzzle
+    for x in (214, 298):
+        d.ellipse([x - 18, 240, x + 18, 276], fill=GOLD, outline=INK, width=LINE)  # the eyes
+    stroke(d, [(256, 160), (256, 220)], FAIENCE, 14)  # the blaze on the brow
+    return img
+
+
 # Order = atlas cell: the heka mark, then SkillId order.
 ICONS = [heka, stun, thoth, dodge, power_hit, eye_of_horus, hapi, serket, isis, flaming_arrows, ka_of_osiris,
          strength_of_montu, djed_of_ptah, breath_of_shu, speed_of_mafdet, wisdom_of_seshat, disarm_trap,
          quiver_of_neith, bleed_skill, sharp_arrows, poison_arrows, poison_blade, touch_of_imhotep, wrath_of_sekhmet,
-         charm_of_bes, hunt_of_onuris]
+         charm_of_bes, hunt_of_onuris, horns_of_khnum]
 ROWS = (len(ICONS) + GRID - 1) // GRID
 
 

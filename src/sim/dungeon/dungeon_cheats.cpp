@@ -19,6 +19,19 @@ bool DungeonCheats::KillNearestMonster() {
 	d.playerHit(*mon, mon->Health(), nullptr);
 	return true;
 }
+bool DungeonCheats::KnockNearest() {
+	Monster* mon = nearest();
+	if (mon == nullptr)
+		return false;
+	d.knockMonster(*mon);
+	return true;
+}
+bool DungeonCheats::KnockBoss() {
+	Monster* b = boss();
+	if (b != nullptr)
+		d.knockMonster(*b);
+	return b != nullptr;
+}
 bool DungeonCheats::SetNearestMonsterHealth(int hp) {
 	Monster* mon = nearest();
 	if (mon == nullptr)

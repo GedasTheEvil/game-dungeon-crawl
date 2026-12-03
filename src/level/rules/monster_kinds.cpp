@@ -335,6 +335,7 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .hostile = Terrains{Terrain::Water},
 	 .meleeCurses = {CurseEntry{Curse::Slowness, CurseGrade::Lesser, 15}},
 	 .walkStride = WORM_STRIDE,
+	 .knockResist = 100,
 	 .sandBurrow = SandBurrowRules{},
 	 .generated = {3, 7, 2}},
 	{.id = MonsterPlant,
@@ -682,6 +683,7 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .riseMs = 1000,
 	 .walkStride = MUMMY_STRIDE,
 	 .knock = MUMMY_KNOCK,
+	 .knockResist = 40,
 	 .sunBurns = true,
 	 .climbs = true,
 	 .climbRise = 0.741f, // tools/blender/models/mummy.py
@@ -778,6 +780,7 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .native = Terrains{Terrain::Water},
 	 .part = ItemKind::RawMeat, // plan hunter-onuris
 	 .walkStride = CROCODILE_STRIDE,
+	 .knockResist = 50,
 	 .hold = CROCODILE_HOLD},
 	// Small and quick like the rat, a slower sting that poisons; levels from the scorpion queen's (plan
 	// poison-and-antidote).
@@ -914,6 +917,7 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .bleed = {BleedTier::Medium},
 	 .part = ItemKind::Stinger, // plan hunter-stingers
 	 .walkStride = SCORPION_STRIDE,
+	 .knockResist = 40,
 	 .charmable = true,
 	 .hold = GIANT_SCORPION_HOLD,
 	 .climbs = true,
@@ -1217,7 +1221,8 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .part = ItemKind::RawMeat, // plan hunter-onuris
 	 .walkStride = HIPPO_STRIDE,
 	 .charge = ChargeRules{HIPPO_CHARGE_MIN, HIPPO_CHARGE_MAX, HIPPO_CHARGE_SPEED},
-	 .knock = HIPPO_KNOCK},
+	 .knock = HIPPO_KNOCK,
+	 .knockResist = 60},
 	// The living ushabti (plan living-ushabti), the overseer of the servant figures buried to work for the dead: it
 	// stands among the decor ushabti on its cell (scatterProps) until the player comes near. Small, slow, a few HP,
 	// glazed faience: the club's. The tomb levels, where the decor ushabti are (DECOR_TIERS).

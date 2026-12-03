@@ -45,7 +45,7 @@ void Monster::UpdateClimb() {
 	}
 	if (row == climb.toRow && climb.y * static_cast<float>(dir) >= 0.f)
 		climb = Climb{};
-	if (Alive())
+	if (Alive() && !climb.falls) // a knocked one falls in its pose (plan skill-knockback)
 		enter(ModelState::Climb);
 }
 

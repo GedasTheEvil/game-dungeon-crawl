@@ -111,3 +111,11 @@ lore: Onuris, the divine huntsman who brought the lioness home from the desert, 
 	kings leave two, always; a guardian's summoned brood leaves nothing. Eat it raw for 10% of your health, or cook it
 	at a brazier, torch or lamp for 20%. A scorpion leaves its stinger: Coat poisons your next 4 hits (the queen's, 6).
 	Only the hunter can learn it: "Nothing that bleeds goes to waste."
+
+[skill.horns-of-khnum]
+lore: Khnum, the ram-headed potter of the cataract, lends you his horns. A blow or a sling stone that does not kill
+	may knock a foe back, about a step: the heavier the weapon, the likelier (a club or a mace most, a knife least),
+	twice as likely at a full power hit. A foe pushed onto spikes, into a pit, into fire or under a falling rock that
+	dies of it within 5 seconds is your kill: its XP, its drops. Guardians stand firm; hippos, crocodiles, giant
+	scorpions and mummies give less ground, the sand worm none.
+rank2: Rank II: the horns butt harder. Foes are knocked back more often and farther.

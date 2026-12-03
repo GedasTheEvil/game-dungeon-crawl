@@ -116,6 +116,15 @@ class Monster {
 	// not yet taken by the dungeon (TakeKnock): the tiles, the HP the blow took.
 	int blowsLanded = 0;
 	std::optional<KnockDue> knockDue;
+	// Plan skill-knockback (the Horns of Khnum, not saved): the player's knock under way (tiles still to slide, the
+	// way, tiles a tick), and until when its death by a trap, a fall, fire or a rock is the player's (GameClock;
+	// < 0: none).
+	struct Knocked {
+		float left = 0.f;
+		int dir = 0;
+		float step = 0.f;
+	} push;
+	int pushCreditUntilMs = -1;
 	bool minion = false; // summoned by a boss: its XP depends on the boss (Dungeon::MinionXP)
 	int summonMs = -1; // GameClock time a boss summoned it; < 0: not summoned
 	Summon summonedBy = Summon::DigOut;
@@ -311,7 +320,7 @@ class Monster {
 	// fromY: tiles over the row's floor it starts at (a leap that caught the rungs).
 	void StartClimb(int ladderCol, int toRow, float fromY = 0.f);
 	void UpdateClimb();
-	void DropTo(int floorRow); // killed on the rungs: falls down to the floor of floorRow
+	void DropTo(int floorRow); // killed on the rungs or knocked off a ledge: falls down to the floor of floorRow
 	// Climbers: one step along its path, dir -1 / +1 (as Seek, but the way is the path's); blocked: it stands.
 	void WalkPath(int dir, bool blocked);
 	// Climbers: a way to the player in cell (col, row) now. HeadingFor: the cell of the last way, while it has not
@@ -577,6 +586,15 @@ class Monster {
 	void StandInDrip(bool puddle, bool drop, Rng& rng);
 	// Out of a trap that closes on it (wall spikes, plan rhythm-traps): its centre to map x on its row.
 	void ShoveTo(float mapX) { x = mapX - static_cast<float>(col) - 0.5f; }
+	// Plan skill-knockback: the player's knock slides it tiles dir (-1 / +1) over ms; its bite under way is spent,
+	// its next attack waits. Its death within creditMs is the player's (PushCredit).
+	void Push(int dir, float tiles, int ms, int creditMs);
+	[[nodiscard]] bool Pushed() const { return push.left > 0.f; }
+	// This tick's slide, signed (tiles); the push ends with the last.
+	[[nodiscard]] float PushStep();
+	void EndPush() { push = Knocked{}; }
+	[[nodiscard]] bool PushCredit() const { return pushCreditUntilMs >= 0 && GameClock::now() <= pushCreditUntilMs; }
+	void ClearPushCredit() { pushCreditUntilMs = -1; }
 	// Stun (plan skill-stun): a blunt hit knocks it out for ms. It stands where it is (a flyer drops to the floor, then
 	// takes off again), its clip paused: no step, no bite, no shot; a bite or a grab under way ends. A boss for half
 	// the time, and not again within BOSS_STUN_COOLDOWN_MS of the last. Not while lurking (wasLurking: before the hit

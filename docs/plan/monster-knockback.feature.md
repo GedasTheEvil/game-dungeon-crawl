@@ -5,7 +5,7 @@ Status: implemented 2026-12-03, waiting for the user's play-test. Was: draft 202
 ## Idea
 
 The user (2026-12-03): some monsters get a chance to knock the player back; which ones is the implementer's choice.
-Related: [skill-knockback](skill-knockback.feature.draft.opus.md) (the player knocks monsters back).
+Related: [skill-knockback](skill-knockback.feature.md) (the player knocks monsters back).
 
 The [side-scroller research](../research/side-scroller-comparison.md#4-stun-lock-and-taking-control-away) warns that
 being knocked into a pit is the genre's most hated death (NES Castlevania's Medusa heads, Mega Man, Blasphemous). So

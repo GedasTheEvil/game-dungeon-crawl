@@ -95,23 +95,23 @@ TEST_CASE("unique-skills: each unique skill is learnt only by the character that
 
 TEST_CASE("unique-skills: a character may learn its own unique skills, never the others'") {
 	const Started archeologist("archeologist");
-	CHECK(archeologist.stats.heka.Learnable().size() == 22);
+	CHECK(archeologist.stats.heka.Learnable().size() == 23);
 	CHECK(learnable(archeologist.stats.heka, SkillId::Hieroglyphs));
 	CHECK(learnable(archeologist.stats.heka, SkillId::WisdomOfSeshat));
 	CHECK_FALSE(learnable(archeologist.stats.heka, SkillId::WrathOfSekhmet));
 	CHECK_FALSE(learnable(archeologist.stats.heka, SkillId::CharmOfBes));
 	const Started guard("guard");
-	CHECK(guard.stats.heka.Learnable().size() == 22); // plan map-needs-seshat: Seshat too
+	CHECK(guard.stats.heka.Learnable().size() == 23); // plan map-needs-seshat: Seshat too
 	CHECK(learnable(guard.stats.heka, SkillId::WisdomOfSeshat));
 	CHECK(learnable(guard.stats.heka, SkillId::WrathOfSekhmet));
 	CHECK_FALSE(learnable(guard.stats.heka, SkillId::CharmOfBes));
 	CHECK_FALSE(learnable(guard.stats.heka, SkillId::Hieroglyphs));
 	const Started guide("guide");
-	CHECK(guide.stats.heka.Learnable().size() == 22);
+	CHECK(guide.stats.heka.Learnable().size() == 23);
 	CHECK(learnable(guide.stats.heka, SkillId::CharmOfBes));
 	CHECK_FALSE(learnable(guide.stats.heka, SkillId::WrathOfSekhmet));
 	const Started hunter("hunter");
-	CHECK(hunter.stats.heka.Learnable().size() == 22);
+	CHECK(hunter.stats.heka.Learnable().size() == 23);
 	CHECK(learnable(hunter.stats.heka, SkillId::HuntOfOnuris)); // plan hunter-onuris
 	CHECK_FALSE(learnable(guide.stats.heka, SkillId::HuntOfOnuris));
 	for (const Started* s : {&archeologist, &guard, &guide, &hunter})

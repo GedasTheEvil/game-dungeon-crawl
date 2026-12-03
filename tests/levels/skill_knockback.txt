@@ -1,0 +1,7 @@
+; Horns of Khnum (plan skill-knockback; tests/unit/skill_knockback_test.cpp, tests/play/skill-knockback.txt): a rat
+; (col 5) before a row of spikes (cols 6, 7); a rat (col 15) by a death trap pit (col 16, in the floor row); a rat
+; (col 25) by a wall (col 26).
+###############################
+#.............................#
+#S...t^^.......t.........t#..E#
+################X##############

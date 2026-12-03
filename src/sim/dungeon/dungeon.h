@@ -425,7 +425,18 @@ class Dungeon {
 	// The Bleed skill's roll after a weapon hit that did not kill (plan skill-bleed), the same way; with Arrows of
 	// Satet a bow's hit rolls its bleed in the same pass, the higher chance of each tier counts.
 	void bleedRoll(Monster& mon, const DamageMix& mix, HitBy by);
-	void rewardKill(Monster& mon); // the player killed it: journal, XP, its drops (rollKillDrops)
+	// The player killed it: journal, XP, its drops (rollKillDrops). how: the status instead of "Gained" ("Pushed to its
+	// death": N XP).
+	void rewardKill(Monster& mon, const char* how = nullptr);
+	// Horns of Khnum (plan skill-knockback): the roll after a melee or sling hit that did not kill (knockbackChance),
+	// then knockMonster. A boss stands firm; a rooted, lurking, hidden, climbing, leaping or charging one is not moved.
+	void knockbackRoll(Monster& mon, const DamageMix& mix, HitBy by, std::optional<ItemKind> weapon);
+	void knockMonster(Monster& mon);
+	// Each tick of a knock: the slide, stopped by a wall, a closed gate or a solid sub-cell, not by a trap; over a gap
+	// it falls to the floor below. Then a fall's tick. True: the monster does nothing else this tick.
+	bool updateMonsterPush(Monster& mon);
+	bool knockFirmTold = false; // "Stands firm": a boss's first knock (not saved)
+	int knockTold = 0; // "Knocked back": the first KNOCKBACK_TOLD knocks
 	// A killed monster's spawn tile turns into its slain marker (slainObject): it does not come back, not after a load
 	// nor when its slot is reused. Not a minion's (it has no tile), not a mimic's (its tile turns into its chest; the
 	// cursed mimic's chest is where it died).

@@ -1,0 +1,7 @@
+# Plan skill-knockback, for `bin/game --play tests/play/skill-knockback.txt`: the Horns of Khnum learnt, a mace. A rat
+# before a row of spikes, a rat by a death trap pit, a rat by a wall (jump the spikes and the pit to reach them). Hit
+# them: some fly back a step; one knocked into the spikes or the pit dies there, "Pushed to its death: N XP".
+level tests/levels/skill_knockback
+learn horns_of_khnum
+equip mace
+god

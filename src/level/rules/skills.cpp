@@ -1,6 +1,7 @@
 #include "skills.h"
 #include "../campaign.h"
 #include "../files/texts.h"
+#include "../tuning/gameplay_skills.h"
 #include <algorithm>
 #include <bit>
 #include <sstream>
@@ -45,11 +46,24 @@ const std::array<SkillDef, SKILL_COUNT> SKILLS = {{
 	{"Charm of Bes", "Snakes, scorpions, spiders: attack only if hurt", nullptr, false},
 	// Plan hunter-onuris: the hunter's own.
 	{"Hunt of Onuris", "Slain beasts leave meat, stingers (60%)", nullptr, false}, // one rank
+	// Plan skill-knockback: a melee or sling hit may knock a foe back; pushed to its death, its XP is yours.
+	{"Horns of Khnum", "Blows and sling stones may knock foes back", "Knocks more often and farther", false},
 }};
 
 const char* skillLore(SkillId id) { return gameText("skill." + textSlug(skillDef(id).name) + ".lore").c_str(); }
 
 const char* skillRankTwoLore(SkillId id) { return gameText("skill." + textSlug(skillDef(id).name) + ".rank2").c_str(); }
+
+int knockbackChance(int rank, int bluntPercent, bool fullPower) {
+	if (rank <= 0)
+		return 0;
+	int chance = KNOCKBACK_PERCENT + KNOCKBACK_BLUNT_PERCENT * bluntPercent / 100;
+	if (rank == 2)
+		chance += KNOCKBACK_RANK_TWO_BONUS;
+	if (fullPower)
+		chance *= 2;
+	return std::min(100, chance);
+}
 
 int besPoisonPercent(const Heka& heka, bool charmable) {
 	return charmable && heka.Has(SkillId::CharmOfBes) ? BES_POISON_PERCENT : 100;

@@ -49,6 +49,20 @@ constexpr float WRATH_SPARK_POWER = 0.5f;
 // weapon's blunt share (a club 25%, a khopesh never), for STUN_MS: it stops moving and attacking. A boss for
 // BOSS_STUN_PERCENT of it, and not again within BOSS_STUN_COOLDOWN_MS (no stun-lock).
 constexpr int STUN_CHANCE_PERCENT = 25;
+// Horns of Khnum (plan skill-knockback): a melee or sling hit that does not kill knocks the monster back at
+// KNOCKBACK_PERCENT plus KNOCKBACK_BLUNT_PERCENT of the weapon's blunt share (a knife 20 %, a club 40 %), twice at a
+// full power hit; rank II KNOCKBACK_RANK_TWO_BONUS more. It slides KNOCKBACK_TILES (rank II KNOCKBACK_TILES_2) away
+// from the player in KNOCKBACK_MS: walls stop it, traps and pits do not. Its death by a trap, a fall, fire or a rock
+// within KNOCK_CREDIT_MS of the push is the player's kill. A swimmer in the water goes KNOCKBACK_SWIM_PERCENT as far.
+constexpr int KNOCKBACK_PERCENT = 20;
+constexpr int KNOCKBACK_BLUNT_PERCENT = 20;
+constexpr int KNOCKBACK_RANK_TWO_BONUS = 15;
+constexpr float KNOCKBACK_TILES = 0.8f;
+constexpr float KNOCKBACK_TILES_2 = 1.3f;
+constexpr int KNOCKBACK_MS = 200;
+constexpr int KNOCK_CREDIT_MS = 5000;
+constexpr int KNOCKBACK_SWIM_PERCENT = 50;
+constexpr int KNOCKBACK_TOLD = 3; // the "Knocked back" status, the first few times a level
 constexpr int STUN_MS = 1500;
 constexpr int BOSS_STUN_PERCENT = 50;
 constexpr int BOSS_STUN_COOLDOWN_MS = 5000;

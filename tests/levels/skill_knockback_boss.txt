@@ -1,0 +1,5 @@
+; Horns of Khnum (plan skill-knockback; tests/unit/skill_knockback_test.cpp): Khepri (col 6) does not move.
+#################
+#...............#
+#S.....K.......E#
+#################

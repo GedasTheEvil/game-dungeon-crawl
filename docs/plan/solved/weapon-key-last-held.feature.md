@@ -1,6 +1,6 @@
 # Weapon keys 1 and 2 return to the last weapon of that class
 
-Status: implemented 2026-12-03, waiting for the user's play-test. Was: draft 2026-12-03, size S, needs nothing first.
+Status: solved 2026-12-03 (play-tested by the user). Was: implemented 2026-12-03, waiting for the user's play-test. Was: draft 2026-12-03, size S, needs nothing first.
 
 ## Idea
 
@@ -21,7 +21,7 @@ so it always lands on the first held weapon of the class in `ItemKind` order.
   Not held any more (sold, thrown, broken) or none remembered: today's rule, the first held in `ItemKind` order.
 * Same class in hand: unchanged, the next held one, wrapping round.
 * Keep it in the save game: a new tagged line (two weapon file ids, `-` for none), read only when there
-  ([development.md](../development.md#save-games): raise `SaveSlots::VERSION`, add a fixture and its row in
+  ([development.md](../../development.md#save-games): raise `SaveSlots::VERSION`, add a fixture and its row in
   `old_saves_load_test.cpp`). Old saves lack it: none remembered, today's rule; they must keep loading.
 * Update the comment on `EquipNext` in `item_commands.h`.
 * Unit test (`tests/unit/`): the user's example: sceptre → 1 → 1 (sword) → 2 gives the sceptre → 1 gives the sword;

@@ -139,3 +139,9 @@ Bugs:
 * `old-saves-load`: Old saves fail to load
 * `priest-name-gate`: Lector priest cannot speak the name at a name gate
 * `weapon-type-mixed`: Inventory weapon damage type overflows the detail panel
+
+## 1.18.0 (2026-12-03)
+
+Features:
+
+* `weapon-key-last-held`: Weapon keys 1 and 2 return to the last weapon of that class

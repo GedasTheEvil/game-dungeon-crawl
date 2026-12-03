@@ -25,7 +25,8 @@ class ItemCommands {
 	// afterwards.
 	bool WearRing(ItemKind ring, Hand hand);
 	// The class keys (1 melee, 2 ranged): equips the next weapon of that class held, in ItemKind order and wrapping
-	// round; the first one if the other class is in hand. None held: nothing.
+	// round; with the other class in hand, the last weapon of that class held if still held (plan
+	// weapon-key-last-held), else the first one held. None held: nothing.
 	void EquipNext(bool ranged);
 	// H drinks a healing and 0 a stamina potion, the best fit (quickPotion). Full health / stamina or none left:
 	// nothing is drunk, the status box says why.

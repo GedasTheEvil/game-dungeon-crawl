@@ -1,6 +1,6 @@
 # Weapon keys 1 and 2 return to the last weapon of that class
 
-Status: draft 2026-12-03, size S, needs nothing first.
+Status: implemented 2026-12-03, waiting for the user's play-test. Was: draft 2026-12-03, size S, needs nothing first.
 
 ## Idea
 

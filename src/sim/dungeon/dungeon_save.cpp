@@ -23,7 +23,38 @@ void writeSettings(std::ostream& out, const SaveParts& parts) {
 	out << "\nJOURNAL " << view.journalSection;
 	for (const int s : view.spread)
 		out << ' ' << s;
+	out << "\nWEAPONKEYS";
+	for (const bool ranged : {false, true}) {
+		const std::optional<ItemKind> last = parts.bag.LastHeld(ranged);
+		const ItemFileId id = last ? fileIdOf(*last) : ItemFileId{ItemType::EMPTY, 0};
+		if (last)
+			out << ' ' << id.type << ' ' << id.id;
+		else
+			out << " -";
+	}
 	out << '\n';
+}
+
+// Plan weapon-key-last-held: "WEAPONKEYS <melee type id | -> <ranged type id | ->". A weapon of an unknown id, or of
+// the wrong class, is skipped; a save without the line starts with the weapon in hand only.
+void readWeaponKeys(std::istream& in, ItemBag& bag) {
+	for (const bool ranged : {false, true}) {
+		std::string word;
+		if (!(in >> word) || word == "-")
+			continue;
+		int id = 0;
+		if (!(in >> id))
+			return;
+		int type = 0;
+		try {
+			type = std::stoi(word);
+		} catch (const std::exception&) {
+			return;
+		}
+		const std::optional<ItemKind> kind = itemFromFile(type, id);
+		if (kind && isWeapon(*kind) && isRanged(*kind) == ranged)
+			bag.Remember(*kind);
+	}
 }
 
 void readInventoryView(std::istream& in, UiViewState& view) {
@@ -74,6 +105,8 @@ bool readSetting(const std::string& tag, std::istream& in, const SaveParts& part
 		readInventoryView(in, view);
 	else if (tag == "JOURNAL")
 		readJournalView(in, view);
+	else if (tag == "WEAPONKEYS")
+		readWeaponKeys(in, parts.bag);
 	else
 		return false;
 	return true;

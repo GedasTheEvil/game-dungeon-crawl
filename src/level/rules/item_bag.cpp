@@ -144,6 +144,7 @@ void ItemBag::Reset() {
 	for (int& level : levels)
 		level = 1;
 	equipped = ItemKind::Club;
+	lastHeld = {ItemKind::Club, std::nullopt};
 	worn.reset();
 	RefillShots();
 	rings = {};
@@ -275,8 +276,38 @@ bool ItemBag::Use(ItemKind kind, const BagUser& player) {
 		else
 			PutOnHand(kind, olderHand);
 	} else
-		equipped = kind;
+		Hold(kind);
 	return true;
+}
+
+void ItemBag::Hold(ItemKind weapon) {
+	equipped = weapon;
+	Remember(weapon);
+}
+
+void ItemBag::Remember(ItemKind weapon) {
+	if (isWeapon(weapon))
+		lastHeld[isRanged(weapon) ? 1 : 0] = weapon;
+}
+
+std::optional<ItemKind> ItemBag::NextOfClass(bool ranged) const {
+	const bool sameClass = isRanged(equipped) == ranged;
+	if (!sameClass) {
+		const std::optional<ItemKind> last = LastHeld(ranged);
+		if (last && Count(*last) > 0)
+			return last;
+	}
+	const int from = sameClass ? itemIndex(equipped) : -1;
+	for (int step = 1; step < WEAPON_KIND_COUNT + 1; step++) {
+		const ItemKind kind = itemAt((from + step) % WEAPON_KIND_COUNT);
+		if (isRanged(kind) != ranged)
+			continue;
+		if (kind == equipped) // round to it again: no other one of its class
+			return std::nullopt;
+		if (Count(kind) > 0)
+			return kind;
+	}
+	return std::nullopt;
 }
 
 int ItemBag::HandsWearing(ItemKind ring) const {
@@ -495,6 +526,8 @@ ItemBag::SavedTail ItemBag::ReadTail(std::istream& in) {
 void ItemBag::Equip(const SavedTail& tail) {
 	const std::optional<ItemKind> kind = itemFromFile(tail.equipped.type, tail.equipped.id);
 	equipped = kind && isWeapon(*kind) ? *kind : ItemKind::Club;
+	lastHeld = {};
+	Remember(equipped); // the WEAPONKEYS line (dungeon_save.cpp) adds the other class's
 	const std::optional<ItemKind> on = itemFromFile(tail.worn.type, tail.worn.id);
 	worn = on && isAmulet(*on) && counts[itemIndex(*on)] > 0 ? on : std::nullopt;
 	rings = {};

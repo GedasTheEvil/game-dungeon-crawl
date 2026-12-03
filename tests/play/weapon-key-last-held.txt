@@ -1,0 +1,8 @@
+# Plan weapon-key-last-held, for `bin/game --play tests/play/weapon-key-last-held.txt`: a melee pair (club, short
+# sword, spear) and two ranged weapons (self-bow, sling), the sling in hand.
+level 1
+give melee 1
+give melee 2
+give ranged 0
+give ranged 2
+equip sling

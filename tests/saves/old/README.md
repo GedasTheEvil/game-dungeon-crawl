@@ -5,6 +5,8 @@ Never edit one: it stands for a save a player has.
 
 * `v<tag>.sav`: a save of each released tag from 1.6.1 on: the tag built in a worktree, then
   `bin/game --no-sound fixture.txt` (below) wrote it. Add one per release.
+* `format-v3.sav`: the format of v3 (`WEAPONKEYS`, plan weapon-key-last-held), written by this build with the scenario
+  below plus `give ranged 0`, `equip self-bow`, `equip short_sword` after `give melee 1` and `savegame` to this path.
 * `user-save3.sav`, `user-save4.sav`, `user-save5.sav`: the user's own (slots 4, 5 and 6), from before 1.0.0:
   October's INV8 and INV4 bags, the second without the `SAVEGAME` tag.
 * `user-leaderboard.txt`: the user's leaderboard of 1.0.0.

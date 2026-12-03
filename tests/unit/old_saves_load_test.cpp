@@ -65,6 +65,8 @@ TEST_CASE(
 		{"v1.14.0.sav", 3, "archeologist", 43, 3, 0},
 		{"v1.15.0.sav", 3, "archeologist", 43, 3, 0},
 		{"v1.16.0.sav", 3, "archeologist", 43, 3, 0},
+		// Format v3 (plan weapon-key-last-held): a short sword and a self-bow given too, the sword in hand.
+		{"format-v3.sav", 3, "archeologist", 43, 4, 0},
 		// The user's own: Slot 4 (save3.sav, 2026-10-31, INV8), Slot 5 (save4.sav, 2026-10-08: no SAVEGAME tag, INV4),
 		// Slot 6 (save5.sav, 2026-11-15, a new game).
 		{"user-save3.sav", 10, "archeologist", 534, 22, 2},

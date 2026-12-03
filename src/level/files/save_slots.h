@@ -29,7 +29,7 @@ class SaveSlots {
 	// The save format's version, after FILE_TAG as "v2" (plan old-saves-load). 1: a save with the tag but no version,
 	// 0: one without the tag. A change to the format raises it, gives what an older save lacks a default and adds a
 	// fixture to tests/saves/old/ (docs/development.md, Save games).
-	static constexpr int VERSION = 2;
+	static constexpr int VERSION = 3; // 3: WEAPONKEYS (plan weapon-key-last-held)
 	// Right after FILE_TAG: the version word if there is one (else the stream is put back and it is 1).
 	static int ReadVersion(std::istream& in);
 

@@ -85,6 +85,9 @@ class ItemBag {
 	int stamps[ITEM_KIND_COUNT] = {}; // when it was last added, counting up from 1; 0: never (or a save before INV6)
 	int lastStamp = 0;
 	ItemKind equipped = ItemKind::Club;
+	// The weapon last in hand per class, melee then ranged (plan weapon-key-last-held), set wherever the weapon in hand
+	// changes; the class keys return to it. May be one no longer held.
+	std::array<std::optional<ItemKind>, 2> lastHeld;
 	std::optional<ItemKind> worn; // the amulet on, one of those counted
 	WornRings rings; // the rings on, left and right hand (plan ring-accessories), each one of those counted
 	Hand olderHand = Hand::Left; // the ring worn longer, when both hands wear one
@@ -103,6 +106,7 @@ class ItemBag {
 		std::array<ItemFileId, HAND_COUNT> rings = {{{ItemType::EMPTY, 0}, {ItemType::EMPTY, 0}}};
 		int older = 0;
 	};
+	void Hold(ItemKind weapon); // in hand now, and the last of its class
 	void ReadRecords(std::istream& in); // Load's parts: the per-item records, the tail, then what it says is worn
 	static SavedTail ReadTail(std::istream& in);
 	void Equip(const SavedTail& tail);
@@ -116,7 +120,7 @@ class ItemBag {
 	// Plan character-select: a held weapon is the one in hand at the start (no BagUser: nothing to refuse yet).
 	void StartInHand(ItemKind weapon) {
 		if (isWeapon(weapon) && Count(weapon) > 0)
-			equipped = weapon;
+			Hold(weapon);
 	}
 	void Add(ItemKind kind) {
 		counts[itemIndex(kind)]++;
@@ -132,6 +136,14 @@ class ItemBag {
 	[[nodiscard]] int Stamp(ItemKind kind) const { return stamps[itemIndex(kind)]; }
 	[[nodiscard]] bool AnyFound(ItemGroup group) const;
 	[[nodiscard]] ItemKind Equipped() const { return equipped; }
+	// The class keys (plan weapon-key-last-held): the weapon of that class to take now. The same class in hand: the
+	// next one held in ItemKind order, wrapping round (nullopt if it is the only one). The other class in hand: the
+	// last one held of that class if still held, else the first held. nullopt: none to take.
+	[[nodiscard]] std::optional<ItemKind> NextOfClass(bool ranged) const;
+	// The weapon last in hand of that class (saved); Remember puts a loaded one back (a weapon of the class, else
+	// ignored).
+	[[nodiscard]] std::optional<ItemKind> LastHeld(bool ranged) const { return lastHeld[ranged ? 1 : 0]; }
+	void Remember(ItemKind weapon);
 	[[nodiscard]] std::optional<ItemKind> Worn() const { return worn; }
 	[[nodiscard]] const WornRings& Rings() const { return rings; }
 	[[nodiscard]] std::optional<ItemKind> RingOn(Hand hand) const { return rings[std::to_underlying(hand)]; }

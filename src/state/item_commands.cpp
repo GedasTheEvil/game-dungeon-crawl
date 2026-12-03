@@ -50,19 +50,8 @@ bool ItemCommands::WearRing(ItemKind ring, Hand hand) {
 }
 
 void ItemCommands::EquipNext(bool ranged) {
-	const ItemKind held = game.bag.Equipped();
-	const int from = isRanged(held) == ranged ? itemIndex(held) : -1;
-	for (int step = 1; step < WEAPON_KIND_COUNT + 1; step++) {
-		const ItemKind kind = itemAt((from + step) % WEAPON_KIND_COUNT);
-		if (isRanged(kind) != ranged)
-			continue;
-		if (kind == held) // round to it again: no other one of its class
-			return;
-		if (game.bag.Count(kind) > 0) {
-			Use(kind);
-			return;
-		}
-	}
+	if (const std::optional<ItemKind> next = game.bag.NextOfClass(ranged))
+		Use(*next);
 }
 
 std::optional<ItemKind> ItemCommands::QuickChoice(QuickKind kind) const {

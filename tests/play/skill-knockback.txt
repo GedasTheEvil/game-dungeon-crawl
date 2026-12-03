@@ -2,6 +2,8 @@
 # before a row of spikes, a rat by a death trap pit, a rat by a wall (jump the spikes and the pit to reach them). Hit
 # them: some fly back a step; one knocked into the spikes or the pit dies there, "Pushed to its death: N XP".
 level tests/levels/skill_knockback
+heka 1
 learn horns_of_khnum
+give melee 7
 equip mace
 god

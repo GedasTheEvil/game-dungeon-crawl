@@ -1,6 +1,8 @@
 # Plan skill-knockback, for `bin/game --play tests/play/skill-knockback.khepri.txt`: the Horns of Khnum learnt, a mace,
 # Khepri. Hit him: he does not move ("Khepri stands firm"); his scarabs fly back.
 level tests/levels/skill_knockback_boss
+heka 1
 learn horns_of_khnum
+give melee 7
 equip mace
 god

@@ -1,0 +1,30 @@
+# The character select holds each character's starting weapon (plan select-hold-weapons) in the fist nearer the
+# viewer: every card, the picked one at rest and mid-turn, then each pick in turn.
+level tests/levels/classic1
+wait 10
+key esc
+wait 2
+click 50 15.3
+wait 2
+click 50 74
+wait 5
+mouse 50 95
+wait 2
+screenshot select_start
+wait 60
+screenshot select_turned
+key right
+wait 30
+screenshot select_1
+key right
+wait 30
+screenshot select_2
+key right
+wait 30
+screenshot select_3
+key right
+wait 30
+screenshot select_4
+key right
+wait 30
+screenshot select_5

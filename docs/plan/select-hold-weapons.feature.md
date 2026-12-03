@@ -1,6 +1,6 @@
 # Character select: the characters hold their starting weapon
 
-Status: draft 2026-12-03, size M, needs nothing first.
+Status: implemented 2026-12-03, waiting for the user's play-test. Was: draft 2026-12-03, size M, needs nothing first.
 
 ## Idea
 
@@ -28,8 +28,17 @@ clip already has the fists where a weapon goes. Not worth it unless the held wea
 * A locked character: the weapon in the same black tint as its silhouette.
 * A scenario screenshot of the select (every card, the picked one mid-turn) under `tests/scenarios/`.
 
+## Done
+
+* `PlayerView` keeps the fists per model (found at load); `FistOf(character, state, frame, side)` gives the vertex in
+  the model's units, `Fist(player, dir)` calls it.
+* `drawHeldWeapon` (`ui/menu/character_select.cpp`): the fist nearer the viewer after the card's turn, the weapon at
+  rest (`swingPose(motion, -1)`), sized as in play, its flat side by that fist, under the card's tint (a locked one
+  black). Scenario `tests/scenarios/select-hold-weapons.txt`.
+* Left as is: the lector's sceptre is longer than the card and pokes out over its top edge (as long as in play).
+
 ## Play-test
 
-* `bin/game`, New game: every character holds a weapon in the raised fist (the lector priest his sceptre, the
+* `bin/game --level 1`, Esc, New game: every character holds a weapon in the raised fist (the lector priest his sceptre, the
   others the club, or what their def gives).
 * Pick each: the weapon turns with the model and stays in the fist; locked ones show it black.

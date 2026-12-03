@@ -15,10 +15,11 @@ class PlayerView {
   private:
 	std::vector<std::unique_ptr<CharacterModel>> models; // by characters() row
 	int current = -1;
-	// Corner indices of the two fists (model -x, +x), the same in every clip (one mesh); -1: not found.
-	std::array<int, 2> fists{-1, -1};
+	// By characters() row: the corner indices of the two fists (model -x, +x), the same in every clip (one mesh);
+	// -1: not found.
+	std::vector<std::array<int, 2>> fists;
 
-	void findFists();
+	[[nodiscard]] static std::array<int, 2> findFists(const CharacterModel& model);
 
   public:
 	// Every character's media/models/characters/<model>... with its texture, the archeologist's sounds for all (the
@@ -35,6 +36,9 @@ class PlayerView {
 	// The fist nearer the camera facing dir (+1 right, -1 left), in the shown clip frame: where the weapon is held.
 	// In the frame Draw() is called in, world units.
 	[[nodiscard]] std::array<float, 3> Fist(const Player& player, int dir) const;
+	// A character's fist (side 0: the model's -x, 1: +x) in a frame of the clip shown for state, in the model's own
+	// units (1 tall, unturned): the game's Fist and the select screen's held weapon (plan select-hold-weapons).
+	[[nodiscard]] std::array<float, 3> FistOf(int character, ModelState state, int frame, int side) const;
 };
 
 #endif

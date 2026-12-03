@@ -1,6 +1,10 @@
 #include "character_select.h"
 #include "../../core/timer.h"
+#include "../../graphics/assets.h"
+#include "../../graphics/item.h"
 #include "../../graphics/player_view.h"
+#include "../../render/ink.h"
+#include "../../sim/player.h"
 #include "../../state/game_state.h" // RenderSettings
 #include "../../level/files/leaderboard.h"
 #include "../../level/rules/characters.h"
@@ -25,6 +29,50 @@ constexpr float MODEL_AMBIENT = 0.7f;
 constexpr Lighting::LightDef MODEL_LIGHT = {0.72f, 0.66f, 0.58f, 3000.f, 0.f};
 constexpr float MODEL_LIGHT_POS[3] = {-300.f, 400.f, 600.f}; // from the area's centre
 constexpr Color LOCKED = {0.36f, 0.29f, 0.20f};
+
+constexpr float DEG_TO_RAD = 3.14159265f / 180.f;
+
+// Plan select-hold-weapons: the weapon the character starts with in the fist nearer the viewer, at rest, sized to the
+// model as in play (PlayerView::Fist, drawWeapon in game/draw.cpp). In the card's frame: the model's units, not
+// turned; turn is the model's.
+void drawHeldWeapon(const ScreenWorld& world, int row, const ClipPlayback& clip, float turn) {
+	const ItemKind kind = characterDef(row).inHand.value_or(ItemKind::Club);
+	Item* weapon = world.assets.items.Of(kind);
+	if (weapon == nullptr)
+		return;
+	const CharacterModel& model = world.playerView.ModelOf(row);
+	const ModelState shown = model.Info().Shown(ModelState::Idle);
+	const int frame = static_cast<int>(clip[static_cast<size_t>(shown)].frame);
+	const float a = turn * DEG_TO_RAD;
+	auto turned = [&](const std::array<float, 3>& v) {
+		return std::array<float, 3>{
+			v[0] * std::cos(a) + v[2] * std::sin(a),
+			v[1],
+			-v[0] * std::sin(a) + v[2] * std::cos(a)
+		};
+	};
+	const std::array<float, 3> minus = turned(world.playerView.FistOf(row, ModelState::Idle, frame, 0));
+	const std::array<float, 3> plus = turned(world.playerView.FistOf(row, ModelState::Idle, frame, 1));
+	const bool minusNearer = minus[2] >= plus[2];
+	const std::array<float, 3> fist = minusNearer ? minus : plus;
+	const float dir = minusNearer ? 1.f : -1.f; // as the game's facing: turned right, the -x fist is nearer
+	const WeaponMotion& motion = weaponDef(kind).motion;
+	const SwingPose pose = swingPose(motion, -1);
+	// The model is drawn in its own units, the game's in player.scale x figureScale world units per unit.
+	const float perUnit = 1.f / (world.player.scale * Ink::figureScale());
+	const float length = weapon->scale * Ink::heldWeaponScale(); // world units, as in play
+	const float spin = weapon->rotA; // the pickups spin (shared model)
+	weapon->rotA = dir > 0 ? 0.f : 180.f;
+	gMv.push();
+	gMv.translate(fist[0], fist[1], fist[2]);
+	gMv.scale(perUnit, perUnit, perUnit);
+	gMv.translate(0, 0, Item::DRAW_DEPTH);
+	gMv.rotate(-dir * pose.tilt, 0, 0, 1);
+	gMv.translate(0, (pose.thrust - motion.grip) * length, 0);
+	weapon->DrawHeld(pose.draw);
+	gMv.pop();
+	weapon->rotA = spin;
+}
 
 const Rect START_BUTTON = {
 	menu_internal::BACK_BUTTON.x + menu_internal::BACK_BUTTON.w + 4,
@@ -214,6 +262,8 @@ void CharacterSelect::drawModels(const std::vector<int>& rows, const std::vector
 		gMv.rotate(turn, 0, 1, 0);
 		model.BindTexture();
 		model.Show(ModelState::Idle, clip);
+		gMv.rotate(-turn, 0, 1, 0);
+		drawHeldWeapon(world, row, clip, turn);
 		gMv.pop();
 	}
 	Lighting::batch().colour(1.f, 1.f, 1.f, 1.f);

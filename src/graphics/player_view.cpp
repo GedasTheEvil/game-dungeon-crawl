@@ -15,6 +15,7 @@ constexpr float DEG_TO_RAD = 3.14159265f / 180.f;
 bool PlayerView::Load(Player& player) {
 	bool all = true;
 	models.clear();
+	fists.clear();
 	for (const CharacterDef& def : characters()) {
 		const std::string name = std::string("characters/") + def.model;
 		Texture texture;
@@ -23,6 +24,7 @@ bool PlayerView::Load(Player& player) {
 		all = model->Load(name.c_str(), std::move(texture), PLAYER_CLIPS, true) && all; // Fist() reads any frame
 		if (name != "characters/archeologist") // its own are those
 			model->LoadSounds("characters/archeologist");
+		fists.push_back(findFists(*model));
 	}
 	current = -1;
 	Use(DEFAULT_CHARACTER, player);
@@ -36,7 +38,6 @@ void PlayerView::Use(int character, Player& player) {
 		return;
 	current = character;
 	player.SetModel(Model().Info());
-	findFists();
 }
 
 const CharacterModel& PlayerView::ModelOf(int character) const {
@@ -47,11 +48,11 @@ const CharacterModel& PlayerView::ModelOf(int character) const {
 
 // The fists are raised in front of the chest in every clip: the most forward corners (+z) at 50-85 % of the
 // idle height, one on each side.
-void PlayerView::findFists() {
-	fists = {-1, -1};
-	const AnimatedModel* idle = Model().Clip(ModelState::Idle);
+std::array<int, 2> PlayerView::findFists(const CharacterModel& model) {
+	std::array<int, 2> fists{-1, -1};
+	const AnimatedModel* idle = model.Clip(ModelState::Idle);
 	if (!idle)
-		return;
+		return fists;
 	const auto [low, high] = idle->YRange(0);
 	std::array<float, 2> forward{-1e9f, -1e9f};
 	for (int i = 0; i < idle->VertexCount(); i++) {
@@ -63,15 +64,24 @@ void PlayerView::findFists() {
 			fists[side] = i;
 		}
 	}
+	return fists;
+}
+
+std::array<float, 3> PlayerView::FistOf(int character, ModelState state, int frame, int side) const {
+	if (character < 0 || std::cmp_greater_equal(character, models.size()))
+		character = DEFAULT_CHARACTER;
+	const CharacterModel& model = *models[static_cast<size_t>(character)];
+	const int fist = fists[static_cast<size_t>(character)][side > 0 ? 1 : 0];
+	const AnimatedModel* clip = model.Clip(model.Info().Shown(state));
+	if (!clip || fist < 0 || fist >= clip->VertexCount() || frame < 0 || frame >= clip->FrameCount())
+		return {0, 0.75f, 0.2f}; // no fists found: in front of the chest
+	return clip->Vertex(frame, fist);
 }
 
 std::array<float, 3> PlayerView::Fist(const Player& player, int dir) const {
 	const float s = player.scale * Ink::figureScale();
-	const int fist = fists[dir > 0 ? 0 : 1]; // turned right, the model's -x side is towards the camera
-	const AnimatedModel* clip = Model().Clip(Model().Info().Shown(player.State()));
-	std::array<float, 3> v{0, 0.75f, 0.2f}; // no fists found: in front of the chest (the model is 1 tall)
-	if (fist >= 0 && fist < clip->VertexCount() && player.ShownFrame() < clip->FrameCount())
-		v = clip->Vertex(player.ShownFrame(), fist);
+	// Turned right, the model's -x side is towards the camera.
+	const std::array<float, 3> v = FistOf(current, player.State(), player.ShownFrame(), dir > 0 ? 0 : 1);
 	// As Draw(): moved back, scaled, turned rotA round y.
 	const float a = player.rotA * DEG_TO_RAD;
 	return {

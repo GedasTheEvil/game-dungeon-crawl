@@ -494,7 +494,9 @@ void Dungeon::updateTravel() {
 	if (ended == GateTravel::Phase::None)
 		return;
 	if (ended == GateTravel::Phase::Out) {
-		if (travel.ToExit()) {
+		if (travel.Rescue())
+			liftToSafeGround();
+		else if (travel.ToExit()) {
 			if (LoadCampaignLevel(levelNumber + 1))
 				sim.events->Autosave(AutosaveMoment::LevelStart); // plan autosave
 		} else

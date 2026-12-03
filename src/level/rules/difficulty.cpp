@@ -6,9 +6,18 @@
 namespace {
 // Plan difficulty-multipliers: the draft's start values.
 constexpr std::array<DifficultyDef, 3> DIFFICULTIES{{
-	{"easy", "Easy", "More health, more drops, weaker monsters, a heka to start with", 150, 75, 125, 150, 75, 1},
-	{"normal", "Normal", "The tombs as they are", 100, 100, 100, 100, 100, 0},
-	{"hard", "Hard", "Less health, fewer drops, tougher monsters", 75, 130, 85, 70, 150, 0},
+	{"easy",
+	 "Easy",
+	 "More health and drops, weaker monsters, a heka to start, no death in spike pits",
+	 150,
+	 75,
+	 125,
+	 150,
+	 75,
+	 1,
+	 30},
+	{"normal", "Normal", "The tombs as they are", 100, 100, 100, 100, 100, 0, 0},
+	{"hard", "Hard", "Less health, fewer drops, tougher monsters", 75, 130, 85, 70, 150, 0, 0},
 }};
 } // namespace
 

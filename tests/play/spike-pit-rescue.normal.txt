@@ -1,0 +1,3 @@
+# Plan spike-pit-rescue, for `bin/game --play tests/play/spike-pit-rescue.normal.txt`: the same pit on Normal: it kills.
+level tests/levels/spike_pit_rescue
+difficulty normal

@@ -1,0 +1,10 @@
+# Spike pit rescue (plan spike-pit-rescue): on Easy, the walk into the pit of death traps fades to dark and the player
+# stands again on the ground before it. The rules are in tests/unit/spike_pit_rescue_test.cpp.
+seed 1
+level tests/levels/spike_pit_rescue
+difficulty easy
+wait 10
+hold right 2600
+screenshot fade
+wait 60
+screenshot back

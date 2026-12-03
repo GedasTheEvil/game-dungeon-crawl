@@ -10,12 +10,21 @@ void GateTravel::Start(bool exitGate) {
 	startMs = GameClock::now();
 	exit = exitGate;
 	rings = false;
+	rescue = false;
 }
 void GateTravel::StartRings() {
 	phase = Phase::RingsDown;
 	startMs = GameClock::now();
 	exit = false;
 	rings = true;
+	rescue = false;
+}
+void GateTravel::StartRescue() {
+	phase = Phase::Out;
+	startMs = GameClock::now();
+	exit = false;
+	rings = false;
+	rescue = true;
 }
 int GateTravel::phaseMs() const {
 	switch (phase) {
@@ -25,6 +34,8 @@ int GateTravel::phaseMs() const {
 		return RINGS_UP_MS;
 	case Phase::Out:
 	case Phase::In:
+		if (rescue)
+			return TRAP_RESCUE_FADE_MS;
 		return rings ? RING_FLASH_MS : GATE_TRAVEL_FADE_MS;
 	case Phase::None:
 		break;

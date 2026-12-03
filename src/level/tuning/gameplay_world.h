@@ -8,6 +8,10 @@ constexpr int INSCRIPTION_XP_PART = 3;
 constexpr int DEATH_SCREEN_DELAY_MS = 1200;
 
 constexpr int GATE_TRAVEL_FADE_MS = 300; // the view fades out into a gate's plasma colour, then back in at the arrival
+// Spike pit rescue (plan spike-pit-rescue): the view fades to dark for this long, out and in again; a rescue within
+// TRAP_RESCUE_CHAIN_MS of the last one halves the HP share again (30 %, 15 %, 7 %, ... of max HP, at least 1).
+constexpr int TRAP_RESCUE_FADE_MS = 400;
+constexpr int TRAP_RESCUE_CHAIN_MS = 10000;
 // The ring transporter (plan ring-transporter): RING_COUNT rings drop from the ceiling one after another,
 // RING_STAGGER_MS apart, RING_FALL_MS each, and hum for RING_HOLD_MS; the view flashes white for RING_FLASH_MS, the
 // player is moved, it flashes back; the rings rise at the partner the same way, the top one first.

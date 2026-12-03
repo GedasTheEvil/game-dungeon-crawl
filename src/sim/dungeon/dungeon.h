@@ -59,6 +59,14 @@ struct HitboxView {
 // stick, javelin).
 enum class HitBy : std::uint8_t { Melee, Bow, Other };
 
+// Plan spike-pit-rescue: where a trap rescue puts the player (Dungeon::LastSafeGround); none until the player stood on
+// safe ground.
+struct SafeGround {
+	float x = 0.f;
+	float y = 0.f;
+	bool known = false;
+};
+
 class Dungeon {
 	friend class DungeonView; // its drawing (src/graphics/dungeon/dungeon_view.h, plan dungeon-view-split)
 	friend class DungeonCheats; // what only the tests do (dungeon_cheats.h)
@@ -630,6 +638,15 @@ class Dungeon {
 	// What a kill leaves (plan kill-drop-bundle): each roll with its own rule on which kills it applies to.
 	[[nodiscard]] std::vector<ItemKind> rollKillDrops(const Monster& mon);
 	void updateTraps();
+	// Plan spike-pit-rescue: the last safe ground (not saved), the rescues in a row (the last one's GameClock).
+	SafeGround safeGround;
+	int rescueChain = 0;
+	int lastRescueMs = 0;
+	void updateSafeGround();
+	[[nodiscard]] bool onSafeGround() const;
+	// A trap's hit on the player: TakeHit through armour, or the rescue when it would kill and the difficulty allows.
+	void trapHitPlayer(int dmg, const DamageMix& mix);
+	void liftToSafeGround(); // the rescue, under the faded frame
 	void updateMonsterPoison(); // the running poison of each monster; the player's poison kill is theirs
 	void updateBurning(); // the player's and each monster's fire (plan fire-damage); a monster's burning kill rewards
 	// The near edge (at mid height) of the nearest living monster ahead (dir -1 / +1) within range tiles of (x, y) the
@@ -909,6 +926,8 @@ class Dungeon {
 	} // 0..1: how far the view is faded into the gate colour
 	[[nodiscard]] bool TravelToExit() const { return travel.ToExit(); }
 	[[nodiscard]] bool TravelByRings() const { return travel.ByRings(); }
+	[[nodiscard]] bool TravelRescue() const { return travel.Rescue(); }
+	[[nodiscard]] const SafeGround& LastSafeGround() const { return safeGround; }
 	// The Stargate in (col, row) (plan stargate-chamber): how bright its chevron k (0 to STARGATE_CHEVRONS - 1, the
 	// seventh at the top) glows, 0..1, and the turn of its inner track in degrees (counter-clockwise as seen).
 	[[nodiscard]] float ChevronGlow(int col, int row, int chevron) const {

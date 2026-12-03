@@ -1,0 +1,7 @@
+; Spike pit rescue (plan spike-pit-rescue): the entrance (col 1, row 2), a pit of death traps (cols 5 and 6, row 1)
+; and on past it the exit (tests/unit/spike_pit_rescue_test.cpp, tests/play/spike-pit-rescue.txt).
+###############
+#.............#
+#.............#
+#S...........E#
+#####XX########

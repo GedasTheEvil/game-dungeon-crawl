@@ -1,6 +1,6 @@
 # Spike pit rescue: heavy damage and back to safe ground instead of a sure death
 
-Status: draft 2026-12-03, size M, needs nothing first.
+Status: implemented 2026-12-03, waiting for the user's play-test. Was: draft 2026-12-03, size M, needs nothing first.
 
 ## Idea
 
@@ -35,8 +35,16 @@ monster health, XP and drops ([difficulty-multipliers](solved/difficulty-multipl
 * Scenario: Easy, walk into a spike pit on a test level: the player ends on the last safe cell with the share of HP.
   Normal: the player dies as today.
 
+## Implementation notes
+
+* The rescue cures the poison and the bleeding (the draft kept them): a death trap's strong poison took the 30 % left
+  to 0 in about 5 s, a sure death after all.
+* A rescue in a row within `TRAP_RESCUE_CHAIN_MS` (10 s) halves the share again: 30 %, 15 %, 7 %, ... (at least 1 HP).
+* Easy's select line: "More health and drops, weaker monsters, a heka to start, no death in spike pits".
+
 ## Play-test
 
-* New game on Easy, `--play tests/play/spike-pit-rescue.txt`: walk into the spike pit. The screen fades, you are back
-  on the ledge before it with a third of your health.
-* The same on Normal: the pit kills as before.
+* `bin/game --play tests/play/spike-pit-rescue.txt` (Easy): walk right into the pit of death traps. The screen fades
+  dark, you are back on the ground before it with about a third of your health, no longer poisoned.
+* Walk straight back in: rescued again, with half as much health.
+* `bin/game --play tests/play/spike-pit-rescue.normal.txt`: the same pit on Normal kills as before.

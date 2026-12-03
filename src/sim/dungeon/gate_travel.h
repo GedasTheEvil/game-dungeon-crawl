@@ -10,6 +10,7 @@ class GateTravel {
 	enum class Phase : unsigned char { None, Out, In, RingsDown, RingsUp };
 	void Start(bool exitGate); // the exit gate (red), else a teleporter (blue)
 	void StartRings(); // a ring platform (white)
+	void StartRescue(); // out of a spike pit to safe ground (dark; plan spike-pit-rescue)
 	// The phase that has run its length now, or None while it still runs (or none is).
 	[[nodiscard]] Phase Ended() const;
 	// The phase after `ended` starts now. Given, not read: the jump in between may have reset the travel (a new level).
@@ -17,6 +18,7 @@ class GateTravel {
 	[[nodiscard]] bool Active() const { return phase != Phase::None; }
 	[[nodiscard]] bool ToExit() const { return exit; }
 	[[nodiscard]] bool ByRings() const { return rings; }
+	[[nodiscard]] bool Rescue() const { return rescue; }
 	[[nodiscard]] float Fade() const; // 0..1: how far the view is faded into the gate colour
 	// Ring k's way down out of the ceiling, 0 up in its housing to 1 at rest round the player; 0 when not by rings.
 	[[nodiscard]] float RingDrop(int ring) const;
@@ -26,6 +28,7 @@ class GateTravel {
 	int startMs = 0;
 	bool exit = false;
 	bool rings = false;
+	bool rescue = false;
 	[[nodiscard]] int phaseMs() const; // how long the phase lasts
 };
 

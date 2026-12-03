@@ -20,6 +20,9 @@ struct DifficultyDef {
 	int dropPercent; // a kill's drop chances (Dungeon::rollKillDrops), each at most 100 %
 	int scorePercent; // the Hall of Records' score in every order (recordScore)
 	int startHeka; // heka free at the start, on top of the bosses' (plan easy-start-heka; Heka::SetBonus)
+	// Plan spike-pit-rescue: a trap hit that would kill lifts the player back to the last safe ground with this share
+	// of max HP instead (less on a rescue soon after another, Dungeon::rescueFromTrap). 0: the trap kills.
+	int trapRescuePercent;
 };
 
 [[nodiscard]] std::span<const DifficultyDef> difficulties();

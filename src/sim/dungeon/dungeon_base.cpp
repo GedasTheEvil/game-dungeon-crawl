@@ -14,6 +14,8 @@
 #include "../../level/tuning/gameplay_skills.h"
 #include "../../level/tuning/gameplay_trap_damage.h"
 #include "../../level/tuning/gameplay_traps.h"
+#include "../../level/tuning/gameplay_world.h"
+#include "../../level/rules/difficulty.h"
 #include "../model/render_config.h"
 #include "../../core/logger.h"
 #include <algorithm>
@@ -59,6 +61,7 @@ void Dungeon::resetPlayerMotion() {
 	jump.ground_ms = -1;
 	jump.coyote_until = 0;
 	jump.buffer_until = 0;
+	safeGround.known = false; // a new place: the next tick on safe ground sets it (plan spike-pit-rescue)
 	shove = Shove{};
 	lostGrip = false;
 	hazeMs = 0;
@@ -227,6 +230,7 @@ void Dungeon::Update() {
 	updateBurning();
 	updateEffects();
 	spawnInView();
+	updateSafeGround();
 }
 void Dungeon::updateEffects() {
 	const int now = GameClock::now();
@@ -323,7 +327,7 @@ void Dungeon::updateTraps() {
 	const bool venom = TrapVenomDue(stats.vitals.trapHurt, here, walk);
 	const std::optional<BleedRoll> bleed = TrapBleedDue(stats.vitals.trapHurt, here, walk);
 	if (const int dmg = stats.TrapDamageHundredths(walk); dmg > 0)
-		player.TakeHit(dmg, SPIKE_ATTACK_MIX, *sim.events, true);
+		trapHitPlayer(dmg, SPIKE_ATTACK_MIX);
 	if (bleed) // plan bleeding: the trap ward cuts its chance as it cuts the hit
 		player.Bleed(bleed->tier, bleed->percent, stats.TrapPermille(), *sim.events, sim.random->gameplay);
 	if (venom && player.Alive()) { // the death trap's tips are venomous: once per entry
@@ -576,7 +580,7 @@ void Dungeon::ceilingSpikesHit(int trap) {
 	const float walk = WALK_SPEED; // a whole walk through the floor kind, as a monster's (plan same-hazards-for-all)
 	const int hundredths = TrapBell::walkHundredths(death, stats.CurrentMaxHP(), walk, player.HalfWidth());
 	if (const int dmg = stats.TrapDamageHundredths(hundredths); dmg > 0)
-		player.TakeHit(dmg, SPIKE_ATTACK_MIX, *sim.events, true);
+		trapHitPlayer(dmg, SPIKE_ATTACK_MIX);
 	if (death && player.Alive()) {
 		sim.events->Status("The spike tips are wet with venom.");
 		player.Poison(PoisonTier::Strong, *sim.events, sim.random->gameplay);
@@ -747,4 +751,65 @@ void Dungeon::getC(float& outX, float& outY) {
 Dungeon::~Dungeon() {
 	void* selfPtr = this;
 	LOG_DEBUGF("world", "Deleting Dungeon %p", selfPtr);
+}
+
+// Plan spike-pit-rescue: the player stands still on firm ground, away from a trap, a drop, water, sand and a warned
+// rock fall.
+bool Dungeon::onSafeGround() const {
+	const Player& player = *sim.player;
+	const JumpState& jump = player.jump;
+	if (!player.Alive() || jump.jumping || jump.falling || PlayerOnLadder() || PlayerHeldBy() != nullptr ||
+		Travelling() || PlayerWading() || PlayerInSand() || Map(mapX, mapY).structure != Structure::Empty)
+		return false;
+	if (inTrap(mapX, mapY, player.HalfWidth() + 1.f)) // a cell's room from any spike or death trap
+		return false;
+	for (const float side : {-1.f, 1.f}) { // no drop of more than half a tile within a cell
+		const float x = mapX + side;
+		if (isSolidTile(Map(x, mapY)))
+			continue;
+		const std::optional<float> floor = floorBelow(x, mapY + FALL_START_THRESHOLD);
+		if (!floor || mapY - *floor > 0.5f)
+			return false;
+	}
+	const auto col = static_cast<int>(std::floor(mapX));
+	return std::none_of(fallingRocks.begin(), fallingRocks.end(), [col](const Motion& m) {
+		return std::abs(m.cell % MAP_WIDTH - col) <= 1;
+	});
+}
+void Dungeon::updateSafeGround() {
+	if (onSafeGround())
+		safeGround = {mapX, mapY, true};
+}
+void Dungeon::trapHitPlayer(int dmg, const DamageMix& mix) {
+	Player& player = *sim.player;
+	PlayerStats& stats = player.stats;
+	const int percent = stats.Difficulty().trapRescuePercent;
+	const Harm harm{.damage = dmg, .mix = mix, .ignoreArmor = true};
+	const bool kills = player.Alive() && !player.god && stats.vitals.Cost(harm, stats.HitGuard()) >= stats.CurrentHP();
+	if (!kills || percent <= 0 || !safeGround.known) {
+		player.TakeHit(dmg, mix, *sim.events, true);
+		return;
+	}
+	const int now = GameClock::now();
+	rescueChain = rescueChain > 0 && now - lastRescueMs < TRAP_RESCUE_CHAIN_MS ? rescueChain + 1 : 1;
+	lastRescueMs = now;
+	const int share = scaled(stats.CurrentMaxHP(), percent) >> (rescueChain - 1);
+	stats.vitals.hp = std::max(1, share);
+	stats.vitals.trapHurt = TrapHurt{};
+	sim.events->Play(WorldSound::SpikeThunk);
+	sim.events->PlayCharacter(PLAYER_CHARACTER, CharacterSound::Attack); // the grunt
+	travel.StartRescue();
+}
+void Dungeon::liftToSafeGround() {
+	mapX = safeGround.x;
+	mapY = safeGround.y;
+	const SafeGround keep = safeGround;
+	resetPlayerMotion();
+	safeGround = keep;
+	// The trap's venom and bleed go too: a strong poison takes the rescue's share in seconds, a sure death after all.
+	Vitals& vitals = sim.player->stats.vitals;
+	vitals.poison.Cure();
+	vitals.bleeding.Stop();
+	sim.events->Status("You crawl out of the pit");
+	sim.events->Note(FieldNote::FloorSpikes);
 }

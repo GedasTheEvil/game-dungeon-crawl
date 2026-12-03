@@ -384,6 +384,8 @@ void drawGameplay() {
 			veil(1.f, 0.35f, 0.25f, fade);
 		else if (Game().dungeon.TravelByRings()) // the rings' white flash (plan ring-transporter)
 			veil(1.f, 1.f, 0.95f, fade);
+		else if (Game().dungeon.TravelRescue()) // out of a spike pit: dark (plan spike-pit-rescue)
+			veil(0.04f, 0.03f, 0.02f, fade);
 		else
 			veil(0.35f, 0.65f, 1.f, fade);
 	}

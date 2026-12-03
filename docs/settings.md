@@ -93,8 +93,8 @@ same input on two actions is a warning: the first action in the list below keeps
 | `look_right` | `end` | |
 | `look_up` | `page_up` | |
 | `look_down` | `page_down` | |
-| `equip_melee` | `1` | Take the next melee weapon held, in inventory order |
-| `equip_ranged` | `2` | Take the next ranged weapon held |
+| `equip_melee` | `1` | Take the next melee weapon held, in inventory order; from a ranged weapon, the melee one last held |
+| `equip_ranged` | `2` | Take the next ranged weapon held; from a melee weapon, the ranged one last held |
 | `quick_heal` | `3, h` | Drink a healing potion |
 | `quick_stamina` | `4, 0` | Drink a stamina potion |
 | `quick_antidote` | `5, equals` | Drink an antidote (only while poisoned) |

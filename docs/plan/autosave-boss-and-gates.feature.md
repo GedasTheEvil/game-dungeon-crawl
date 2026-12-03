@@ -1,6 +1,6 @@
 # Autosave before a boss fight and at mid-level milestones
 
-Status: draft 2026-12-03, size M, needs nothing first.
+Status: implemented 2026-12-03, waiting for the user's play-test. Was: draft 2026-12-03, size M, needs nothing first.
 
 ## Idea
 
@@ -36,5 +36,18 @@ Keep the autosave plan's rules: event triggers only, never a timer (a timer is a
 
 * `bin/game --level 4`: walk to Khepri's room; "Autosaved" shows before the fight. Die to him: the retry starts just
   outside the room.
-* On a level with a key gate, open it: "Autosaved". Die soon after: the retry is past the gate.
+* `bin/game --level 2`: open the red gate with its key: "Autosaved". Die soon after: the retry is past the gate.
 * Poisoned when opening a gate: no autosave.
+
+## Done
+
+* BossAhead: `Dungeon::updateBossAhead` (`sim/dungeon/dungeon_boss.cpp`), each tick before the monsters spawn: the
+  boss's spawn tile within `BOSS_AHEAD_CELLS` (3) of the view, before it spawns (about 8 cells ahead). Only when the
+  player is not in danger and no monster threatens (`PlayerSafe`); else retried each tick until the boss spawns.
+  Armed only once the player was farther away, so a load next to the boss (a retry) does not save again.
+* GateOpened: `autosaveGateOpened` (`sim/dungeon/dungeon_mechanisms.cpp`), from a key's gate (on approach or bump),
+  a lever's and a sun disc's (`openGates`): lock colours only (not the boss's, a plate's, a riddle's), once per colour.
+* The flags reset with the level and on a load (`resetMechanisms`); nothing new in the save, old saves load as before.
+* Tests: unit tests in `tests/unit/autosave_test.cpp` on `tests/levels/autosave_boss_ahead` and
+  `tests/levels/autosave_gates` (instead of a scenario on lvl4: same checks, faster). A poisoned gate opening is
+  refused by `SaveService::Autosave` as every moment (covered by the existing danger test).

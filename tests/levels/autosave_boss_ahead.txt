@@ -1,0 +1,3 @@
+; Autosave before the boss (plan autosave-boss-and-gates, tests/unit/autosave_test.cpp): a long hall to the boss
+; scarab at col 32, far out of the view at the entrance.
+#S..............................K.....E#

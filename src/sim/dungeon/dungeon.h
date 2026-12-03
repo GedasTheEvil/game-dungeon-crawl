@@ -587,6 +587,14 @@ class Dungeon {
 	bool loadMonsters(std::istream& f); // false: a broken list
 	void startBossFight(int slot); // the boss appeared: its first minions with it (a saved fight: as it was)
 	void updateBoss(); // summons while it lives; its death opens the boss gates, for good
+	// The autosave before the boss (plan autosave-boss-and-gates): once the player, safe and standing, comes within
+	// BOSS_AHEAD_CELLS of the view's edge round the boss's spawn tile, before it spawns. Armed only once the player has
+	// been farther (so a load next to the boss does not save again); a danger retries on the next tick.
+	void updateBossAhead();
+	bool bossAheadArmed = false; // the player was farther than the trigger, since the level or the save loaded
+	bool bossAheadSaved = false; // written on this level (since the load)
+	int gateAutosaves = 0; // bit (colour - 1) per lock colour whose gate opening was autosaved on this level
+	void autosaveGateOpened(int colour); // a lock colour's gate opened by the player's doing: once per colour
 	bool summonMinion(const Monster& boss);
 	// Summon::Wall: the wall cell on the player's row the way they look, with a free cell in front of it the minion
 	// steps onto, not the player's own; else the same behind them. One on screen first (WALL_SUMMON_SIGHT), then any.

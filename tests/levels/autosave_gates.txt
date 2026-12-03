@@ -1,0 +1,4 @@
+; Autosave at a gate (plan autosave-boss-and-gates, tests/unit/autosave_test.cpp): the red key at col 4, two red gates
+; at cols 8 and 12 (one autosave for the colour), the blue lever at col 16 and its blue gate at col 20.
+def L 12 2 0
+#S..r...R...R...L...B.................E#

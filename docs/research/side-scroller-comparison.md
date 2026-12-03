@@ -198,7 +198,7 @@ For each death cause, ask: could the player see it, did it warn, could they reac
 
 ## Drafts filed (2026-12-03)
 
-1: [autosave-boss-and-gates](../plan/autosave-boss-and-gates.feature.draft.opus.md),
+1: [autosave-boss-and-gates](../plan/autosave-boss-and-gates.feature.md),
 2: [jump-forgiveness](../plan/jump-forgiveness.feature.md),
 3: [death-log](../plan/death-log.tooling.draft.sonet.md),
 4: [spike-pit-rescue](../plan/spike-pit-rescue.feature.md),

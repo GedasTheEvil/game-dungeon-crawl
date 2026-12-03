@@ -20,7 +20,7 @@ the act IV bosses up to Anubis; `src/level/rules/monster_kinds.cpp`, the boss ro
 * **Safe spots:** a ladder, a ledge, a crawl space or a cell where the player can hit (a bow, a sling) and the boss
   cannot reach. Each one found: fix (the boss gets a way to reach it, or the room changes) or keep on purpose and say so.
 * **Run-up:** cells and seconds from the autosave before the fight to the boss (ties in with
-  [autosave-boss-and-gates](autosave-boss-and-gates.feature.draft.opus.md); without it, from the level start).
+  [autosave-boss-and-gates](autosave-boss-and-gates.feature.md); without it, from the level start).
 * **Spike vs. neighbours:** with `bin/balance` (or `tools/balance/`), the fight's expected damage taken against the
   player's expected level and gear at that zone, next to the bosses before and after. A boss far above its neighbours
   gets tuned.

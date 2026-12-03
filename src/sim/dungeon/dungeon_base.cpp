@@ -230,6 +230,7 @@ void Dungeon::Update() {
 	updateMonsterPoison();
 	updateBurning();
 	updateEffects();
+	updateBossAhead(); // before the boss can spawn this tick
 	spawnInView();
 	updateSafeGround();
 }

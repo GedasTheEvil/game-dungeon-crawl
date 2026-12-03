@@ -253,3 +253,69 @@ TEST_CASE("a death goes into the autosave's file; its time stays, no file or no 
 	CHECK_FALSE(SaveSlots::SetFileDeaths(path, 4));
 	fs::remove(path);
 }
+
+TEST_CASE("plan autosave-boss-and-gates: the walk up to the boss autosaves once, before it spawns") {
+	SimWorld world;
+	world.player.god = true;
+	REQUIRE(world.Load("tests/levels/autosave_boss_ahead"));
+	world.Tick();
+	CHECK(autosaves(world).empty()); // the boss is far
+	for (float x = 2.5f; x < 31.f && autosaves(world).empty(); x += 0.5f)
+		REQUIRE(world.WalkTo(x));
+	CHECK(autosaves(world) == std::vector<AutosaveMoment>{AutosaveMoment::BossAhead});
+	CHECK(world.X() < 26.f); // about 8 cells before the boss
+	CHECK(world.dungeon.BossHealth() == 0); // not spawned yet: the save is outside the fight
+	REQUIRE(world.WalkTo(29.5f));
+	world.Wait(1000);
+	CHECK(world.dungeon.BossHealth() > 0);
+	CHECK(autosaves(world).size() == 1); // once
+}
+
+TEST_CASE("plan autosave-boss-and-gates: poisoned on the way to the boss, it waits until the poison is gone") {
+	SimWorld world;
+	world.player.god = true;
+	REQUIRE(world.Load("tests/levels/autosave_boss_ahead"));
+	world.Tick();
+	for (float x = 2.5f; x < 26.f; x += 0.5f) {
+		world.player.stats.vitals.poison.Apply(PoisonTier::Weak); // kept up: it wears off on the long walk
+		REQUIRE(world.WalkTo(x));
+	}
+	REQUIRE(world.dungeon.BossHealth() == 0);
+	CHECK(autosaves(world).empty());
+	world.player.stats.vitals.poison.Cure();
+	world.Tick();
+	CHECK(autosaves(world) == std::vector<AutosaveMoment>{AutosaveMoment::BossAhead});
+}
+
+TEST_CASE("plan autosave-boss-and-gates: a load next to the boss does not autosave again") {
+	SimWorld world;
+	world.player.god = true;
+	REQUIRE(world.Load("tests/levels/autosave_boss_ahead"));
+	world.Tick();
+	for (float x = 2.5f; x < 31.f && autosaves(world).empty(); x += 0.5f)
+		REQUIRE(world.WalkTo(x));
+	REQUIRE(autosaves(world).size() == 1);
+	std::stringstream saved;
+	world.dungeon.Dump(saved);
+	world.said.clear();
+	REQUIRE(world.dungeon.LoadDump(saved));
+	world.WaitTicks(10);
+	CHECK(autosaves(world).empty());
+}
+
+TEST_CASE("plan autosave-boss-and-gates: a key's gate and a lever's gate autosave, once per colour") {
+	SimWorld world;
+	world.player.god = true;
+	REQUIRE(world.Load("tests/levels/autosave_gates"));
+	world.Tick();
+	REQUIRE(world.WalkTo(7.8f)); // the red key on the way, up to the first red gate
+	world.Wait(1500);
+	CHECK(autosaves(world) == std::vector<AutosaveMoment>{AutosaveMoment::GateOpened});
+	REQUIRE(world.WalkTo(11.8f)); // the second red gate: no more for red
+	world.Wait(1500);
+	CHECK(autosaves(world).size() == 1);
+	REQUIRE(world.WalkTo(16.5f)); // the blue lever
+	world.Interact();
+	world.Tick();
+	CHECK(autosaves(world) == std::vector<AutosaveMoment>{AutosaveMoment::GateOpened, AutosaveMoment::GateOpened});
+}

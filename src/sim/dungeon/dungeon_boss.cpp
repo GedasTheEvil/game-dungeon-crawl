@@ -8,6 +8,7 @@
 #include "../../level/rules/world_events.h"
 #include "../../level/tuning/gameplay_monsters.h"
 #include "../../level/tuning/gameplay_skills.h"
+#include "../../level/tuning/gameplay_world.h"
 #include <algorithm>
 #include <cmath>
 #include <vector>
@@ -51,6 +52,28 @@ bool Dungeon::NearestMonsterBurns() const {
 int Dungeon::NearestMonsterBleed() const {
 	const Monster* nearest = nearestMonster();
 	return nearest ? nearest->BleedMask() : 0;
+}
+void Dungeon::updateBossAhead() {
+	if (bossAheadSaved || bossFight.slot >= 0)
+		return;
+	const CellRect near = view().cells().grown(BOSS_AHEAD_CELLS);
+	bool ahead = false;
+	for (int j = near.row0; j < near.row0 + near.rows && !ahead; j++)
+		for (int i = near.col0; i < near.col0 + near.cols && !ahead; i++) {
+			if (!IsInBounds(i, j))
+				continue;
+			const Tile t = MapAt(i, j);
+			ahead = t.type == MonsterSpawn && t.attr >= 1 && t.attr <= MONSTER_TYPE_MAX &&
+					(*sim.monsterTypes)[t.attr].isBoss();
+		}
+	if (!ahead) {
+		bossAheadArmed = true;
+		return;
+	}
+	if (!bossAheadArmed || !sim.player->Alive() || PlayerInDanger() || !PlayerSafe())
+		return; // retried on the next tick, until the boss spawns
+	bossAheadSaved = true;
+	sim.events->Autosave(AutosaveMoment::BossAhead);
 }
 // A saved fight (plan save-live-monsters) keeps its counters; its first minions are those that lived at the save,
 // up to minAlive, so a load neither brings back the slain ones nor saves the summons to come.

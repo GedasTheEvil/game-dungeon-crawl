@@ -8,6 +8,8 @@ constexpr int INSCRIPTION_XP_PART = 3;
 constexpr int DEATH_SCREEN_DELAY_MS = 1200;
 
 constexpr int GATE_TRAVEL_FADE_MS = 300; // the view fades out into a gate's plasma colour, then back in at the arrival
+// The autosave before a boss (plan autosave-boss-and-gates): the boss's spawn tile this many cells out of the view.
+constexpr int BOSS_AHEAD_CELLS = 3;
 // Spike pit rescue (plan spike-pit-rescue): the view fades to dark for this long, out and in again; a rescue within
 // TRAP_RESCUE_CHAIN_MS of the last one halves the HP share again (30 %, 15 %, 7 %, ... of max HP, at least 1).
 constexpr int TRAP_RESCUE_FADE_MS = 400;

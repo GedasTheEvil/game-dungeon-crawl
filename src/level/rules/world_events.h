@@ -91,8 +91,9 @@ constexpr int PLAYER_CHARACTER = 0; // WorldEvents::PlayCharacter's who for the 
 enum class StatusTone : unsigned char { Plain, Good, Danger, Hint };
 
 // A safe moment for the autosave (plan autosave): the app writes it, unless the player is in danger then
-// (Dungeon::PlayerInDanger; a level start is always safe).
-enum class AutosaveMoment : unsigned char { LevelStart, Riddle, Boss };
+// (Dungeon::PlayerInDanger; a level start is always safe). BossAhead: the boss's spawn tile is about to come into
+// view, GateOpened: a key, lever or sun disc opened a coloured gate (plan autosave-boss-and-gates).
+enum class AutosaveMoment : unsigned char { LevelStart, Riddle, Boss, BossAhead, GateOpened };
 
 // What the world, the monsters and the player tell the app: it drains the list at fixed points (after the input
 // actions, at the end of the tick) and plays the sound, shows the status line, writes the field note or opens the

@@ -18,6 +18,9 @@ int lockBit(int colour) { return 1 << (colour - 1); }
 void Dungeon::resetMechanisms() {
 	keysHeld = 0;
 	levelKeys = 0;
+	gateAutosaves = 0;
+	bossAheadArmed = false;
+	bossAheadSaved = false;
 	for (const Tile& t : map)
 		if (t.type == Key && isLockColour(t.attr))
 			levelKeys |= lockBit(t.attr);
@@ -85,6 +88,7 @@ void Dungeon::updateMechanisms() {
 			(keysHeld & lockBit(next.attr)) != 0 && gap < GATE_APPROACH) {
 			gates.StartOpening(map, MapIndex(col + dir, row), GameClock::now());
 			sim.events->Play(WorldSound::GateOpen);
+			autosaveGateOpened(next.attr);
 		}
 	}
 
@@ -147,6 +151,12 @@ void Dungeon::landRock(Tile& t) {
 	else
 		setObject(t, Tile{Stone, 0, 0});
 }
+void Dungeon::autosaveGateOpened(int colour) {
+	if (!isLockColour(colour) || (gateAutosaves & lockBit(colour)) != 0) // not the boss's, a plate's or a riddle's
+		return;
+	gateAutosaves |= lockBit(colour);
+	sim.events->Autosave(AutosaveMoment::GateOpened); // plan autosave-boss-and-gates
+}
 void Dungeon::openGates(int colour) {
 	std::vector<int> opened;
 	for (int cell = 0; cell < MAP_WIDTH * MAP_HEIGHT; cell++)
@@ -158,6 +168,7 @@ void Dungeon::openGates(int colour) {
 		return;
 	sim.events->Play(WorldSound::GateOpen);
 	startCutScene(opened);
+	autosaveGateOpened(colour);
 }
 void Dungeon::bumpGate(int col, int row) {
 	Tile gate = MapAt(col, row);
@@ -167,6 +178,7 @@ void Dungeon::bumpGate(int col, int row) {
 	if (gate.attr != BOSS_LOCK && (keysHeld & lockBit(gate.attr)) != 0) {
 		gates.StartOpening(map, MapIndex(col, row), GameClock::now());
 		sim.events->Play(WorldSound::GateOpen);
+		autosaveGateOpened(gate.attr);
 		return;
 	}
 

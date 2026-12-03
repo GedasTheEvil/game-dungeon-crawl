@@ -149,6 +149,8 @@ class Vitals {
 	// stunned (Monster::StunHit).
 	void KnockOut(int ms) { outUntilMs = std::max(outUntilMs, GameClock::now() + ms); }
 	void ComeTo() { outUntilMs = -1; }
+	// The last knock's end (GameClock), past or not; -1: none since ComeTo (plan stun-and-hit-grace).
+	[[nodiscard]] int OutUntilMs() const { return outUntilMs; }
 	[[nodiscard]] int OutLeftMs() const { return std::max(0, outUntilMs - GameClock::now()); }
 	[[nodiscard]] bool Out() const { return OutLeftMs() > 0; }
 	// A knock on the head (plans head-bump, monster-head-bump): headBumpHp off the HP, at most what it has.

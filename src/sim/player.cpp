@@ -96,7 +96,11 @@ void Player::Animate() {
 }
 
 int Player::TakeMonsterHit(int dmg, const DamageMix& mix, WorldEvents& events, int burnMs) {
-	const int lost = TakeHit(dmg, mix, events, false, burnMs);
+	const int now = GameClock::now();
+	const bool grace = now < hitGraceUntilMs; // plan stun-and-hit-grace: a share, and no new window from it
+	const int lost = TakeHit(grace ? std::max(1, dmg * HIT_GRACE_PERCENT / 100) : dmg, mix, events, false, burnMs);
+	if (lost > 0 && !grace)
+		hitGraceUntilMs = now + HIT_GRACE_MS;
 	if (lost > 0 && Alive())
 		stats.LightWrath(); // plan unique-skills: Wrath of Sekhmet, with the skill
 	return lost;
@@ -249,19 +253,25 @@ void Player::Blind(int ms, WorldEvents& events) {
 	blindMs = std::max(blindMs, ms);
 }
 
-void Player::Daze(int ms, WorldEvents& events) {
+bool Player::Daze(int ms, WorldEvents& events) {
 	if (!Alive())
-		return;
-	if (!Dazed())
+		return false;
+	const int now = GameClock::now();
+	if (!Dazed()) {
+		const int endedMs = stats.vitals.OutUntilMs(); // the last daze's end, -1 none (or come to: ComeTo)
+		if (endedMs >= 0 && now < endedMs + DAZE_GRACE_MS) // the head clears for a moment (plan stun-and-hit-grace)
+			return false;
+		dazeChainStartMs = now;
 		events.Status("Your ears ring!");
-	stats.vitals.KnockOut(ms);
+	}
+	stats.vitals.KnockOut(std::min(ms, dazeChainStartMs + DAZE_MAX_CHAIN_MS - now));
+	return true;
 }
 
 bool Player::DazeByHit(int ms, int percent, WorldEvents& events, Rng& rng) {
 	if (percent <= 0 || !Alive() || Dazed() || !rng.percent(percent))
 		return false;
-	Daze(ms, events);
-	return true;
+	return Daze(ms, events);
 }
 
 int Player::HeadBump(WorldEvents& events, Rng& rng) {
@@ -301,6 +311,8 @@ float Player::Blindness() const {
 void Player::Reanimate() {
 	stats.vitals.burning.Douse();
 	stats.vitals.ComeTo();
+	dazeChainStartMs = -1;
+	hitGraceUntilMs = 0;
 	blindMs = 0;
 	fireArrows = 0;
 	staminaSkills = false;

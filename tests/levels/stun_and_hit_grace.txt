@@ -1,0 +1,5 @@
+; Stun and hit grace (plan stun-and-hit-grace, tests/play/stun-and-hit-grace.txt): two giant bats (cols 8, 10) on the
+; ceiling of a low hall near the entrance (col 2), three giant rats (cols 22 to 24) further on, the exit at the end.
+##############################
+#.S.....F.F...........TTT...E#
+##############################

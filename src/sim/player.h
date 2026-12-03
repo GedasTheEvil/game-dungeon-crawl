@@ -171,8 +171,10 @@ class Player {
 	void UpdateBurning(bool wading, WorldEvents& events);
 	// Spit in the eyes (plan giant-cobra-blinding-spit): blinded for ms, at least what is left of an earlier one.
 	void Blind(int ms, WorldEvents& events);
-	// A screech (plan giant-bat-screech): dazed for ms, at least what is left of an earlier one.
-	void Daze(int ms, WorldEvents& events);
+	// A screech (plan giant-bat-screech), a head bump, a coal: dazed for ms, at least what is left of an earlier one.
+	// Plan stun-and-hit-grace: not within DAZE_GRACE_MS after a daze ended, a chain never past DAZE_MAX_CHAIN_MS from
+	// its first. True: it landed.
+	bool Daze(int ms, WorldEvents& events);
 	// A hit's chance to daze (plan baboon-coal-stun): rolls only when percent > 0 and the player is not dazed already,
 	// and never extends a daze. True: dazed now.
 	bool DazeByHit(int ms, int percent, WorldEvents& events, Rng& rng);
@@ -191,6 +193,10 @@ class Player {
 	// How dazed, for the view's wobble: 1 .. 0 over the last DAZE_CLEAR_MS.
 	[[nodiscard]] float Daziness() const;
 	int blindMs = 0; // left of the blind; not saved, it lasts seconds
+	// Plan stun-and-hit-grace (GameClock, not saved): the running daze chain's start (its end: Vitals::outUntilMs), the
+	// end of the grace after a monster's full blow.
+	int dazeChainStartMs = -1;
+	int hitGraceUntilMs = 0;
 	void Reanimate(); // full HP, standing, no poison, no curse, no fire
 	void setModelState(ModelState s) { model.Enter(state, s, playback); }
 	// Climb clip at phase 0..1 of its cycle, set by the caller instead of the clock (no-op without the file).

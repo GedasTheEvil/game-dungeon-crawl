@@ -38,7 +38,7 @@ chargers, wall spikes); no plain monster blow shoves.
   dust puff where the player lands. The journal's creature notes get a line ("Its blow throws you back").
 * **Balance:** a shove away from a monster is also a free step back. Check that the four kinds' damage per minute in
   `bin/balance` stays about the same; the shove is the threat, not a damage boost.
-* Ties: with [stun-and-hit-grace](stun-and-hit-grace.feature.draft.opus.md), the shove counts as a hit for the grace.
+* Ties: with [stun-and-hit-grace](stun-and-hit-grace.feature.md), the shove counts as a hit for the grace.
 * No save change (the shove is short-lived).
 * Unit tests: a mummy's knocking blow by a pit edge → the player stops at the edge; on open floor → the full tiles;
   Seth's every-third blow.

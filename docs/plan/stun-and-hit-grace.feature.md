@@ -1,6 +1,6 @@
 # Grace after a daze and after a hit: no stun-lock, no damage chains
 
-Status: draft 2026-12-03, size M, needs nothing first.
+Status: implemented 2026-12-03, waiting for the user's play-test. Was: draft 2026-12-03, size M, needs nothing first.
 
 ## Idea
 
@@ -30,8 +30,19 @@ start on the tick the first ends, and a pack's bites stack on one tick. Our mons
   second takes the share.
 * Journal: the Daze field note's last line ("after a daze, the head clears for a moment") if it fits.
 
+## Implementation notes
+
+* Every player daze goes through `Player::Daze` (screech, head bump, coal, the scenario's `daze`); its end is
+  `Vitals::OutUntilMs`, so `ComeTo` (a death, a new life) clears the grace too.
+* The hit grace starts only on a full blow; a blow in the grace takes half and does not start a new window.
+* Left out: a blink of the model or a red flash in the 250 ms (the blood splash already shows the hit; 250 ms is
+  hard to see). The Daze field note: there is none to add a line to.
+* Balance (`bin/balance table`, tank HP lost): plain monsters unchanged; fights with swarms or minions drop about
+  15 %: the scarab boss 198 % to 164 %, the Mother of Webs 170 % to 144 %, Babi 111 % to 92 %, Sobek 70 % to 62 %,
+  the vampire bat 122 % to 111 %. No damage raised (balance call left to the user).
+
 ## Play-test
 
-* `--play tests/play/stun-and-hit-grace.txt` (giant bats in a low hall): get screeched at twice in a row: after the
+* `bin/game --play tests/play/stun-and-hit-grace.txt` (giant bats in a low hall): get screeched at twice in a row: after the
   first daze, the next screech does not stop you for about two seconds.
 * Let three giant rats bite at once: the health drops in steps, not in one block.

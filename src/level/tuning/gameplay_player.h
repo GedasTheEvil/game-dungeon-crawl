@@ -52,6 +52,13 @@ constexpr int JUMP_STAMINA_COST = 20;
 // Jump forgiveness (plan jump-forgiveness): a jump pressed this long after walking off a floor still starts from it
 // (coyote time), and one pressed this long before a landing starts on the landing tick (jump buffer).
 constexpr int COYOTE_MS = 100;
+// Grace after a daze and after a hit (plan stun-and-hit-grace): no new daze for DAZE_GRACE_MS after one ends, a chain
+// of dazes never past DAZE_MAX_CHAIN_MS from its start; for HIT_GRACE_MS after a monster's blow took HP, further
+// monster blows deal HIT_GRACE_PERCENT of theirs (no two full bites on one tick).
+constexpr int DAZE_GRACE_MS = 2000;
+constexpr int DAZE_MAX_CHAIN_MS = 3000;
+constexpr int HIT_GRACE_MS = 250;
+constexpr int HIT_GRACE_PERCENT = 50;
 constexpr int JUMP_BUFFER_MS = 120;
 
 constexpr float FALL_GRAVITY_STEP = JUMP_GRAVITY_STEP;

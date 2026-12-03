@@ -1,10 +1,6 @@
 # The details on a skill's card of the Heka page, under its effect (plan texts-to-content, docs/texts.md).
 # [skill.<name>], the name of its row in src/level/rules/skills.cpp. rank2: the details of rank II (plan skill-upgrades).
 
-[skill.stun]
-lore: A good knock on the head stops anything for a moment, gods' beasts too.
-rank2: Rank II: a stunned foe learns nothing. Your blows stun nearly twice as often; a guardian still shakes it off sooner.
-
 [skill.words-of-thoth]
 lore: Thoth, lord of writing, opens the carved words on the walls.
 
@@ -113,9 +109,11 @@ lore: Onuris, the divine huntsman who brought the lioness home from the desert, 
 	Only the hunter can learn it: "Nothing that bleeds goes to waste."
 
 [skill.horns-of-khnum]
-lore: Khnum, the ram-headed potter of the cataract, lends you his horns. A blow or a sling stone that does not kill
-	may knock a foe back, about a step: the heavier the weapon, the likelier (a club or a mace most, a knife least),
-	twice as likely at a full power hit. A foe pushed onto spikes, into a pit, into fire or under a falling rock that
-	dies of it within 5 seconds is your kill: its XP, its drops. Guardians stand firm; hippos, crocodiles, giant
-	scorpions and mummies give less ground, the sand worm none.
-rank2: Rank II: the horns butt harder. Foes are knocked back more often and farther.
+lore: Khnum, the ram-headed potter of the cataract, lends you his horns. A good knock on the head stops anything for
+	a moment, gods' beasts too: a blunt hit may stun a foe. A blow or a sling stone that does not kill may knock it
+	back about a step: the heavier the weapon, the likelier (a club or a mace most, a knife least), twice as likely at
+	a full power hit. A foe pushed onto spikes, into a pit, into fire or under a falling rock that dies of it within 5
+	seconds is your kill: its XP, its drops. Guardians stand firm; hippos, crocodiles, giant scorpions and mummies give
+	less ground, the sand worm none.
+rank2: Rank II: the horns butt harder. Your blows stun nearly twice as often (a guardian still shakes it off sooner),
+	and knock foes back more often and farther.

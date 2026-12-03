@@ -37,6 +37,7 @@ void Monster::Spawn(const MonsterType& kind, int spawnCol, int spawnRow, const M
 	knockDue.reset();
 	push = Knocked{};
 	pushCreditUntilMs = -1;
+	pushFalling = pushPitted = false;
 	minion = false;
 	summonMs = -1;
 	// A rooted one (the plant, the egg cluster) dormant too, until it notices the player (plan missing-idle-clips).

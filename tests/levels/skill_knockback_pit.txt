@@ -1,0 +1,7 @@
+; Horns of Khnum (plan skill-knockback; tests/play/skill-knockback.txt, tests/unit/skill_knockback_test.cpp): giant
+; cobras (690 HP, coiled until the player comes near) each on the near edge of a pit, the pit behind them: spikes
+; (cols 9, 10; 21, 22), a death trap (cols 33, 34). Walk up to one and hit it: a knock throws it into the pit.
+######################################
+#....................................#
+#S......Q...........Q...........Q...E#
+#########^^##########^^##########XX###

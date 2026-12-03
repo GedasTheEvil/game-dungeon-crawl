@@ -119,7 +119,9 @@ TEST_CASE("archer-skills: the three skills are learnt and upgraded, each with a 
 		CHECK(skillNote(id).has_value());
 		CHECK(std::string(skillRankTwoLore(id)).size() > 0);
 	}
-	CHECK(SKILL_COUNT == 26); // plan unique-skills: Wrath of Sekhmet, Charm of Bes; plan hunter-onuris; skill-knockback
+	CHECK(
+		SKILL_COUNT == 25
+	); // plan unique-skills: Wrath of Sekhmet, Charm of Bes; plan hunter-onuris (skill-knockback took Stun's)
 }
 
 TEST_CASE("archer-skills: a bow shot cuts deeper with Arrows of Satet, more at rank II") {

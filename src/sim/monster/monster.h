@@ -125,6 +125,10 @@ class Monster {
 		float step = 0.f;
 	} push;
 	int pushCreditUntilMs = -1;
+	// Knocked off a ledge: falling (pushFalling), then down in the pit it fell into (pushPitted: its death there is the
+	// player's, however late; a walker does not climb out).
+	bool pushFalling = false;
+	bool pushPitted = false;
 	bool minion = false; // summoned by a boss: its XP depends on the boss (Dungeon::MinionXP)
 	int summonMs = -1; // GameClock time a boss summoned it; < 0: not summoned
 	Summon summonedBy = Summon::DigOut;
@@ -593,8 +597,29 @@ class Monster {
 	// This tick's slide, signed (tiles); the push ends with the last.
 	[[nodiscard]] float PushStep();
 	void EndPush() { push = Knocked{}; }
-	[[nodiscard]] bool PushCredit() const { return pushCreditUntilMs >= 0 && GameClock::now() <= pushCreditUntilMs; }
-	void ClearPushCredit() { pushCreditUntilMs = -1; }
+	[[nodiscard]] bool PushCredit() const {
+		return pushPitted || (pushCreditUntilMs >= 0 && GameClock::now() <= pushCreditUntilMs);
+	}
+	void ClearPushCredit() {
+		pushCreditUntilMs = -1;
+		pushPitted = false;
+	}
+	// Knocked over a gap (plan skill-knockback): it falls to floorRow, its death in that pit the player's.
+	void KnockedOff(int floorRow) {
+		DropTo(floorRow);
+		pushFalling = pushPitted = true;
+	}
+	// The knocked fall just ended (once): the landing's trap hit is the dungeon's (Dungeon::updateMonsterPush).
+	[[nodiscard]] bool TakeKnockLanding() {
+		const bool landed = pushFalling && !Falling();
+		if (landed)
+			pushFalling = false;
+		return landed;
+	}
+	// A fall onto a spike or death trap (death), or a leap into ceiling spikes: what a walk through the floor kind
+	// deals it (TrapBell::walkHundredths at its walk pace, cut by trapPermille), the death trap's strong poison, the
+	// bleed. Returns the HP lost.
+	int TrapLanding(bool death, Rng& rng);
 	// Stun (plan skill-stun): a blunt hit knocks it out for ms. It stands where it is (a flyer drops to the floor, then
 	// takes off again), its clip paused: no step, no bite, no shot; a bite or a grab under way ends. A boss for half
 	// the time, and not again within BOSS_STUN_COOLDOWN_MS of the last. Not while lurking (wasLurking: before the hit

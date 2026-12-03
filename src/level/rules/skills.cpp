@@ -8,8 +8,8 @@
 #include <string>
 
 const std::array<SkillDef, SKILL_COUNT> SKILLS = {{
-	// Plan skill-stun: a blunt hit may stun.
-	{"Stun", "Blunt hits may stun a foe", "Stuns nearly twice as often", false},
+	// Plans skill-stun and skill-knockback: a blunt hit may stun, a melee or sling hit knock a foe back.
+	{"Horns of Khnum", "Blows may stun and knock foes back", "Stuns and knocks more often, farther", false},
 	{"Words of Thoth", "Read the hieroglyphs", nullptr, false},
 	{"Dodge", "1 blow in 10 misses you", "About 1 blow in 5 misses you", false},
 	// Plan skill-power-hit: a stamina skill, switched with the stamina-skill key.
@@ -46,8 +46,6 @@ const std::array<SkillDef, SKILL_COUNT> SKILLS = {{
 	{"Charm of Bes", "Snakes, scorpions, spiders: attack only if hurt", nullptr, false},
 	// Plan hunter-onuris: the hunter's own.
 	{"Hunt of Onuris", "Slain beasts leave meat, stingers (60%)", nullptr, false}, // one rank
-	// Plan skill-knockback: a melee or sling hit may knock a foe back; pushed to its death, its XP is yours.
-	{"Horns of Khnum", "Blows and sling stones may knock foes back", "Knocks more often and farther", false},
 }};
 
 const char* skillLore(SkillId id) { return gameText("skill." + textSlug(skillDef(id).name) + ".lore").c_str(); }

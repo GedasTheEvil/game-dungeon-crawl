@@ -200,9 +200,9 @@ TEST_CASE("the slain boss gives a heka and the journal's Heka note; after a load
 	CHECK(std::ranges::any_of(world.said, [](const WorldEvent& e) {
 		return e.kind == WorldEvent::Kind::Note && e.note == FieldNote::Heka;
 	}));
-	REQUIRE(world.player.stats.heka.Learn(SkillId::Stun, true));
+	REQUIRE(world.player.stats.heka.Learn(SkillId::HornsOfKhnum, true));
 	world.SaveAndLoad();
-	CHECK(world.player.stats.heka.Has(SkillId::Stun));
+	CHECK(world.player.stats.heka.Has(SkillId::HornsOfKhnum));
 	CHECK(world.player.stats.heka.Free() == 0);
 	CHECK(world.player.stats.heka.Earn(world.dungeon.LevelNumber()) == false); // this level's heka is taken
 }
@@ -490,14 +490,14 @@ TEST_CASE("rank II is saved; a HEKA line without it loads as no upgrades") {
 	Heka heka;
 	heka.Earn(5);
 	heka.Earn(10);
-	REQUIRE(heka.Learn(SkillId::Stun, true));
-	REQUIRE(heka.Upgrade(SkillId::Stun));
+	REQUIRE(heka.Learn(SkillId::HornsOfKhnum, true));
+	REQUIRE(heka.Upgrade(SkillId::HornsOfKhnum));
 	std::stringstream out;
 	heka.Dump(out);
 	out << "NEXT 1\n";
 	Heka loaded;
 	loaded.LoadDump(out);
-	CHECK(loaded.Rank(SkillId::Stun) == 2);
+	CHECK(loaded.Rank(SkillId::HornsOfKhnum) == 2);
 	CHECK(loaded.Free() == 0);
 	std::string next;
 	CHECK((out >> next && next == "NEXT"));
@@ -505,7 +505,7 @@ TEST_CASE("rank II is saved; a HEKA line without it loads as no upgrades") {
 	std::stringstream old("HEKA 1 5 1\nNEXT 1\n"); // Stun learnt, from before plan skill-upgrades
 	Heka before;
 	before.LoadDump(old);
-	CHECK(before.Rank(SkillId::Stun) == 1);
+	CHECK(before.Rank(SkillId::HornsOfKhnum) == 1);
 	CHECK(before.Free() == 0);
 	CHECK((old >> next && next == "NEXT"));
 }

@@ -8,7 +8,9 @@
 #include "../../level/rules/skills.h"
 #include "../../level/rules/world_events.h"
 #include "../../level/tuning/gameplay_skills.h"
+#include <algorithm>
 #include <cmath>
+#include <optional>
 
 void Dungeon::knockbackRoll(Monster& mon, const DamageMix& mix, HitBy by, std::optional<ItemKind> weapon) {
 	const int rank = sim.player->stats.heka.Rank(SkillId::HornsOfKhnum);
@@ -53,6 +55,10 @@ void Dungeon::knockMonster(Monster& mon) {
 bool Dungeon::updateMonsterPush(Monster& mon) {
 	if (mon.Falling()) { // knocked off a ledge: down to the floor below, as one killed on the rungs
 		mon.UpdateClimb();
+		if (mon.TakeKnockLanding()) // onto spikes or a death trap: a whole walk's hit at once
+			if (const std::optional<TrapContact> trap =
+					inTrap(mon.CentreX(), static_cast<float>(mon.Row()), mon.HalfWidth()))
+				mon.TrapLanding(trap->type == Death, sim.random->gameplay);
 		return true;
 	}
 	if (!mon.Pushed())
@@ -72,10 +78,12 @@ bool Dungeon::updateMonsterPush(Monster& mon) {
 	const auto col = static_cast<int>(std::floor(to));
 	if (IsInBounds(col, row - 1) && isFloor(MapAt(col, row - 1)))
 		return true;
-	int floor = row; // over a gap: it falls to the floor under it
+	int floor = row; // over a gap: it falls to the floor under it, its way carrying it to the middle of the gap's cell
 	while (floor > 0 && !isFloor(MapAt(col, floor - 1)))
 		floor--;
+	const float middle = static_cast<float>(col) + 0.5f;
+	mon.ShoveTo(dir > 0 ? std::max(to, middle) : std::min(to, middle));
 	mon.EndPush();
-	mon.DropTo(floor);
+	mon.KnockedOff(floor);
 	return true;
 }

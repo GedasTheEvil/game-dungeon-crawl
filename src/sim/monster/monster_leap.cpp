@@ -121,9 +121,15 @@ float Monster::WalkPace() const { return WalkStep() * 1000.f / static_cast<float
 int Monster::CeilingSpikes(bool death, Rng& rng) {
 	if (!Alive())
 		return 0;
-	const int before = vitals.hp;
 	sound(CharacterSound::Attack); // the grunt, as a bump's
 	leap.bumpMemoryMs = GameClock::now() + MONSTER_HEAD_BUMP_MEMORY_MS;
+	return TrapLanding(death, rng);
+}
+
+int Monster::TrapLanding(bool death, Rng& rng) {
+	if (!Alive())
+		return 0;
+	const int before = vitals.hp;
 	TrapHitHundredths(TrapBell::walkHundredths(death, MaxHealth(), WalkPace(), HalfWidth()));
 	if (death)
 		TakePoison(PoisonTier::Strong, false, rng);

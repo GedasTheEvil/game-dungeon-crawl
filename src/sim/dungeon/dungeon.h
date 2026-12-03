@@ -419,8 +419,8 @@ class Dungeon {
 	void touchPoison(const Monster& mon); // the plant's sap, after a melee hit
 	// The venom amulet's roll after a weapon hit, one with Sting of Serket (a bow's) or Fang of Wadjet (a blade's).
 	void venomHit(Monster& mon, HitBy by, std::optional<PoisonTier> coat);
-	// The Stun skill's roll after a weapon hit that did not kill (plan skill-stun, Monster::StunHit); the first stun
-	// says so and writes its field note.
+	// The Horns of Khnum's stun roll after a weapon hit that did not kill (plan skill-stun, Monster::StunHit); the
+	// first stun says so and writes its field note.
 	void stunRoll(Monster& mon, const DamageMix& mix, bool wasLurking);
 	// The Bleed skill's roll after a weapon hit that did not kill (plan skill-bleed), the same way; with Arrows of
 	// Satet a bow's hit rolls its bleed in the same pass, the higher chance of each tier counts.

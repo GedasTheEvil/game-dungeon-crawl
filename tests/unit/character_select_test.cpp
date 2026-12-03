@@ -143,7 +143,7 @@ TEST_CASE("character-select: Words of Thoth is the readers' alone, Wisdom of Ses
 		CHECK(other.stats.heka.Barred(SkillId::Hieroglyphs));
 		CHECK_FALSE(other.stats.heka.CanLearn(SkillId::Hieroglyphs));
 		CHECK_FALSE(other.stats.Learn(SkillId::Hieroglyphs, true)); // not even forced
-		CHECK(other.stats.heka.CanLearn(SkillId::Stun));
+		CHECK(other.stats.heka.CanLearn(SkillId::HornsOfKhnum));
 		CHECK(other.stats.heka.CanLearn(SkillId::WisdomOfSeshat)); // plan map-needs-seshat
 	}
 	Started archeologist("archeologist");

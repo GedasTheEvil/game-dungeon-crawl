@@ -677,7 +677,8 @@ const std::vector<CommandDef>& commandDefs() {
 		{"learn",
 		 CommandType::Learn,
 		 parseSkill,
-		 "<skill> [2]: stun, eye_of_horus, serkets_favour, ... (its name, _ for spaces); 2: learn it and rank II"},
+		 "<skill> [2]: horns_of_khnum, eye_of_horus, serkets_favour, ... (its name, _ for spaces); 2: learn it and "
+		 "rank II"},
 		{"curse", CommandType::Curse, parseCurse, "<weakness|clumsiness|...|insanity> [greater]"},
 		{"character", CommandType::Character, parseCharacter, CHARACTER_USAGE.c_str()},
 		{"difficulty", CommandType::Difficulty, parseDifficulty, DIFFICULTY_USAGE.c_str()},

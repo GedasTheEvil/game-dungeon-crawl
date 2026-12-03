@@ -2,6 +2,7 @@
 // moving and attacking; a flyer drops to the floor. A boss for half the time, and not again within 5 s.
 #include "../../external/doctest/doctest.h"
 #include "sim_world.h"
+#include <cmath>
 #include "../../src/sim/dungeon/dungeon_cheats.h"
 #include "../../src/level/tuning/gameplay_shared.h"
 #include "../../src/level/tuning/gameplay_skills.h"
@@ -13,7 +14,7 @@ const Monster* readyMummy(SimWorld& world, bool skill) {
 	REQUIRE(world.Load("tests/levels/fire"));
 	if (skill) {
 		world.player.stats.heka.Earn(5);
-		REQUIRE(world.player.stats.heka.Learn(SkillId::Stun));
+		REQUIRE(world.player.stats.heka.Learn(SkillId::HornsOfKhnum));
 	}
 	REQUIRE(world.WalkTo(12.f)); // it wakes and climbs out
 	REQUIRE(world.WalkTo(9.5f));
@@ -29,7 +30,12 @@ const Monster* readyMummy(SimWorld& world, bool skill) {
 int stunsIn(SimWorld& world, const Monster& mon, const DamageMix& mix, int hits) {
 	int stuns = 0;
 	for (int i = 0; i < hits; i++) {
-		// It walks round the player in the meantime: the blow goes its way.
+		// It walks round the player in the meantime: the blow goes its way. Knocked back (plan skill-knockback, the
+		// same skill): up to it again.
+		if (std::fabs(mon.CentreX() - world.X()) > 1.5f) {
+			const float side = mon.CentreX() > world.X() ? -1.f : 1.f;
+			REQUIRE(world.WalkTo(mon.CentreX() + side * (mon.HalfWidth() + world.player.HalfWidth() + 0.1f)));
+		}
 		REQUIRE(world.dungeon.AttackNearest(0, mix, 3.f, mon.CentreX() > world.X() ? 1 : -1));
 		stuns += mon.Reeling() ? 1 : 0;
 		world.Wait(STUN_MS + 2 * UPDATE_TICK_MS);
@@ -143,7 +149,7 @@ TEST_CASE("stun: on the play-test level a club stuns the scorpion now and then b
 		world.player.god = true;
 		REQUIRE(world.Load("tests/levels/stun_play", seed));
 		world.player.stats.heka.Earn(5);
-		REQUIRE(world.player.stats.heka.Learn(SkillId::Stun));
+		REQUIRE(world.player.stats.heka.Learn(SkillId::HornsOfKhnum));
 		world.Equip(ItemKind::Club);
 		REQUIRE(world.WalkTo(4.f));
 		world.Wait(1500); // it comes up

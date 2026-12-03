@@ -13,7 +13,9 @@
 
 // Saved by place: append only, never reorder.
 enum class SkillId : std::uint8_t {
-	Stun,
+	// Plan skill-knockback: a blow may stun (plan skill-stun) and knock a foe back (Dungeon::stunRoll, knockbackRoll).
+	// Was Stun: the same save bit, so a save with Stun learnt has it.
+	HornsOfKhnum,
 	Hieroglyphs,
 	Dodge,
 	PowerHit,
@@ -37,15 +39,14 @@ enum class SkillId : std::uint8_t {
 	PoisonArrows, // Sting of Serket (Dungeon::venomHit)
 	PoisonBlade, // Fang of Wadjet (Dungeon::venomHit)
 	TouchOfImhotep, // plan skill-regeneration: heals, as every regeneration under the safe rule
-					// (PlayerStats::Regenerate)
+	// (PlayerStats::Regenerate)
 	// Plan unique-skills: one character's own (CharacterDef::unique), the others never see them.
 	WrathOfSekhmet, // the guard's: a monster's hit makes the next melee blow harder (PlayerStats::LightWrath)
 	CharmOfBes, // the guide's: snakes, scorpions and spiders leave the guide alone (Dungeon::updateCharm)
 	HuntOfOnuris, // plan hunter-onuris, the hunter's: slain beasts leave meat (Dungeon::rollKillDrops,
-				  // MonsterKind::part)
-	HornsOfKhnum, // plan skill-knockback: melee and sling hits may knock a foe back (Dungeon::knockbackRoll)
+	// MonsterKind::part)
 };
-constexpr int SKILL_COUNT = 26;
+constexpr int SKILL_COUNT = 25;
 
 // The stat skills' gains (plan heka-surplus), applied where the stat is computed (PlayerStats).
 constexpr int SKILL_HEALTH_PERCENT = 25;

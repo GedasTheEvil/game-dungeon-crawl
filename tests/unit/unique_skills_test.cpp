@@ -88,30 +88,30 @@ TEST_CASE("unique-skills: each unique skill is learnt only by the character that
 			CHECK(started.stats.heka.Learn(skill, true) == own); // forced (scenario `learn`): still refused
 		}
 	}
-	CHECK_FALSE(isUniqueSkill(SkillId::Stun));
+	CHECK_FALSE(isUniqueSkill(SkillId::HornsOfKhnum));
 	CHECK_FALSE(isUniqueSkill(SkillId::SharpArrows)); // the hunter's start skill, everyone's to learn
 	CHECK_FALSE(isUniqueSkill(SkillId::WisdomOfSeshat)); // plan map-needs-seshat: the archeologist's start skill
 }
 
 TEST_CASE("unique-skills: a character may learn its own unique skills, never the others'") {
 	const Started archeologist("archeologist");
-	CHECK(archeologist.stats.heka.Learnable().size() == 23);
+	CHECK(archeologist.stats.heka.Learnable().size() == 22);
 	CHECK(learnable(archeologist.stats.heka, SkillId::Hieroglyphs));
 	CHECK(learnable(archeologist.stats.heka, SkillId::WisdomOfSeshat));
 	CHECK_FALSE(learnable(archeologist.stats.heka, SkillId::WrathOfSekhmet));
 	CHECK_FALSE(learnable(archeologist.stats.heka, SkillId::CharmOfBes));
 	const Started guard("guard");
-	CHECK(guard.stats.heka.Learnable().size() == 23); // plan map-needs-seshat: Seshat too
+	CHECK(guard.stats.heka.Learnable().size() == 22); // plan map-needs-seshat: Seshat too
 	CHECK(learnable(guard.stats.heka, SkillId::WisdomOfSeshat));
 	CHECK(learnable(guard.stats.heka, SkillId::WrathOfSekhmet));
 	CHECK_FALSE(learnable(guard.stats.heka, SkillId::CharmOfBes));
 	CHECK_FALSE(learnable(guard.stats.heka, SkillId::Hieroglyphs));
 	const Started guide("guide");
-	CHECK(guide.stats.heka.Learnable().size() == 23);
+	CHECK(guide.stats.heka.Learnable().size() == 22);
 	CHECK(learnable(guide.stats.heka, SkillId::CharmOfBes));
 	CHECK_FALSE(learnable(guide.stats.heka, SkillId::WrathOfSekhmet));
 	const Started hunter("hunter");
-	CHECK(hunter.stats.heka.Learnable().size() == 23);
+	CHECK(hunter.stats.heka.Learnable().size() == 22);
 	CHECK(learnable(hunter.stats.heka, SkillId::HuntOfOnuris)); // plan hunter-onuris
 	CHECK_FALSE(learnable(guide.stats.heka, SkillId::HuntOfOnuris));
 	for (const Started* s : {&archeologist, &guard, &guide, &hunter})

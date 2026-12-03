@@ -45,9 +45,9 @@ constexpr float POWER_SHAKE = 1.2f; // up to this many world units at the cap
 // The Wrath of Sekhmet's blow (plan unique-skills): its spark and shake at least as a power hit charged this far
 // (0..1).
 constexpr float WRATH_SPARK_POWER = 0.5f;
-// Stun (plan skill-stun): with the skill, a weapon hit stuns the monster it does not kill at STUN_CHANCE_PERCENT of the
-// weapon's blunt share (a club 25%, a khopesh never), for STUN_MS: it stops moving and attacking. A boss for
-// BOSS_STUN_PERCENT of it, and not again within BOSS_STUN_COOLDOWN_MS (no stun-lock).
+// Stun (plan skill-stun, now part of the Horns of Khnum): with the skill, a weapon hit stuns the monster it does not
+// kill at STUN_CHANCE_PERCENT of the weapon's blunt share (a club 25%, a khopesh never), for STUN_MS: it stops moving
+// and attacking. A boss for BOSS_STUN_PERCENT of it, and not again within BOSS_STUN_COOLDOWN_MS (no stun-lock).
 constexpr int STUN_CHANCE_PERCENT = 25;
 // Horns of Khnum (plan skill-knockback): a melee or sling hit that does not kill knocks the monster back at
 // KNOCKBACK_PERCENT plus KNOCKBACK_BLUNT_PERCENT of the weapon's blunt share (a knife 20 %, a club 40 %), twice at a

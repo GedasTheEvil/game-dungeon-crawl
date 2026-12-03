@@ -1,7 +1,8 @@
-# Plan skill-knockback, for `bin/game --play tests/play/skill-knockback.txt`: the Horns of Khnum learnt, a mace. A rat
-# before a row of spikes, a rat by a death trap pit, a rat by a wall (jump the spikes and the pit to reach them). Hit
-# them: some fly back a step; one knocked into the spikes or the pit dies there, "Pushed to its death: N XP".
-level tests/levels/skill_knockback
+# Plan skill-knockback, for `bin/game --play tests/play/skill-knockback.txt`: the Horns of Khnum learnt (stun and
+# knockback, one skill), a mace, god mode. Three giant cobras (690 HP), each on the edge of a pit behind it: spikes,
+# spikes, a death trap. Walk right up to one and hit it: some blows stun it (stars), some knock it back; one knock
+# throws it into the pit, where it dies ("Pushed to its death: N XP").
+level tests/levels/skill_knockback_pit
 heka 1
 learn horns_of_khnum
 give melee 7

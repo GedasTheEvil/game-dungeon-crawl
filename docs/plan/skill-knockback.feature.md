@@ -70,8 +70,29 @@ at a trap's edge (only reckless walkers and the dead walk in, plan same-hazards-
 
 ## Play-test
 
-* `bin/game --play tests/play/skill-knockback.txt` (god mode, the skill, a mace): a rat before spikes, one by a pit,
-  one by a wall (jump the spikes and the pit). Hit them: some fly back a step with a thud; one knocked into the spikes
-  or the pit dies there and the status says "Pushed to its death: N XP".
+* `bin/game --play tests/play/skill-knockback.txt` (god mode, the skill, a mace): three giant cobras, each on the edge
+  of a pit behind it (spikes, spikes, a death trap). Walk right up to one and hit it: some blows stun it (stars), some
+  knock it back with a thud; knocked into the pit it dies there, "Pushed to its death: N XP".
+* The Heka screen: no Stun card; the Horns of Khnum is the first card, with both effects.
 * `bin/game --play tests/play/skill-knockback.khepri.txt`: hit Khepri: he does not move, "Khepri stands firm"; his
   scarabs do fly back.
+
+## Play-test feedback
+
+### Round 1 (2026-12-03)
+
+- [x] knockback works, but is not as great as other skills. Merge the Stun skill into it: one skill, the effects combined
+  (also asked: the play script needs the ideal case, a monster with high HP next to a pit with spikes)
+
+  Done: Stun is gone as a skill of its own; the Horns of Khnum took its place and save bit (`SkillId::HornsOfKhnum`
+  is id 0, the Stun's; a save with Stun learnt has the Horns, its rank too), so 25 skills again. A hit rolls the stun
+  (blunt share, as before) and the knockback, each on its own. Card "Blows may stun and knock foes back", rank II
+  "Stuns and knocks more often, farther"; the lore merged; the ram icon in the Stun's cell; the manual's Stun entry
+  is the Horns'. A Hall of Records run that names "Stun" shows the ram. A dev save with the short-lived id 25 drops
+  it, its heka back (`Heka::LoadDump` masks the bits).
+  The pit made right: a knock off a ledge carries the body to the middle of the gap's cell (it landed on the edge,
+  out of the spikes' reach); the landing on spikes or a death trap deals a whole walk's hit at once
+  (`Monster::TrapLanding`, shared with the ceiling spikes); a monster knocked into a pit stays the player's kill there
+  however late it dies (the credit's 5 s ran out before a death trap killed a giant cobra). Play level
+  `tests/levels/skill_knockback_pit`: three giant cobras (690 HP, coiled until near) on pit edges, spikes, spikes, a
+  death trap; one knocked in dies in about 3.5 s on the spikes, at once in the death trap.

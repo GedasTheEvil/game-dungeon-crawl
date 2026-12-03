@@ -613,7 +613,8 @@ void runMonsterCommand(const Command& cmd) {
 	case CommandType::Grab: // the nearest monster starts a grab's tell; whether it holds: expect held
 		report(cmd, DungeonCheats(Game().dungeon).GrabNearest(), stateLine());
 		return;
-	case CommandType::Stun: // the nearest monster is stunned, as by a blunt hit with the Stun skill (plan skill-stun)
+	case CommandType::Stun: // the nearest monster is stunned, as by a blunt hit with the Horns of Khnum (plan
+							// skill-stun)
 		report(cmd, DungeonCheats(Game().dungeon).StunNearest(), stateLine());
 		return;
 	case CommandType::BleedMonster: // as a sure cut by the player; whether it took: expect nearest_bleed

@@ -62,19 +62,6 @@ def heka():
     return img
 
 
-def stun():
-    """A mace head over a daze ring of stars."""
-    img, d = canvas()
-    d.ellipse([96, 90, 416, 190], outline=INK, width=16)
-    for a in (160, 270, 20):
-        star(d, 256 + 160 * math.cos(math.radians(a)), 140 + 50 * math.sin(math.radians(a)), 48, GOLD)
-    d.rectangle([236, 330, 276, 480], fill=WOOD, outline=INK, width=LINE)
-    d.ellipse([166, 220, 346, 370], fill=METAL, outline=INK, width=LINE)
-    for x, y in ((206, 280), (256, 255), (306, 280), (256, 325)):
-        d.ellipse([x - 16, y - 16, x + 16, y + 16], fill=BRONZE, outline=INK, width=LINE)
-    return img
-
-
 def thoth():
     """An unrolled papyrus with three lines of glyphs, Thoth's reed pen across it."""
     img, d = canvas()
@@ -400,7 +387,7 @@ def hunt_of_onuris():
 
 
 def horns_of_khnum():
-    """Plan skill-knockback: Khnum's ram head from the front, a bronze horn curled at each side: the butt that knocks
+    """Plans skill-stun, skill-knockback (one skill): Khnum's ram head from the front, a bronze horn curled at each side: the butt that knocks
     a foe back."""
     img, d = canvas()
     for side in (-1, 1):  # from the crown up and over, out and down, curling in
@@ -420,10 +407,10 @@ def horns_of_khnum():
 
 
 # Order = atlas cell: the heka mark, then SkillId order.
-ICONS = [heka, stun, thoth, dodge, power_hit, eye_of_horus, hapi, serket, isis, flaming_arrows, ka_of_osiris,
+ICONS = [heka, horns_of_khnum, thoth, dodge, power_hit, eye_of_horus, hapi, serket, isis, flaming_arrows, ka_of_osiris,
          strength_of_montu, djed_of_ptah, breath_of_shu, speed_of_mafdet, wisdom_of_seshat, disarm_trap,
          quiver_of_neith, bleed_skill, sharp_arrows, poison_arrows, poison_blade, touch_of_imhotep, wrath_of_sekhmet,
-         charm_of_bes, hunt_of_onuris, horns_of_khnum]
+         charm_of_bes, hunt_of_onuris]
 ROWS = (len(ICONS) + GRID - 1) // GRID
 
 

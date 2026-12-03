@@ -1,7 +1,4 @@
-; Horns of Khnum (plan skill-knockback; tests/unit/skill_knockback_test.cpp, tests/play/skill-knockback.txt): a rat
-; (col 5) before a row of spikes (cols 6, 7); a rat (col 15) by a death trap pit (col 16, in the floor row); a rat
-; (col 25) by a wall (col 26).
-###############################
-#.............................#
-#S...t^^.......t.........t#..E#
-################X##############
+; Horns of Khnum (plan skill-knockback; tests/unit/skill_knockback_test.cpp, tests/play/skill-knockback.txt): high-HP
+; lesser Anubis statues (slow, no knock resist) each on the edge of a pit with spikes, so a knock throws them in: one
+; at col 9 (the pit cols 10, 11), one at col 20 (a death trap pit, cols 21, 22). Rats for the unit tests: col 5 by a
+; row of floor spikes (cols 6, 7) behind a wall (col 4)... see the second drawing (skill_knockback_rats).

@@ -21,8 +21,8 @@ class DungeonCheats {
 	void PoisonBoss(PoisonTier tier);
 	void BleedNearestMonster(BleedTier tier); // a sure cut by the player (plan bleeding): bloodless, none
 	// Scenario `stun`: the boss of the level while it lives, else the living monster nearest the player, is stunned for
-	// STUN_MS, as by a blunt hit with the Stun skill (Monster::StunHit; a boss for less). False: it cannot be (lurking,
-	// hidden, ...), or there is none.
+	// STUN_MS, as by a blunt hit with the Horns of Khnum (Monster::StunHit; a boss for less). False: it cannot be
+	// (lurking, hidden, ...), or there is none.
 	bool StunNearest();
 	// Scenario `grab`: the living monster nearest the player starts a grab's tell now (Monster::StartGrab). False: it
 	// does not grab, or is grabbing already.

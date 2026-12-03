@@ -175,9 +175,12 @@ countLines(const char* title, const std::vector<std::pair<std::string, int>>& co
 	return lines;
 }
 
-// The icon cell of a skill named as in a record ("Stun", "Stun II"); -1 for a name this build does not know.
+// The icon cell of a skill named as in a record ("Dodge", "Dodge II"); -1 for a name this build does not know. A record
+// from before plan skill-knockback names the Horns of Khnum "Stun".
 int skillIconOf(const std::string& name) {
-	const std::string base = name.ends_with(" II") ? name.substr(0, name.size() - 3) : name;
+	std::string base = name.ends_with(" II") ? name.substr(0, name.size() - 3) : name;
+	if (base == "Stun")
+		base = skillDef(SkillId::HornsOfKhnum).name;
 	for (int i = 0; i < SKILL_COUNT; i++)
 		if (base == SKILLS[static_cast<size_t>(i)].name)
 			return skillIcon(static_cast<SkillId>(i));

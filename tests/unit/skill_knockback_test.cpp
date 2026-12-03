@@ -121,3 +121,26 @@ TEST_CASE("skill knockback: club blows knock a rat back now and then, never with
 		CHECK((knocks > 0) == skill);
 	}
 }
+
+TEST_CASE("skill knockback: a giant cobra knocked into a spike pit or a death trap dies there, the player's kill") {
+	for (const int col : {8, 32}) { // tests/levels/skill_knockback_pit: spikes behind the first, a death trap the third
+		CAPTURE(col);
+		SimWorld world;
+		start(world, "tests/levels/skill_knockback_pit");
+		REQUIRE(world.dungeon.PlacePlayer(col - 1, 2)); // near: it uncoils
+		world.Wait(1500);
+		const Monster* cobra = world.dungeon.NearestMonster();
+		REQUIRE(cobra != nullptr);
+		REQUIRE(cobra->MaxHealth() > 500);
+		const int row = cobra->Row();
+		const int xp = world.Xp();
+		REQUIRE(DungeonCheats(world.dungeon).KnockNearest());
+		world.Wait(600);
+		CHECK(cobra->Row() < row); // down in the pit
+		CHECK(cobra->Health() < cobra->MaxHealth()); // the landing on the trap
+		world.Wait(8000); // longer than the credit's time: the pit's death is the player's however late
+		CHECK_FALSE(cobra->Alive());
+		CHECK(world.Xp() > xp);
+		CHECK(told(world, "Pushed to its death"));
+	}
+}

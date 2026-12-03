@@ -468,7 +468,7 @@ void Dungeon::playerHit(
 }
 // Stun (plan skill-stun): with the skill, the hit's blunt share decides the chance, rolled on the gameplay stream.
 void Dungeon::stunRoll(Monster& mon, const DamageMix& mix, bool wasLurking) {
-	const int rank = sim.player->stats.heka.Rank(SkillId::Stun);
+	const int rank = sim.player->stats.heka.Rank(SkillId::HornsOfKhnum);
 	if (rank == 0)
 		return;
 	int chance = STUN_CHANCE_PERCENT * mix[std::to_underlying(DamageType::Blunt)] / 100;

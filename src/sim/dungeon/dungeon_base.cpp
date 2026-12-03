@@ -63,6 +63,7 @@ void Dungeon::resetPlayerMotion() {
 	jump.buffer_until = 0;
 	safeGround.known = false; // a new place: the next tick on safe ground sets it (plan spike-pit-rescue)
 	shove = Shove{};
+	staggerUntilMs = 0;
 	lostGrip = false;
 	hazeMs = 0;
 	storm = 0.f;
@@ -632,6 +633,8 @@ bool Dungeon::AttackAllowed(bool tell) {
 			sim.events->Status("%s", "Held fast in its jaws");
 		return false;
 	}
+	if (PlayerStaggered()) // thrown back by a heavy blow (plan monster-knockback): the swing waits
+		return false;
 	if (sim.player->crouched) { // plan crouch: no strike back from a duck
 		if (tell)
 			sim.events->Status("%s", Dragging() ? "Let go to strike" : "Stand up to strike");
@@ -695,6 +698,8 @@ float Dungeon::PlayerSprintMultiplier(float sprint) const {
 	return sprint * WADE_SPRINT_FACTOR_HAPI / WADE_SPEED_FACTOR_HAPI; // times the wade factor: sprint x 0.5
 }
 bool Dungeon::JumpAllowed() {
+	if (PlayerStaggered()) // plan monster-knockback
+		return false;
 	if (!PlayerWading())
 		return true;
 	if (PlayerWadesFree())

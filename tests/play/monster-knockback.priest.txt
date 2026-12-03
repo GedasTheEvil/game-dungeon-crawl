@@ -1,0 +1,4 @@
+# Plan monster-knockback, for `bin/game --play tests/play/monster-knockback.priest.txt`: the High Priest of Anubis.
+# His staff throws you farther than a mummy's blow, never into the pit behind you. God mode, so you can watch.
+level tests/levels/monster_knockback_priest
+god

@@ -42,6 +42,11 @@ class DungeonCheats {
 	[[nodiscard]] std::vector<ItemKind> RollKillDrops(const Monster& mon) { return d.rollKillDrops(mon); }
 	[[nodiscard]] int FloorRow(float x, int row) const { return d.floorRow(x, row); } // where a drop lies; -1 lost
 	[[nodiscard]] Monster& MonsterAt(int slot) { return d.monsters[slot]; } // to make one a minion
+	// A knocking blow (plan monster-knockback) on the player, dir -1 / +1, as Dungeon::knockPlayer.
+	void Knock(int dir, float tiles, int lost, int from) { d.knockPlayer(dir, tiles, lost, from); }
+	// Heavy blows throw the player back or not (on by default; kept over level loads): off for the tests that pin
+	// the player in front of a giant to check something else.
+	void SetKnocks(bool on) { d.knocksOn = on; }
 
   private:
 	Dungeon& d;

@@ -2,6 +2,7 @@
 // draining stamina up to a cap; the release swings with a bonus on the log curve of the points spent.
 #include "../../external/doctest/doctest.h"
 #include "sim_world.h"
+#include "../../src/sim/dungeon/dungeon_cheats.h"
 
 namespace {
 // The fire level's mummy awake and next to the player, the sword in hand; with the skill learnt (skill) and the
@@ -9,6 +10,7 @@ namespace {
 void readyPowerHit(SimWorld& world, bool skill, bool toggle, ItemKind weapon = ItemKind::ShortSword) {
 	world.player.god = true;
 	REQUIRE(world.Load("tests/levels/fire"));
+	DungeonCheats(world.dungeon).SetKnocks(false); // plan monster-knockback: the mummy would throw them back
 	world.Equip(weapon);
 	if (skill) {
 		world.player.stats.heka.Earn(5);

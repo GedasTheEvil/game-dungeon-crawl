@@ -2,8 +2,10 @@
 // blocks it; the bursts of sand: Seth's storm roar as his stun ends, Rerek's spray as he comes up.
 #include "dungeon.h"
 #include "../player.h"
+#include "../../level/rules/journal.h"
 #include "../../level/rules/world_events.h"
 #include "../../level/tuning/gameplay_monster_kinds.h"
+#include "../../level/tuning/gameplay_player.h"
 #include "../../level/tuning/gameplay_shared.h"
 #include <algorithm>
 #include <cmath>
@@ -53,6 +55,55 @@ void Dungeon::updateShove() {
 	}
 	mapX = to;
 	shove.left -= step;
+}
+void Dungeon::knockPlayer(int dir, float tiles, int lost, int from) {
+	Player& player = *sim.player;
+	if (!knocksOn || !player.Alive() || PlayerOnLadder() || PlayerHeldBy() != nullptr || Travelling())
+		return;
+	if (PlayerWading())
+		tiles = tiles * static_cast<float>(KNOCK_WADE_PERCENT) / 100.f;
+	staggerUntilMs = GameClock::now() + KNOCK_STAGGER_MS;
+	sim.journal->SeeMove(from, levelNumber, CreatureMove::Knock);
+	sim.events->Play(WorldSound::PowerHit); // the heavy thump
+	const float reach = knockReach(dir, tiles);
+	if (reach < KNOCK_MIN_ROOM) { // against a wall or a pit's edge: the blow's force goes into the body
+		if (const int extra = lost * KNOCK_NO_ROOM_PERCENT / 100; extra > 0)
+			player.TakeHit(extra, KNOCK_MIX, *sim.events);
+		return;
+	}
+	ShovePlayer(dir, reach);
+	const float to = mapX + static_cast<float>(dir) * reach;
+	hazards.puffs.push_back({to, static_cast<int>(mapY), GameClock::now()});
+}
+bool Dungeon::knockSafe(float x) const {
+	const float half = sim.player->HalfWidth();
+	const JumpState& jump = sim.player->jump;
+	const float ground = jump.jumping || jump.falling ? floorUnder(mapX, mapY) : mapY; // in a jump: the floor under it
+	if (inTrap(x, mapY, half) || inTrap(x, ground, half))
+		return false;
+	const std::optional<float> floor = floorBelow(x, ground + FALL_START_THRESHOLD);
+	if (!floor || ground - *floor > 1.f + FALL_START_THRESHOLD || inTrap(x, *floor, half) ||
+		inQuicksand(Map(x, *floor)))
+		return false;
+	const auto col = static_cast<int>(std::floor(x));
+	const auto row = static_cast<int>(std::floor(*floor));
+	return std::none_of(fallingRocks.begin(), fallingRocks.end(), [col, row](const Motion& m) {
+		return m.cell % MAP_WIDTH == col && std::abs(m.cell / MAP_WIDTH - row) <= 1;
+	});
+}
+float Dungeon::knockReach(int dir, float tiles) const {
+	float reach = 0.f;
+	const auto steps = static_cast<int>(std::ceil(tiles / KNOCK_PROBE));
+	for (int i = 1; i <= steps; i++) {
+		const float d = std::min(tiles, static_cast<float>(i) * KNOCK_PROBE);
+		const float to = mapX + static_cast<float>(dir) * d;
+		if (bodyBlocked(to, dir, mapY))
+			break;
+		if (!knockSafe(to)) // a foot back from the edge: standing on its line, the body tips over
+			return std::max(0.f, reach - KNOCK_EDGE_MARGIN);
+		reach = d;
+	}
+	return reach;
 }
 float Dungeon::SandHaze() const {
 	if (hazeMs <= 0)

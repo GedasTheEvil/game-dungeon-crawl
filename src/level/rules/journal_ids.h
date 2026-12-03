@@ -44,8 +44,9 @@ enum class CreatureMove : unsigned char {
 	Screech, // a flyer screeches, the player in its cone is dazed (MonsterKind::screech)
 	CallPack, // a hurt giant rat squeals and the rats near come (MonsterKind::call)
 	AvoidTerrain, // a monster steps out of a hostile terrain (MonsterKind::hostile, plan terrain-affinity)
+	Knock, // a heavy blow throws the player back (MonsterKind::knock, plan monster-knockback)
 };
-constexpr int CREATURE_MOVE_COUNT = 30;
+constexpr int CREATURE_MOVE_COUNT = 31; // a bit each in Journal's moves (32 bits)
 
 // Field notes: the game's rules in the archaeologist's words, each written the first time it matters. A note covers
 // only what the player has met: one per potion group, written when the first potion of it is picked up, and one per

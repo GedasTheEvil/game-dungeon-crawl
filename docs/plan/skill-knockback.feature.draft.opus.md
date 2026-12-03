@@ -6,7 +6,7 @@ Status: draft 2026-12-03, size M, needs nothing first.
 
 The user (2026-12-03): a knockback skill. Melee weapons and the sling get a chance to knock a monster back, in the
 direction of the hit. An injured monster pushed into a trap that dies from it gives the full XP.
-Related: [monster-knockback](monster-knockback.feature.draft.opus.md) (monsters that knock the player back).
+Related: [monster-knockback](monster-knockback.feature.md) (monsters that knock the player back).
 
 Name (implementer may change): **Horns of Khnum**, the ram-headed god; a ram's butt is the knockback. A plain Heka
 skill every character can learn, with rank II.

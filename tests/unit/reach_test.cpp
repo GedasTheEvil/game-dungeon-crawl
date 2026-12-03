@@ -4,6 +4,7 @@
 #include "../../external/doctest/doctest.h"
 #include "../../src/sim/model/figures.h"
 #include "sim_world.h"
+#include "../../src/sim/dungeon/dungeon_cheats.h"
 #include "../../src/level/tuning/gameplay_shared.h"
 #include <string>
 
@@ -71,6 +72,7 @@ TEST_CASE("every size of walker stops where it bites, and every melee weapon hit
 				SimWorld world;
 				world.player.god = true;
 				REQUIRE(world.Load(w.level));
+				DungeonCheats(world.dungeon).SetKnocks(false); // plan monster-knockback: it would throw them back
 				REQUIRE(world.WalkTo(world.X() + 1.f));
 				world.Wait(w.comesMs);
 				const int before = health(world, w);

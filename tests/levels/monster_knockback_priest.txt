@@ -1,0 +1,6 @@
+; Monster knockback (plan monster-knockback; tests/play/monster-knockback.priest.txt): the High Priest of Anubis in a
+; long hall, a spike pit behind the entrance. His staff throws farther than a mummy's.
+##############################
+#............................#
+#.....S..........I..........E#
+###^^#########################

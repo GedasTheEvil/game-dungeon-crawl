@@ -31,6 +31,8 @@ void Dungeon::UpdateMonsters() {
 void Dungeon::noteMonsterEvents(Monster& mon) {
 	if (mon.TakeCall())
 		callPack(mon);
+	if (const std::optional<KnockDue> knock = mon.TakeKnock()) // plan monster-knockback: away from it
+		knockPlayer(mapX < mon.CentreX() ? -1 : 1, knock->tiles, knock->lost, mon.Type()->id);
 	if (!mon.Alive())
 		markSlain(mon); // also a trap's or the poison's kill
 	if (const std::vector<ItemKind> drops = mon.TakeDrop(); !drops.empty())

@@ -2,6 +2,7 @@
 #include "world_events.h"
 #include "../tuning/gameplay_bleeding.h"
 #include "../tuning/gameplay_monster_kinds.h"
+#include "../../core/rng.h"
 #include <array>
 
 namespace {
@@ -208,8 +209,24 @@ constexpr RollRules KHEPRI_ROLL = {
 	.radius = 0.13f,
 	.damage = 12,
 	.mix = {60, 0, 0, 40},
-	.burnMs = 2000
+	.burnMs = 2000,
+	.knock = 1.2f // his sun ball throws the player back too (plan monster-knockback)
 };
+
+// Heavy blows (plan monster-knockback): the giants shove, small things only bite. Each boss's throws farther than its
+// kin's (AGENTS.md Boss abilities), not more often: a throw out of reach lengthens the fight, and gives Seth's charge
+// and the priest's bolt their room (bin/balance table, 30 seeds: Seth 44 % -> 61 % of max HP, every third blow 73 %).
+// Khepri's kin is the small scarab: his is the giant scarab's, stronger; the Anubis guard is the Anubis's kin and has
+// the lesser statue's.
+constexpr KnockRules GIANT_SCARAB_KNOCK = {.chancePercent = 25, .tiles = 0.8f};
+constexpr KnockRules KHEPRI_KNOCK = {.chancePercent = 40, .tiles = 1.2f};
+constexpr KnockRules MUMMY_KNOCK = {.chancePercent = 30, .tiles = 1.f};
+constexpr KnockRules HIGH_PRIEST_KNOCK = {.chancePercent = 30, .tiles = 1.5f};
+constexpr KnockRules HIPPO_KNOCK = {.chancePercent = 35, .tiles = 1.2f};
+constexpr KnockRules SETH_KNOCK = {.tiles = 1.8f, .every = 4}; // on top of his roar
+constexpr KnockRules LESSER_ANUBIS_KNOCK = {.chancePercent = 30, .tiles = 1.f};
+constexpr KnockRules ANUBIS_KNOCK = LESSER_ANUBIS_KNOCK;
+constexpr KnockRules ANUBIS_BOSS_KNOCK = {.chancePercent = 35, .tiles = 1.6f};
 
 // The pounce (plan monster-balance): the giant rat and the giant scarab leap at the player from 2-3 tiles, so the bow
 // alone does not keep them off. The rat lands in bite reach; the scarab from just beyond its dung ball's band into it,
@@ -395,6 +412,7 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .meleeCurses = {CurseEntry{Curse::Vulnerability, CurseGrade::Lesser, 15}},
 	 .rangedCurses = {CurseEntry{Curse::Palsy, CurseGrade::Lesser, 20}},
 	 .walkStride = ANUBIS_STRIDE,
+	 .knock = ANUBIS_KNOCK,
 	 .climbs = true,
 	 .climbRise = 0.351f, // tools/blender/models/anubis.py
 	 .climbGrip = 0.119f,
@@ -566,6 +584,7 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .bleed = {BleedTier::Medium},
 	 .meleeCurses = {CurseEntry{Curse::Clumsiness, CurseGrade::Lesser, 15}},
 	 .walkStride = GIANT_SCARAB_STRIDE,
+	 .knock = GIANT_SCARAB_KNOCK,
 	 .roll = GIANT_SCARAB_ROLL,
 	 .pounce = GIANT_SCARAB_POUNCE,
 	 .generated = {5, 10, 3}},
@@ -597,6 +616,7 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .meleeCurses =
 		 {CurseEntry{Curse::Clumsiness, CurseGrade::Greater, 6}, CurseEntry{Curse::Clumsiness, CurseGrade::Lesser, 30}},
 	 .walkStride = GIANT_SCARAB_STRIDE,
+	 .knock = KHEPRI_KNOCK,
 	 .roll = KHEPRI_ROLL,
 	 .pounce = KHEPRI_POUNCE,
 	 .kin = MonsterScarab,
@@ -661,6 +681,7 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 		 {CurseEntry{Curse::Weakness, CurseGrade::Greater, 2}, CurseEntry{Curse::Weakness, CurseGrade::Lesser, 10}},
 	 .riseMs = 1000,
 	 .walkStride = MUMMY_STRIDE,
+	 .knock = MUMMY_KNOCK,
 	 .sunBurns = true,
 	 .climbs = true,
 	 .climbRise = 0.741f, // tools/blender/models/mummy.py
@@ -711,6 +732,7 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .meleeCurses = {CurseEntry{Curse::Vulnerability, CurseGrade::Lesser, 30}},
 	 .rangedCurses = {CurseEntry{Curse::Palsy, CurseGrade::Lesser, 40}},
 	 .walkStride = ANUBIS_STRIDE,
+	 .knock = ANUBIS_BOSS_KNOCK,
 	 .climbs = true,
 	 .climbRise = 0.351f, // tools/blender/models/anubis.py
 	 .climbGrip = 0.119f,
@@ -1122,6 +1144,7 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 		  CurseEntry{Curse::Vulnerability, CurseGrade::Lesser, 30}},
 	 .riseMs = 1000,
 	 .walkStride = MUMMY_PRIEST_STRIDE,
+	 .knock = HIGH_PRIEST_KNOCK,
 	 .sunBurns = true,
 	 .climbs = true,
 	 .climbRise = 0.65f, // tools/blender/models/mummy_priest.py
@@ -1193,7 +1216,8 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .hostile = Terrains{Terrain::Sand},
 	 .part = ItemKind::RawMeat, // plan hunter-onuris
 	 .walkStride = HIPPO_STRIDE,
-	 .charge = ChargeRules{HIPPO_CHARGE_MIN, HIPPO_CHARGE_MAX, HIPPO_CHARGE_SPEED}},
+	 .charge = ChargeRules{HIPPO_CHARGE_MIN, HIPPO_CHARGE_MAX, HIPPO_CHARGE_SPEED},
+	 .knock = HIPPO_KNOCK},
 	// The living ushabti (plan living-ushabti), the overseer of the servant figures buried to work for the dead: it
 	// stands among the decor ushabti on its cell (scatterProps) until the player comes near. Small, slow, a few HP,
 	// glazed faience: the club's. The tomb levels, where the decor ushabti are (DECOR_TIERS).
@@ -1292,6 +1316,7 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .walkStride = HIPPO_STRIDE,
 	 .charge = ChargeRules{SETH_CHARGE_MIN, SETH_CHARGE_MAX, SETH_CHARGE_SPEED},
 	 .roar = RoarRules{SETH_ROAR_RADIUS, SETH_ROAR_DAMAGE, SETH_ROAR_SHOVE, SETH_ROAR_HAZE_MS},
+	 .knock = SETH_KNOCK,
 	 .kin = MonsterHippo,
 	 .boss = {MonsterHippo, 1, 1, 7000, 4, 0, Summon::DigOut}},
 	// The baboons of the Lake of Fire (plan baboon), Thoth's, at the gate of the Duat: the first kiter (plan
@@ -1574,6 +1599,7 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .ringDropPercent = 4,
 	 .meleeCurses = {CurseEntry{Curse::Vulnerability, CurseGrade::Lesser, 10}},
 	 .walkStride = ANUBIS_STRIDE,
+	 .knock = LESSER_ANUBIS_KNOCK,
 	 .climbs = true,
 	 .climbRise = 0.351f, // tools/blender/models/anubis.py
 	 .climbGrip = 0.119f,
@@ -1692,4 +1718,8 @@ bool playsSound(const MonsterKind& kind, CharacterSound sound) {
 		return (kind.charge && kind.roar) || kind.screech || kind.call;
 	}
 	return false;
+}
+
+bool knockLands(const KnockRules& knock, int blow, Rng& rng) {
+	return knock.every > 0 ? blow % knock.every == 0 : rng.percent(knock.chancePercent);
 }

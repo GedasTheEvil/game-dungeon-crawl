@@ -98,6 +98,7 @@ class Dungeon {
 	bool won = false; // the ankh was taken
 	bool peace = false; // scenario `peace`: the monsters leave the player alone (SetPeace)
 	int killDropPercent = KILL_DROP_CHANCE; // scenario `killdrops` (DungeonCheats): a kill's weapon drop chance
+	bool knocksOn = true; // plan monster-knockback; off (DungeonCheats): tests that pin the player in front of a giant
 	// The monsters stand down: no attack, no step, no shot, no summon (after the win, or in peace).
 	[[nodiscard]] bool monstersStandDown() const { return won || peace; }
 	// Solid rock for the drawing: a wall, or outside the level.
@@ -247,6 +248,16 @@ class Dungeon {
 		int dir = 0;
 	} shove;
 	void updateShove();
+	// Plan monster-knockback: a heavy blow (KnockRules) or Khepri's ball throws the player dir (-1 / +1) up to tiles
+	// along the row (half while wading; not on a ladder, not while held), only as far as knockSafe allows; no room at
+	// all: KNOCK_NO_ROOM_PERCENT of the blow's lost HP again. A stagger of KNOCK_STAGGER_MS follows (no attack, no
+	// jump), a dust puff where they land, the thud.
+	void knockPlayer(int dir, float tiles, int lost, int from);
+	// How far the player can be thrown dir (up to tiles) from mapX: to the last spot short of a wall, a pit edge (a
+	// drop of more than a cell), a spike or death trap, quicksand or a rock fall under way.
+	[[nodiscard]] float knockReach(int dir, float tiles) const;
+	[[nodiscard]] bool knockSafe(float x) const;
+	int staggerUntilMs = 0; // GameClock: no attack, no jump before it (not saved)
 	// A dazed player lets go of the ladder (plan giant-bat-screech): they fall through its cells until they stand.
 	bool lostGrip = false;
 	[[nodiscard]] float groundWalkFactor() const; // PlayerWalkFactor but the daze
@@ -940,6 +951,8 @@ class Dungeon {
 	[[nodiscard]] float RingDrop(int ring) const { return travel.RingDrop(ring); }
 	// Pushes the player tiles along the row, dir -1 / +1, sliding (a storm roar). Not while held.
 	void ShovePlayer(int dir, float tiles);
+	// Thrown back by a heavy blow (plan monster-knockback): no attack, no jump till the stagger ends.
+	[[nodiscard]] bool PlayerStaggered() const { return GameClock::now() < staggerUntilMs; }
 	// 0..1: how thick the sand over the screen is (a storm roar), fading out.
 	[[nodiscard]] float SandHaze() const;
 	// 0..1: how thick the sandstorm hall's haze is round the player (plan sandstorm-halls): the fog closes in.

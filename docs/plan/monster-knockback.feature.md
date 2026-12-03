@@ -1,6 +1,6 @@
 # Heavy monsters knock the player back (never into a pit)
 
-Status: draft 2026-12-03, size M, needs nothing first.
+Status: implemented 2026-12-03, waiting for the user's play-test. Was: draft 2026-12-03, size M, needs nothing first.
 
 ## Idea
 
@@ -43,8 +43,34 @@ chargers, wall spikes); no plain monster blow shoves.
 * Unit tests: a mummy's knocking blow by a pit edge → the player stops at the edge; on open floor → the full tiles;
   Seth's every-third blow.
 
+## Done
+
+* `KnockRules` per kind (`monster_kinds.cpp`): giant scarab 25 % 0.8, mummy 30 % 1.0, hippo 35 % 1.2, lesser Anubis
+  30 % 1.0; also the Anubis guard (the Anubis boss's kin, AGENTS.md) as the lesser statue. Bosses throw farther, not
+  more often: Khepri 40 % 1.2 (his ball 1.2 on every hit), High Priest 30 % 1.5, Seth every fourth blow 1.8,
+  Anubis 35 % 1.6. Deviation from the table: with Seth's every third blow and the priest's and Anubis's higher
+  chances, `bin/balance table` (30 seeds) put Seth at 73 % of max HP lost against 44 % before; a throw out of reach
+  gives his charge, the priest's bolt and the minions their room. Now (30 seeds): the four kinds unchanged, Khepri
+  ~same, Seth 44 → 61 %, priest 113 → ~136 % (his knocking mummies), the Anubis guard 73 → 81 %. Worth a look in
+  [boss-fairness-audit](boss-fairness-audit.feature.draft.opus.md).
+* A knocking blow costs the monster its next attack (its attack timer and ranged cooldown restart): the knock is no
+  damage boost.
+* The throw (`Dungeon::knockPlayer`, `knockReach`, `knockSafe`): probed in 0.05-tile steps; stops at a wall, and
+  `KNOCK_EDGE_MARGIN` (0.2) short of a drop of more than a cell, a spike or death trap, quicksand or a rock fall under
+  way (the body tipped over a pit's edge when stopped right on it). A one-cell ledge may drop them. Less than 0.1 tiles
+  of room: `KNOCK_NO_ROOM_PERCENT` (20 %) of the blow's lost HP again. Not on a ladder, held or travelling; wading half
+  the tiles. Deep water is solid: a wall.
+* Stagger `KNOCK_STAGGER_MS` (300): `AttackAllowed` and `JumpAllowed` refuse, silently. The thump is the power hit's
+  sound (no new sound file), a dust puff where they land. `CreatureMove::Knock` in the journal; the creature notes of
+  the nine kinds say it.
+* Hit grace: the blow itself starts it (`TakeMonsterHit`), the throw adds no hit.
+* No save change (`CreatureMove::Knock` is a new bit in the journal's moves; old saves: not seen yet).
+* Tests: `tests/unit/monster_knockback_test.cpp` (open floor, the pit's edge, no room, Seth's fourth blow, every
+  knocking kin's boss knocks farther, a lesser Anubis fight by the pit).
+
 ## Play-test
 
-* `--play tests/play/monster-knockback.txt`: mummies on open floor and by a spike pit. Let them hit you: some
-  blows throw you back a step, and never into the pit.
-* The High Priest's blows throw you farther than a mummy's.
+* `bin/game --play tests/play/monster-knockback.txt` (god mode): mummy and lesser Anubis statues on open floor and by a
+  spike pit. Let them hit you: some blows throw you back a step with a thump and a puff of dust, never into the pit.
+* `bin/game --play tests/play/monster-knockback.priest.txt`: the High Priest's staff throws you farther than a mummy's.
+* Right after a throw, attack and jump wait a moment (about a third of a second).

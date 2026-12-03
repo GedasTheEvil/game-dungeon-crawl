@@ -155,6 +155,7 @@ void Monster::bite() {
 		return;
 	}
 	const int lost = links.player->TakeMonsterHit(HitDamage(type->damage), type->attackMix, *links.events);
+	knockRoll(lost);
 	curse(type->meleeCurses);
 	cutPlayer();
 	// The Charm of Bes (plan unique-skills) thins a charmable kind's venom.
@@ -178,6 +179,17 @@ void Monster::bite() {
 	if (steal > 0 && lost > 0)
 		links.journal->SeeMove(type->id, links.level, CreatureMove::Heal);
 	sound(CharacterSound::Attack);
+}
+
+void Monster::knockRoll(int lost) {
+	if (!type->knock || !links.player->Alive())
+		return;
+	if (!knockLands(*type->knock, ++blowsLanded, *links.random))
+		return;
+	knockDue = KnockDue{.tiles = type->knock->tiles, .lost = lost};
+	// The heavy swing spends it: its next blow or shot waits a whole attack (the knock is no damage boost).
+	attackTimer.Reset();
+	rangedReadyMs = std::max(rangedReadyMs, GameClock::now() + attackMs);
 }
 
 void Monster::cutPlayer() {

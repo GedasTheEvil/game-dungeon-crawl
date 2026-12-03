@@ -115,6 +115,7 @@ constexpr DamageMix ROCK_ATTACK_MIX = {100, 0, 0};
 constexpr DamageMix DART_ATTACK_MIX = {0, 0, 100};
 constexpr DamageMix SCREECH_MIX = {100, 0, 0}; // a screech's blast of sound (ScreechRules, plan screech-bite)
 constexpr DamageMix ROAR_MIX = {100, 0, 0}; // a storm roar's blast of sand (RoarRules, plan hippo-boss)
+constexpr DamageMix KNOCK_MIX = {100, 0, 0}; // a heavy blow's force with no room to fly (plan monster-knockback)
 constexpr DamageMix DUNG_BALL_MIX = {100, 0, 0}; // a scarab's dung ball (RollRules, plan scarab-dung-ball)
 constexpr DamageMix FIRE_JET_MIX = {0, 0, 0, 100}; // a fire vent's jet (plan fire-jet-trap)
 constexpr DamageMix DRIP_DROP_MIX = {100, 0, 0}; // a poison drip's falling lump (plan poison-drip-trap)

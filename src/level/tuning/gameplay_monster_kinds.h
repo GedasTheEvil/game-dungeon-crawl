@@ -108,6 +108,15 @@ constexpr int SETH_ROAR_HAZE_MS = 1000;
 constexpr float RAT_CALL_RADIUS = 8.f;
 constexpr int RAT_CALL_BELOW_PCT = 50;
 constexpr float SHOVE_SPEED = 6.f; // tiles per second the player slides when shoved (Dungeon::ShovePlayer)
+// Heavy blows (plan monster-knockback, KnockRules): the player thrown back staggers for KNOCK_STAGGER_MS (no attack, no
+// jump; not a daze); with no room to fly at all the blow takes KNOCK_NO_ROOM_PERCENT of its lost HP again. The way is
+// probed in KNOCK_PROBE steps; wading, the throw goes KNOCK_WADE_PERCENT as far.
+constexpr int KNOCK_STAGGER_MS = 300;
+constexpr int KNOCK_NO_ROOM_PERCENT = 20;
+constexpr float KNOCK_PROBE = 0.05f;
+constexpr float KNOCK_MIN_ROOM = 0.1f; // tiles: less is no room
+constexpr float KNOCK_EDGE_MARGIN = 0.2f; // tiles the throw stops short of a pit's edge or a trap
+constexpr int KNOCK_WADE_PERCENT = 50;
 constexpr float CHARGE_JUMP_CLEAR = 0.15f;
 constexpr int CHARGE_HIT_FACTOR = 2;
 constexpr int CHARGE_STUN_MS = 2500;

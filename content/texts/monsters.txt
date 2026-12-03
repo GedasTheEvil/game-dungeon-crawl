@@ -14,7 +14,7 @@ note: A thorn bush, growing in a tomb that never saw the sun. I brushed past it 
 
 [monster.anubis]
 note: A statue of Anubis that forgot to stay on its stand. I heard the stone grind behind me. I will never trust a
-	statue again.
+	statue again. The sweep of its staff throws you back.
 
 [monster.rat]
 note: Rats. Of course there are rats. Filthy, hungry, and not the least bit afraid of me.
@@ -32,11 +32,12 @@ note: A bat with wings wider than my arms. Its shriek went right through my head
 note: Not every chest in this tomb holds treasure. Ask Osiris. I reached for the lid, and the lid reached for me.
 
 [monster.giant-scarab]
-note: This beetle is bigger than any beetle I know. It even tried to throw a ball of dung at me. Ew!
+note: This beetle is bigger than any beetle I know. It even tried to throw a ball of dung at me. Ew! Its head rams
+	like a goat's: twice it threw me back a step.
 
 [monster.boss-scarab]
 note: Khepri, who rolls the sun across the sky and made himself. Every beetle in the room came when he called. I did
-	not stay to count them.
+	not stay to count them. His horns and his burning ball both threw me off my feet.
 
 [monster.vampire-bat]
 note: The bat of Shezmu, the god of the wine press and of blood. It drank from me and looked the better for it. I did
@@ -44,14 +45,15 @@ note: The bat of Shezmu, the god of the wine press and of blood. It drank from m
 
 [monster.mummy]
 note: Wrapped in bandages and patient. It waited three thousand years for me. I wish it had waited a little longer.
+	It swings both arms at once, and the blow throws you back.
 
 [monster.lesser-anubis]
 note: A little Anubis, knee high, the kind a priest keeps on his shelf. It walked off the shelf. Small, but stone
-	hits like stone.
+	hits like stone. Its staff swept me back a step.
 
 [monster.anubis-boss]
 note: Anubis himself, the one who weighs the hearts. His statues stepped out of the walls to help him. My heart was
-	beating too fast to weigh.
+	beating too fast to weigh. One sweep of his staff and I was on the far side of the hall.
 
 [monster.crocodile]
 note: A log in the water. Then the log opened its mouth. Sobek's own. I am not swimming here again.
@@ -91,14 +93,15 @@ note: Pretty, blue, and it wanted my leg. One bite and I could have slept for a 
 
 [monster.mummy-priest]
 note: The High Priest of Anubis. He read the curses at the funerals, and he still knows them all. The dead got up when
-	he spoke. I wanted to lie down.
+	he spoke. I wanted to lie down. His staff threw me halfway across the hall.
 
 [monster.camel-spider]
 note: The soldiers' stories say it chases your shadow. They are right, and it runs faster than I do. It spins no webs,
 	they say. So who made these?
 
 [monster.hippo]
-note: Taweret's people. On the walls they protect mothers. This one came at me like a boat with teeth.
+note: Taweret's people. On the walls they protect mothers. This one came at me like a boat with teeth. A toss of its
+	head and I was flying.
 
 [monster.ushabti]
 note: A servant figure, buried to answer for the dead when the gods call them to work. It says 'here I am' on its
@@ -114,7 +117,7 @@ note: Seth had a whole household. This jar kept the beer cold and the fangs shar
 
 [monster.seth]
 note: Seth in the shape of the red beast, the biggest hippo I ever hope to see. Horus took him with a harpoon. I had a
-	spear; it had to do.
+	spear; it had to do. Every few blows he tossed me like a reed.
 
 [monster.baboon]
 note: Thoth's baboons, the priests said. Thoth was a scribe. These threw hot coals at me, so I threw things back.

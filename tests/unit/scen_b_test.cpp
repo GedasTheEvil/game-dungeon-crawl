@@ -97,6 +97,7 @@ TEST_CASE("a mummy in its coffin shows no bar, wakes near, and leaves its coffin
 	SimWorld world;
 	world.player.god = true;
 	REQUIRE(world.Load("tests/levels/mummy"));
+	DungeonCheats(world.dungeon).SetKnocks(false); // plan monster-knockback: it would throw them back
 	world.player.stats.AddXP(200000, world.events);
 	world.WaitTicks(30);
 	REQUIRE(world.WalkTo(8.8f));

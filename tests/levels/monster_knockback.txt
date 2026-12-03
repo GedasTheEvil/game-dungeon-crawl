@@ -1,0 +1,7 @@
+; Monster knockback (plan monster-knockback; tests/unit/monster_knockback_test.cpp, tests/play/monster-knockback.txt):
+; a spike pit (cols 3 and 4) left of the entrance (col 6), open floor right of it; two lesser Anubis statues on the
+; open floor (cols 12 and 20), a mummy coffin by the pit's far side (col 1 is wall, col 2 the ledge).
+##########################
+#........................#
+#.u...S.....9.......9...E#
+###^^#####################

@@ -28,6 +28,7 @@
 #include <array>
 #include <memory>
 #include <optional>
+#include <utility>
 #include <vector>
 
 // One kind of monster (level tile attribute, MonsterTypeId in level.h): its row (monster_kinds.h) and what the sim
@@ -58,6 +59,13 @@ struct MonsterLinks {
 // A monster on the level. Map units are tiles; x is relative to the spawn tile's column.
 // The player position (px, py) is in map units, like Dungeon's.
 constexpr float NO_CEILING = 1e9f; // Monster::UpdateJump: no ceiling within a leap's reach
+
+// A knocking blow (plan monster-knockback): the tiles it throws the player, the HP it took (no room to fly: a share of
+// it again, KNOCK_NO_ROOM_PERCENT).
+struct KnockDue {
+	float tiles = 0.f;
+	int lost = 0;
+};
 
 class Monster {
   private:
@@ -104,6 +112,10 @@ class Monster {
 	bool charmRoused = false;
 	bool called = false; // its pack call is made (CallRules): once per spawn
 	bool callDue = false; // made in a hit, not yet taken by the dungeon (TakeCall)
+	// Plan monster-knockback: its melee blows that landed since the spawn (KnockRules::every), and a knocking blow
+	// not yet taken by the dungeon (TakeKnock): the tiles, the HP the blow took.
+	int blowsLanded = 0;
+	std::optional<KnockDue> knockDue;
 	bool minion = false; // summoned by a boss: its XP depends on the boss (Dungeon::MinionXP)
 	int summonMs = -1; // GameClock time a boss summoned it; < 0: not summoned
 	Summon summonedBy = Summon::DigOut;
@@ -140,6 +152,7 @@ class Monster {
 	// Its melee hit landed (a bite, a grab, a sting, a charge): it may make the player bleed, by its kind's bleed and
 	// its attack's cut share (plan bleeding).
 	void cutPlayer();
+	void knockRoll(int lost); // a melee blow landed, lost HP: it may throw the player back (KnockRules)
 	void sting(); // the scorpion's at the hold's end: a sure hit, its poison
 	void letGo(); // the grab is over, missed or held to its end; the next bite after its attackMs
 	[[nodiscard]] float roostLift() const; // flyers: world units from the floor to the origin, hanging from the ceiling
@@ -221,6 +234,8 @@ class Monster {
 		callDue = false;
 		return due;
 	}
+	// Once, after a blow of it landed that throws the player back (plan monster-knockback): Dungeon::knockPlayer.
+	[[nodiscard]] std::optional<KnockDue> TakeKnock() { return std::exchange(knockDue, std::nullopt); }
 	// A pack call reached it (MonsterKind::answersCall): it has noticed the player and comes.
 	void Answer() {
 		if (Alive())

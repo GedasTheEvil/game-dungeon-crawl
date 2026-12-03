@@ -219,9 +219,22 @@ struct RollRules {
 	int damage = 0;
 	DamageMix mix = DUNG_BALL_MIX; // with fire it burns (Khepri's sun), and sets the player burning for burnMs
 	int burnMs = BURN_MS;
+	float knock = 0.f; // tiles a ball that hits throws the player along its roll (plan monster-knockback); 0: none
 
 	[[nodiscard]] constexpr bool burns() const { return mix[FIRE] > 0; }
 };
+
+// A heavy blow that throws the player back (plan monster-knockback): a melee hit that lands (a bite, a blow, a
+// charge's ram) shoves the player tiles away from it, at chancePercent, or every `every`-th landed blow when every > 0.
+// The shove never ends in a pit or on a trap (Dungeon::knockPlayer).
+struct KnockRules {
+	int chancePercent = 0;
+	float tiles = 0.f;
+	int every = 0;
+};
+class Rng;
+// The blow-th landed blow (1, 2, ...) of a kind with knock: it throws the player back (every `every`-th, else rolled).
+[[nodiscard]] bool knockLands(const KnockRules& knock, int blow, Rng& rng);
 
 // A bite that grabs and holds the player (Grab, plans crocodile-hold-bite and giant-scorpion-grab): a share of its
 // bites turns into a tell (GRAB_TELL_MS, jaws or claws wide), then a lunge; in reach it grabs, else it misses. While
@@ -376,6 +389,7 @@ struct MonsterKind {
 	float walkStride = 0.f;
 	std::optional<ChargeRules> charge; // it charges along its row (Charge)
 	std::optional<RoarRules> roar; // a charger roars a sandstorm as its stun ends
+	std::optional<KnockRules> knock; // its blows may throw the player back (KnockRules)
 	std::optional<CallRules> call; // it calls the pack once, when hurt (CallRules)
 	bool answersCall = false; // a pack call within reach alerts it (the rats)
 	// The Charm of Bes (plan unique-skills, the guide's) calms it: snakes, scorpions and spiders, never a boss or a

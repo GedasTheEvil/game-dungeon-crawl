@@ -145,3 +145,9 @@ Bugs:
 Features:
 
 * `weapon-key-last-held`: Weapon keys 1 and 2 return to the last weapon of that class
+
+## 1.19.0 (2026-12-03)
+
+Features:
+
+* `select-hold-weapons`: Character select: the characters hold their starting weapon

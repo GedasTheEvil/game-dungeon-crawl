@@ -1,6 +1,7 @@
 #ifndef ITEM_H
 #define ITEM_H
 
+#include <array>
 #include <cstdint>
 #include <memory>
 #include "../audio/sound.h"
@@ -22,6 +23,7 @@ class Item {
 	std::shared_ptr<AnimatedModel> mdl;
 	Texture tex;
 	ModelNormalization norm; // loadModel's Centrify: a second part's model is placed as the first
+	std::array<float, 2> gripXZ{0.f, 0.f}; // HoldAt: in the model's units, before scale and rotA
 
 	struct Part {
 		std::shared_ptr<AnimatedModel> mdl;
@@ -33,7 +35,7 @@ class Item {
 	};
 	Part part;
 
-	void drawScaled(float drawScale, float pose, int texture = -1);
+	void drawScaled(float drawScale, float pose, int texture = -1, std::array<float, 2> offset = {0.f, 0.f});
 	void drawPartScaled(float drawScale);
 	void drawGlint(const AnimPlayback& playback, Rgb c) const; // the gem again, bigger, added on (in its frame)
 
@@ -46,7 +48,12 @@ class Item {
 	void Draw(float pose = 0.f);
 	// With another texture on the same UVs (the plain white one for a contour, Dungeon::drawContour).
 	void Draw(float pose, int texture);
-	void DrawHeld(float pose); // in the player's fist: Ink::heldWeaponScale instead of the figures' scale
+	// In the player's fist: Ink::heldWeaponScale instead of the figures' scale, moved so the grip (HoldAt) is on the
+	// fist's line, not the model's centre (a khopesh's blade, an axe's head off to one side).
+	void DrawHeld(float pose);
+	// A weapon: the middle of the model's x and z extent at height grip (WeaponMotion::grip, lengths from its base,
+	// frame 0) is where the fist closes round it (DrawHeld).
+	void HoldAt(float grip);
 	// media/models/items/<name>.md3 with media/textures/items/<texture>.png (default: the same name).
 	bool loadModel(const char* name, const char* texture = nullptr);
 	// owner's model with media/textures/items/<texture>.png, on the same UVs.

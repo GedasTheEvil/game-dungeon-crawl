@@ -36,6 +36,10 @@ clip already has the fists where a weapon goes. Not worth it unless the held wea
   turned frame, so it turns with the model and never changes hands (play-test round 1: the game's nearer-fist pick
   made it jump hands mid-turn). At rest (`swingPose(motion, -1)`), sized as in play, the flat side to the viewer when
   the model faces it, under the card's tint (a locked one black). Scenario `tests/scenarios/select-hold-weapons.txt`.
+* Play-test round 2: the guard's khopesh floated over the fists. The item models are centred on their box, so a
+  weapon whose blade or head sticks out to one side had its grip off the fist, in play too: `Item::HoldAt` (at load,
+  from `WeaponMotion::grip`) finds the grip's centre and `DrawHeld` moves it onto the fist. Moved: the khopesh 0.26 of
+  its length, the throwing stick 0.19, the epsilon and duckbill axes 0.1; the others about 0.
 * Left as is: the lector's sceptre is longer than the card and pokes out over its top edge (as long as in play).
 
 ## Play-test
@@ -43,3 +47,5 @@ clip already has the fists where a weapon goes. Not worth it unless the held wea
 * `bin/game --level 1`, Esc, New game: every character holds a weapon in the raised fist (the lector priest his sceptre, the
   others the club, or what their def gives).
 * Pick each: the weapon turns with the model and stays in the right fist, never jumping hands; locked ones show it black.
+* The guard's khopesh sits in his fist; in play the khopesh, the axes and the throwing stick are held at the grip
+  too, facing either way.

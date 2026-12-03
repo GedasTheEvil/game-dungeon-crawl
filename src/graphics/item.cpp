@@ -13,9 +13,9 @@ void Item::Draw(float pose) { drawScaled(scale * Ink::figureScale(), pose); }
 
 void Item::Draw(float pose, int texture) { drawScaled(scale * Ink::figureScale(), pose, texture); }
 
-void Item::DrawHeld(float pose) { drawScaled(scale * Ink::heldWeaponScale(), pose); }
+void Item::DrawHeld(float pose) { drawScaled(scale * Ink::heldWeaponScale(), pose, -1, {-gripXZ[0], -gripXZ[1]}); }
 
-void Item::drawScaled(float drawScale, float pose, int texture) {
+void Item::drawScaled(float drawScale, float pose, int texture, std::array<float, 2> offset) {
 	if (!mdl)
 		return;
 	gMv.push();
@@ -23,10 +23,29 @@ void Item::drawScaled(float drawScale, float pose, int texture) {
 	gMv.scale(drawScale, drawScale, drawScale);
 	tex.Bind();
 	gMv.rotate(rotA, 0, 1, 0);
+	gMv.translate(offset[0], 0, offset[1]);
 	AnimPlayback playback;
 	playback.frame = std::clamp(pose, 0.f, 1.f) * static_cast<float>(mdl->FrameCount() - 1);
 	mdl->Show(playback, texture >= 0 ? texture : tex.ID());
 	gMv.pop();
+}
+
+void Item::HoldAt(float grip) {
+	constexpr float BAND = 0.03f; // the vertices this near the grip's height
+	gripXZ = {0.f, 0.f};
+	if (!mdl)
+		return;
+	const float low = mdl->YRange(0).first;
+	std::array<float, 2> lo{1e9f, 1e9f}, hi{-1e9f, -1e9f};
+	for (int i = 0; i < mdl->VertexCount(); i++) {
+		const std::array<float, 3> v = mdl->Vertex(0, i);
+		if (std::abs(v[1] - low - grip) > BAND)
+			continue;
+		lo = {std::min(lo[0], v[0]), std::min(lo[1], v[2])};
+		hi = {std::max(hi[0], v[0]), std::max(hi[1], v[2])};
+	}
+	if (lo[0] <= hi[0])
+		gripXZ = {(lo[0] + hi[0]) / 2.f, (lo[1] + hi[1]) / 2.f};
 }
 
 bool Item::loadModel(const char* name, const char* texture) {

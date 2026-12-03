@@ -242,6 +242,7 @@ void loadItems(ItemPrototypes& items, const Progress& progress, BarSpan span) {
 		progress(span.at(i, STEPS), "Loading item models", itemText(kind).name);
 		auto& item = items.weapons[i];
 		item = loadItem(def.model, def.scale);
+		item->HoldAt(def.motion.grip);
 		char sound[64];
 		snprintf(sound, sizeof(sound), MEDIA_DIR "sounds/items/%s.wav", def.swingSound);
 		item->swingSound.Load(sound);

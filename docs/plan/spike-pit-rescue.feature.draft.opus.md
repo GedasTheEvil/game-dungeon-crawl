@@ -24,8 +24,8 @@ monster health, XP and drops ([difficulty-multipliers](solved/difficulty-multipl
   line, the pit's journal note), poison and bleeding from that trap stay. Not for monster hits, poison, fire or a
   boss's blow: only traps.
 * **Difficulty:** a new column in `DifficultyDef` (`level/rules/difficulty.*`): `trapRescue` (bool) and the HP share
-  after a rescue. Start values: Easy on (30 % HP left), Normal off, Hard off. Whether Normal gets it too is the
-  user's call at play-test (the column makes it one number); the select screen's line for Easy mentions it.
+  after a rescue. Easy on (start: 30 % HP left), Normal off, Hard off. The user (2026-12-03): Easy only. The
+  select screen's line for Easy mentions it.
 * **Cool-down:** a second rescue within a few seconds (the player walked straight back in) still rescues; the HP
   share is lower each time in a row (implementer's choice) so the pit is never a free pass.
 * **Score:** the Hall of Records already scales Easy down; no change.

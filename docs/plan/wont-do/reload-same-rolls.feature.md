@@ -1,10 +1,10 @@
 # A reload replays the same rolls: no loot or mimic rerolls by F9
 
-Status: draft 2026-12-03, size M, needs nothing first.
+Status: Won't do 2026-12-03: the user wants players to keep rerolling loot by a reload (random looting is allowed). Was: draft 2026-12-03, size M, needs nothing first.
 
 ## Idea
 
-From the [side-scroller research](../research/side-scroller-comparison.md#5-quicksave-anywhere-rerolls-and-lost-tension):
+From the [side-scroller research](../../research/side-scroller-comparison.md#5-quicksave-anywhere-rerolls-and-lost-tension):
 with saving anywhere, a player saves before a roll and reloads after a bad one, and the roll loses its weight. Ours:
 `GameRandom` (`core/rng.h`: the `gameplay` and `effects` streams) is seeded from the clock at launch
 (`src/game/game.cpp`) and not saved, so F5, open a chest, F9, open it again gives new loot; a trapped chest's trap or
@@ -17,7 +17,7 @@ rerolling may be a welcome soft cheat. This plan makes it a deliberate choice, n
 ## Plan
 
 * Save the gameplay stream's state (`Rng::state`, a getter and a restore) in every save (slot, quick, autosave): a new
-  tag in the save ([development.md](../development.md#save-games)). On load, restore it instead of keeping the running
+  tag in the save ([development.md](../../development.md#save-games)). On load, restore it instead of keeping the running
   stream. The effects stream stays unsaved (looks only).
 * **Old saves:** no tag → the stream as today (seeded from the clock); they load as before. Add a fixture only if the
   save version changes (a new optional tag should not need one; check the doc).

@@ -1,15 +1,15 @@
 # Spike pit rescue: heavy damage and back to safe ground instead of a sure death
 
-Status: implemented 2026-12-03, waiting for the user's play-test. Was: draft 2026-12-03, size M, needs nothing first.
+Status: solved 2026-12-03 (play-tested by the user). Was: implemented 2026-12-03, waiting for the user's play-test. Was: draft 2026-12-03, size M, needs nothing first.
 
 ## Idea
 
-From the [side-scroller research](../research/side-scroller-comparison.md#2-instant-death-on-traps-punish-with-hp-not-with-a-reload):
+From the [side-scroller research](../../research/side-scroller-comparison.md#2-instant-death-on-traps-punish-with-hp-not-with-a-reload):
 Blasphemous' developers admitted that "spikes are not the problem: the punishment for falling on them is"; its
 sequel turned spikes into a big chunk of health and a return to the last ledge, and kept sure death only for the
 hardest mode. Ours: a spike pit (a death trap with no way out, `level/check/level_check.h`) kills on every
 difficulty; the ramping `TrapHurt` (`level/rules/trap_hurt.h`) only makes it slower. Easy today only scales health,
-monster health, XP and drops ([difficulty-multipliers](solved/difficulty-multipliers.feature.md)): traps hurt as on Normal.
+monster health, XP and drops ([difficulty-multipliers](difficulty-multipliers.feature.md)): traps hurt as on Normal.
 
 ## Plan
 

@@ -1,11 +1,11 @@
 # Easy start: one free heka at the start of a run
 
-Status: implemented 2026-12-03, waiting for the user's play-test. Was: draft 2026-12-03, size S, needs nothing first.
+Status: solved 2026-12-03 (play-tested by the user). Was: implemented 2026-12-03, waiting for the user's play-test. Was: draft 2026-12-03, size S, needs nothing first.
 
 ## Idea
 
 The user (2026-12-03): a new game on Easy also starts with 1 free heka, on top of the Easy multipliers
-([difficulty-multipliers](solved/difficulty-multipliers.feature.md)). The player can spend it on the Heka screen (K) from the
+([difficulty-multipliers](difficulty-multipliers.feature.md)). The player can spend it on the Heka screen (K) from the
 first hall, like a heka from a boss. Normal and Hard: none.
 
 ## Plan

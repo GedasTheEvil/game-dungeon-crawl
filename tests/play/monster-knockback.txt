@@ -1,5 +1,0 @@
-# Plan monster-knockback, for `bin/game --play tests/play/monster-knockback.txt`: a spike pit left of the entrance, a
-# mummy in its coffin beyond it, two lesser Anubis statues on the open floor to the right. Let them hit you: some
-# blows throw you back a step, never into the pit. God mode, so you can watch.
-level tests/levels/monster_knockback
-god

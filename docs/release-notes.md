@@ -151,3 +151,15 @@ Features:
 Features:
 
 * `select-hold-weapons`: Character select: the characters hold their starting weapon
+
+## 1.20.0 (2026-12-03)
+
+Features:
+
+* `autosave-boss-and-gates`: Autosave before a boss fight and at mid-level milestones
+* `easy-start-heka`: Easy start: one free heka at the start of a run
+* `jump-forgiveness`: Jump forgiveness: coyote time and a jump buffer
+* `monster-knockback`: Heavy monsters knock the player back (never into a pit)
+* `skill-knockback`: Horns of Khnum: a skill to knock monsters back, full XP for a push into a trap
+* `spike-pit-rescue`: Spike pit rescue: heavy damage and back to safe ground instead of a sure death
+* `stun-and-hit-grace`: Grace after a daze and after a hit: no stun-lock, no damage chains

@@ -198,11 +198,11 @@ For each death cause, ask: could the player see it, did it warn, could they reac
 
 ## Drafts filed (2026-12-03)
 
-1: [autosave-boss-and-gates](../plan/autosave-boss-and-gates.feature.md),
-2: [jump-forgiveness](../plan/jump-forgiveness.feature.md),
+1: [autosave-boss-and-gates](../plan/solved/autosave-boss-and-gates.feature.md),
+2: [jump-forgiveness](../plan/solved/jump-forgiveness.feature.md),
 3: [death-log](../plan/death-log.tooling.draft.sonet.md),
-4: [spike-pit-rescue](../plan/spike-pit-rescue.feature.md),
-5: [stun-and-hit-grace](../plan/stun-and-hit-grace.feature.md),
+4: [spike-pit-rescue](../plan/solved/spike-pit-rescue.feature.md),
+5: [stun-and-hit-grace](../plan/solved/stun-and-hit-grace.feature.md),
 6: [checker-unlit-hazards](../plan/checker-unlit-hazards.feature.draft.opus.md),
 8: [reload-same-rolls](../plan/wont-do/reload-same-rolls.feature.md) (won't do: rerolls by a reload stay allowed),
 9: [boss-fairness-audit](../plan/boss-fairness-audit.feature.draft.opus.md),

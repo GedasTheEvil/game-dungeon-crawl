@@ -1,6 +1,6 @@
 # Horns of Khnum: a skill to knock monsters back, full XP for a push into a trap
 
-Status: implemented 2026-12-03, waiting for the user's play-test. Was: draft 2026-12-03, size M, needs nothing first.
+Status: solved 2026-12-03 (play-tested by the user). Was: implemented 2026-12-03, waiting for the user's play-test. Was: draft 2026-12-03, size M, needs nothing first.
 
 ## Idea
 

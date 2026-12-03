@@ -1,10 +1,10 @@
 # Grace after a daze and after a hit: no stun-lock, no damage chains
 
-Status: implemented 2026-12-03, waiting for the user's play-test. Was: draft 2026-12-03, size M, needs nothing first.
+Status: solved 2026-12-03 (play-tested by the user). Was: implemented 2026-12-03, waiting for the user's play-test. Was: draft 2026-12-03, size M, needs nothing first.
 
 ## Idea
 
-From the [side-scroller research](../research/side-scroller-comparison.md#4-stun-lock-and-taking-control-away):
+From the [side-scroller research](../../research/side-scroller-comparison.md#4-stun-lock-and-taking-control-away):
 being stun-locked by enemies into pits was among Blasphemous' "cheap death" complaints; WoW and most action games
 make the target immune to the same stun for a while after one ends. Ours: the player can be dazed (head bump
 `HEAD_BUMP_DAZE_*_MS`, the giant bat's screech, the baboon's coal, a charge `CHARGE_STUN_MS` 2500, see

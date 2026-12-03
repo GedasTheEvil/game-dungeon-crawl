@@ -1,12 +1,12 @@
 # Autosave before a boss fight and at mid-level milestones
 
-Status: implemented 2026-12-03, waiting for the user's play-test. Was: draft 2026-12-03, size M, needs nothing first.
+Status: solved 2026-12-03 (play-tested by the user). Was: implemented 2026-12-03, waiting for the user's play-test. Was: draft 2026-12-03, size M, needs nothing first.
 
 ## Idea
 
-From the [side-scroller research](../research/side-scroller-comparison.md#1-make-failure-cheap-the-time-you-replay-after-a-death):
+From the [side-scroller research](../../research/side-scroller-comparison.md#1-make-failure-cheap-the-time-you-replay-after-a-death):
 the most common complaint across Hollow Knight, Silksong and Ori is the time replayed after a death. Ours autosaves
-only at level start, after a riddle and after a boss ([autosave](solved/autosave.md)). A player who forgets F5 can
+only at level start, after a riddle and after a boss ([autosave](autosave.md)). A player who forgets F5 can
 replay a whole 40 x 47 level after one spike pit, and replays the walk to the boss for each try.
 
 Keep the autosave plan's rules: event triggers only, never a timer (a timer is a hidden quicksave), never in danger
@@ -27,7 +27,7 @@ Keep the autosave plan's rules: event triggers only, never a timer (a timer is a
     the boss is not yet active, since that one matters most.
 * The death screen and Load list need no change: still one autosave file.
 * Old saves: nothing new is saved, unless the once-per-level flags need it. If they do, a new tag with default "not
-  yet" ([development.md](../development.md#save-games)); a missing flag only means one more autosave.
+  yet" ([development.md](../../development.md#save-games)); a missing flag only means one more autosave.
 * Scenario: walk up to Khepri's room (lvl4) and check an autosave event before the boss is active; open a key gate and
   check one more; neither while poisoned.
 * Add the new moments to the glossary row "autosave" and the Where-is-X autosave row (not to the solved plan).

@@ -1,13 +1,13 @@
 # Heavy monsters knock the player back (never into a pit)
 
-Status: implemented 2026-12-03, waiting for the user's play-test. Was: draft 2026-12-03, size M, needs nothing first.
+Status: solved 2026-12-03 (play-tested by the user). Was: implemented 2026-12-03, waiting for the user's play-test. Was: draft 2026-12-03, size M, needs nothing first.
 
 ## Idea
 
 The user (2026-12-03): some monsters get a chance to knock the player back; which ones is the implementer's choice.
-Related: [skill-knockback](skill-knockback.feature.md) (the player knocks monsters back).
+Related: [skill-knockback](../skill-knockback.feature.md) (the player knocks monsters back).
 
-The [side-scroller research](../research/side-scroller-comparison.md#4-stun-lock-and-taking-control-away) warns that
+The [side-scroller research](../../research/side-scroller-comparison.md#4-stun-lock-and-taking-control-away) warns that
 being knocked into a pit is the genre's most hated death (NES Castlevania's Medusa heads, Mega Man, Blasphemous). So
 this knockback is a threat to position, not a death sentence: it never ends in a pit or a death trap.
 
@@ -38,7 +38,7 @@ chargers, wall spikes); no plain monster blow shoves.
   dust puff where the player lands. The journal's creature notes get a line ("Its blow throws you back").
 * **Balance:** a shove away from a monster is also a free step back. Check that the four kinds' damage per minute in
   `bin/balance` stays about the same; the shove is the threat, not a damage boost.
-* Ties: with [stun-and-hit-grace](stun-and-hit-grace.feature.md), the shove counts as a hit for the grace.
+* Ties: with [stun-and-hit-grace](../stun-and-hit-grace.feature.md), the shove counts as a hit for the grace.
 * No save change (the shove is short-lived).
 * Unit tests: a mummy's knocking blow by a pit edge → the player stops at the edge; on open floor → the full tiles;
   Seth's every-third blow.
@@ -52,7 +52,7 @@ chargers, wall spikes); no plain monster blow shoves.
   chances, `bin/balance table` (30 seeds) put Seth at 73 % of max HP lost against 44 % before; a throw out of reach
   gives his charge, the priest's bolt and the minions their room. Now (30 seeds): the four kinds unchanged, Khepri
   ~same, Seth 44 → 61 %, priest 113 → ~136 % (his knocking mummies), the Anubis guard 73 → 81 %. Worth a look in
-  [boss-fairness-audit](boss-fairness-audit.feature.draft.opus.md).
+  [boss-fairness-audit](../boss-fairness-audit.feature.draft.opus.md).
 * A knocking blow costs the monster its next attack (its attack timer and ranged cooldown restart): the knock is no
   damage boost.
 * The throw (`Dungeon::knockPlayer`, `knockReach`, `knockSafe`): probed in 0.05-tile steps; stops at a wall, and

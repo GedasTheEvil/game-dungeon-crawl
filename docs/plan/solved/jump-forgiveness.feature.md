@@ -1,10 +1,10 @@
 # Jump forgiveness: coyote time and a jump buffer
 
-Status: implemented 2026-12-03, waiting for the user's play-test. Was: draft 2026-12-03, size S, needs nothing first.
+Status: solved 2026-12-03 (play-tested by the user). Was: implemented 2026-12-03, waiting for the user's play-test. Was: draft 2026-12-03, size S, needs nothing first.
 
 ## Idea
 
-From the [side-scroller research](../research/side-scroller-comparison.md#3-forgiveness-windows-in-the-jump): Celeste,
+From the [side-scroller research](../../research/side-scroller-comparison.md#3-forgiveness-windows-in-the-jump): Celeste,
 Dead Cells and Blasphemous (patched in after launch) credit these two hidden helps with removing most "the game ate my
 jump" deaths. Ours has neither: `Dungeon::StartJump` (`sim/dungeon/dungeon_base.cpp`) refuses while
 `jump.falling`, and a press a moment before landing is lost.

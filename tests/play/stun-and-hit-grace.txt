@@ -1,4 +1,0 @@
-# Plan stun-and-hit-grace, for `bin/game --play tests/play/stun-and-hit-grace.txt`: two giant bats near the entrance
-# (their screech dazes), three giant rats further on (bites at once). Extra health so you can watch both.
-level tests/levels/stun_and_hit_grace
-xp 3000

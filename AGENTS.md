@@ -91,4 +91,7 @@ prints the command) on the `master` commit that carries it (for a worktree task:
 Its section in [docs/release-notes.md](docs/release-notes.md) comes with it, written by `plan.py`: never edit that file by hand.
 
 ## Old save games
-This game has no real players yet. Old saves can mostly be ignored.
+Players keep their saves: a save made by any release from 1.6.1 on must load in every later one
+([old-saves-load](docs/plan/solved/old-saves-load.bug.md)). New saved data gets a new tag and a default for old saves;
+a format change raises the save version and adds a fixture. How: [development.md](docs/development.md#save-games).
+A draft or a change that touches the save format says how old saves load.

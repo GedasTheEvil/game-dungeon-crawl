@@ -20,7 +20,9 @@ so it always lands on the first held weapon of the class in `ItemKind` order.
 * `EquipNext(ranged)`, the other class in hand: equip the remembered weapon of that class if still held (count > 0).
   Not held any more (sold, thrown, broken) or none remembered: today's rule, the first held in `ItemKind` order.
 * Same class in hand: unchanged, the next held one, wrapping round.
-* Keep it in the save game (two `ItemKind`s, optional). Old saves: none remembered, today's rule.
+* Keep it in the save game: a new tagged line (two weapon file ids, `-` for none), read only when there
+  ([development.md](../development.md#save-games): raise `SaveSlots::VERSION`, add a fixture and its row in
+  `old_saves_load_test.cpp`). Old saves lack it: none remembered, today's rule; they must keep loading.
 * Update the comment on `EquipNext` in `item_commands.h`.
 * Unit test (`tests/unit/`): the user's example: sceptre → 1 → 1 (sword) → 2 gives the sceptre → 1 gives the sword;
   and the fallback when the remembered weapon is gone.

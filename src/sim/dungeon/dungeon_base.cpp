@@ -56,6 +56,9 @@ void Dungeon::resetPlayerMotion() {
 	jump.falling = false;
 	jump.velocity = 0.f;
 	jump.fall_velocity = FALL_STEP;
+	jump.ground_ms = -1;
+	jump.coyote_until = 0;
+	jump.buffer_until = 0;
 	shove = Shove{};
 	lostGrip = false;
 	hazeMs = 0;
@@ -120,12 +123,18 @@ void Dungeon::UpdateMovementState() {
 				}
 				jump.fall_velocity = std::min(jump.fall_velocity + FALL_GRAVITY_STEP, FALL_MAX_STEP);
 			}
+			if (!jump.falling) // the feet just left the floor
+				startCoyoteTime();
 			jump.falling = true;
 		} else {
 			mapY = floorUnder(mapX, mapY); // drop the sub-threshold remainder left by the last step
 			lostGrip = false;
-			sim.player->jump.falling = false;
-			sim.player->jump.fall_velocity = FALL_STEP;
+			JumpState& jump = sim.player->jump;
+			jump.falling = false;
+			jump.fall_velocity = FALL_STEP;
+			jump.ground_ms = GameClock::now();
+			jump.ground_y = mapY;
+			jump.coyote_until = 0;
 		}
 	}
 
@@ -164,6 +173,27 @@ void Dungeon::UpdateMovementState() {
 				sim.events->Play(WorldSound::Splash);
 		}
 	}
+	jumpFromBuffer();
+}
+// Coyote time (plan jump-forgiveness): a walk off a floor, the tick after standing on it, not off the rungs, nor
+// dazed or held.
+void Dungeon::startCoyoteTime() {
+	JumpState& jump = sim.player->jump;
+	const int now = GameClock::now();
+	const bool walkedOff = jump.ground_ms >= now - UPDATE_TICK_MS && !lostGrip;
+	if (walkedOff && !sim.player->Dazed() && PlayerHeldBy() == nullptr)
+		jump.coyote_until = now + COYOTE_MS;
+}
+// The jump buffer (plan jump-forgiveness): a jump pressed in the air starts on the landing tick, if fresh. Caught by
+// the rungs: dropped (a jump off the ladder needs its own press).
+void Dungeon::jumpFromBuffer() {
+	JumpState& jump = sim.player->jump;
+	if (jump.buffer_until == 0 || jump.jumping || jump.falling)
+		return;
+	const bool fresh = GameClock::now() < jump.buffer_until && !PlayerOnLadder();
+	jump.buffer_until = 0;
+	if (fresh)
+		StartJump(jump.buffer_dir);
 }
 void Dungeon::Update() {
 	if (CutScenePlaying()) {
@@ -556,9 +586,16 @@ void Dungeon::ceilingSpikesHit(int trap) {
 }
 void Dungeon::StartJump(int dir) {
 	Player& player = *sim.player;
-	if (player.jump.jumping || player.jump.falling || !player.Alive() || won || PlayerHeldBy() != nullptr ||
-		player.Dazed() || player.crouched)
+	if (!player.Alive() || won || PlayerHeldBy() != nullptr || player.Dazed() || player.crouched)
 		return;
+	JumpState& air = player.jump;
+	const int now = GameClock::now();
+	const bool coyote = air.falling && !air.jumping && now < air.coyote_until; // plan jump-forgiveness
+	if ((air.jumping || air.falling) && !coyote) { // kept for the landing (the jump buffer); stamina asked then
+		air.buffer_until = now + JUMP_BUFFER_MS;
+		air.buffer_dir = dir;
+		return;
+	}
 	if (!JumpAllowed())
 		return;
 
@@ -569,6 +606,14 @@ void Dungeon::StartJump(int dir) {
 	}
 
 	player.stats.ConsumeStamina(cost);
+	if (coyote) { // from the floor walked off: the arc reaches as far as from it
+		mapY = air.ground_y;
+		air.falling = false;
+		air.fall_velocity = FALL_STEP;
+		air.air_top = mapY;
+	}
+	air.coyote_until = 0;
+	air.buffer_until = 0;
 	player.jump.start_y = mapY;
 	player.jump.dir_x = static_cast<float>(dir);
 	player.jump.speed = JUMP_FORWARD_SPEED;

@@ -31,6 +31,14 @@ struct JumpState {
 	float start_y = 0.f;
 	float air_top = 0.f; // the highest map y since the feet left the floor (plan soft-landing: the fall's length)
 	int counter = 0;
+	// Jump forgiveness (plan jump-forgiveness), on the game clock: until when a walk off a floor at ground_y still
+	// jumps from it (coyote time), and until when a jump pressed in the air waits for the landing (the buffer,
+	// buffer_dir the press's facing). 0: none.
+	int ground_ms = -1; // the last tick the feet stood on a floor (not on a ladder)
+	float ground_y = 0.f;
+	int coyote_until = 0;
+	int buffer_until = 0;
+	int buffer_dir = 0;
 	Timer jump_timer{JUMP_TIMER_MS};
 	Timer jump_up_timer{JUMP_UP_TIMER_MS};
 	Timer jump_inc{JUMP_TICK_MS};

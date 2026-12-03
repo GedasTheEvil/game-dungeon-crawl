@@ -49,6 +49,10 @@ constexpr float JUMP_FORWARD_SPEED = 0.054f;
 constexpr float JUMP_INITIAL_VELOCITY = 0.085f;
 constexpr float JUMP_GRAVITY_STEP = 0.01f;
 constexpr int JUMP_STAMINA_COST = 20;
+// Jump forgiveness (plan jump-forgiveness): a jump pressed this long after walking off a floor still starts from it
+// (coyote time), and one pressed this long before a landing starts on the landing tick (jump buffer).
+constexpr int COYOTE_MS = 100;
+constexpr int JUMP_BUFFER_MS = 120;
 
 constexpr float FALL_GRAVITY_STEP = JUMP_GRAVITY_STEP;
 // < 1 tile, so one tick never skips a floor; a step's floor inside a cell neither: the landing looks a cell down from

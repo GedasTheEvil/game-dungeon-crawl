@@ -1,0 +1,10 @@
+; Jump forgiveness (plan jump-forgiveness): the entrance on a ledge (cols 1 to 4, row 5), open air beyond its edge
+; (x 5), the floor of row 1 four rows down, the exit there (tests/unit/jump_forgiveness_test.cpp).
+################
+#..............#
+#..............#
+#S.............#
+#####..........#
+#####..........#
+#####..........#
+#####.........E#

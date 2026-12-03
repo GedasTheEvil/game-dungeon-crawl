@@ -577,6 +577,8 @@ class Dungeon {
 	int walkDir = -1; // the way the player last stepped (Move), turned or not: dragging, pulling or pushing
 	// The player's fall of `rows` ended in their cell: the thud, and a puff on a heap or sand (plan soft-landing).
 	void playerLanded(float rows);
+	void startCoyoteTime(); // plan jump-forgiveness
+	void jumpFromBuffer();
 	// Map x a burrower comes up at: BURROW_BEHIND past the player, away from where it is; else as far in front of
 	// them. False: neither is floor it can stand on.
 	[[nodiscard]] bool burrowTarget(const Monster& mon, float& outX) const;
@@ -896,7 +898,8 @@ class Dungeon {
 	// The right name was spoken at the name gate in the player's cell: it opens for good. False: no name gate there.
 	bool SpeakName();
 	// The jump key, facing dir (-1 / +1): a jump starts unless the player is in the air, dead, held (PlayerHeldBy),
-	// wading (JumpAllowed) or out of stamina (told why), or the level is won.
+	// wading (JumpAllowed) or out of stamina (told why), or the level is won. In the air (plan jump-forgiveness): just
+	// after a walk off a floor it jumps from that floor (coyote time); otherwise the press waits for the landing.
 	void StartJump(int dir);
 	bool SpawnMonster(int i, int j);
 	void Teleport(); // on a teleporter: jump to its partner (useGate starts it under a fade)

@@ -1,15 +1,15 @@
 # Lector priest cannot speak the name at a name gate
 
-Status: implemented 2026-12-02, waiting for the user's play-test. Was: draft 2026-12-02, size S, needs nothing first.
+Status: solved 2026-12-03 (play-tested by the user). Was: implemented 2026-12-02, waiting for the user's play-test. Was: draft 2026-12-02, size S, needs nothing first.
 
 From the user's play-test: the lector priest has Words of Thoth and the royal name in his journal (the name
 cartouche's inscription page), yet the name gate does not let him enter the name. Session recording: likely
 `saves/recordings/2026-12-02_20-32-35.txt` or `2026-12-02_20-26-50.txt` (version 1.16.0-13); replay it first and cut
-it down for the regression test ([plans.md](../plans.md#play-test)).
+it down for the regression test ([plans.md](../../plans.md#play-test)).
 
 ## Repro
 
-1. Start as the lector priest ([lector-priest](solved/lector-priest.feature.md)).
+1. Start as the lector priest ([lector-priest](lector-priest.feature.md)).
 2. Read a name cartouche (the page lands in the journal's Inscriptions).
 3. Use its name gate.
 

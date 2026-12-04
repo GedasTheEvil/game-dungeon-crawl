@@ -23,6 +23,9 @@ struct DifficultyDef {
 	// Plan spike-pit-rescue: a trap hit that would kill lifts the player back to the last safe ground with this share
 	// of max HP instead (less on a rescue soon after another, Dungeon::rescueFromTrap). 0: the trap kills.
 	int trapRescuePercent;
+	// Plan boss-fairness-audit: a boss's max health at most this at the spawn, after monsterHpPercent; 0: no cap.
+	// Easy's only reaches the Anubis boss, the finale (the user: 3000 HP on Easy, 7200 on the other rows).
+	int bossMaxHp;
 };
 
 [[nodiscard]] std::span<const DifficultyDef> difficulties();
@@ -37,5 +40,7 @@ constexpr int DEFAULT_DIFFICULTY = 1;
 // value * percent / 100, rounded to the nearest; the drop chances clamp theirs to 100 (scaledChance).
 [[nodiscard]] int scaled(int value, int percent);
 [[nodiscard]] int scaledChance(int chance, int percent);
+// A monster's max health at its spawn: maxHealth scaled by percent, at least 1; a boss's at most bossCap (0: no cap).
+[[nodiscard]] int spawnHealth(int maxHealth, int percent, bool boss, int bossCap);
 
 #endif

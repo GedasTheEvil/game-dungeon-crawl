@@ -40,10 +40,10 @@ bool DungeonCheats::SetNearestMonsterHealth(int hp) {
 	return true;
 }
 void DungeonCheats::ApplyDifficulty() {
-	const int percent = d.monsterLinks().healthPercent;
+	const MonsterLinks links = d.monsterLinks();
 	for (Monster& mon : d.monsters)
 		if (mon.Active() && mon.Alive())
-			mon.ScaleHealth(percent);
+			mon.ScaleHealth(links.healthPercent, links.bossMaxHp);
 }
 bool DungeonCheats::SetBossHealth(int hp) {
 	Monster* b = boss();

@@ -621,7 +621,9 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .roll = KHEPRI_ROLL,
 	 .pounce = KHEPRI_POUNCE,
 	 .kin = MonsterScarab,
-	 .boss = {MonsterScarab, 2, 3, 1500, 12, 0, Summon::DigOut}},
+	 // Two scarabs alive at most (plan boss-fairness-audit): with three he cost 192% of the HP, far above the next
+	 // bosses' 110%.
+	 .boss = {MonsterScarab, 2, 2, 1500, 12, 0, Summon::DigOut}},
 	// A giant bat grown fat on blood.
 	{.id = MonsterVampireBat,
 	 .glyph = 'V',

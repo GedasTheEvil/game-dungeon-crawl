@@ -360,7 +360,8 @@ MonsterLinks Dungeon::monsterLinks() const {
 		sim.events,
 		levelNumber,
 		&sim.random->gameplay,
-		sim.player ? sim.player->stats.Difficulty().monsterHpPercent : 100
+		sim.player ? sim.player->stats.Difficulty().monsterHpPercent : 100,
+		sim.player ? sim.player->stats.Difficulty().bossMaxHp : 0
 	};
 }
 bool Dungeon::SpawnMonster(int i, int j) {

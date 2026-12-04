@@ -286,3 +286,30 @@ TEST_CASE("easy-start-heka: Easy starts with one free heka, Normal and Hard none
 	CHECK(loaded.heka.Learn(skill));
 	CHECK(loaded.heka.Free() == 0);
 }
+
+TEST_CASE(
+	"plan boss-fairness-audit: on Easy the Anubis boss spawns with 3000 HP; the other bosses and rows as before"
+) {
+	SimWorld world;
+	const auto spawned = [&](int typeId, const char* id) {
+		const DifficultyDef& row = difficultyDef(difficultyOf(id));
+		MonsterLinks links;
+		links.healthPercent = row.monsterHpPercent;
+		links.bossMaxHp = row.bossMaxHp;
+		Monster mon;
+		mon.Spawn(SimWorld::monsterTypes()[static_cast<size_t>(typeId)], 2, 2, links, world.random.effects);
+		return mon.MaxHealth();
+	};
+	const int anubis = SimWorld::monsterTypes()[MonsterAnubisBoss].maxHealth;
+	CHECK(spawned(MonsterAnubisBoss, "easy") == 3000);
+	CHECK(spawned(MonsterAnubisBoss, "normal") == anubis);
+	CHECK(spawned(MonsterAnubisBoss, "hard") == scaled(anubis, 130));
+	// Every other boss stays under the cap at Easy's share.
+	for (int id = 1; id <= MONSTER_TYPE_MAX; id++) {
+		const MonsterType& kind = SimWorld::monsterTypes()[static_cast<size_t>(id)];
+		if (!kind.isBoss() || id == MonsterAnubisBoss)
+			continue;
+		CAPTURE(kind.label);
+		CHECK(spawned(id, "easy") == scaled(kind.maxHealth, 75));
+	}
+}

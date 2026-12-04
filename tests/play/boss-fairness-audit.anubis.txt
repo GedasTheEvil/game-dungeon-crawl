@@ -1,0 +1,10 @@
+# Plan boss-fairness-audit, for `bin/game --play tests/play/boss-fairness-audit.anubis.txt`: the Anubis boss's room
+# (lvl54) on Easy, a level-79 player with the necropolis gear of the user's play-through. His bar starts at 3000 HP
+# (7200 on Normal).
+level 54 at 9 2
+difficulty easy
+xp 330000000
+gear 58 64 80
+give melee 6
+equip duckbill_axe
+give potion 1 5

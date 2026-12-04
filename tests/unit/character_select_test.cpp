@@ -243,7 +243,11 @@ TEST_CASE("priest-name-gate: the lector priest, who reads the cartouche, speaks 
 	CHECK(std::any_of(priest.said.begin(), priest.said.end(), [](const WorldEvent& e) {
 		return e.kind == WorldEvent::Kind::AskName;
 	}));
-	CHECK_FALSE(priest.Told(characterGateLine(priest.player.stats.Character())));
+	// No refusal line of those who cannot read (the lector has none: asking for it would note a missing text, which
+	// texts_test then reports when it runs in the same shard).
+	for (const CharacterDef& def : characters())
+		if (!def.Keeps(JournalPart::Inscriptions))
+			CHECK_FALSE(priest.Told(characterGateLine(def)));
 
 	for (const CharacterDef& def : characters()) { // the gate line is for who does not read: nobody lost the gate
 		CAPTURE(def.id);

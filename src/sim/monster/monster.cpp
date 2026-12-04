@@ -24,7 +24,8 @@ void Monster::Spawn(const MonsterType& kind, int spawnCol, int spawnRow, const M
 	col = spawnCol;
 	this->spawnRow = spawnRow;
 	row = spawnRow;
-	maxHp = std::max(1, scaled(kind.maxHealth, world.healthPercent)); // plan difficulty-multipliers
+	maxHp =
+		spawnHealth(kind.maxHealth, world.healthPercent, kind.isBoss(), world.bossMaxHp); // plan difficulty-multipliers
 	vitals.hp = maxHp;
 	x = 0.f;
 	alerted = false;

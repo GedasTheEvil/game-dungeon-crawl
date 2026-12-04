@@ -54,6 +54,7 @@ struct MonsterLinks {
 	int level = 1;
 	Rng* random = nullptr; // the gameplay stream: whether a poisoned bite poisons (the player's amulet)
 	int healthPercent = 100; // plan difficulty-multipliers: the type's max health scaled at the spawn
+	int bossMaxHp = 0; // plan boss-fairness-audit: a boss's max health at most this, 0 no cap (DifficultyDef)
 };
 
 // A monster on the level. Map units are tiles; x is relative to the spawn tile's column.
@@ -221,8 +222,8 @@ class Monster {
 	[[nodiscard]] int Health() const { return vitals.hp; }
 	// Scenario `difficulty` (plan difficulty-multipliers): the type's max health with this share, as at a spawn, and
 	// full.
-	void ScaleHealth(int percent) {
-		maxHp = std::max(1, scaled(type->maxHealth, percent));
+	void ScaleHealth(int percent, int bossCap) {
+		maxHp = spawnHealth(type->maxHealth, percent, type->isBoss(), bossCap);
 		vitals.hp = maxHp;
 	}
 	// A loaded save's health for it (plan save-live-monsters), just spawned: 1 to its max.

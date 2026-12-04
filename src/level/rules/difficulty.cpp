@@ -15,9 +15,10 @@ constexpr std::array<DifficultyDef, 3> DIFFICULTIES{{
 	 150,
 	 75,
 	 1,
-	 30},
-	{"normal", "Normal", "The tombs as they are", 100, 100, 100, 100, 100, 0, 0},
-	{"hard", "Hard", "Less health, fewer drops, tougher monsters", 75, 130, 85, 70, 150, 0, 0},
+	 30,
+	 3000},
+	{"normal", "Normal", "The tombs as they are", 100, 100, 100, 100, 100, 0, 0, 0},
+	{"hard", "Hard", "Less health, fewer drops, tougher monsters", 75, 130, 85, 70, 150, 0, 0, 0},
 }};
 } // namespace
 
@@ -45,3 +46,8 @@ std::string difficultyIds() {
 int scaled(int value, int percent) { return (value * percent + 50) / 100; }
 
 int scaledChance(int chance, int percent) { return std::min(100, scaled(chance, percent)); }
+
+int spawnHealth(int maxHealth, int percent, bool boss, int bossCap) {
+	const int hp = std::max(1, scaled(maxHealth, percent));
+	return boss && bossCap > 0 ? std::min(hp, bossCap) : hp;
+}

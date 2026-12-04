@@ -1,4 +1,12 @@
 {
+  "permissions": {
+    "allow": [
+      "Bash(tools/baseline.sh *)",
+      "Bash(./tools/baseline.sh *)",
+      "Bash(tools/job.sh start * -- tools/baseline.sh *)",
+      "Bash(./tools/job.sh start * -- tools/baseline.sh *)"
+    ]
+  },
   "hooks": {
     "PreToolUse": [
       {

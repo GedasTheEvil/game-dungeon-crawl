@@ -165,7 +165,7 @@ def link_to(target, origin):
 
 def markdown_files():
     """Every markdown file whose links are kept up to date. Closed plans (solved, won't do) are history: not checked."""
-    skip = {".git", "external", "build", "bin", ".claude", "tests"}
+    skip = {".git", "external", "build", "bin", ".claude", "tests", "tmp"}
     for dirpath, dirnames, filenames in os.walk(ROOT):
         dirnames[:] = [d for d in dirnames if d not in skip and not d.startswith(".")
                        and Path(dirpath) / d not in CLOSED]

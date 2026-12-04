@@ -6,6 +6,8 @@ Where is X: `tools/where.py <term>...` (rows of [docs/where-is-x.md](docs/where-
 Waiting for a long command: `tools/job.sh start NAME -- CMD`, then `tools/job.sh wait NAME SECONDS`
 ([docs/stuck-processes.md](docs/stuck-processes.md), also for a shell that seems to hang); never write an
 `until`/`while ... sleep` loop (a hook blocks it). Before you report "nothing running": `tools/job.sh reap`.
+Before vs after (a number, a test, a scenario without your change): `tools/baseline.sh 'CMD'` runs CMD on HEAD (`-r REF`
+for another commit) in `tmp/baseline`, with no `git stash` and no worktree (the permission check blocks those).
 
 ## Glossary
 Unsure of a term, or naming a new thing: grep [docs/glossary.md](docs/glossary.md) (one row per term, no need to read it all). Add new terms there.

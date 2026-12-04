@@ -26,4 +26,4 @@ The user (2026-12-04): one 128x128 PNG is fine for now. No other sizes, no `.ico
 ## Play-test
 
 * Start the game (`bin/game`): the window's task bar entry and Alt+Tab show the new icon.
-* On X11 (`bin/game` sets `SDL_VIDEO_DRIVER=x11`) the icon shows; Wayland may still show the generic one.
+* On X11 the icon shows; on Wayland it may stay the generic one (`SDL_VIDEO_DRIVER=x11 bin/game` to check), the `.desktop` file comes later.

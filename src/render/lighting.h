@@ -47,6 +47,20 @@ struct Atmosphere {
 // Per frame, before begin(): the atmosphere the next frames are drawn in.
 void setAtmosphere(const Atmosphere& air);
 
+// The edge zone (plan camera-zoom): with the camera pulled back, what lies outside the frame the 1x camera would show
+// is seen but dimmed, as side vision. Window pixels, y up; the lit draws dim by `dim` (0..1) past the frame, eased in
+// over `fade` pixels. dim 0: none.
+struct EdgeZone {
+	float left = 0.f, bottom = 0.f, right = 0.f, top = 0.f;
+	float fade = 1.f;
+	float dim = 0.f;
+};
+// Per frame, before begin(); end() clears it.
+void setEdgeZone(const EdgeZone& zone);
+// While set (between begin and end), the lit draws are not dimmed in the edge zone: the monsters, their tells and
+// shots stay readable at the screen's edge.
+void setEdgeExempt(bool on);
+
 void begin();
 void add(float x, float y, float z, const LightDef& def, uint32_t seed);
 void commit();

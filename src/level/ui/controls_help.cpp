@@ -55,6 +55,7 @@ std::vector<HelpGroup> controlsHelp(const Bindings& b) {
 			 {"Look left / right", pairCaps(b, A::LookLeft, A::LookRight)},
 			 {"Look up / down", pairCaps(b, A::LookUp, A::LookDown)},
 			 {"Look around", "Mouse"},
+			 {"Zoom in / out", pairCaps(b, A::ZoomIn, A::ZoomOut)},
 		 }},
 		{"Fight",
 		 {

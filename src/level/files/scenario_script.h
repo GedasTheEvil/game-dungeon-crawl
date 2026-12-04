@@ -163,6 +163,7 @@ enum class Field : unsigned char {
 	Hints, // the first hints shown this run, a bit per FirstHint (plan controls-help)
 	MapScreen, // 1 while the draft map is open (plan map-needs-seshat)
 	Answer, // characters in the riddle's answer box (plan map-needs-seshat)
+	Zoom, // the camera's distance step in percent, camera_distance (plan camera-zoom)
 };
 enum class Op : unsigned char { Eq, Ne, Lt, Le, Gt, Ge };
 

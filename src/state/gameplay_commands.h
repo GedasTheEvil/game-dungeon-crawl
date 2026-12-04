@@ -53,6 +53,9 @@ void turnCamera(float deltaX, float deltaY);
 void holdLook(CameraLook::Dir dir, bool down);
 // The right stick turned the camera (plan sdl3-gamepad): degrees, a peek the recentre eases back, as the look keys'.
 void peekCamera(float deltaM, float deltaN);
+// A zoom key (plan camera-zoom): the camera one step closer (dir -1) or farther (+1), as far as this window allows;
+// saved in settings.ini.
+void zoomCamera(int dir);
 // A new press of the attack key (not the key repeat): a refusal on a ladder is told again.
 void newAttackPress();
 

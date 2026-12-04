@@ -65,6 +65,11 @@ uniform float uToon; // 1 = cel bands (see toonLight)
 uniform float uMetalMask;
 uniform float uAlphaRef; // a fragment at or below it is dropped (glAlphaFunc(GL_GREATER)); -1: none
 uniform float uOrtho; // 1 = an orthographic view (the inventory): the eye looks down -z at every fragment
+// The edge zone (plan camera-zoom): past uEdgeFrame (window pixels: left, bottom, right, top) the draw dims by uEdgeDim,
+// eased in over uEdgeFade pixels. uEdgeDim 0: none (no zone, or a monster's draw).
+uniform vec4 uEdgeFrame;
+uniform float uEdgeFade;
+uniform float uEdgeDim;
 uniform int uLightCount;
 uniform vec4 uLightPos[MAX_LIGHTS]; // eye space xyz, radius in w
 uniform vec3 uLightColor[MAX_LIGHTS];
@@ -115,6 +120,13 @@ float shadowOf(int i, vec3 p) {
 	float far = uLightPos[i].w;
 SHADOW_LOOKUPS	return 1.0;
 }
+float edgeLight() {
+	if (uEdgeDim <= 0.0)
+		return 1.0;
+	vec2 p = gl_FragCoord.xy;
+	vec2 past = max(uEdgeFrame.xy - p, p - uEdgeFrame.zw);
+	return 1.0 - uEdgeDim * smoothstep(0.0, uEdgeFade, max(past.x, past.y));
+}
 void main() {
 	vec4 tex = texture(uTex, vUv);
 	vec4 base = tex * vColour;
@@ -127,7 +139,7 @@ void main() {
 	if (base.a <= uAlphaRef)
 		discard;
 	if (uEmissive > 0.5) { // the fog by alpha: a premultiplied sprite's clear corners stay clear (sandstorm-halls)
-		fragColour = vec4(mix(base.rgb, uFog.rgb * base.a, haze), base.a * lineCoverage());
+		fragColour = vec4(mix(base.rgb * edgeLight(), uFog.rgb * base.a, haze), base.a * lineCoverage());
 		return;
 	}
 	vec3 n = normalize(vNormal);
@@ -160,7 +172,7 @@ void main() {
 		shine = shine / max(s, 0.001) * smoothstep(0.1, 0.14, s) * METAL_TOON_BAND;
 	} else
 		light *= 1.0 - (1.0 - METAL_DIFFUSE) * metal;
-	vec3 lit = base.rgb * (light + shine * (METAL_SHINE * metal));
+	vec3 lit = base.rgb * (light + shine * (METAL_SHINE * metal)) * edgeLight();
 	fragColour = vec4(mix(lit, uFog.rgb, haze), base.a * lineCoverage());
 }
 )";
@@ -197,7 +209,7 @@ struct Uploaded {
 	bool valid = false;
 	Mat4 projection, modelView;
 	std::array<float, 4> tint{};
-	float emissive = 0.f, metalMask = 0.f, blend = 0.f, alphaRef = 0.f;
+	float emissive = 0.f, metalMask = 0.f, blend = 0.f, alphaRef = 0.f, edgeDim = 0.f;
 };
 
 // A build of the lighting program (one per WideLines::Stage) and its uniforms' locations.
@@ -205,6 +217,7 @@ struct Program {
 	GLuint id = 0;
 	GLint ambient = -1, fog = -1, fogStart = -1, emissive = -1, toon = -1, count = -1, pos = -1, colour = -1;
 	GLint blend = -1, metalMask = -1, ortho = -1, alphaRef = -1;
+	GLint edgeFrame = -1, edgeFade = -1, edgeDim = -1;
 	GLint shadowCount = -1, shadowLight = -1, shadowStrength = -1;
 	GLint mvp = -1, modelView = -1, normalMatrix = -1, tint = -1;
 	WideLines::Uniforms lines;
@@ -218,6 +231,7 @@ struct State {
 	float emissive = 0.f;
 	float metalMask = 0.f;
 	float blend = 0.f;
+	bool edgeExempt = false; // setEdgeExempt
 	int lightCount = 0;
 	float pos[MAX_LIGHTS * 4] = {};
 	float colour[MAX_LIGHTS * 3] = {};
@@ -231,6 +245,7 @@ std::array<Program, WideLines::STAGES> gPrograms; // Lighting::use, by WideLines
 bool gFailed = false;
 bool gActive = false;
 Lighting::Atmosphere gAir;
+Lighting::EdgeZone gEdge; // setEdgeZone, cleared by end
 State gState;
 Light gLights[64];
 int gLightCount = 0;
@@ -260,6 +275,9 @@ Program build(WideLines::Stage stage) {
 	p.metalMask = at("uMetalMask");
 	p.ortho = at("uOrtho");
 	p.alphaRef = at("uAlphaRef");
+	p.edgeFrame = at("uEdgeFrame");
+	p.edgeFade = at("uEdgeFade");
+	p.edgeDim = at("uEdgeDim");
 	p.mvp = at("uMvp");
 	p.modelView = at("uModelView");
 	p.normalMatrix = at("uNormalMatrix");
@@ -300,6 +318,8 @@ void uploadFrame(const Program& p) {
 	glUniform1f(p.fogStart, gAir.fogStart);
 	glUniform1f(p.toon, Ink::toon() ? 1.f : 0.f);
 	glUniform1f(p.ortho, gState.ortho);
+	glUniform4f(p.edgeFrame, gEdge.left, gEdge.bottom, gEdge.right, gEdge.top);
+	glUniform1f(p.edgeFade, std::max(gEdge.fade, 1.f));
 	glUniform1i(p.count, gState.lightCount);
 	if (gState.lightCount > 0) {
 		glUniform4fv(p.pos, gState.lightCount, gState.pos);
@@ -408,7 +428,14 @@ void Lighting::commit() {
 
 void Lighting::setAtmosphere(const Atmosphere& air) { gAir = air; }
 
-void Lighting::end() { gActive = false; }
+void Lighting::setEdgeZone(const EdgeZone& zone) { gEdge = zone; }
+
+void Lighting::setEdgeExempt(bool on) { gState.edgeExempt = on; }
+
+void Lighting::end() {
+	gActive = false;
+	gEdge = {}; // the next scene (the inventory's models) has none unless it sets one
+}
 
 bool Lighting::active() { return gActive; }
 
@@ -435,6 +462,7 @@ bool Lighting::use(const DefaultShader::Style& style, const Mat4& projection, co
 	setFloat(held.valid, core.emissive, held.emissive, gState.emissive);
 	setFloat(held.valid, core.metalMask, held.metalMask, gState.metalMask);
 	setFloat(held.valid, core.blend, held.blend, gState.blend);
+	setFloat(held.valid, core.edgeDim, held.edgeDim, gState.edgeExempt ? 0.f : gEdge.dim);
 	setFloat(
 		held.valid,
 		core.alphaRef,

@@ -1,0 +1,5 @@
+# Plan camera-zoom, for `bin/game --play tests/play/camera-zoom.txt`: lvl4, two cells left of Khepri (col 12, row 2),
+# in god mode. Press - and = (or keypad +): the camera steps 80 / 100 / 125 / 150 %, the level past the 1x view dims,
+# Khepri does not.
+god
+level 4 at 10 2

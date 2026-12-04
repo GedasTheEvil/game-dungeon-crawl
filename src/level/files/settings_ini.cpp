@@ -73,6 +73,13 @@ std::vector<Key> keysOf(Settings& s) {
 		{"graphics", "shadows", K::Shadows, 0, 0, nullptr, nullptr, nullptr, &s.graphics.shadows},
 		{"graphics", "cut_scenes", K::Bool, 0, 0, &s.graphics.cutScenes, nullptr},
 		{"graphics", "camera_recenter", K::Bool, 0, 0, &s.graphics.cameraRecenter, nullptr},
+		{"graphics",
+		 "camera_distance",
+		 K::Int,
+		 CAMERA_ZOOM_STEPS.front(),
+		 CAMERA_ZOOM_STEPS.back(),
+		 nullptr,
+		 &s.graphics.cameraDistance},
 		{"mouse", "sensitivity", K::Int, MIN_MOUSE_SENSITIVITY, MAX_MOUSE_SENSITIVITY, nullptr, &s.mouse.sensitivity},
 		{"mouse", "invert_y", K::Bool, 0, 0, &s.mouse.invertY, nullptr},
 		{"gamepad", "look_speed", K::Int, MIN_PAD_LOOK_SPEED, MAX_PAD_LOOK_SPEED, nullptr, &s.gamepad.lookSpeed},
@@ -240,6 +247,7 @@ Settings parseSettings(std::istream& in, std::vector<std::string>& warnings) {
 		if (!error.empty())
 			warnings.push_back(where + error);
 	}
+	settings.graphics.cameraDistance = snapCameraZoom(settings.graphics.cameraDistance);
 	if (int removed = settings.controls.RemoveDuplicates(); removed > 0)
 		warnings.push_back(
 			std::to_string(removed) + " key(s) bound to more than one action; only the first action keeps them"
@@ -261,7 +269,8 @@ std::string writeSettings(const Settings& settings) {
 	out << "frame_rate = " << settings.display.frameRate << "\n";
 	out << "brightness = " << settings.display.brightness << "\n";
 	out << "ui_font = " << uiFontName(settings.display.uiFont) << "\n";
-	out << "\n; Visual effects, each on/off.\n[graphics]\n";
+	out << "\n; Visual effects, each on/off; camera_distance in percent, 80 / 100 / 125 / 150 (the zoom keys).\n"
+		   "[graphics]\n";
 	out << "motion_effects = " << onOff(settings.graphics.motionEffects) << "\n";
 	out << "toon = " << onOff(settings.graphics.toon) << "\n";
 	out << "blood = " << onOff(settings.graphics.blood) << "\n";
@@ -269,6 +278,7 @@ std::string writeSettings(const Settings& settings) {
 	out << "shadows = " << shadowQualityName(settings.graphics.shadows) << "\n";
 	out << "cut_scenes = " << onOff(settings.graphics.cutScenes) << "\n";
 	out << "camera_recenter = " << onOff(settings.graphics.cameraRecenter) << "\n";
+	out << "camera_distance = " << settings.graphics.cameraDistance << "\n";
 	out << "\n; Mouse look speed in percent (20-300), invert_y on/off.\n[mouse]\n";
 	out << "sensitivity = " << settings.mouse.sensitivity << "\n";
 	out << "invert_y = " << onOff(settings.mouse.invertY) << "\n";

@@ -1,6 +1,8 @@
 #ifndef VIEW_WINDOW_H
 #define VIEW_WINDOW_H
 
+#include <optional>
+
 // A block of cells: cols x rows from (col0, row0).
 struct CellRect {
 	int col0 = 0;
@@ -27,6 +29,14 @@ struct ViewWindow {
 	[[nodiscard]] CellRect cells() const { return {firstCol(), originRow, WIDTH, HEIGHT}; }
 	[[nodiscard]] bool contains(float x, int row) const { return cells().contains(x, row); }
 };
+
+// The point on the plane z (in clip's frame) that clip puts at (sx, sy) in normalised device coordinates (-1..1, y up):
+// where that screen point's ray meets the plane. None when the ray runs along the plane or meets it behind the camera.
+// clip: projection x modelview, column-major.
+struct PlanePoint {
+	float x, y;
+};
+[[nodiscard]] std::optional<PlanePoint> pointOnPlane(const float clip[16], float z, float sx, float sy);
 
 // How far the drawn window may reach past the gameplay window on each side: a very wide window does not draw half the
 // level.

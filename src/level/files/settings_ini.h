@@ -2,6 +2,7 @@
 #define SETTINGS_INI_H
 
 #include "../input/bindings.h"
+#include "../input/camera_zoom.h"
 #include <cstdint>
 #include <istream>
 #include <string>
@@ -45,6 +46,8 @@ struct Settings {
 		ShadowQuality shadows = ShadowQuality::Basic; // the models' shadows (plan model-shadows)
 		bool cutScenes = true; // the camera shows a gate a lever opened off the screen (plan cinematic-effects)
 		bool cameraRecenter = true; // a look-key peek eases back when left alone (plan controls-smoothing)
+		// The camera's distance in percent, one of CAMERA_ZOOM_STEPS (plan camera-zoom: the zoom keys).
+		int cameraDistance = CAMERA_ZOOM_DEFAULT;
 	} graphics;
 	struct Mouse {
 		int sensitivity = 100; // percent of MOUSE_LOOK_SENSITIVITY (plan settings-extras)

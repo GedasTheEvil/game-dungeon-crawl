@@ -107,6 +107,8 @@ enum class BindAction : std::uint8_t {
 	LookRight,
 	LookUp,
 	LookDown,
+	ZoomIn, // the camera closer, farther (plan camera-zoom)
+	ZoomOut,
 	EquipMelee,
 	EquipRanged,
 	QuickHeal,

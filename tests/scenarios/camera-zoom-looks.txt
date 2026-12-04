@@ -1,0 +1,59 @@
+# Plan camera-zoom: the camera at each step (80, 100, 125, 150 %) in a level 3 corridor and in Khepri's arena (lvl4),
+# the edge zone past 100 % (the level dimmed, the monsters not), the ends of the steps, the map's own + and -.
+resolution 1280 720
+seed 1
+god
+peace
+level 3
+wait 1s
+screenshot lvl3_100
+key -
+wait 500ms
+expect zoom == 125
+screenshot lvl3_125
+key -
+wait 500ms
+screenshot lvl3_150
+key -
+wait 500ms
+expect zoom == 150
+key =
+key =
+key =
+wait 500ms
+expect zoom == 80
+screenshot lvl3_80
+key -
+wait 500ms
+expect zoom == 100
+key +
+wait 2
+expect zoom == 80
+key -
+wait 500ms
+level 4 at 10 2
+wait 1s
+screenshot khepri_100
+key -
+key -
+wait 500ms
+expect zoom == 150
+screenshot khepri_150
+toon on
+wait 2
+screenshot khepri_150_toon
+toon off
+heka 1
+learn wisdom_of_seshat
+key m
+wait 2
+expect map_screen == 1
+key =
+key -
+key -
+wait 2
+expect zoom == 150
+key m
+wait 2
+expect alive == 1
+quit

@@ -759,7 +759,8 @@ const std::vector<FieldDef>& fieldDefs() {
 		{"skill_card_lines", Field::SkillCardLines},
 		{"hints", Field::Hints},
 		{"map_screen", Field::MapScreen},
-		{"answer", Field::Answer}
+		{"answer", Field::Answer},
+		{"zoom", Field::Zoom}
 	};
 	return DEFS;
 }

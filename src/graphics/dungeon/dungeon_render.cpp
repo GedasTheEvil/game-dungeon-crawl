@@ -771,11 +771,15 @@ void DungeonView::Draw(const HitboxView* hitboxes, const std::function<void()>& 
 
 	gMv.push();
 	gMv.translate(-RenderConfig::TILE_SIZE, 0, 0);
+	Lighting::setEdgeExempt(
+		true
+	); // the monsters, their tells and shots stay bright in the edge zone (plan camera-zoom)
 	DrawMonsters(drawn);
 	drawMissiles();
 	drawShots();
 	drawBalls();
 	drawDarts();
+	Lighting::setEdgeExempt(false);
 	if (hitboxes != nullptr)
 		drawHitboxes(*hitboxes);
 	gMv.pop();

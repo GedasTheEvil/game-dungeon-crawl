@@ -53,8 +53,8 @@ constexpr float OPTIONS_RIGHT = OPTIONS_PANEL.x + OPTIONS_PANEL.w - 5;
 // on the Gamepad tab (plan gamepad-options-tab).
 constexpr float TABLE_TOP = 70.2f; // header baseline
 constexpr float TABLE_RULE = TABLE_TOP - 1.1f;
-constexpr float ROW_H = 3.5f;
-constexpr int ROWS_PER_COLUMN = 12;
+constexpr float ROW_H = 3.25f;
+constexpr int ROWS_PER_COLUMN = 13; // 25 actions and the reset button
 constexpr float COLUMN_W = 68.f;
 constexpr float COLUMN_GAP = 2.f;
 constexpr float CELL_X = 29.f; // from the column's left edge

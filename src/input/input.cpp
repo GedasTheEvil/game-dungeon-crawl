@@ -76,6 +76,8 @@ GameplayAction gameplayActionOf(BindAction action) {
 	case BindAction::LookRight:
 	case BindAction::LookUp:
 	case BindAction::LookDown:
+	case BindAction::ZoomIn:
+	case BindAction::ZoomOut:
 	case BindAction::Inventory:
 	case BindAction::Map:
 	case BindAction::Journal:
@@ -152,7 +154,11 @@ bool pressBinding(BindAction action) {
 		return true;
 	}
 	if (screen != Screen::Gameplay)
-		return false;
+		return false; // the map keeps + and - for its own zoom
+	if (action == BindAction::ZoomIn || action == BindAction::ZoomOut) { // view only: also held or dead
+		zoomCamera(action == BindAction::ZoomIn ? -1 : 1);
+		return true;
+	}
 	if (look(action, true) || !ScreenState::IsGameplayInteractionAllowed(Game()))
 		return true;
 	GameplayAction gameplay = gameplayActionOf(action);

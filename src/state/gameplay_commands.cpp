@@ -2,6 +2,10 @@
 #include "game_state.h"
 #include "ui_context.h"
 #include "../level/input/camera_look.h"
+#include "../level/input/camera_zoom.h"
+#include "../sim/model/render_config.h"
+#include "settings.h"
+#include <algorithm>
 #include "../level/tuning/gameplay_player.h"
 #include "../level/tuning/gameplay_shared.h"
 #include "../ui/screen_state.h"
@@ -262,6 +266,20 @@ void peekCamera(float deltaM, float deltaN) {
 	Game().camera.rotM = turned.m;
 	Game().camera.rotN = turned.n;
 	cameraLook.Peeked();
+}
+
+void zoomCamera(int dir) {
+	Settings& settings = Game().settings;
+	const float aspect = static_cast<float>(Game().render.resX) / static_cast<float>(std::max(Game().render.resY, 1));
+	const int next = cameraZoomNext(
+		settings.graphics.cameraDistance,
+		dir,
+		cameraZoomFarthest(aspect, RenderConfig::TILE_SIZE)
+	);
+	if (next == settings.graphics.cameraDistance)
+		return;
+	settings.graphics.cameraDistance = next;
+	SettingsFile::Save(settings);
 }
 
 void newAttackPress() { attackRefusalTold = false; }

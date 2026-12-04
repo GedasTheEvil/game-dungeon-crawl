@@ -122,6 +122,8 @@ float Scenario::fieldValue(const Command& cmd) {
 		return Game().ui.screen == Screen::Map ? 1.f : 0.f;
 	case Field::Answer: // plan map-needs-seshat
 		return static_cast<float>(Game().ui.riddle->Answer().size());
+	case Field::Zoom: // plan camera-zoom
+		return static_cast<float>(Game().settings.graphics.cameraDistance);
 	case Field::EndingScreen: // plan ending-choice
 		return Game().ui.screen == Screen::Ending ? 1.f : 0.f;
 	case Field::Ending: // the newest record's: 0 Immortal, 1 Renounced; -1 no record

@@ -36,6 +36,8 @@ light_flicker = on      ; torches, braziers and lamps flicker
 shadows = basic         ; off / basic (a soft patch under each model) / realistic (cast by the nearest lights)
 cut_scenes = on         ; the view goes to a far gate a lever or a boss's death opens
 camera_recenter = on    ; a look-key peek eases back to straight ahead when left alone (a mouse turn stays)
+camera_distance = 100   ; the zoom keys' step: 80 / 100 / 125 / 150 percent of the camera's distance (another number
+                        ; snaps to the nearest); a window too wide for a step draws the farthest that fits
 
 [mouse]
 sensitivity = 100       ; 20-300 percent, how far the view turns per mouse movement
@@ -93,11 +95,13 @@ same input on two actions is a warning: the first action in the list below keeps
 | `look_right` | `end` | |
 | `look_up` | `page_up` | |
 | `look_down` | `page_down` | |
+| `zoom_in` | `equals, +` | The camera one step closer (`camera_distance`), in the game only: the map keeps + and - for its own zoom ([camera-zoom](plan/camera-zoom.feature.md)). `+` is the keypad's; Shift with the main row's `=` is `=` |
+| `zoom_out` | `minus` | The camera one step farther, both minus keys; past 100 the level outside the usual view is dimmed (the edge zone), the monsters are not |
 | `equip_melee` | `1` | Take the next melee weapon held, in inventory order; from a ranged weapon, the melee one last held |
 | `equip_ranged` | `2` | Take the next ranged weapon held; from a melee weapon, the ranged one last held |
 | `quick_heal` | `3, h` | Drink a healing potion |
 | `quick_stamina` | `4, 0` | Drink a stamina potion |
-| `quick_antidote` | `5, equals` | Drink an antidote (only while poisoned) |
+| `quick_antidote` | `5` | Drink an antidote (only while poisoned) |
 | `stamina_skills` | `q` | Switch the learnt stamina skills on / off (Fire of Ra, Power hit) |
 | `inventory` | `i` | Open / close the inventory |
 | `map` | `m` | Open / close the draft map |
@@ -114,7 +118,7 @@ the arrows (and the move keys) and a drag pan ([map-symbols-and-zoom](plan/solve
 Key names:
 
 * A character key is the character itself: `a`, `1`, `[`, `/`. Letters match in both cases.
-* Named keys: `space`, `enter`, `tab`, `backspace`, `delete`, `comma`, `semicolon`, `hash`, `equals`.
+* Named keys: `space`, `enter`, `tab`, `backspace`, `delete`, `comma`, `semicolon`, `hash`, `equals`, `minus` (a bare `-` reads too).
 * Special keys: `left`, `right`, `up`, `down`, `page_up`, `page_down`, `home`, `end`, `insert`, `num_lock`,
   `begin`, `keypad_delete`, `shift`, `right_shift`, `ctrl`, `right_ctrl`, `alt`, `right_alt`, `f12`.
 * Mouse buttons: `mouse_left`, `mouse_middle`, `mouse_right`.

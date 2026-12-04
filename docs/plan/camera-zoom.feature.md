@@ -1,6 +1,6 @@
 # Camera zoom in and out with the + and - keys
 
-Status: draft 2026-12-04, size M, needs nothing first.
+Status: implemented 2026-12-04, waiting for the user's play-test. Was: draft 2026-12-04, size M, needs nothing first.
 
 ## Idea
 
@@ -48,11 +48,36 @@ back (more around). Today the camera sits at a fixed distance (`gMv.translate(0,
 * A unit test for the step logic (clamp, the ease, the setting read and written); a scenario screenshot at each step
   in a level 3 corridor and in Khepri's arena (lvl4).
 
+## Implementation notes
+
+* The distance, not the fov: steps 80 / 100 / 125 / 150 % of the camera's distance (`CAMERA_ZOOM_STEPS`,
+  `level/input/camera_zoom.*`), eased with a 50 ms time constant (there in about 0.2 s). The haze's start moves back
+  with the camera, so a pulled-back view is not foggier.
+* The cap (`cameraZoomFarthest`): the straight view on the monsters' plane stays within 3.5 cells sideways and 2 rows
+  up of the player's feet (the gameplay window reaches 4 left, 2-3 up). 150 % fits at 16:10, 16:9 and 21:9 (2.5, 2.5
+  and 3.3 cells sideways); at 32:9 even 100 % shows 3.7 cells, so the cap there is 100 % (as before). A full peek
+  already showed past the window before the zoom; the cap does not count it. A setting past a window's cap draws the
+  cap; the next `-` saves the cap.
+* Keys `zoom_in` (`=`, keypad `+`) and `zoom_out` (`-`, both minus keys) after the look keys; `=` was the antidote's
+  second default key: it moved here (an old settings.ini with `quick_antidote = 5, equals` gives `=` to the zoom, the
+  load warns once). No pad button. Options > Controls has 13 rows a column now.
+* Saved as `camera_distance` in [graphics] (settings.ini, snapped to a step); no save game change. A recording played
+  back keeps the viewer's own distance; `+` / `-` stay its speed keys there.
+* The edge zone: the 1x camera's screen corners on the monsters' plane, seen by the camera at the current distance,
+  give the frame (`edgeZone`, `game/draw.cpp`); the world shader dims past it by 45 % over half a tile
+  (`edgeLight`, `render/lighting.cpp`). The monsters, missiles, shots, balls and darts are drawn with
+  `Lighting::setEdgeExempt`. Effects drawn later (fires, webs, summon effects) dim with the level.
+* Cut-scenes jump to 100 % and ease back after.
+* Levels whose surprise depends on the tight view: not audited.
+* Tests: `tests/unit/camera_zoom_test.cpp`; `tests/scenarios/camera-zoom-looks.txt` (lvl3 at each step, Khepri at
+  100 and 150 %, toon, the map's own + and -; `expect zoom`).
+
 ## Play-test
 
-* `bin/game --level 4`: press `-` a few times, then `+`. The view eases out and in by steps, stops at both ends, no
+* `bin/game --play tests/play/camera-zoom.txt` (lvl4, next to Khepri, god mode): press `-` a few times, then `=`. The view eases out and in by steps, stops at both ends, no
   pop-in of monsters at the screen's edge at the farthest step, no hole at the level's edges.
 * Zoomed out: the level outside the normal view is darker, with a soft edge; Khepri stays bright there, and his
   pounce crouch is easy to see.
 * Quit and start again: the zoom is the one you left.
 * Open the map and press `+` / `-`: only the map zooms.
+* Options > Controls: Zoom in / Zoom out rows, rebindable; the table still fits above the fixed-keys line.

@@ -25,6 +25,7 @@ const NamedKey NAMED[] = {
 	{"semicolon", ";", {InputKey::Kind::Char, ';'}},
 	{"hash", "#", {InputKey::Kind::Char, '#'}},
 	{"equals", "=", {InputKey::Kind::Char, '='}},
+	{"minus", "Minus", {InputKey::Kind::Char, '-'}}, // "-" is an unbound cell's (plan camera-zoom)
 	{"left", "Left", {InputKey::Kind::Special, SpecialKey::LEFT}},
 	{"right", "Right", {InputKey::Kind::Special, SpecialKey::RIGHT}},
 	{"up", "Up", {InputKey::Kind::Special, SpecialKey::UP}},
@@ -118,6 +119,8 @@ constexpr ActionInfo ACTIONS[BIND_ACTION_COUNT] = {
 	{"look_right", "Look right"},
 	{"look_up", "Look up"},
 	{"look_down", "Look down"},
+	{"zoom_in", "Zoom in"},
+	{"zoom_out", "Zoom out"},
 	{"equip_melee", "Melee weapon"},
 	{"equip_ranged", "Ranged weapon"},
 	{"quick_heal", "Healing potion"},
@@ -169,12 +172,15 @@ Bindings::Bindings() {
 	set(BindAction::LookRight, sp(SpecialKey::END), none(), none());
 	set(BindAction::LookUp, sp(SpecialKey::PAGE_UP), none(), none());
 	set(BindAction::LookDown, sp(SpecialKey::PAGE_DOWN), none(), none());
+	// The main row's = (+ with Shift) and the keypad's +; - is both minus keys (plan camera-zoom).
+	set(BindAction::ZoomIn, ch('='), ch('+'), none());
+	set(BindAction::ZoomOut, ch('-'), none(), none());
 	set(BindAction::EquipMelee, ch('1'), none(), none());
 	set(BindAction::EquipRanged, ch('2'), none(), none());
 	// 1-5 read as one hotbar under the left hand: melee, ranged, heal, stamina, antidote (plan controls-smoothing).
 	set(BindAction::QuickHeal, ch('3'), ch('h'), none());
 	set(BindAction::QuickStamina, ch('4'), ch('0'), none());
-	set(BindAction::QuickAntidote, ch('5'), ch('='), none());
+	set(BindAction::QuickAntidote, ch('5'), none(), none());
 	set(BindAction::StaminaSkills, ch('q'), none(), none());
 	set(BindAction::Inventory, ch('i'), none(), none());
 	set(BindAction::Map, ch('m'), none(), none());

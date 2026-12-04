@@ -19,6 +19,8 @@
 #include "frame_rate.h"
 #include "playback.h"
 #include "../level/input/camera_look.h"
+#include "../level/input/camera_zoom.h"
+#include "../level/view_window.h"
 #include "../render/gl/gl_includes.h"
 #include "../render/gl/mat4.h"
 #include "../render/gl/matrix_stack.h"
@@ -37,6 +39,50 @@ constexpr float SCENE_NEAR = 10.f;
 constexpr float SCENE_FAR = 300.f;
 // The burning player's flames and their light, a little in front of the body (plan fire-damage).
 constexpr float PLAYER_FLAMES_Z = -22.f;
+// The edge zone (plan camera-zoom): the level outside the 1x frame, this much darker.
+constexpr float EDGE_ZONE_DIM = 0.45f;
+CameraZoomEase gZoom; // the camera's distance as drawn
+
+// The camera round the player at distance factor k (1: CAMERA_DISTANCE), turned by the peek.
+Mat4 cameraView(float k, const CameraLook::Angles& view) {
+	return Mat4::translation(0, -CAMERA_HEIGHT, -CAMERA_DISTANCE * k) * Mat4::rotation(view.m, 0, 1, 0) *
+		   Mat4::rotation(view.n, 1, 0, 0);
+}
+
+// The edge zone at distance factor k (plan camera-zoom): the frame the 1x camera would show, on the monsters' plane,
+// in window pixels as the camera at k shows it; none at 1x and closer.
+Lighting::EdgeZone edgeZone(const Mat4& projection, const CameraLook::Angles& view, float k, int resX, int resY) {
+	if (k <= 1.001f)
+		return {};
+	const Mat4 near1 = projection * cameraView(1.f, view);
+	const Mat4 now = projection * cameraView(k, view);
+	auto toWindow = [&now, resX, resY](float x, float y) -> std::optional<PlanePoint> {
+		const Vec4 c = now * Vec4{x, y, -CAMERA_MONSTER_PLANE, 1.f};
+		if (c.w <= 0.f)
+			return std::nullopt;
+		return PlanePoint{
+			(c.x / c.w + 1.f) * 0.5f * static_cast<float>(resX),
+			(c.y / c.w + 1.f) * 0.5f * static_cast<float>(resY)
+		};
+	};
+	Lighting::EdgeZone zone{1e9f, 1e9f, -1e9f, -1e9f, 1.f, EDGE_ZONE_DIM};
+	for (const float sx : {-1.f, 1.f})
+		for (const float sy : {-1.f, 1.f}) {
+			const std::optional<PlanePoint> on = pointOnPlane(near1.data(), -CAMERA_MONSTER_PLANE, sx, sy);
+			const std::optional<PlanePoint> at = on ? toWindow(on->x, on->y) : std::nullopt;
+			if (!at)
+				return {}; // a ray past the plane: no frame to keep
+			zone.left = std::min(zone.left, at->x);
+			zone.right = std::max(zone.right, at->x);
+			zone.bottom = std::min(zone.bottom, at->y);
+			zone.top = std::max(zone.top, at->y);
+		}
+	// A soft edge half a tile wide, not a hard frame.
+	const std::optional<PlanePoint> a = toWindow(0.f, 0.f);
+	const std::optional<PlanePoint> b = toWindow(RenderConfig::TILE_HALF, 0.f);
+	zone.fade = a && b ? std::max(b->x - a->x, 1.f) : 1.f;
+	return zone;
+}
 
 // A point of the current model view on the window, as a share of its size (y up).
 struct ScreenPoint {
@@ -233,17 +279,23 @@ void drawGameplay() {
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	// The world is drawn on the GL core path (plan gl-core-world): gMv, gProj and the world batch (Lighting::batch).
 	gMv.loadIdentity();
-	gProj.load(
-		Mat4::perspective(
-			MotionFx::fov(45.0f),
-			static_cast<float>(resX) / static_cast<float>(resY),
-			SCENE_NEAR,
-			SCENE_FAR
-		)
-	);
+	const float aspect = static_cast<float>(resX) / static_cast<float>(std::max(resY, 1));
+	gProj.load(Mat4::perspective(MotionFx::fov(CAMERA_FOV), aspect, SCENE_NEAR, SCENE_FAR));
 	Batch& world = Lighting::batch();
 
-	gMv.translate(0, -20, -70);
+	// The zoom (plan camera-zoom): eased to the step, as far as this window allows; a cut-scene's camera is the 1x one.
+	if (cutScene)
+		gZoom.Jump(1.f, GameClock::now());
+	else
+		gZoom.Step(
+			static_cast<float>(cameraZoomTarget(
+				Game().settings.graphics.cameraDistance,
+				cameraZoomFarthest(aspect, RenderConfig::TILE_SIZE)
+			)) / 100.f,
+			GameClock::now()
+		);
+	const float zoom = gZoom.Factor();
+	gMv.translate(0, -CAMERA_HEIGHT, -CAMERA_DISTANCE * zoom);
 	if (Game().settings.graphics.motionEffects) { // held in the jaws or the claws (plan crocodile-hold-bite)
 		gMv.rotate(Game().dungeon.HeldViewRoll(), 0, 0, 1);
 		// A power hit (plan skill-power-hit): a short shake, harder with the charge.
@@ -263,18 +315,20 @@ void drawGameplay() {
 	const CameraLook::Angles view = CameraLook::Clamp({camera.rotM + camera.viewM, camera.rotN + camera.viewN});
 	gMv.rotate(view.m, 0, 1, 0);
 	gMv.rotate(view.n, 1, 0, 0);
+	Lighting::setEdgeZone(edgeZone(gProj.top(), view, zoom, resX, resY));
 	// The player stays sharp in the blur; the vignette of a cut-scene stays on the middle.
 	const ScreenPoint chest = cutScene ? ScreenPoint{0.5f, 0.5f} : toScreen(0, 16, -22);
 
 	const ZoneLook& look = Game().dungeon.Look(); // plan zone-looks
 	// A sandstorm hall (plan sandstorm-halls): the haze turns to blown sand and closes in on the player.
 	const float storm = Game().dungeon.StormHaze();
+	const float pulledBack = CAMERA_DISTANCE * (zoom - 1.f); // the haze starts as far from the player as before
 	auto toSand = [storm](float fog, float sand) { return fog + (sand - fog) * storm; };
 	Lighting::setAtmosphere(
 		{{look.ambient[0], look.ambient[1], look.ambient[2]},
 		 {toSand(look.fog[0], STORM_FOG[0]), toSand(look.fog[1], STORM_FOG[1]), toSand(look.fog[2], STORM_FOG[2])},
 		 toSand(look.fogDensity, STORM_FOG_DENSITY),
-		 toSand(FOG_START, STORM_FOG_START)}
+		 toSand(FOG_START, STORM_FOG_START) + pulledBack}
 	);
 	Lighting::begin();
 	if (Game().player->Alive())

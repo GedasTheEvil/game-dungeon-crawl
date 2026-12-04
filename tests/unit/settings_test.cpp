@@ -38,7 +38,7 @@ TEST_CASE("the quick potions sit on the number row by the weapons, the old keys 
 	CHECK(formatBinding(controls.Of(BindAction::EquipRanged)) == "2");
 	CHECK(formatBinding(controls.Of(BindAction::QuickHeal)) == "3, h");
 	CHECK(formatBinding(controls.Of(BindAction::QuickStamina)) == "4, 0");
-	CHECK(formatBinding(controls.Of(BindAction::QuickAntidote)) == "5, equals");
+	CHECK(formatBinding(controls.Of(BindAction::QuickAntidote)) == "5"); // = went to the zoom (plan camera-zoom)
 	CHECK(keyCap(*controls.Of(BindAction::QuickHeal).First()) == "3");
 }
 

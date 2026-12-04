@@ -1,10 +1,10 @@
 # Boss fairness audit: safe spots, off-screen hits, run-up length
 
-Status: implemented 2026-12-04, waiting for the user's play-test. Was: draft 2026-12-03, size M, needs nothing first.
+Status: solved 2026-12-04 (play-tested by the user). Was: implemented 2026-12-04, waiting for the user's play-test. Was: draft 2026-12-03, size M, needs nothing first.
 
 ## Idea
 
-From the [side-scroller research](../research/side-scroller-comparison.md#6-difficulty-spikes-especially-bosses):
+From the [side-scroller research](../../research/side-scroller-comparison.md#6-difficulty-spikes-especially-bosses):
 boss spikes were the top complaint in Lost Crown, Salt and Sanctuary, Spelunky 2 and Silksong (patched within weeks).
 Salt and Sanctuary's arenas held the player in but let the boss fly off-screen and hit from there; Spelunky 2's Olmec
 had a safe spot on a ladder that made the fight dull. With two players we cannot see a spike in the numbers, so audit
@@ -20,11 +20,11 @@ the act IV bosses up to Anubis; `src/level/rules/monster_kinds.cpp`, the boss ro
 * **Safe spots:** a ladder, a ledge, a crawl space or a cell where the player can hit (a bow, a sling) and the boss
   cannot reach. Each one found: fix (the boss gets a way to reach it, or the room changes) or keep on purpose and say so.
 * **Run-up:** cells and seconds from the autosave before the fight to the boss (ties in with
-  [autosave-boss-and-gates](solved/autosave-boss-and-gates.feature.md); without it, from the level start).
+  [autosave-boss-and-gates](autosave-boss-and-gates.feature.md); without it, from the level start).
 * **Spike vs. neighbours:** with `bin/balance` (or `tools/balance/`), the fight's expected damage taken against the
   player's expected level and gear at that zone, next to the bosses before and after. A boss far above its neighbours
   gets tuned.
-* **Death log:** if [death-log](solved/death-log.tooling.md) exists, use its per-boss deaths.
+* **Death log:** if [death-log](death-log.tooling.md) exists, use its per-boss deaths.
 * Output: a table per boss in this plan (findings, fix or keep), then fix the small things here; a big fix gets its own
   draft. Boss abilities stay paired with their kin (AGENTS.md).
 
@@ -49,7 +49,7 @@ target is 150% in 30 s (`targetOf`, `tools/balance/balance.cpp`). Run-up: `tests
 
 * **Off-screen:** the camera shows about 1.75 tiles either side (1280x720; Khepri's hitbox comes on the screen at a
   1.5-tile gap). Six bosses start an attack from farther out. Not a small fix: draft
-  [boss-offscreen-tells](boss-offscreen-tells.feature.draft.opus.md) (an edge marker that flashes on a windup, or the
+  [boss-offscreen-tells](../boss-offscreen-tells.feature.draft.opus.md) (an edge marker that flashes on a windup, or the
   camera pulled back in a boss fight).
 * **Safe spots:** every boss room is a flat hall on row 2, the arrival teleporter at one end, the boss gate at the
   other. Only Apep's has a ledge (the arrival); his DigOut summons reach it. None found.
@@ -60,7 +60,7 @@ target is 150% in 30 s (`targetOf`, `tools/balance/balance.cpp`). Run-up: `tests
   253% 34 s, 4200 and up a death; his damage changes little. The user: lower to 3000 on Easy only. A boss HP cap per
   difficulty row (`DifficultyDef::bossMaxHp`, `spawnHealth`, `level/rules/difficulty.*`), 3000 on Easy; at Easy's 75%
   only he reaches it (Rerek 2550). The journal's HP field shows the same.
-* **Death log:** [death-log](solved/death-log.tooling.md) is new: no deaths logged yet. Read `tools/deaths.py`
+* **Death log:** [death-log](death-log.tooling.md) is new: no deaths logged yet. Read `tools/deaths.py`
   per cause after a few runs; a boss far above the others there is the next tuning.
 * Old saves: nothing saved changes (a monster's max HP is worked out at its spawn, a saved boss fight's HP is clamped to
   it).

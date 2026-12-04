@@ -4,7 +4,7 @@ Status: draft 2026-12-04, size M, needs nothing first.
 
 ## Idea
 
-From [boss-fairness-audit](boss-fairness-audit.feature.md) (Off-screen hits): the camera shows about 1.75 tiles either
+From [boss-fairness-audit](solved/boss-fairness-audit.feature.md) (Off-screen hits): the camera shows about 1.75 tiles either
 side of the player (1280x720, measured with Khepri's hitbox: his edge comes on the screen at a 1.5-tile gap), and
 about 1.3 rows above. Several boss attacks start farther out:
 

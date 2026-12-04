@@ -163,3 +163,12 @@ Features:
 * `skill-knockback`: Horns of Khnum: a skill to knock monsters back, full XP for a push into a trap
 * `spike-pit-rescue`: Spike pit rescue: heavy damage and back to safe ground instead of a sure death
 * `stun-and-hit-grace`: Grace after a daze and after a hit: no stun-lock, no damage chains
+
+## 1.21.0 (2026-12-04)
+
+Features:
+
+* `boss-fairness-audit`: Boss fairness audit: safe spots, off-screen hits, run-up length
+* `desktop-link`: Desktop link: an Install script adds the game to the Linux app menu with its icon
+* `game-icon`: Game icon: window, desktop and release icon
+* `ranged-skills-all-weapons`: Arrow skills work with every ranged weapon, flaming bolts for the sceptre

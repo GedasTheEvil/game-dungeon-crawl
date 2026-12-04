@@ -1,7 +1,0 @@
-# Plan boss-fairness-audit, for `bin/game --play tests/play/boss-fairness-audit.txt`: Khepri's room (lvl4), a level-7
-# player with a spear, as the balance sim's. Walk right to him: at most two scarabs at a time now (were three).
-level 4 at 3 2
-xp 21000
-give melee 2
-equip spear
-give potion 1 3

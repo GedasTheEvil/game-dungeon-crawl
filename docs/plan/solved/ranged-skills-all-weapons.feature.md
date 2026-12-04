@@ -1,6 +1,6 @@
 # Arrow skills work with every ranged weapon, flaming bolts for the sceptre
 
-Status: implemented 2026-12-04, waiting for the user's play-test. Was: draft 2026-12-04, size M, needs nothing first.
+Status: solved 2026-12-04 (play-tested by the user). Was: implemented 2026-12-04, waiting for the user's play-test. Was: draft 2026-12-04, size M, needs nothing first.
 
 ## Idea
 
@@ -62,7 +62,7 @@ throwing stick, javelin, the was-sceptre (and the test bow).
   names. Old leaderboard records keep the old names (stored as text, history).
 * The bolt with Fire of Ra: an orange-red core, a size bigger. Other missiles: the flaming arrow's tip fire.
 * Tests: `tests/unit/ranged_skills_all_weapons_test.cpp`, `archer_skills_test.cpp` (stones cut, bleed, poison now);
-  looks: `tests/scenarios/ranged-skills-all-weapons-looks.txt`.
+  looks: `tests/scenarios/solved/ranged-skills-all-weapons-looks.txt`.
 
 ## Play-test
 

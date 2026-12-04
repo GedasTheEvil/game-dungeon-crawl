@@ -1,10 +1,10 @@
 # Desktop link: an Install script adds the game to the Linux app menu with its icon
 
-Status: implemented 2026-12-04, waiting for the user's play-test. Was: draft 2026-12-04, size S, needs [game-icon](game-icon.feature.md) first.
+Status: solved 2026-12-04 (play-tested by the user). Was: implemented 2026-12-04, waiting for the user's play-test. Was: draft 2026-12-04, size S, needs [game-icon](../game-icon.feature.md) first.
 
 ## Idea
 
-The user (2026-12-04): a desktop link at install, with the game icon ([game-icon](game-icon.feature.md)),
+The user (2026-12-04): a desktop link at install, with the game icon ([game-icon](../game-icon.feature.md)),
 Linux only for now. Today the release zip (`tools/release.sh`) holds `Play`, `Install-check`, `bin/`, `lib/`, `media/`,
 `content/`, `manual/`, `saves/`; the player unzips and runs `Play`. Nothing puts the game in the app menu. On Wayland
 the window icon (`SDL_SetWindowIcon`) is often ignored: the compositor takes it from the `.desktop` file whose name

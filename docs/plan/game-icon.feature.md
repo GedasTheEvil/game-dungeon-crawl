@@ -19,11 +19,11 @@ The user (2026-12-04): one 128x128 PNG is fine for now. No other sizes, no `.ico
   `media/textures/icon.png` (the implementer may pick the folder).
 * **The window:** `SDL_SetWindowIcon` with that PNG (stb loads it) right after the window is made.
 * **Release:** the PNG ships with `media/` in the release zip (`tools/release.sh`); check it is there. A `.desktop`
-  file (Wayland may ignore `SDL_SetWindowIcon` and take the icon from it, `SDL_HINT_APP_ID`) ([desktop-link](desktop-link.feature.draft.sonet.md)) and the Windows `.ico`
+  file (Wayland may ignore `SDL_SetWindowIcon` and take the icon from it, `SDL_HINT_APP_ID`) ([desktop-link](desktop-link.feature.md)) and the Windows `.ico`
   ([windows-release](windows-release.feature.draft.opus.md)) are for later, not this plan.
 * No save format change.
 
 ## Play-test
 
 * `bin/game --level 1`: the window's task bar entry and Alt+Tab show the new icon.
-* On X11 the icon shows; on Wayland it may stay the generic one (`SDL_VIDEO_DRIVER=x11 bin/game` to check), the `.desktop` file comes with [desktop-link](desktop-link.feature.draft.sonet.md).
+* On X11 the icon shows; on Wayland it may stay the generic one (`SDL_VIDEO_DRIVER=x11 bin/game` to check), the `.desktop` file comes with [desktop-link](desktop-link.feature.md).

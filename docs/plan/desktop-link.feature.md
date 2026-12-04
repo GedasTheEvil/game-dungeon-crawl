@@ -1,6 +1,6 @@
 # Desktop link: an Install script adds the game to the Linux app menu with its icon
 
-Status: draft 2026-12-04, size S, needs [game-icon](game-icon.feature.md) first.
+Status: implemented 2026-12-04, waiting for the user's play-test. Was: draft 2026-12-04, size S, needs [game-icon](game-icon.feature.md) first.
 
 ## Idea
 
@@ -36,5 +36,5 @@ matches the app id, so this plan also makes the icon show there.
 ## Play-test
 
 * `tools/release.sh --allow-dirty`, unzip the zip to a temp folder, run `./Install-desktop`.
-* The app menu shows "Dungeon Crawl" with the icon; it starts the game; the task bar shows the same icon (Wayland too).
+* The app menu shows "Dungeon Crawl" with the icon; it starts the game (`bin/game --level 1` is what it runs); the task bar shows the same icon (Wayland too).
 * `./Install-desktop --remove`: the entry is gone.

@@ -1,7 +1,8 @@
 #!/bin/bash
 # The release zip (plan release-zip): the portable game build, media, content, Play, the player manual (manual/)
 # and an empty saves/ in release-<version>.zip in the repo root (version: .version, pride versioning PROUD.DEFAULT.SHAME, see
-# docs/development.md); Install-check (plan install-helper-script) checks the target PC.
+# docs/development.md); Install-check (plan install-helper-script) checks the target PC,
+# Install-desktop (plan desktop-link) adds the game to the app menu.
 # Portable (plan portable-linux-release): bin/game is built in the Steam Runtime sniper container
 # (tools/release_build.sh), lib/ holds the SDL3 it was built with; both need only glibc >= GLIBC_FLOOR, checked here.
 # --host builds on this PC instead (build/release-host, no lib/: the target needs this PC's glibc and libsdl3-0).
@@ -92,6 +93,8 @@ cp Play release/Play
 # Install-check compares the target's glibc with this release's floor.
 sed "s/^glibc_floor=.*/glibc_floor=$glibc_needed/" Install-check >release/Install-check
 chmod +x release/Install-check
+cp Install-desktop release/Install-desktop
+chmod +x release/Install-desktop
 cp .version release/.version
 # The release notes name plans without linking them (plan.py lint): the plans are not in the zip.
 cp docs/release-notes.md release/release-notes.md
@@ -105,6 +108,7 @@ mkdir release/saves
 (cd release && zip -qr "$zip_path" .)
 unzip -l "$zip_path" | grep -q ' saves/$' || (cd release && zip -q "$zip_path" saves/)
 unzip -l "$zip_path" | grep -q ' Play$' || { echo "release: Play missing in zip" >&2; exit 1; }
+unzip -l "$zip_path" | grep -q ' Install-desktop$' || { echo "release: Install-desktop missing in zip" >&2; exit 1; }
 unzip -l "$zip_path" | grep -q ' release-notes.md$' || { echo "release: release-notes.md missing in zip" >&2; exit 1; }
 unzip -l "$zip_path" | grep -q ' manual/index.html$' || { echo "release: manual missing in zip" >&2; exit 1; }
 if [ "$host" = 0 ]; then

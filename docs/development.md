@@ -39,7 +39,7 @@ read their file arguments from the current directory.
   switch, a merge or a reverted header edit hits the cache. `make NO_CCACHE=1` opts out; no ccache, no error. `ccache -s` shows the hit rate.
 * `make release` (plan [release-zip](plan/solved/release-zip.tooling.md)): `release-<version>.zip` in the repo
   root (version: `.version`, `-dirty` appended for a dirty tree, which is refused unless `make release ARGS=--allow-dirty`).
-  Holds `Play`, `Install-check` (plan [install-helper-script](plan/solved/install-helper-script.feature.md): checks the glibc floor, the bundled `lib/` and a GL driver, lists the missing libs, prints one `apt install` line, installs nothing; test `tools/install_check_test.sh`), `bin/game` (the game only, `-march=x86-64-v2`), `lib/libSDL3.so.0`,
+  Holds `Play`, `Install-desktop` (plan [desktop-link](plan/desktop-link.feature.md): app menu entry and icon in the home, `--desktop`, `--remove`; test `tools/install_desktop_test.sh`), `Install-check` (plan [install-helper-script](plan/solved/install-helper-script.feature.md): checks the glibc floor, the bundled `lib/` and a GL driver, lists the missing libs, prints one `apt install` line, installs nothing; test `tools/install_check_test.sh`), `bin/game` (the game only, `-march=x86-64-v2`), `lib/libSDL3.so.0`,
   `media/`, `content/`, the player manual `manual/` (a copy of `docs/manual/`, open `manual/index.html`) and an empty `saves/`. The music fallback `soundtrack.ogg` ships if it is present locally.
   Portable (plan [portable-linux-release](plan/solved/portable-linux-release.tooling.md)): `tools/release_build.sh` builds in
   the Steam Runtime 3 "sniper" SDK container (Docker; glibc 2.31, `g++-14`; image pinned by digest) into `build/release`:

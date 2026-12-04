@@ -1,5 +1,6 @@
 #include <SDL3/SDL_error.h>
 #include <SDL3/SDL_init.h>
+#include <SDL3/SDL_hints.h>
 #include <cstdlib>
 #include <malloc.h>
 #include <stdexcept>
@@ -82,6 +83,8 @@ int main(int argc, char* argv[]) {
 	bool isScenario = Scenario::active();
 
 	try {
+		// The app id matches Install-desktop's .desktop file (plan desktop-link): the task bar icon on Wayland and X11.
+		SDL_SetHint(SDL_HINT_APP_ID, "dungeon-crawl");
 		if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD)) {
 			LOG_ERRORF("game", "SDL initialization failed: %s", SDL_GetError());
 			return -1;

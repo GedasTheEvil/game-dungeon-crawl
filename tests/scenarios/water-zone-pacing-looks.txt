@@ -1,0 +1,15 @@
+# Plan water-zone-pacing: the dry steps in the Cisterns of Sobek's water, a rock pillar through a pool (lvl28 row 4,
+# lvl32 row 26) and a dry cell in a wade (lvl28 row 34).
+seed 1
+god
+level 28 at 13 4
+wait 1s
+screenshot lvl28_pool
+level 28 at 10 34
+wait 1s
+screenshot lvl28_wade
+level 32 at 8 26
+wait 1s
+screenshot lvl32_pool
+expect alive == 1
+quit

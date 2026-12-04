@@ -84,3 +84,36 @@ TEST_CASE("a crocodile lives in or next to the water") {
 		"not in or next to water"
 	));
 }
+
+// Plan water-zone-pacing: a stretch of half water the path wades in is at most WADE_MAX_RUN cells, then a dry step.
+TEST_CASE("a long wade needs a dry step") {
+	const std::vector<std::string> hall = {"##############", "#S..........E#", "##############"};
+	LevelReport nine = checkLevel(drawn(hall, {"", "  ~~~~~~~~~   ", "  =========   "}));
+	CHECK(nine.pathWade == 9);
+	CHECK(nine.pathWadeRun == 9);
+	CHECK(warns(nine, "wades through 9 cells of half water"));
+	LevelReport split = checkLevel(drawn(hall, {"", "  ~~~~.~~~~   ", "  ====#====   "}));
+	CHECK(split.pathWadeRun == 4);
+	CHECK(split.warnings.empty());
+}
+
+TEST_CASE("the first Blessing of Hapi along the path") {
+	// A Blessing of Hapi chest (POTION 10) on the dry floor before the water.
+	LevelGrid grid = drawn({"#######", "#S...E#", "#######"}, {"", "   ~~  ", "   ==  "});
+	grid.set(2, 1, Tile{Treasure, 3, 10});
+	LevelReport r = checkLevel(grid);
+	CHECK(r.pathFirstWade == 2);
+	CHECK(r.pathHapi == 1);
+	CHECK(checkLevel(drawn({"#######", "#S...E#", "#######"}, {"", "   ~~  ", "   ==  "})).pathHapi == -1);
+}
+
+TEST_CASE("no timed trap in half water") {
+	CHECK(warns(
+		checkLevel(drawn({"#######", "#S._.E#", "#######"}, {"", "  ~~~  ", "  ===  "})),
+		"dart plate in half water"
+	));
+	CHECK(warns(
+		checkLevel(drawn({"#######", "#S.|.E#", "#######"}, {"", "  ~~~  ", "  ===  "})),
+		"wall spikes in half water"
+	));
+}

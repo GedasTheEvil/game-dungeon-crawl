@@ -1,12 +1,11 @@
-23,2 surface 0/0/0 decal 10 0.606,0.497
+23,2 surface 1/0/0 decal 10 0.606,0.497
 24,2 surface 0/0/0 decal 15m 0.299,0.513
-25,2 surface 0/2/0
 26,2 surface 1/0/0 decal 2m 0.351,0.350
 27,2 surface 0/0/0
-28,2 surface 0/0/0
+28,2 surface 0/2/0
 29,2 surface 0/0/0 sand> decal 7 0.399,0.427
 30,2 surface 2/1/0
-31,2 surface 5/1/1 decal 8 0.401,0.475
+31,2 surface 3/1/1 decal 8 0.401,0.475
 9,3 surface 1/0/0 torch fire torch 0.000,0.680,0.098
 10,3 surface 0/2/0 prop canopic 0.052
 11,3 surface 1/0/0 prop canopic -0.045 decal 9m 0.391,0.617
@@ -23,7 +22,7 @@
 22,3 surface 5/0/1
 23,3 surface 3/0/1 prop water_reedsm -0.031 decal 9m 0.693,0.370
 24,3 surface 5/0/1 prop water_padsm 0.095
-25,3 surface 3/0/1 torch fire torch 0.000,0.680,0.098
+25,3 surface 3/0/1 decal 13 0.636,0.225 torch fire torch 0.000,0.680,0.098
 26,3 surface 5/0/1
 27,3 surface 3/0/1 prop water_padsm -0.045 decal 9m 0.520,0.400
 28,3 surface 3/2/1 prop water_lotusm -0.046

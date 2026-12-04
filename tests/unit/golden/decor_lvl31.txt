@@ -55,8 +55,8 @@
 23,6 surface 11/4/6 torch fire torch 0.000,0.680,0.098
 24,6 surface 10/4/6
 25,6 surface 10/4/6 prop water_padsm 0.045 decal 15 0.696,0.447
-26,6 surface 10/4/6 prop water_pads -0.064
-27,6 surface 10/4/6 prop water_lotusm 0.046
+26,6 surface 10/4/6 prop water_reeds -0.051
+27,6 surface 10/4/6 prop canopicm 0.014
 28,6 surface 10/4/6
 29,6 surface 10/4/6 prop water_weed 0.058
 30,6 surface 10/4/6 decal 15 0.285,0.527
@@ -192,8 +192,8 @@
 6,15 surface 10/4/6 torch fire torch 0.000,0.680,0.098
 7,15 surface 10/4/6 decal 8m 0.543,0.591
 8,15 surface 10/4/6
-9,15 surface 10/4/6 prop water_lotus -0.080
-10,15 surface 10/4/6 prop water_pads 0.047
+9,15 surface 10/4/6 prop water_pads -0.040
+10,15 surface 10/4/6
 11,15 surface 11/4/6
 12,15 surface 10/4/6 torch fire torch 0.000,0.680,0.098
 13,15 surface 10/4/6 ladder 1/4
@@ -297,7 +297,7 @@
 11,22 surface 10/4/6
 12,22 surface 11/4/6 prop water_padsm 0.013
 13,22 surface 10/4/6 prop water_padsm 0.038
-14,22 surface 10/4/6 prop water_lotus 0.158
+14,22 surface 10/4/6 prop pottery 0.095
 15,22 surface 10/4/6
 16,22 surface 10/4/6 decal 0 0.520,0.493
 17,22 surface 10/4/6 prop water_lotus 0.011
@@ -327,30 +327,28 @@
 6,24 surface 10/4/6
 7,24 surface 10/4/6
 9,24 surface 10/4/6 ladder 1/1
-11,24 surface 7/1/2 decal 14m 0.545,0.375
-12,24 surface 6/1/2
-13,24 surface 7/1/2 decal 0 0.633,0.525
+11,24 surface 6/1/2 decal 14m 0.545,0.375
+12,24 surface 7/1/2
+13,24 surface 6/1/2 decal 0 0.633,0.525
 14,24 surface 6/1/2
 15,24 surface 6/1/2
-16,24 surface 6/1/2
-17,24 surface 7/1/2
-18,24 surface 6/1/2 decal 0m 0.304,0.383
-19,24 surface 7/1/2 decal 15 0.481,0.379
-20,24 surface 6/1/2
-21,24 surface 6/1/2
-22,24 surface 7/1/2
-23,24 surface 6/1/2
-24,24 surface 7/1/2 decal 9 0.524,0.463
-25,24 surface 6/1/2 decal 14m 0.424,0.375
-26,24 surface 6/1/2
-27,24 surface 7/1/2
-28,24 surface 6/1/2
-29,24 surface 6/1/2
-30,24 surface 6/1/2
-31,24 surface 7/1/2
-32,24 surface 6/1/2
-33,24 surface 6/1/2
-34,24 surface 7/1/2 decal 15 0.354,0.612
+16,24 surface 7/1/2
+18,24 surface 10/4/6 decal 0m 0.304,0.383
+19,24 surface 10/4/6 decal 15 0.481,0.379
+20,24 surface 11/4/6
+21,24 surface 10/4/6
+22,24 surface 11/4/6
+23,24 surface 10/4/6
+24,24 surface 10/4/6 decal 9 0.524,0.463
+25,24 surface 11/4/6 decal 14m 0.424,0.375
+27,24 surface 10/4/6
+28,24 surface 10/4/6
+29,24 surface 10/4/6
+30,24 surface 11/4/6
+31,24 surface 10/4/6
+32,24 surface 10/4/6
+33,24 surface 10/4/6
+34,24 surface 10/4/6 decal 15 0.354,0.612
 4,25 surface 10/4/6 prop water_reedsm 0.072
 5,25 surface 10/4/6 decal 15 0.558,0.494
 6,25 surface 11/4/6
@@ -364,7 +362,7 @@
 14,25 surface 10/4/6 prop water_pads 0.050
 15,25 surface 10/4/6
 16,25 surface 11/4/6 prop water_lotusm -0.191
-17,25 surface 10/4/6 prop water_weed -0.050
+17,25 surface 10/4/6 prop pottery -0.050
 18,25 surface 10/4/6
 19,25 surface 10/4/6
 20,25 surface 10/4/6
@@ -372,9 +370,9 @@
 22,25 surface 10/4/6 ladder 1/4
 23,25 surface 10/4/6
 24,25 surface 10/4/6
-25,25 surface 10/4/6 prop water_lotusm 0.104
+25,25 surface 10/4/6 prop water_reedsm 0.042
 26,25 surface 10/4/6
-27,25 surface 11/4/6 prop water_pads -0.071 decal 15 0.520,0.583
+27,25 surface 11/4/6 prop water_weed -0.085 decal 15 0.520,0.583
 28,25 surface 10/4/6 torch fire torch 0.000,0.680,0.098
 29,25 surface 10/4/6 prop water_padsm -0.021
 30,25 surface 10/4/6
@@ -466,11 +464,10 @@
 12,31 surface 10/4/6
 13,31 surface 10/4/6
 14,31 surface 10/4/6 decal 0 0.360,0.543
-15,31 surface 10/4/6
-16,31 surface 10/4/6
+16,31 surface 11/4/6
 17,31 surface 10/4/6 decal 14 0.556,0.375
 18,31 surface 10/4/6
-19,31 surface 11/4/6 decal 15m 0.493,0.601
+19,31 surface 10/4/6 decal 15m 0.493,0.601
 20,31 surface 10/4/6 decal 0m 0.345,0.442
 22,31 surface 7/1/2 ladder 1/2
 24,31 surface 11/4/6
@@ -486,8 +483,8 @@
 12,32 surface 10/4/6 prop water_reeds 0.003
 13,32 surface 10/4/6 prop water_pads 0.026 decal 7 0.620,0.552
 14,32 surface 10/4/6 torch fire torch 0.000,0.680,0.098
-15,32 surface 10/4/6 prop water_weedm 0.011
-16,32 surface 10/4/6 prop water_reeds 0.030
+15,32 surface 10/4/6 prop sarcophagusm 0.009
+16,32 surface 10/4/6 prop water_pads 0.038
 17,32 surface 10/4/6
 18,32 surface 11/4/6
 19,32 surface 10/4/6

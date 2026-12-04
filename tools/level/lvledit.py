@@ -10,6 +10,8 @@ OPs (COL ROW as `levelcheck --map` prints them, row 0 at the bottom):
     prop COL ROW PROP MIRROR       place a prop in the decor layer (DECOR_NAMES index, src/level/decor.h; replaces)
     noprop COL ROW                 remove the cell's placed prop
     show COL ROW                   print the cell's object, fixture and placed prop
+    dry COL ROW                    a dry step in the water: the half water cell turns empty, the deep water under it
+                                   rock (plan water-zone-pacing)
 
 Type numbers: `DungeonTileType` in src/level/level.h (or `levelcheck --legend`). An OP on a wall cell refuses: carve
 the structure in the editor first. Run `bin/levelcheck LEVEL` after.
@@ -49,12 +51,23 @@ def cell_key(line):
     return int(row), int(col)
 
 
+def dry(structure, height, col, row):
+    """Turns the half water cell at COL ROW empty and the deep water column under it rock."""
+    if structure[height - 1 - row][col] != "~":
+        sys.exit(f"{col} {row} is not half water")
+    glyph = "."
+    while 0 <= row and structure[height - 1 - row][col] in ("~" if glyph == "." else "="):
+        line = structure[height - 1 - row]
+        structure[height - 1 - row] = line[:col] + glyph + line[col + 1 :]
+        glyph, row = "#", row - 1
+
+
 def main(path, ops):
     head, structure, sections, order, _, height = load(path)
     i = 0
     while i < len(ops):
         op = ops[i]
-        n = {"obj": 5, "wall": 5, "prop": 4, "noobj": 2, "nowall": 2, "noprop": 2, "show": 2}.get(op)
+        n = {"obj": 5, "wall": 5, "prop": 4, "noobj": 2, "nowall": 2, "noprop": 2, "show": 2, "dry": 2}.get(op)
         if n is None:
             sys.exit(f"unknown op {op}")
         args = [int(v) for v in ops[i + 1 : i + 1 + n]]
@@ -67,6 +80,9 @@ def main(path, ops):
                     if cell_key(line) == (row, col):
                         print(f"{name}: {line}")
             print("structure:", structure[height - 1 - row][col])
+            continue
+        if op == "dry":
+            dry(structure, height, col, row)
             continue
         if op in ("obj", "wall", "prop") and structure[height - 1 - row][col] in "#=":
             sys.exit(f"{col} {row} is rock or deep water")

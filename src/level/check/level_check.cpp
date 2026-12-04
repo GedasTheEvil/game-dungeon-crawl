@@ -173,7 +173,8 @@ void checkObjectsInRock(const LevelGrid& grid, LevelReport& r) {
 }
 
 // Half water stands on deep water or a wall, deep water only under water; a ladder starts in the water and goes up,
-// none goes down into it; a crocodile lives in or next to the water, a lotus in it.
+// none goes down into it; a crocodile lives in or next to the water, a lotus in it. No dart plate or wall spikes in
+// half water: a timed trap the player wades through slowly (plan water-zone-pacing).
 void checkWater(const LevelGrid& grid, LevelReport& r) {
 	for (int cell = 0; cell < CELLS; cell++) {
 		const int col = cell % LEVEL_WIDTH;
@@ -194,6 +195,10 @@ void checkWater(const LevelGrid& grid, LevelReport& r) {
 			r.warnings.push_back(std::string("the ") + kind->label + " at " + at(cell) + " is not in or next to water");
 		if (kind != nullptr && kind->locomotion == Locomotion::Floating && !inHalfWater(t))
 			r.warnings.push_back(std::string("the ") + kind->label + " at " + at(cell) + " is not in half water");
+		if (inHalfWater(t) && t.type == DartPlate)
+			r.warnings.push_back("a dart plate in half water at " + at(cell));
+		if (inHalfWater(t) && t.fixture.type == WallSpikes)
+			r.warnings.push_back("wall spikes in half water at " + at(cell));
 	}
 }
 
@@ -721,6 +726,53 @@ void tracePath(const LevelGrid& grid, const Walker& walker, const Search& search
 	r.pathMonsters = static_cast<int>(monstersNear(grid, r.path).size());
 }
 
+// Wading on the path and the Blessings of Hapi in reach (plan water-zone-pacing): a stretch of half water in a row
+// the path wades in is at most WADE_MAX_RUN cells, but for a boss's arena.
+void countPathWater(const LevelGrid& grid, const std::vector<char>& cellReached, LevelReport& r) {
+	std::set<int> stretches; // the first cell of each stretch of half water the path wades in
+	for (size_t i = 0; i < r.path.size(); i++) {
+		const CellPos p = r.path[i];
+		if (!inHalfWater(grid.at(p.col, p.row)))
+			continue;
+		r.pathWade++;
+		if (r.pathFirstWade < 0)
+			r.pathFirstWade = static_cast<int>(i);
+		int c0 = p.col, c1 = p.col;
+		while (inHalfWater(grid.at(c0 - 1, p.row)))
+			c0--;
+		while (inHalfWater(grid.at(c1 + 1, p.row)))
+			c1++;
+		bool arena = false; // a boss in the water (Sobek): its fight, not a crossing
+		for (int c = c0; c <= c1; c++)
+			arena = arena || (grid.at(c, p.row).type == MonsterSpawn && isBossMonster(grid.at(c, p.row).attr));
+		if (arena)
+			continue;
+		const int run = c1 - c0 + 1;
+		r.pathWadeRun = std::max(r.pathWadeRun, run);
+		if (run > WADE_MAX_RUN && stretches.insert(p.row * LEVEL_WIDTH + c0).second)
+			r.warnings.push_back(
+				"the path wades through " + std::to_string(run) + " cells of half water from " +
+				at(p.row * LEVEL_WIDTH + c0) + " to " + at(p.row * LEVEL_WIDTH + c1) + ", at most " +
+				std::to_string(WADE_MAX_RUN) + " without a dry step"
+			);
+	}
+	for (int cell = 0; cell < CELLS; cell++) {
+		const Tile t = grid.cells[cell];
+		if (cellReached[cell] == 0 || t.type != Treasure || itemFromFile(t.attr, t.value) != ItemKind::WaterBlessing)
+			continue;
+		int nearest = -1, best = 0;
+		for (size_t i = 0; i < r.path.size(); i++) {
+			const int d = std::abs(r.path[i].col - cell % LEVEL_WIDTH) + std::abs(r.path[i].row - cell / LEVEL_WIDTH);
+			if (nearest < 0 || d < best) {
+				nearest = static_cast<int>(i);
+				best = d;
+			}
+		}
+		if (nearest >= 0 && (r.pathHapi < 0 || nearest < r.pathHapi))
+			r.pathHapi = nearest;
+	}
+}
+
 // The warnings about the only way to the exit.
 void reportPath(bool antidote, LevelReport& r) {
 	if (r.pathDeathTraps > 0)
@@ -780,6 +832,7 @@ LevelReport checkLevel(const LevelGrid& grid) {
 	}
 	checkSoftlocks(grid, walker, search, r);
 	tracePath(grid, walker, search, r);
+	countPathWater(grid, cellReached, r);
 	reportPath(antidote, r);
 	r.difficulty = difficultyScore(r, grid);
 	r.valid = r.errors.empty();

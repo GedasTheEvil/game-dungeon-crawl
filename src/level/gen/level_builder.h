@@ -300,6 +300,7 @@ class LevelBuilder {
 	void chooseFork();
 	[[nodiscard]] int forkDrop(int b) const;
 	void addWater();
+	void addDrySteps();
 	int flood(const Segment& hall, int x0, int x1, bool pool);
 	[[nodiscard]] bool wettable(const Segment& hall, int x) const;
 	[[nodiscard]] bool poolRock(int x, int y) const;

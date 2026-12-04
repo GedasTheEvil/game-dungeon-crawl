@@ -307,14 +307,13 @@
 37,18 surface 12/1/7 decal 1 0.281,0.588
 9,19 surface 12/5/7
 9,20 surface 12/5/7 decal 8 0.576,0.505
-22,20 surface 12/5/7
+22,20 surface 13/5/7
 23,20 surface 12/5/7
-24,20 surface 13/5/7
-25,20 surface 12/5/7
+24,20 surface 12/5/7
 26,20 surface 12/5/7
-27,20 surface 12/5/7 sand>
-28,20 surface 13/1/7
-29,20 surface 12/5/7 sand< decal 11m 0.403,0.575
+27,20 surface 13/5/7
+28,20 surface 12/5/7
+29,20 surface 12/5/7 decal 11m 0.403,0.575
 30,20 surface 12/5/7
 5,21 surface 12/5/7 ladder 0/4
 6,21 surface 12/5/7 ladder 0/4m
@@ -336,7 +335,7 @@
 22,21 surface 13/5/7 prop water_reeds -0.053
 23,21 surface 12/5/7 prop water_padsm 0.042
 24,21 surface 12/5/7 decal 19 0.449,0.473
-25,21 surface 12/5/7 prop water_reeds 0.043
+25,21 surface 12/5/7
 26,21 surface 12/1/7 decal 0 0.328,0.392
 27,21 surface 12/5/7 prop water_weed -0.079 decal 9 0.520,0.504
 28,21 surface 13/5/7 decal 0m 0.476,0.512

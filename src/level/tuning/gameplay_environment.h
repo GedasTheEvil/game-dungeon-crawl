@@ -28,6 +28,8 @@ constexpr int QUICKSAND_HURT_EVERY_MS = 1000;
 constexpr int QUICKSAND_HURT_PERCENT = 5;
 constexpr int QUICKSAND_JUMP_STAMINA = 40;
 constexpr float QUICKSAND_SINK_DEPTH = 0.2f;
+// Path cells in half water in a row (levelcheck, plan water-zone-pacing): then a dry step, a wade is half speed.
+constexpr int WADE_MAX_RUN = 8;
 constexpr int QUICKSAND_MAX_RUN = 2; // cells in a row (levelcheck): a jump out of the first lands past the second
 // A sand fall (RockFall, SAND_FALL): SAND_FALL_DAMAGE (no armour) to the player under it and a SAND_SLOW_MS slow at
 // SAND_SLOW_FACTOR; the cell turns to sand.

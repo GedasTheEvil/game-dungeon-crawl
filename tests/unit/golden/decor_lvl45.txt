@@ -87,8 +87,8 @@
 15,9 surface 12/5/7 prop sarcophagusm 0.036
 16,9 surface 12/5/7
 17,9 surface 12/5/7
-18,9 surface 12/5/7 prop water_padsm -0.043
-19,9 surface 12/5/7 prop water_padsm -0.049 torch fire torch 0.000,0.680,0.098
+18,9 surface 12/5/7 prop water_lotusm -0.086
+19,9 surface 12/5/7 decal 2m 0.376,0.350 torch fire torch 0.000,0.680,0.098
 20,9 surface 13/1/7 decal 7m 0.543,0.438
 21,9 surface 12/5/7 prop water_pads 0.064 decal 1m 0.520,0.457
 22,9 surface 12/5/7 prop water_padsm 0.051

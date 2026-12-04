@@ -120,6 +120,11 @@ struct LevelReport {
 	int pathSandFalls = 0, pathSand = 0, pathQuicksand = 0; // pathRockFalls counts no sand falls
 	int pathFireVents = 0, pathPoisonDrips = 0;
 	int pathSandGusts = 0;
+	// Wading on the path (plan water-zone-pacing): its cells in half water, the longest stretch of half water in a row
+	// it wades in (not a boss's arena), the path index of the first one, and of the path cell nearest the first
+	// Blessing of Hapi in reach
+	// (-1: none).
+	int pathWade = 0, pathWadeRun = 0, pathFirstWade = -1, pathHapi = -1;
 	int keysNeeded = 0; // colours the path has to collect before a gate
 	bool pathBoss = false; // the path goes through a boss gate: the boss has to die
 

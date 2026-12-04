@@ -124,6 +124,16 @@ void printReport(const Entry& e, bool map) {
 			r.pathSandGusts,
 			r.pathTurns
 		);
+	if (r.pathWade > 0) // plan water-zone-pacing
+		std::println(
+			"   water: {} of {} path cells wading, the longest stretch {} cells, the first at path cell {}, {}",
+			r.pathWade,
+			r.path.size(),
+			r.pathWadeRun,
+			r.pathFirstWade,
+			r.pathHapi < 0 ? std::string("no Blessing of Hapi in reach")
+						   : std::format("the first Blessing of Hapi by path cell {}", r.pathHapi)
+		);
 	if (r.pathSteps + r.pathCrawls > 0) // plan subcell-checker
 		std::println(
 			"   sub-cells: {} quarter steps ({} into ceiling spikes), {} crawled",

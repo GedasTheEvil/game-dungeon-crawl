@@ -582,9 +582,9 @@
 9,43 surface 12/5/7 prop thoth_baboon_standing 0.046
 10,43 surface 12/5/7 prop water_lotusm -0.084 decal 1m 0.597,0.596
 11,43 surface 13/5/7 decal 0 0.445,0.495
-12,43 surface 12/1/7 prop water_weed 0.067 decal 9 0.594,0.544
-13,43 surface 12/5/7 prop water_pads -0.099 decal 0 0.430,0.374
-14,43 surface 12/5/7 prop water_padsm -0.030 torch fire torch 0.000,0.680,0.098
+12,43 surface 12/1/7 prop water_reeds 0.045 decal 9 0.594,0.544
+13,43 surface 12/5/7 prop thoth_ibis_standing -0.197 decal 0 0.430,0.374
+14,43 surface 12/5/7 prop water_reedsm -0.024 torch fire torch 0.000,0.680,0.098
 15,43 surface 13/5/7
 16,43 surface 12/5/7 prop water_padsm -0.052 decal 11 0.379,0.609
 17,43 surface 13/5/7

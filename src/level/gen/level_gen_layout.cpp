@@ -1,4 +1,5 @@
 #include "level_builder.h"
+#include "../tuning/gameplay_environment.h"
 #include <algorithm>
 #include <cmath>
 #include <vector>
@@ -319,6 +320,27 @@ void LevelBuilder::addWater() {
 		pools -= pool && pools > 0 ? 1 : 0;
 		(pool ? shape.pools : shape.wades)++;
 	}
+	addDrySteps();
+}
+
+// A dry step in every stretch of half water longer than WADE_MAX_RUN (plan water-zone-pacing): spread evenly, the
+// deep water under it rock.
+void LevelBuilder::addDrySteps() {
+	for (int row = 0; row < LEVEL_HEIGHT; row++)
+		for (int x0 = 0; x0 < LEVEL_WIDTH; x0++) {
+			if (!inHalfWater(g.at(x0, row)) || inHalfWater(g.at(x0 - 1, row)))
+				continue;
+			int run = 0;
+			while (inHalfWater(g.at(x0 + run, row)))
+				run++;
+			const int steps = run / (WADE_MAX_RUN + 1);
+			for (int j = 1; j <= steps; j++) {
+				const int x = x0 + j * (run + 1) / (steps + 1) - 1;
+				setStructure(x, row, Structure::Empty);
+				for (int y = row - 1; g.at(x, y).structure == Structure::DeepWater; y--)
+					setStructure(x, y, Structure::Wall);
+			}
+		}
 }
 
 // Half water on the wettable cells of the hall's floor from x0 to x1, a pool's deep water under them; the cells

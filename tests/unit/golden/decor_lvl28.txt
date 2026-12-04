@@ -1,60 +1,52 @@
-8,2 surface 11/4/6 decal 15m 0.355,0.469
+8,2 surface 10/4/6 decal 15m 0.355,0.469
 9,2 surface 10/4/6
 10,2 surface 10/4/6
-11,2 surface 10/4/6
+11,2 surface 11/4/6
 12,2 surface 10/4/6
-13,2 surface 11/4/6 decal 10m 0.339,0.402
+13,2 surface 10/4/6 decal 10m 0.339,0.402
 14,2 surface 10/4/6
-15,2 surface 11/4/6 decal 12 0.542,0.350
-16,2 surface 10/4/6 decal 15m 0.299,0.506
-17,2 surface 10/4/6
-18,2 surface 10/4/6
-19,2 surface 10/4/6
-20,2 surface 11/4/6
-21,2 surface 10/4/6
-22,2 surface 11/4/6 decal 10 0.336,0.373
-23,2 surface 10/4/6
+16,2 surface 6/1/2 decal 15m 0.299,0.506
+17,2 surface 6/1/2
+18,2 surface 6/1/2
+19,2 surface 7/1/2
+20,2 surface 6/1/2
+21,2 surface 7/1/2
+23,2 surface 11/4/6
 24,2 surface 10/4/6
 25,2 surface 10/4/6
 26,2 surface 11/4/6 decal 9m 0.549,0.504
 27,2 surface 10/4/6 decal 15 0.405,0.597
-28,2 surface 11/4/6 decal 15 0.586,0.367
 29,2 surface 10/4/6 decal 15m 0.351,0.388
-30,2 surface 10/4/6 decal 8m 0.482,0.535
+30,2 surface 11/4/6 decal 8m 0.482,0.535
 31,2 surface 10/4/6
-32,2 surface 10/4/6
 33,2 surface 10/4/6 decal 10 0.401,0.472
 34,2 surface 10/4/6 decal 9 0.426,0.389
 35,2 surface 10/4/6
-36,2 surface 10/4/6 decal 15 0.578,0.427
+36,2 surface 11/4/6 decal 15 0.578,0.427
 37,2 surface 10/4/6
 8,3 surface 11/4/6
 9,3 surface 10/4/6
 10,3 surface 10/4/6
-11,3 surface 10/4/6
+11,3 surface 11/4/6
 12,3 surface 10/4/6
 13,3 surface 10/4/6
-14,3 surface 10/4/6 decal 8m 0.471,0.456
-15,3 surface 10/4/6 decal 9 0.623,0.486
-16,3 surface 10/4/6
-17,3 surface 10/4/6
-18,3 surface 10/4/6 decal 15m 0.618,0.555
-19,3 surface 10/4/6
-20,3 surface 10/4/6
-21,3 surface 11/4/6 decal 15 0.379,0.427
-22,3 surface 10/4/6 decal 7 0.563,0.455
-23,3 surface 11/4/6
+14,3 surface 11/4/6 decal 8m 0.471,0.456
+16,3 surface 7/1/2
+17,3 surface 6/1/2
+18,3 surface 6/1/2 decal 15m 0.618,0.555
+19,3 surface 7/1/2
+20,3 surface 6/1/2
+21,3 surface 6/1/2 decal 15 0.379,0.427
+23,3 surface 10/4/6
 24,3 surface 10/4/6
 25,3 surface 10/4/6
-26,3 surface 11/4/6
+26,3 surface 10/4/6
 27,3 surface 10/4/6
-28,3 surface 10/4/6
-29,3 surface 11/4/6 decal 15m 0.637,0.387
-30,3 surface 10/4/6 decal 15m 0.741,0.416
-31,3 surface 11/4/6
-32,3 surface 10/4/6
+29,3 surface 6/1/2 decal 15m 0.637,0.387
+30,3 surface 6/1/2 decal 15m 0.741,0.416
+31,3 surface 6/1/2
 33,3 surface 10/4/6
-34,3 surface 10/4/6 decal 15 0.646,0.511
+34,3 surface 11/4/6 decal 15 0.646,0.511
 35,3 surface 10/4/6 decal 15m 0.469,0.560
 36,3 surface 11/4/6
 37,3 surface 10/4/6
@@ -69,25 +61,25 @@
 12,4 surface 10/4/6 prop water_padsm 0.037 decal 15m 0.609,0.403
 13,4 surface 10/4/6 prop water_reedsm -0.004
 14,4 surface 10/4/6 prop water_padsm -0.084
-15,4 surface 10/4/6 prop water_lotusm -0.177
+15,4 surface 10/4/6 prop osirism -0.088
 16,4 surface 10/4/6 torch fire torch 0.000,0.680,0.098
 17,4 surface 10/4/6 prop water_lotusm -0.104
 18,4 surface 11/4/6
 19,4 surface 10/4/6 prop water_lotus -0.165 decal 0m 0.488,0.481
 20,4 surface 10/4/6
-21,4 surface 10/4/6 prop water_lotusm -0.064
+21,4 surface 10/4/6 prop water_reedsm -0.026
 22,4 surface 11/4/6
 23,4 surface 10/4/6 decal 5 0.510,0.625 torch fire torch 0.000,0.680,0.098
 24,4 surface 10/4/6 prop water_padsm -0.036
 25,4 surface 11/4/6
 26,4 surface 10/4/6
-27,4 surface 10/4/6 prop water_weedm -0.051 decal 15m 0.309,0.539
+27,4 surface 10/4/6 prop water_reedsm -0.034 decal 15m 0.309,0.539
 28,4 surface 11/4/6
 29,4 surface 10/4/6 torch fire torch 0.000,0.680,0.098
 30,4 surface 10/4/6
-31,4 surface 10/4/6 prop water_lotusm -0.182 decal 6 0.574,0.575
-32,4 surface 10/4/6 prop water_weed 0.031
-33,4 surface 10/4/6 prop water_weedm 0.099 decal 8 0.466,0.514
+31,4 surface 10/4/6 prop water_reedsm -0.073 decal 6 0.574,0.575
+32,4 surface 10/4/6
+33,4 surface 10/4/6 prop water_lotusm 0.165 decal 8 0.466,0.514
 34,4 surface 11/4/6
 35,4 surface 10/4/6 prop water_padsm 0.075
 36,4 surface 11/4/6 prop water_padsm 0.035
@@ -200,7 +192,7 @@
 6,15 surface 10/4/6 decal 3m 0.573,0.600
 7,15 surface 11/4/6 decal 3 0.430,0.600
 8,15 surface 10/4/6 prop water_reedsm -0.013
-9,15 surface 11/4/6 prop water_lotus 0.071
+9,15 surface 11/4/6 prop water_reeds 0.028
 10,15 surface 10/4/6
 11,15 surface 10/4/6
 12,15 surface 10/4/6 decal 3 0.468,0.600
@@ -283,8 +275,8 @@
 20,21 surface 10/4/6
 21,21 surface 10/4/6
 22,21 surface 11/4/6
-23,21 surface 10/4/6 prop water_pads -0.043
-24,21 surface 10/4/6 prop water_lotus 0.026
+23,21 surface 10/4/6 prop water_reeds -0.034
+24,21 surface 10/4/6 prop pottery 0.016
 25,21 surface 11/4/6 decal 15m 0.453,0.403
 26,21 surface 10/4/6
 27,21 surface 10/4/6
@@ -540,14 +532,14 @@
 8,34 surface 6/1/2 prop water_lotus 0.145
 9,34 surface 6/1/2
 10,34 surface 6/1/2
-11,34 surface 6/1/2 prop water_lotus 0.127
-12,34 surface 6/1/2 prop water_weedm -0.104
+11,34 surface 6/1/2
+12,34 surface 6/1/2 prop water_reedsm -0.069
 13,34 surface 7/1/2 ladder 0/4m
 14,34 surface 6/1/2 prop water_pads 0.003 decal 6 0.553,0.575
 15,34 surface 7/1/2 prop water_lotusm 0.045 decal 7m 0.595,0.497
-16,34 surface 6/1/2 prop water_pads 0.011
-17,34 surface 7/1/2 prop water_weedm -0.024
-18,34 surface 6/1/2 prop water_lotus 0.162 torch fire torch 0.000,0.680,0.098
+16,34 surface 6/1/2 prop water_weed 0.014
+17,34 surface 7/1/2 prop ushabtim -0.012
+18,34 surface 6/1/2 prop water_reeds 0.065 torch fire torch 0.000,0.680,0.098
 19,34 surface 7/1/2 decal 15m 0.710,0.447
 20,34 surface 6/1/2
 21,34 surface 6/1/2
@@ -583,8 +575,8 @@
 22,37 surface 10/4/6 prop water_weedm -0.039
 23,37 surface 10/4/6 torch fire torch 0.000,0.680,0.098
 24,37 surface 10/4/6
-25,37 surface 11/4/6 prop water_padsm -0.040
-26,37 surface 10/4/6 decal 8m 0.569,0.490
+25,37 surface 11/4/6 prop water_reedsm -0.032
+26,37 surface 10/4/6 decal 6m 0.552,0.575
 27,37 surface 11/4/6 ladder 0/4m
 28,37 surface 10/4/6
 29,37 surface 10/4/6 decal 15m 0.625,0.502
@@ -602,27 +594,24 @@
 27,38 surface 10/4/6 ladder 0/2m
 36,38 surface 10/4/6
 3,39 surface 10/4/6 decal 10m 0.471,0.457
-4,39 surface 10/4/6
+4,39 surface 11/4/6
 5,39 surface 10/4/6
 6,39 surface 10/4/6
-7,39 surface 10/4/6
+7,39 surface 11/4/6
 8,39 surface 10/4/6
 9,39 surface 10/4/6
-10,39 surface 11/4/6 decal 15 0.382,0.515
-11,39 surface 10/4/6
+11,39 surface 11/4/6
 12,39 surface 10/4/6
 13,39 surface 10/4/6 decal 15 0.602,0.366
 14,39 surface 10/4/6 decal 8m 0.436,0.490
 15,39 surface 10/4/6 decal 15m 0.407,0.373
-16,39 surface 11/4/6
-17,39 surface 10/4/6 decal 0 0.389,0.483
+16,39 surface 10/4/6
 18,39 surface 10/4/6
-19,39 surface 11/4/6
+19,39 surface 10/4/6
 20,39 surface 10/4/6 decal 12 0.403,0.350
-21,39 surface 10/4/6 decal 12 0.601,0.350
 22,39 surface 10/4/6 decal 12 0.502,0.350
-23,39 surface 11/4/6 decal 8 0.577,0.411
-24,39 surface 10/4/6
+23,39 surface 10/4/6 decal 8 0.577,0.411
+24,39 surface 11/4/6
 25,39 surface 10/4/6 decal 15 0.342,0.392
 27,39 surface 10/4/6 ladder 0/0
 29,39 surface 6/1/2
@@ -640,14 +629,14 @@
 7,40 surface 10/4/6 torch fire torch 0.000,0.680,0.098
 8,40 surface 10/4/6 prop water_padsm 0.070
 9,40 surface 10/4/6 prop water_lotusm 0.172
-10,40 surface 10/4/6 prop water_lotus -0.115
+10,40 surface 10/4/6
 11,40 surface 11/4/6
 12,40 surface 10/4/6 decal 15m 0.513,0.470
 13,40 surface 10/4/6 ladder 0/4m
 14,40 surface 11/4/6 prop water_lotusm 0.024
 15,40 surface 10/4/6 decal 15 0.707,0.487
-16,40 surface 10/4/6 prop water_weedm -0.010
-17,40 surface 10/4/6 prop water_reeds -0.060 torch fire torch 0.000,0.680,0.098
+16,40 surface 10/4/6 prop water_lotusm -0.016
+17,40 surface 10/4/6 prop jackal -0.151 torch fire torch 0.000,0.680,0.098
 18,40 surface 10/4/6 ladder 0/4
 19,40 surface 11/4/6 decal 8m 0.596,0.489
 20,40 surface 10/4/6

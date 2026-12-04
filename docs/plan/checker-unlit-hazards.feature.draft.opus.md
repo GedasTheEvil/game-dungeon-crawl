@@ -1,6 +1,6 @@
 # Level checker: a lethal hazard must be readable (lit or glinting)
 
-Status: draft 2026-12-03, size L, needs nothing first.
+Status: draft 2026-12-03, size L, needs nothing first. On hold: no evidence of unseen-trap deaths (player light ~2.4 tiles, death traps sit in pits); revisit from 2026-12-11 with a week of tools/deaths.py data: trap deaths by cause and top cells.
 
 ## Idea
 

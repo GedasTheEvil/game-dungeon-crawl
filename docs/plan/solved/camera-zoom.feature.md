@@ -1,14 +1,14 @@
 # Camera zoom in and out with the + and - keys
 
-Status: implemented 2026-12-04, waiting for the user's play-test. Was: draft 2026-12-04, size M, needs nothing first.
+Status: solved 2026-12-04 (play-tested by the user). Was: implemented 2026-12-04, waiting for the user's play-test. Was: draft 2026-12-04, size M, needs nothing first.
 
 ## Idea
 
 The player picks how much of the level the camera shows: `+` comes closer (bigger models, less around), `-` pulls
 back (more around). Today the camera sits at a fixed distance (`gMv.translate(0, -20, -70)`, fov 45 in
 `game/draw.cpp`) and shows about 1.75 tiles either side of the player and 1.3 rows above (1280x720, measured in
-[boss-fairness-audit](solved/boss-fairness-audit.feature.md)). Several boss attacks start farther out than that
-([boss-offscreen-tells](boss-offscreen-tells.feature.draft.opus.md)).
+[boss-fairness-audit](boss-fairness-audit.feature.md)). Several boss attacks start farther out than that
+([boss-offscreen-tells](../boss-offscreen-tells.feature.draft.opus.md)).
 
 ## Plan
 
@@ -29,7 +29,7 @@ back (more around). Today the camera sits at a fixed distance (`gMv.translate(0,
   * The level (walls, floor, decor, traps, items) is dimmed there by about 40-50%, not blacked out: a dark level must
     not turn black at the edges.
   * Monsters and their tells (windup clips, shots, the boss) are not dimmed: a boss's windup stays readable at the
-    edge ([boss-offscreen-tells](boss-offscreen-tells.feature.draft.opus.md)).
+    edge ([boss-offscreen-tells](../boss-offscreen-tells.feature.draft.opus.md)).
   * A soft fade about half a tile wide, no hard frame (it should look like light, not a UI box). `MotionFx` already
     has a vignette and a tint: reuse them if they fit, else a pass that dims by screen position before the monsters
     are drawn.
@@ -43,7 +43,7 @@ back (more around). Today the camera sits at a fixed distance (`gMv.translate(0,
   change levels in this plan.
 * Recordings and the playback: the zoom is view-only. Either recorded as an input op or not (implementer's choice);
   a playback must not break.
-* With this in, [boss-offscreen-tells](boss-offscreen-tells.feature.draft.opus.md) keeps its edge marker (the player
+* With this in, [boss-offscreen-tells](../boss-offscreen-tells.feature.draft.opus.md) keeps its edge marker (the player
   may play close up); its "camera pulls back" option can use the same zoom code.
 * A unit test for the step logic (clamp, the ease, the setting read and written); a scenario screenshot at each step
   in a level 3 corridor and in Khepri's arena (lvl4).
@@ -69,7 +69,7 @@ back (more around). Today the camera sits at a fixed distance (`gMv.translate(0,
   `Lighting::setEdgeExempt`. Effects drawn later (fires, webs, summon effects) dim with the level.
 * Cut-scenes jump to 100 % and ease back after.
 * Levels whose surprise depends on the tight view: not audited.
-* Tests: `tests/unit/camera_zoom_test.cpp`; `tests/scenarios/camera-zoom-looks.txt` (lvl3 at each step, Khepri at
+* Tests: `tests/unit/camera_zoom_test.cpp`; `tests/scenarios/solved/camera-zoom-looks.txt` (lvl3 at each step, Khepri at
   100 and 150 %, toon, the map's own + and -; `expect zoom`).
 
 ## Play-test

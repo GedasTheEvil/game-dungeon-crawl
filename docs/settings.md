@@ -95,7 +95,7 @@ same input on two actions is a warning: the first action in the list below keeps
 | `look_right` | `end` | |
 | `look_up` | `page_up` | |
 | `look_down` | `page_down` | |
-| `zoom_in` | `equals, +` | The camera one step closer (`camera_distance`), in the game only: the map keeps + and - for its own zoom ([camera-zoom](plan/camera-zoom.feature.md)). `+` is the keypad's; Shift with the main row's `=` is `=` |
+| `zoom_in` | `equals, +` | The camera one step closer (`camera_distance`), in the game only: the map keeps + and - for its own zoom ([camera-zoom](plan/solved/camera-zoom.feature.md)). `+` is the keypad's; Shift with the main row's `=` is `=` |
 | `zoom_out` | `minus` | The camera one step farther, both minus keys; past 100 the level outside the usual view is dimmed (the edge zone), the monsters are not |
 | `equip_melee` | `1` | Take the next melee weapon held, in inventory order; from a ranged weapon, the melee one last held |
 | `equip_ranged` | `2` | Take the next ranged weapon held; from a melee weapon, the ranged one last held |

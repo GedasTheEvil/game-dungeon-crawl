@@ -154,7 +154,7 @@ void Monster::bite() {
 		sound(CharacterSound::Attack);
 		return;
 	}
-	const int lost = links.player->TakeMonsterHit(HitDamage(type->damage), type->attackMix, *links.events);
+	const int lost = links.player->TakeMonsterHit(HitDamage(type->damage), type->attackMix, *links.events, type->name);
 	knockRoll(lost);
 	curse(type->meleeCurses);
 	cutPlayer();

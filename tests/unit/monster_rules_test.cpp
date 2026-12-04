@@ -309,7 +309,7 @@ TEST_CASE("the player burns through armour; half water puts the fire out") {
 	REQUIRE(world.Load("tests/levels/fire"));
 	world.player.stats.AddArmor(5);
 	const int hp = world.Hp();
-	world.player.TakeHit(10, {0, 0, 0, 100}, world.events);
+	world.player.TakeHit(10, {0, 0, 0, 100}, world.events, "test");
 	CHECK(world.Hp() == hp - 10);
 	CHECK(world.player.stats.vitals.burning.Any());
 	world.Wait(3500);
@@ -318,7 +318,7 @@ TEST_CASE("the player burns through armour; half water puts the fire out") {
 	REQUIRE(world.WalkTo(5.5f));
 	world.Wait(500);
 	const int wet = world.Hp();
-	world.player.TakeHit(10, {0, 0, 0, 100}, world.events);
+	world.player.TakeHit(10, {0, 0, 0, 100}, world.events, "test");
 	world.Wait(3500);
 	CHECK(world.Hp() == wet - 1);
 	CHECK_FALSE(world.player.stats.vitals.burning.Any());

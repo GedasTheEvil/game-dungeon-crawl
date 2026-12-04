@@ -37,7 +37,8 @@ void Monster::UpdateGrab(float px, float py, bool playerWading) {
 		player.TakeMonsterHit(
 			HitDamage(type->damage * rules.grabDamagePct / 100),
 			rules.grabMix.value_or(type->attackMix),
-			*links.events
+			*links.events,
+			type->name
 		);
 		curse(type->meleeCurses);
 		cutPlayer();
@@ -59,7 +60,12 @@ void Monster::UpdateGrab(float px, float py, bool playerWading) {
 	// The death roll: a tick every tickMs, the last one as it lets go.
 	while (rules.tickMs > 0 && (grab.ticks + 1) * rules.tickMs <= std::min(now, grab.endMs) - grab.startMs) {
 		grab.ticks++;
-		player.TakeMonsterHit(HitDamage(type->damage * rules.tickDamagePct / 100), type->attackMix, *links.events);
+		player.TakeMonsterHit(
+			HitDamage(type->damage * rules.tickDamagePct / 100),
+			type->attackMix,
+			*links.events,
+			type->name
+		);
 		sound(CharacterSound::Attack);
 	}
 	if (now < grab.endMs)
@@ -71,7 +77,7 @@ void Monster::UpdateGrab(float px, float py, bool playerWading) {
 
 void Monster::sting() {
 	Player& player = *links.player;
-	player.TakeMonsterHit(HitDamage(type->damage), type->attackMix, *links.events);
+	player.TakeMonsterHit(HitDamage(type->damage), type->attackMix, *links.events, type->name);
 	curse(type->meleeCurses);
 	cutPlayer();
 	if (type->poison && besPoisonLands(player.stats.heka, type->charmable, *links.random)) { // plan unique-skills

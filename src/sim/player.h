@@ -2,6 +2,9 @@
 #define PLAYER_H
 
 #include <cmath>
+#include <string>
+#include <string_view>
+#include "../level/rules/death_cause.h"
 #include "model/model_info.h"
 #include "particles.h"
 #include "../level/rules/player_stats.h"
@@ -58,6 +61,8 @@ class Player {
 	void die(WorldEvents& events); // the death pose and sound; the poison and the curses end
 
   public:
+	// What took HP last (plan death-log, DeathCause): every damage path names itself, "unknown" until one did.
+	std::string lastHarm{DeathCause::UNKNOWN};
 	PlayerStats stats;
 	float rotA = 0.f;
 	float scale = 1.f;
@@ -141,10 +146,18 @@ class Player {
 	// which sets the player burning for burnMs, in god mode too. No damage in the scenario god mode.
 	// Returns the HP lost (never more than it had): 0 in god mode or when already dead. The first hit writes the
 	// health note.
-	int TakeHit(int dmg, const DamageMix& mix, WorldEvents& events, bool ignoreArmor = false, int burnMs = BURN_MS);
+	int TakeHit(
+		int dmg,
+		const DamageMix& mix,
+		WorldEvents& events,
+		std::string_view cause,
+		bool ignoreArmor = false,
+		int burnMs = BURN_MS
+	);
 	// A monster's own blow, bite, sting, shot or blast (not a trap, fire, poison, bleed or a fall): TakeHit, and HP
 	// lost lights the Wrath of Sekhmet (plan unique-skills, PlayerStats::LightWrath).
-	int TakeMonsterHit(int dmg, const DamageMix& mix, WorldEvents& events, int burnMs = BURN_MS);
+	int
+	TakeMonsterHit(int dmg, const DamageMix& mix, WorldEvents& events, std::string_view cause, int burnMs = BURN_MS);
 	// A monster's attack finds the player: with the Dodge skill (plan skills) one in DODGE_PERCENT misses, rolled on
 	// rng. True: dodged (the "Dodged" line and a whoosh); the caller deals no damage, no poison. Also in god mode
 	// (scenarios).

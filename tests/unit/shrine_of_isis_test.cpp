@@ -103,7 +103,7 @@ TEST_CASE("Protection of Isis: ends on death, kept over a save and load") {
 	REQUIRE(left > 0);
 	world.SaveAndLoad();
 	CHECK(world.player.stats.IsisWardLeftMs() == left);
-	world.player.TakeHit(100000, DamageMix{100, 0, 0}, world.events, true);
+	world.player.TakeHit(100000, DamageMix{100, 0, 0}, world.events, "test", true);
 	REQUIRE_FALSE(world.player.Alive());
 	CHECK_FALSE(world.player.stats.IsisWarded());
 	world.player.Reanimate(); // a new game

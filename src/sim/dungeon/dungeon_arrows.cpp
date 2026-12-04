@@ -345,6 +345,7 @@ void Dungeon::updateShots() {
 						terrainDamage(v.big && ranged.volley ? ranged.volley->bigDamage : ranged.damage, v.damage),
 						ranged.mix.value_or(v.from->attackMix),
 						*sim.events,
+						v.from->name,
 						ranged.burnMs
 					);
 					sim.journal->HitByCreature(v.from->id, levelNumber);

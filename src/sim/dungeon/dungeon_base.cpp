@@ -329,7 +329,7 @@ void Dungeon::updateTraps() {
 	const bool venom = TrapVenomDue(stats.vitals.trapHurt, here, walk);
 	const std::optional<BleedRoll> bleed = TrapBleedDue(stats.vitals.trapHurt, here, walk);
 	if (const int dmg = stats.TrapDamageHundredths(walk); dmg > 0)
-		trapHitPlayer(dmg, SPIKE_ATTACK_MIX);
+		trapHitPlayer(dmg, SPIKE_ATTACK_MIX, here && here->type == Death ? DeathCause::DEATH_TRAP : DeathCause::SPIKES);
 	if (bleed) // plan bleeding: the trap ward cuts its chance as it cuts the hit
 		player.Bleed(bleed->tier, bleed->percent, stats.TrapPermille(), *sim.events, sim.random->gameplay);
 	if (venom && player.Alive()) { // the death trap's tips are venomous: once per entry
@@ -345,7 +345,7 @@ void Dungeon::updateTraps() {
 	if (jet && stats.vitals.trapHurt.hit() > 0) {
 		const int perSecond = fireJetHundredthsPerSecond(stats.CurrentMaxHP());
 		if (const int dmg = stats.TrapDamageHundredths(perSecond * TRAP_HURT_INTERVAL_MS / 1000); dmg > 0) {
-			player.TakeHit(dmg, FIRE_JET_MIX, *sim.events);
+			player.TakeHit(dmg, FIRE_JET_MIX, *sim.events, DeathCause::FIRE_JET);
 			const double share = perSecond / 100.0 * stats.TrapPermille() / FULL_TRAP_SHARE; // a second's fire
 			stats.vitals.burning.Ignite(fireDamage(1, FIRE_JET_MIX, stats.resist) * share);
 			if (!playerScorched) {
@@ -582,7 +582,7 @@ void Dungeon::ceilingSpikesHit(int trap) {
 	const float walk = WALK_SPEED; // a whole walk through the floor kind, as a monster's (plan same-hazards-for-all)
 	const int hundredths = TrapBell::walkHundredths(death, stats.CurrentMaxHP(), walk, player.HalfWidth());
 	if (const int dmg = stats.TrapDamageHundredths(hundredths); dmg > 0)
-		trapHitPlayer(dmg, SPIKE_ATTACK_MIX);
+		trapHitPlayer(dmg, SPIKE_ATTACK_MIX, death ? DeathCause::DEATH_TRAP : DeathCause::SPIKES);
 	if (death && player.Alive()) {
 		sim.events->Status("The spike tips are wet with venom.");
 		player.Poison(PoisonTier::Strong, *sim.events, sim.random->gameplay);
@@ -786,14 +786,14 @@ void Dungeon::updateSafeGround() {
 	if (onSafeGround())
 		safeGround = {mapX, mapY, true};
 }
-void Dungeon::trapHitPlayer(int dmg, const DamageMix& mix) {
+void Dungeon::trapHitPlayer(int dmg, const DamageMix& mix, std::string_view cause) {
 	Player& player = *sim.player;
 	PlayerStats& stats = player.stats;
 	const int percent = stats.Difficulty().trapRescuePercent;
 	const Harm harm{.damage = dmg, .mix = mix, .ignoreArmor = true};
 	const bool kills = player.Alive() && !player.god && stats.vitals.Cost(harm, stats.HitGuard()) >= stats.CurrentHP();
 	if (!kills || percent <= 0 || !safeGround.known) {
-		player.TakeHit(dmg, mix, *sim.events, true);
+		player.TakeHit(dmg, mix, *sim.events, cause, true);
 		return;
 	}
 	const int now = GameClock::now();

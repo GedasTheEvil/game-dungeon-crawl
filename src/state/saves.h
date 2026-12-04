@@ -8,7 +8,7 @@
 class GameState;
 
 // Saving and loading the game (plan game-state-split): the files (SaveFolder), the autosave, the quick save, the
-// latest save and the death count in the autosave. The file's parts: writeSaveGame / loadSaveGame
+// latest save and the death count in the autosave and the death log. The file's parts: writeSaveGame / loadSaveGame
 // (sim/dungeon/dungeon_save.h).
 class SaveService {
   public:
@@ -33,6 +33,7 @@ class SaveService {
 	void CountDeath(); // the player just died: one more death, in the autosave's file too
 
   private:
+	void LogDeath() const; // CountDeath: the line in saves/deaths.tsv
 	GameState& game;
 	int savedPlayMs = 0; // the run's play time at the last save or load (UnsavedProgress)
 };

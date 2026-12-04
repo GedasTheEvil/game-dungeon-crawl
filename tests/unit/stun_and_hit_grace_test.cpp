@@ -42,11 +42,11 @@ TEST_CASE("stun and hit grace: a second bite on the same tick takes a share") {
 	SimWorld world;
 	start(world);
 	const int dmg = 10;
-	const int first = world.player.TakeMonsterHit(dmg, SPIKE_ATTACK_MIX, world.events);
-	const int second = world.player.TakeMonsterHit(dmg, SPIKE_ATTACK_MIX, world.events);
+	const int first = world.player.TakeMonsterHit(dmg, SPIKE_ATTACK_MIX, world.events, "test");
+	const int second = world.player.TakeMonsterHit(dmg, SPIKE_ATTACK_MIX, world.events, "test");
 	REQUIRE(first > 1);
 	CHECK(second < first);
 	CHECK(second >= first * HIT_GRACE_PERCENT / 100 - 1);
 	world.Wait(HIT_GRACE_MS + UPDATE_TICK_MS);
-	CHECK(world.player.TakeMonsterHit(dmg, SPIKE_ATTACK_MIX, world.events) == first); // the grace is over
+	CHECK(world.player.TakeMonsterHit(dmg, SPIKE_ATTACK_MIX, world.events, "test") == first); // the grace is over
 }

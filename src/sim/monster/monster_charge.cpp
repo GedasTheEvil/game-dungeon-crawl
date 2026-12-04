@@ -54,7 +54,8 @@ bool Monster::UpdateCharge(bool wallAhead, float px, float py) {
 				knockRoll(links.player->TakeMonsterHit(
 					HitDamage(type->damage * CHARGE_HIT_FACTOR),
 					type->attackMix,
-					*links.events
+					*links.events,
+					type->name
 				));
 				curse(type->meleeCurses);
 				cutPlayer();

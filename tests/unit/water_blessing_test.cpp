@@ -83,7 +83,7 @@ TEST_CASE("Blessing of Hapi: the drink says the minutes, death and a new game en
 	Player player;
 	WorldEvents events;
 	CHECK(player.stats.Drink(potionGain(ItemKind::WaterBlessing)) == "The water parts for 2 min");
-	player.TakeHit(10000, DamageMix{100, 0, 0}, events, true);
+	player.TakeHit(10000, DamageMix{100, 0, 0}, events, "test", true);
 	REQUIRE_FALSE(player.Alive());
 	CHECK_FALSE(player.stats.WaterBlessed());
 	player.Reanimate();

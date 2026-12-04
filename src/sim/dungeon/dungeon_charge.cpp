@@ -36,7 +36,7 @@ void Dungeon::sandBurst(const Monster& mon, const RoarRules& roar) {
 	ShovePlayer(mapX < mon.CentreX() ? -1 : 1, roar.shove);
 	if (roar.damage <= 0 || sim.player->Dodges(*sim.events, sim.random->gameplay))
 		return;
-	sim.player->TakeMonsterHit(roar.damage, ROAR_MIX, *sim.events);
+	sim.player->TakeMonsterHit(roar.damage, ROAR_MIX, *sim.events, mon.Type()->name);
 	sim.journal->HitByCreature(mon.Type()->id, levelNumber);
 }
 void Dungeon::ShovePlayer(int dir, float tiles) {
@@ -68,7 +68,7 @@ void Dungeon::knockPlayer(int dir, float tiles, int lost, int from) {
 	const float reach = knockReach(dir, tiles);
 	if (reach < KNOCK_MIN_ROOM) { // against a wall or a pit's edge: the blow's force goes into the body
 		if (const int extra = lost * KNOCK_NO_ROOM_PERCENT / 100; extra > 0)
-			player.TakeHit(extra, KNOCK_MIX, *sim.events);
+			player.TakeHit(extra, KNOCK_MIX, *sim.events, monsterKind(from)->name);
 		return;
 	}
 	ShovePlayer(dir, reach);

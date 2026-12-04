@@ -87,8 +87,13 @@ void Dungeon::updateBalls() {
 				continue;
 			// On the player: over the ball in a jump, else hit (or sidestepped), and it breaks on them.
 			if (!player.Dodges(*sim.events, sim.random->gameplay)) {
-				const int lost =
-					player.TakeMonsterHit(rules.damage, rules.mix, *sim.events, rules.burnMs); // a roller's shot
+				const int lost = player.TakeMonsterHit(
+					rules.damage,
+					rules.mix,
+					*sim.events,
+					monsterKind(b.from)->name,
+					rules.burnMs
+				); // a roller's shot
 				sim.journal->HitByCreature(b.from, levelNumber);
 				if (rules.knock > 0.f) // Khepri's ball (plan monster-knockback)
 					knockPlayer(b.dir, rules.knock, lost, b.from);

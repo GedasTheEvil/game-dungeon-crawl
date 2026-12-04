@@ -192,6 +192,8 @@ $(BUILD)/src/input/recording.o: CXXFLAGS += -DGAME_VERSION=\"$(GAME_VERSION)\"
 GAME_RELEASE:=$(shell cat .version 2>/dev/null || echo unknown)
 $(BUILD)/src/ui/menu/menu_credits.o: .version
 $(BUILD)/src/ui/menu/menu_credits.o: CXXFLAGS += -DGAME_RELEASE=\"$(GAME_RELEASE)\"
+$(BUILD)/src/state/saves.o: .version
+$(BUILD)/src/state/saves.o: CXXFLAGS += -DGAME_RELEASE=\"$(GAME_RELEASE)\"
 # The GL core path's matrices round as Mesa's: no fused multiply-add (-march=native has it, C++ contracts by default),
 # or a translation lands one ulp off and an edge pixel flips (plan gl-core-world).
 $(BUILD)/src/render/gl/mat4.o: CXXFLAGS += -ffp-contract=off

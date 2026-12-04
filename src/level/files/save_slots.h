@@ -68,6 +68,7 @@ struct SaveFolder {
 
 	[[nodiscard]] std::string Autosave() const;
 	[[nodiscard]] std::string Quicksave() const;
+	[[nodiscard]] std::string DeathLog() const; // the death log (plan death-log), not a save file
 	[[nodiscard]] std::string Slot(int slot) const;
 	[[nodiscard]] bool HasAutosave() const;
 	[[nodiscard]] bool HasQuicksave() const;

@@ -24,7 +24,7 @@ the act IV bosses up to Anubis; `src/level/rules/monster_kinds.cpp`, the boss ro
 * **Spike vs. neighbours:** with `bin/balance` (or `tools/balance/`), the fight's expected damage taken against the
   player's expected level and gear at that zone, next to the bosses before and after. A boss far above its neighbours
   gets tuned.
-* **Death log:** if [death-log](death-log.tooling.draft.sonet.md) exists, use its per-boss deaths.
+* **Death log:** if [death-log](solved/death-log.tooling.md) exists, use its per-boss deaths.
 * Output: a table per boss in this plan (findings, fix or keep), then fix the small things here; a big fix gets its own
   draft. Boss abilities stay paired with their kin (AGENTS.md).
 
@@ -60,7 +60,7 @@ target is 150% in 30 s (`targetOf`, `tools/balance/balance.cpp`). Run-up: `tests
   253% 34 s, 4200 and up a death; his damage changes little. The user: lower to 3000 on Easy only. A boss HP cap per
   difficulty row (`DifficultyDef::bossMaxHp`, `spawnHealth`, `level/rules/difficulty.*`), 3000 on Easy; at Easy's 75%
   only he reaches it (Rerek 2550). The journal's HP field shows the same.
-* **Death log:** [death-log](death-log.tooling.draft.sonet.md) is new: no deaths logged yet. Read `tools/deaths.py`
+* **Death log:** [death-log](solved/death-log.tooling.md) is new: no deaths logged yet. Read `tools/deaths.py`
   per cause after a few runs; a boss far above the others there is the next tuning.
 * Old saves: nothing saved changes (a monster's max HP is worked out at its spawn, a saved boss fight's HP is clamped to
   it).

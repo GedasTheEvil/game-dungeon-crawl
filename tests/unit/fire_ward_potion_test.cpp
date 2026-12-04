@@ -60,7 +60,7 @@ TEST_CASE("Dew of Tefnut: a fire hit takes less, the greater one douses, the les
 		if (dew)
 			player.stats.Drink(potionGain(*dew));
 		const int before = player.stats.CurrentHP();
-		player.TakeHit(40, DamageMix{0, 0, 0, 100}, events);
+		player.TakeHit(40, DamageMix{0, 0, 0, 100}, events, "test");
 		return before - player.stats.CurrentHP();
 	};
 	const int bare = fireLoss(std::nullopt), lesser = fireLoss(ItemKind::LesserFireWard);
@@ -94,7 +94,7 @@ TEST_CASE("Dew of Tefnut: lasts 2 minutes, the end is told; death ends it") {
 	CHECK(said[0].text.contains("Tefnut"));
 
 	player.stats.Drink(potionGain(ItemKind::GreaterFireWard));
-	player.TakeHit(10000, DamageMix{100, 0, 0}, events, true);
+	player.TakeHit(10000, DamageMix{100, 0, 0}, events, "test", true);
 	REQUIRE_FALSE(player.Alive());
 	CHECK(player.stats.PotionFireWardLeftMs() == 0);
 	CHECK(fireRate(player.stats) == NORMAL);
@@ -177,7 +177,7 @@ TEST_CASE("Dew of Tefnut: a warded fire burns a lower tier (plan fire-burn-tiers
 		player.stats.AddMaxHP(10000);
 		if (dew)
 			player.stats.Drink(potionGain(*dew));
-		player.TakeHit(300, DamageMix{0, 0, 0, 100}, events);
+		player.TakeHit(300, DamageMix{0, 0, 0, 100}, events, "test");
 		REQUIRE(player.stats.vitals.burning.Any());
 		return player.stats.vitals.burning.Tier();
 	};

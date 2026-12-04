@@ -46,7 +46,7 @@ std::string Dungeon::fireChestTrap(int cell) {
 	case ChestTrap::Darts:
 		sim.events->Play(WorldSound::Dart);
 		if (const int dmg = sim.player->stats.TrapDamage(CHEST_DART_DAMAGE); dmg > 0)
-			sim.player->TakeHit(dmg, DART_ATTACK_MIX, *sim.events);
+			sim.player->TakeHit(dmg, DART_ATTACK_MIX, *sim.events, DeathCause::DART);
 		sim.player->Poison(PoisonTier::Medium, *sim.events, rng);
 		return "Poison darts spring out at me!";
 	case ChestTrap::Gas:

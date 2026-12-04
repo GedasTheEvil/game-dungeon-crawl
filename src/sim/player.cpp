@@ -95,10 +95,11 @@ void Player::Animate() {
 	shownFrame = static_cast<int>(playback[static_cast<int>(model.Shown(state))].frame);
 }
 
-int Player::TakeMonsterHit(int dmg, const DamageMix& mix, WorldEvents& events, int burnMs) {
+int Player::TakeMonsterHit(int dmg, const DamageMix& mix, WorldEvents& events, std::string_view cause, int burnMs) {
 	const int now = GameClock::now();
 	const bool grace = now < hitGraceUntilMs; // plan stun-and-hit-grace: a share, and no new window from it
-	const int lost = TakeHit(grace ? std::max(1, dmg * HIT_GRACE_PERCENT / 100) : dmg, mix, events, false, burnMs);
+	const int lost =
+		TakeHit(grace ? std::max(1, dmg * HIT_GRACE_PERCENT / 100) : dmg, mix, events, cause, false, burnMs);
 	if (lost > 0 && !grace)
 		hitGraceUntilMs = now + HIT_GRACE_MS;
 	if (lost > 0 && Alive())
@@ -106,7 +107,14 @@ int Player::TakeMonsterHit(int dmg, const DamageMix& mix, WorldEvents& events, i
 	return lost;
 }
 
-int Player::TakeHit(int dmg, const DamageMix& mix, WorldEvents& events, bool ignoreArmor, int burnMs) {
+int Player::TakeHit(
+	int dmg,
+	const DamageMix& mix,
+	WorldEvents& events,
+	std::string_view cause,
+	bool ignoreArmor,
+	int burnMs
+) {
 	Vitals& v = stats.vitals;
 	const Harm harm{.damage = dmg, .mix = mix, .ignoreArmor = ignoreArmor, .burnMs = burnMs};
 	if (const double fire = v.FireOf(harm, stats.resist); fire > 0.0 && Alive()) {
@@ -121,6 +129,8 @@ int Player::TakeHit(int dmg, const DamageMix& mix, WorldEvents& events, bool ign
 	int lost = 0;
 	if (Alive()) {
 		lost = v.Lose(v.Cost(harm, stats.HitGuard()));
+		if (lost > 0)
+			lastHarm = cause;
 		stats.run.damageTaken += lost;
 		blood.Splash(s);
 		events.Note(FieldNote::Health);
@@ -208,6 +218,7 @@ void Player::UpdatePoison(WorldEvents& events) {
 	if (hp <= 0 || !Alive() || god)
 		return;
 	stats.LoseHP(hp); // armour does not help
+	lastHarm = DeathCause::POISON;
 	if (!Alive())
 		die(events);
 }
@@ -228,6 +239,7 @@ void Player::UpdateBleeding(bool wading, WorldEvents& events) {
 	if (hp <= 0 || !Alive() || god)
 		return;
 	stats.LoseHP(hp); // neither armour nor resistance
+	lastHarm = DeathCause::BLEEDING;
 	if (!Alive())
 		die(events);
 }
@@ -241,6 +253,7 @@ void Player::UpdateBurning(bool wading, WorldEvents& events) {
 	if (hp <= 0 || god)
 		return;
 	stats.LoseHP(hp); // armour does not help
+	lastHarm = DeathCause::FIRE;
 	if (!Alive())
 		die(events);
 }
@@ -283,6 +296,7 @@ int Player::HeadBump(WorldEvents& events, Rng& rng) {
 	int lost = 0;
 	if (!god) { // the daze also lands in god mode, as a screech's does
 		lost = stats.vitals.Lose(headBumpHp(stats.CurrentMaxHP()));
+		lastHarm = DeathCause::HEAD_BUMP;
 		stats.run.damageTaken += lost;
 		blood.Splash(static_cast<int>(scale));
 		events.Note(FieldNote::Health);
@@ -309,6 +323,7 @@ float Player::Blindness() const {
 }
 
 void Player::Reanimate() {
+	lastHarm = DeathCause::UNKNOWN;
 	stats.vitals.burning.Douse();
 	stats.vitals.ComeTo();
 	dazeChainStartMs = -1;

@@ -223,6 +223,6 @@ TEST_CASE("fire in water: a monster or the player in water takes a tenth of a fi
 	CHECK(lost(true, bolt) == std::lround(10 * (40 * 50 + 20 * 25 + 40 * 20) / 10000.0));
 	world.player.UpdateBurning(true, world.events); // wading
 	const int hp = world.player.stats.CurrentHP();
-	world.player.TakeHit(20, flame, world.events);
+	world.player.TakeHit(20, flame, world.events, "test");
 	CHECK(hp - world.player.stats.CurrentHP() == 2);
 }

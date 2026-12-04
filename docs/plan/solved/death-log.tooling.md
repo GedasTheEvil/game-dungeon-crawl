@@ -1,10 +1,10 @@
 # Death log: where, how and how far from the last save each death was
 
-Status: draft 2026-12-03, size M, needs nothing first.
+Status: solved 2026-12-04. Was: draft 2026-12-03, size M, needs nothing first.
 
 ## Problem
 
-From the [side-scroller research](../research/side-scroller-comparison.md#process-learning-without-outside-players):
+From the [side-scroller research](../../research/side-scroller-comparison.md#process-learning-without-outside-players):
 the only players are the developer and his son. Saves count deaths (`SaveService::CountDeath`, `state/saves.cpp`),
 but not where or why. Playdead and Klei learned the most from watching players; a death log turns our own play
 sessions into numbers: deaths per level, the most lethal monster or trap, the time replayed after each death.

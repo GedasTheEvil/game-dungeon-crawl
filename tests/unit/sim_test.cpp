@@ -115,9 +115,9 @@ TEST_CASE("the Anubis bolt is fire, its melee is not; the boss's bolt burns long
 	SimWorld world;
 	REQUIRE(world.Load("tests/levels/anubis_bolt"));
 	world.player.stats.AddXP(1000000, world.events); // lives through both hits
-	world.player.TakeHit(boss.damage, boss.attackMix, world.events);
+	world.player.TakeHit(boss.damage, boss.attackMix, world.events, "test");
 	CHECK_FALSE(world.player.stats.vitals.burning.Any());
-	world.player.TakeHit(boss.ranged->damage, *boss.ranged->mix, world.events, false, boss.ranged->burnMs);
+	world.player.TakeHit(boss.ranged->damage, *boss.ranged->mix, world.events, "test", false, boss.ranged->burnMs);
 	CHECK(world.player.stats.vitals.burning.LeftMs() == boss.ranged->burnMs);
 }
 

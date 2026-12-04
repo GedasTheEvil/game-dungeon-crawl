@@ -181,7 +181,7 @@ TEST_CASE("a hit rolls the entries in order, one curse a hit; death and a new ga
 	CHECK_FALSE(player.stats.curses.Has(Curse::Insanity));
 
 	player.stats.LayCurse(Curse::Disease, CurseGrade::Lesser, events, testRng());
-	player.TakeHit(10000, DamageMix{100, 0, 0}, events, true);
+	player.TakeHit(10000, DamageMix{100, 0, 0}, events, "test", true);
 	REQUIRE_FALSE(player.Alive());
 	CHECK_FALSE(player.stats.curses.Any());
 	CHECK_FALSE(player.Curse(sure, events, rng)); // the dead are not cursed

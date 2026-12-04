@@ -255,6 +255,19 @@ SCENARIO_DRAW_ALL=1 bin/game saves/recordings/2026-11-30_14-03-22.txt  # watch i
   can still make one drift: another build (the first line names it), or state that only the drawing changes and the
   rules read (a scenario draws once per tick, the game as its frame rate wants).
 
+## Death log
+
+Every death of the player appends a line to `saves/deaths.tsv` (plan death-log): date-time, version, character,
+difficulty, level, zone, cell (col, row), cause, player level, max HP, play since the last load or save (ms), the
+run's death count. It is not a save file. The game writes it in play, `--level` and `--play` runs; a scenario writes
+it to its own `tests/out/<name>/deaths.tsv` (as the autosave), never to `saves/`. The cause is the last thing that
+took HP (`Player::lastHarm`, `DeathCause`): a monster kind's name (a boss's own), `spikes`, `death trap`, `dart`,
+`rock fall`, `rhythm trap`, `sand fall`, `fire jet`, `quicksand`, `poison drip`, `burning floor`, `poison`,
+`bleeding`, `fire`, `head bump`. `Player::TakeHit` and `TakeMonsterHit` need a cause argument: a new damage path
+names itself (a unit test in `tests/unit/death_log_test.cpp` covers the paths). `tools/deaths.py [FILE] [--since DATE]
+[--top N]` prints deaths per level, zone, cause and difficulty, the top cells and the median and longest play since the
+last save; its tests (`tools/deaths_test.py`) run in `make check`.
+
 ## Output
 
 `tests/out/<script-name>/` (deleted at the start of each run):

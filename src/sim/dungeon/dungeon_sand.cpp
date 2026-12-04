@@ -31,7 +31,7 @@ void Dungeon::updateQuicksand() {
 		return;
 	nextSinkHurtMs += QUICKSAND_HURT_EVERY_MS;
 	const int dmg = std::max(1, sim.player->stats.CurrentMaxHP() * QUICKSAND_HURT_PERCENT / 100);
-	sim.player->TakeHit(dmg, ROCK_ATTACK_MIX, *sim.events, true);
+	sim.player->TakeHit(dmg, ROCK_ATTACK_MIX, *sim.events, DeathCause::QUICKSAND, true);
 	sim.events->Status("%s", "The sand squeezes you! Jump!");
 }
 float Dungeon::QuicksandSink() const {
@@ -55,7 +55,7 @@ void Dungeon::landSandFall(int cell) {
 	const float dx = std::fabs(mapX - centreX);
 	if (dx < ROCK_GRAZE_HALF_WIDTH && mapY >= static_cast<float>(row) - 0.2f &&
 		mapY < static_cast<float>(row) + ROCK_HIT_HEIGHT && sim.player->Alive()) {
-		sim.player->TakeHit(SAND_FALL_DAMAGE, ROCK_ATTACK_MIX, *sim.events, true);
+		sim.player->TakeHit(SAND_FALL_DAMAGE, ROCK_ATTACK_MIX, *sim.events, DeathCause::SAND_FALL, true);
 		sandSlowUntilMs = GameClock::now() + SAND_SLOW_MS;
 		sim.events->Status("%s", "Buried in sand!");
 	}

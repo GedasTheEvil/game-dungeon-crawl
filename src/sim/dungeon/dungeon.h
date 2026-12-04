@@ -675,7 +675,7 @@ class Dungeon {
 	void updateSafeGround();
 	[[nodiscard]] bool onSafeGround() const;
 	// A trap's hit on the player: TakeHit through armour, or the rescue when it would kill and the difficulty allows.
-	void trapHitPlayer(int dmg, const DamageMix& mix);
+	void trapHitPlayer(int dmg, const DamageMix& mix, std::string_view cause);
 	void liftToSafeGround(); // the rescue, under the faded frame
 	void updateMonsterPoison(); // the running poison of each monster; the player's poison kill is theirs
 	void updateBurning(); // the player's and each monster's fire (plan fire-damage); a monster's burning kill rewards
@@ -757,6 +757,8 @@ class Dungeon {
 	// Puts the player in cell (col, row), on its floor (scenario `level ... at`, play scripts that start at a feature).
 	// False: not a cell to stand in (a wall, no floor and no ladder).
 	bool PlacePlayer(int col, int row);
+	[[nodiscard]] int PlayerCol() const { return static_cast<int>(mapX); } // the cell the player stands in
+	[[nodiscard]] int PlayerRow() const { return static_cast<int>(mapY); }
 	[[nodiscard]] bool Won() const { return won; }
 	// The dung balls rolling, falling or broken (plan scarab-dung-ball), for the tests.
 	[[nodiscard]] const std::vector<DungBall>& Balls() const { return projectiles.balls; }

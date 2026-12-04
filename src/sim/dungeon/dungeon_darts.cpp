@@ -81,7 +81,7 @@ void Dungeon::updateDarts() {
 			d.passed = true;
 			if (sim.player->Alive() && std::fabs(d.x - mapX) <= half + DART_HALF_WIDTH && d.y >= mapY &&
 				d.y <= mapY + height) {
-				sim.player->TakeHit(DART_DAMAGE, DART_ATTACK_MIX, *sim.events);
+				sim.player->TakeHit(DART_DAMAGE, DART_ATTACK_MIX, *sim.events, DeathCause::DART);
 				sim.player->Poison(PoisonTier::Medium, *sim.events, sim.random->gameplay);
 				hit = true;
 			}

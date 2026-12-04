@@ -156,6 +156,8 @@ bool SaveSlots::SetFileDeaths(const std::string& path, int deaths) {
 
 std::string SaveFolder::Autosave() const { return dir.empty() ? SaveSlots::AUTOSAVE : dir + "/autosave.sav"; }
 
+std::string SaveFolder::DeathLog() const { return (dir.empty() ? "saves" : dir) + "/deaths.tsv"; }
+
 std::string SaveFolder::Quicksave() const { return dir.empty() ? SaveSlots::QUICKSAVE : dir + "/quicksave.sav"; }
 
 std::string SaveFolder::Slot(int slot) const {

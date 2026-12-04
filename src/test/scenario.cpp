@@ -665,7 +665,7 @@ void runPlayerCommand(const Command& cmd) {
 		report(cmd, true, stateLine());
 		return;
 	case CommandType::FireHit: // a fire attack's hit (plan fire-damage): through the armour, it sets the player burning
-		Game().player->TakeHit(static_cast<int>(cmd.a), FIRE_HIT, Game().events);
+		Game().player->TakeHit(static_cast<int>(cmd.a), FIRE_HIT, Game().events, DeathCause::FIRE);
 		report(cmd, true, stateLine());
 		return;
 	case CommandType::Blind: // a blinding spit's hit (plan giant-cobra-blinding-spit), without the spit

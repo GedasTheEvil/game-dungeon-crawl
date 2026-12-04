@@ -123,18 +123,18 @@ TEST_CASE("unique-skills: Wrath of Sekhmet lights on a monster's blow, not a tra
 	Player player;
 	player.stats.SetCharacter(indexOf("guard"));
 	player.stats.HealFully();
-	player.TakeMonsterHit(5, {100, 0, 0}, events);
+	player.TakeMonsterHit(5, {100, 0, 0}, events, "test");
 	CHECK(player.stats.WrathLeftMs() == 0); // not learnt
 	player.stats.heka.Earn(5);
 	REQUIRE(player.stats.Learn(SkillId::WrathOfSekhmet));
-	player.TakeHit(5, {100, 0, 0}, events); // a trap's
+	player.TakeHit(5, {100, 0, 0}, events, "test"); // a trap's
 	CHECK(player.stats.WrathLeftMs() == 0);
 	player.stats.vitals.poison.Apply(PoisonTier::Strong);
 	for (int t = 0; t < 100; t++)
 		player.UpdatePoison(events);
 	CHECK(player.stats.WrathLeftMs() == 0);
 	player.stats.HealFully();
-	player.TakeMonsterHit(5, {100, 0, 0}, events);
+	player.TakeMonsterHit(5, {100, 0, 0}, events, "test");
 	CHECK(player.stats.WrathLeftMs() == WRATH_MS);
 	CHECK(player.stats.WrathBonusPercent() == WRATH_BONUS_PERCENT);
 	CHECK(player.MeleeDamage(100) == 150);
@@ -143,14 +143,14 @@ TEST_CASE("unique-skills: Wrath of Sekhmet lights on a monster's blow, not a tra
 		return s.icon == PlayerHud::Icon::SekhmetWrath && s.kind == StatusKind::Blessing;
 	}));
 	player.stats.AdvanceWrath(WRATH_MS - 100);
-	player.TakeMonsterHit(5, {100, 0, 0}, events); // restarts, does not stack
+	player.TakeMonsterHit(5, {100, 0, 0}, events, "test"); // restarts, does not stack
 	CHECK(player.stats.WrathLeftMs() == WRATH_MS);
 	CHECK(player.MeleeDamage(100) == 150);
 	player.stats.AdvanceWrath(WRATH_MS);
 	CHECK(player.stats.WrathBonusPercent() == 0);
 	player.stats.heka.Earn(6);
 	REQUIRE(player.stats.heka.Upgrade(SkillId::WrathOfSekhmet));
-	player.TakeMonsterHit(5, {100, 0, 0}, events);
+	player.TakeMonsterHit(5, {100, 0, 0}, events, "test");
 	CHECK(player.stats.WrathLeftMs() == WRATH_MS_2);
 	CHECK(player.MeleeDamage(100) == 100 + WRATH_BONUS_PERCENT_2);
 }
@@ -159,7 +159,7 @@ TEST_CASE("unique-skills: the wrath's blow is the next melee hit that lands, the
 	SimWorld world;
 	loadAs(world, "guard", MonsterRat, 5, SkillId::WrathOfSekhmet);
 	Monster& rat = onlyMonster(world);
-	world.player.TakeMonsterHit(1, {100, 0, 0}, world.events);
+	world.player.TakeMonsterHit(1, {100, 0, 0}, world.events, "test");
 	REQUIRE(world.player.stats.WrathLeftMs() > 0);
 	CHECK_FALSE(world.dungeon.AttackNearest(1, {100, 0, 0}, 0.1f, -1)); // nothing in reach behind: kept
 	CHECK(world.player.stats.WrathLeftMs() > 0);

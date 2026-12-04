@@ -3,9 +3,15 @@
 #include "ui_context.h"
 #include "../core/logger.h"
 #include "../level/campaign.h"
+#include "../level/files/death_log.h"
 #include "../sim/dungeon/dungeon_save.h"
 #include "../ui/hud/player_hud.h"
+#include <ctime>
 #include <sstream>
+
+#ifndef GAME_RELEASE // the makefile passes .version
+#define GAME_RELEASE "unknown"
+#endif
 
 bool SaveService::Write(const std::string& path) {
 	if (!game.cacheLoaded) {
@@ -99,4 +105,33 @@ void SaveService::LoadQuicksave() {
 }
 
 // A load puts the saved count back, so the file learns the death now: a retry, or Continue after a restart, keeps it.
-void SaveService::CountDeath() { SaveSlots::SetFileDeaths(folder.Autosave(), ++game.player->stats.run.deaths); }
+void SaveService::CountDeath() {
+	SaveSlots::SetFileDeaths(folder.Autosave(), ++game.player->stats.run.deaths);
+	LogDeath();
+}
+
+// One line in the death log (plan death-log): where, why and how much play the death throws away.
+void SaveService::LogDeath() const {
+	const PlayerStats& stats = game.player->stats;
+	const int zone = game.dungeon.Zone();
+	const time_t now = time(nullptr);
+	char when[32];
+	std::strftime(when, sizeof(when), "%Y-%m-%d %H:%M:%S", std::localtime(&now));
+	const DeathRecord rec{
+		.when = when,
+		.version = GAME_RELEASE,
+		.character = stats.Character().id,
+		.difficulty = stats.Difficulty().id,
+		.level = game.dungeon.LevelNumber(),
+		.zone = zone >= 0 && zone < ZONE_ID_COUNT ? zoneInfo(static_cast<ZoneId>(zone)).slug : "none",
+		.col = game.dungeon.PlayerCol(),
+		.row = game.dungeon.PlayerRow(),
+		.cause = game.player->lastHarm,
+		.playerLevel = stats.CurrentLevel(),
+		.maxHp = stats.CurrentMaxHP(),
+		.sinceSaveMs = stats.run.PlayMs() - savedPlayMs,
+		.deaths = stats.run.deaths,
+	};
+	if (!appendDeathLog(folder.DeathLog(), rec))
+		LOG_ERRORF("game", "can't write the death log %s", folder.DeathLog().c_str());
+}

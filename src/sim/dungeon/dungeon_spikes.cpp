@@ -104,7 +104,7 @@ void Dungeon::updateDrips() {
 		sim.player->Poison(PoisonTier::Weak, *sim.events, sim.random->gameplay);
 	if (drop && !playerDropped) {
 		if (const int dmg = sim.player->stats.TrapDamage(DRIP_DROP_DAMAGE); dmg > 0)
-			sim.player->TakeHit(dmg, DRIP_DROP_MIX, *sim.events);
+			sim.player->TakeHit(dmg, DRIP_DROP_MIX, *sim.events, DeathCause::DRIP);
 		sim.player->Poison(PoisonTier::Medium, *sim.events, sim.random->gameplay);
 		sim.events->Status("Something on the ceiling has been saving that for you.");
 	}
@@ -141,7 +141,7 @@ void Dungeon::stabWallSpikes(int col, int row) {
 		sim.events->Status("Spikes shoot out of the wall!");
 		if (!sim.player->Dodges(*sim.events, sim.random->gameplay))
 			if (const int dmg = sim.player->stats.TrapDamage(SPIKES_STAB_DAMAGE); dmg > 0) {
-				sim.player->TakeHit(dmg, SPIKE_ATTACK_MIX, *sim.events);
+				sim.player->TakeHit(dmg, SPIKE_ATTACK_MIX, *sim.events, DeathCause::RHYTHM_TRAP);
 				sim.player->Poison(PoisonTier::Weak, *sim.events, sim.random->gameplay);
 				sim.player->Bleed( // plan bleeding
 					SPIKES_BLEED.tier,

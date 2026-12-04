@@ -63,7 +63,7 @@ void Dungeon::updateBlazes() {
 		sim.events->Status("%s", "The floor is burning under your feet");
 	playerBlazed = in;
 	if (due(sim.player->stats.vitals, in))
-		sim.player->TakeHit(BLAZE_DAMAGE, BLAZE_MIX, *sim.events);
+		sim.player->TakeHit(BLAZE_DAMAGE, BLAZE_MIX, *sim.events, DeathCause::BLAZE);
 	if (hazards.blazes.empty())
 		return;
 	for (Monster& mon : monsters) {

@@ -132,7 +132,7 @@ TEST_CASE("Shrines of the gods: every blessing ends on death and on a new game, 
 	world.SaveAndLoad();
 	for (int g = 0; g < GOD_COUNT; g++)
 		CHECK(world.player.stats.BlessingLeftMs(static_cast<God>(g)) == left);
-	world.player.TakeHit(100000, DamageMix{100, 0, 0}, world.events, true);
+	world.player.TakeHit(100000, DamageMix{100, 0, 0}, world.events, "test", true);
 	REQUIRE_FALSE(world.player.Alive());
 	for (int g = 0; g < GOD_COUNT; g++)
 		CHECK_FALSE(world.player.stats.Blessed(static_cast<God>(g)));

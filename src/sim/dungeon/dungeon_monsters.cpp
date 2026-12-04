@@ -447,8 +447,8 @@ void Dungeon::playerHit(
 	mon.Provoke();
 	const RingBonus& rings = sim.player->stats.Rings();
 	// A stinger's coat (plan hunter-stingers): a melee or bow hit that lands spends one, killing or not.
-	const std::optional<PoisonTier> coat = mix && by != HitBy::Other ? sim.player->stats.SpendCoatHit(*sim.events)
-																	 : std::nullopt;
+	const std::optional<PoisonTier> coat = mix && by != HitBy::OtherShot ? sim.player->stats.SpendCoatHit(*sim.events)
+																		 : std::nullopt;
 	const bool killed = exact ? mon.TakeExactHit(*mix)
 						: mix ? mon.TakeWeaponHit(dmg, *mix, rings.amethystPercent, rings.amethystMovesImmune)
 							  : mon.takeHit(dmg);
@@ -489,7 +489,7 @@ void Dungeon::stunRoll(Monster& mon, const DamageMix& mix, bool wasLurking) {
 void Dungeon::bleedRoll(Monster& mon, const DamageMix& mix, HitBy by) {
 	const Heka& heka = sim.player->stats.heka;
 	const int rank = heka.Rank(SkillId::Bleed);
-	const int sharpRank = by == HitBy::Bow ? heka.Rank(SkillId::SharpArrows) : 0; // plan archer-skills
+	const int sharpRank = isRanged(by) ? heka.Rank(SkillId::EdgeOfSatet) : 0; // plan ranged-skills-all-weapons
 	if (rank == 0 && sharpRank == 0)
 		return;
 	int chance = rank == 0 ? 0 : BLEED_CHANCE_PERCENT * mix[std::to_underlying(DamageType::Slash)] / 100;
@@ -532,18 +532,14 @@ void Dungeon::touchPoison(const Monster& mon) {
 	sim.player->Poison(type.touch->tier, *sim.events, sim.random->gameplay);
 	sim.journal->SeeMove(type.id, levelNumber, CreatureMove::Poison);
 }
-// The venom amulet: a weapon hit that did not kill may poison (plan venom-amulet). With Sting of Serket (a bow's hit)
+// The venom amulet: a weapon hit that did not kill may poison (plan venom-amulet). With Sting of Serket (a ranged hit)
 // or Fang of Wadjet (a blade's) it is one roll: the chances add, the stronger tier counts (plan archer-skills).
 // A stinger's coat (plan hunter-stingers) poisons the hit with no chance roll, through the monster's resistance
 // (TakePoison); with the amulet or a skill on the same hit the stronger tier counts, still one poison.
 void Dungeon::venomHit(Monster& mon, HitBy by, std::optional<PoisonTier> coat) {
 	const PlayerStats& stats = sim.player->stats;
-	const SkillId skill = by == HitBy::Bow ? SkillId::PoisonArrows : SkillId::PoisonBlade;
-	PoisonRoll roll = combinedPoison(
-		stats.VenomPercent(),
-		stats.VenomTier(),
-		by == HitBy::Other ? 0 : stats.heka.Rank(skill)
-	);
+	const SkillId skill = isRanged(by) ? SkillId::StingOfSerket : SkillId::PoisonBlade;
+	PoisonRoll roll = combinedPoison(stats.VenomPercent(), stats.VenomTier(), stats.heka.Rank(skill));
 	if (coat)
 		roll = {100, roll.percent > 0 ? std::max(roll.tier, *coat) : *coat};
 	if (roll.percent <= 0 || !mon.Alive() || (!coat && !sim.random->gameplay.percent(roll.percent)))

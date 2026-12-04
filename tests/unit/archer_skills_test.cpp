@@ -1,6 +1,6 @@
-// Plan archer-skills: Arrows of Satet (a bow shot cuts 5 / 10 deeper and may bleed, medium from rank II), Sting of
-// Serket (a bow hit may poison, medium / strong) and Fang of Wadjet (a blade's hit, the same), stacking with the venom
-// amulet and the Bleed skill as one roll.
+// Plan archer-skills: Edge of Satet (a shot cuts 5 / 10 deeper and may bleed, medium from rank II), Sting of
+// Serket (a ranged hit may poison, medium / strong) and Fang of Wadjet (a blade's hit, the same), stacking with the
+// venom amulet and the Bleed skill as one roll.
 #include "../../external/doctest/doctest.h"
 #include "sim_world.h"
 #include "../../src/level/rules/archer_skills.h"
@@ -76,7 +76,7 @@ TEST_CASE("archer-skills: the cut of a bow shot is 5 at rank I, 10 at rank II, a
 	CHECK(mixed[std::to_underlying(DamageType::Slash)] > 20);
 }
 
-TEST_CASE("archer-skills: Arrows of Satet's bleed starts weak at rank I, medium at rank II, a boss at half") {
+TEST_CASE("archer-skills: Edge of Satet's bleed starts weak at rank I, medium at rank II, a boss at half") {
 	CHECK(sharpBleedPercent(0, 0, false) == 0);
 	CHECK(sharpBleedPercent(1, 0, false) == 20);
 	CHECK(sharpBleedPercent(1, 1, false) == 10);
@@ -114,7 +114,7 @@ TEST_CASE(
 }
 
 TEST_CASE("archer-skills: the three skills are learnt and upgraded, each with a field note") {
-	for (SkillId id : {SkillId::SharpArrows, SkillId::PoisonArrows, SkillId::PoisonBlade}) {
+	for (SkillId id : {SkillId::EdgeOfSatet, SkillId::StingOfSerket, SkillId::PoisonBlade}) {
 		CHECK(upgradable(id));
 		CHECK(skillNote(id).has_value());
 		CHECK(std::string(skillRankTwoLore(id)).size() > 0);
@@ -124,11 +124,11 @@ TEST_CASE("archer-skills: the three skills are learnt and upgraded, each with a 
 	); // plan unique-skills: Wrath of Sekhmet, Charm of Bes; plan hunter-onuris (skill-knockback took Stun's)
 }
 
-TEST_CASE("archer-skills: a bow shot cuts deeper with Arrows of Satet, more at rank II") {
+TEST_CASE("archer-skills: a bow shot cuts deeper with Edge of Satet, more at rank II") {
 	int lost[3] = {0, 0, 0};
 	for (int rank = 0; rank < 3; rank++) {
 		SimWorld world;
-		Monster* rat = ratWith(world, SkillId::SharpArrows, rank);
+		Monster* rat = ratWith(world, SkillId::EdgeOfSatet, rank);
 		const int before = rat->Health();
 		world.dungeon.Shoot(
 			MissileKind::Arrow,
@@ -145,66 +145,72 @@ TEST_CASE("archer-skills: a bow shot cuts deeper with Arrows of Satet, more at r
 	CHECK(lost[2] > lost[1]);
 }
 
-TEST_CASE("archer-skills: only a bow's arrow cuts deeper; a sling stone does not") {
-	int lost[2] = {0, 0};
-	for (int skilled = 0; skilled < 2; skilled++) {
-		SimWorld world;
-		Monster* rat = ratWith(world, SkillId::SharpArrows, skilled);
-		const int before = rat->Health();
-		world.dungeon.Shoot(
-			MissileKind::Stone,
-			7,
-			weaponDef(ItemKind::SelfBow).mix,
-			1,
-			0.5f * world.player.Height(),
-			weaponReach(ItemKind::SelfBow)
-		);
-		world.Wait(1500);
-		lost[skilled] = before - rat->Health();
+// Plan ranged-skills-all-weapons: every ranged weapon's missile cuts deeper, not only a bow's.
+TEST_CASE("ranged-skills-all-weapons: a sling stone and a sceptre bolt cut deeper with Edge of Satet") {
+	for (const ItemKind weapon : {ItemKind::Sling, ItemKind::WasSceptre}) {
+		CAPTURE(weapon);
+		int lost[2] = {0, 0};
+		for (int skilled = 0; skilled < 2; skilled++) {
+			SimWorld world;
+			Monster* rat = ratWith(world, SkillId::EdgeOfSatet, skilled);
+			const int before = rat->Health();
+			world.dungeon.Shoot(
+				missileOf(weapon),
+				7,
+				weaponDef(weapon).mix,
+				1,
+				0.5f * world.player.Height(),
+				weaponReach(ItemKind::SelfBow)
+			);
+			world.Wait(1500);
+			lost[skilled] = before - rat->Health();
+		}
+		CHECK(lost[0] > 0);
+		CHECK(lost[1] > lost[0]);
 	}
-	CHECK(lost[0] > 0);
-	CHECK(lost[1] == lost[0]);
 }
 
-TEST_CASE("archer-skills: a bow hit bleeds weak at rank I; at rank II only medium; a stone never; no skill never") {
+TEST_CASE("archer-skills: a bow hit bleeds weak at rank I; at rank II only medium; a stone too; no skill never") {
 	{
 		SimWorld world;
-		Monster* rat = ratWith(world, SkillId::SharpArrows, 1);
+		Monster* rat = ratWith(world, SkillId::EdgeOfSatet, 1);
 		CHECK(shootUntil(world, *rat, MissileKind::Arrow, 150, [](const Monster& m) { return m.Bleeds(); }) <= 150);
 		CHECK((rat->BleedMask() & 1) != 0); // weak
 	}
 	{
 		SimWorld world;
-		Monster* rat = ratWith(world, SkillId::SharpArrows, 2);
+		Monster* rat = ratWith(world, SkillId::EdgeOfSatet, 2);
 		CHECK(shootUntil(world, *rat, MissileKind::Arrow, 150, [](const Monster& m) { return m.Bleeds(); }) <= 150);
 		CHECK((rat->BleedMask() & 2) != 0); // medium
 		CHECK((rat->BleedMask() & 1) == 0); // not weak
 	}
 	{
 		SimWorld world;
-		Monster* rat = ratWith(world, SkillId::SharpArrows, 2);
-		CHECK(shootUntil(world, *rat, MissileKind::Stone, 60, [](const Monster& m) { return m.Bleeds(); }) == 61);
+		Monster* rat = ratWith(world, SkillId::EdgeOfSatet, 2);
+		CHECK(shootUntil(world, *rat, MissileKind::Stone, 150, [](const Monster& m) { return m.Bleeds(); }) <= 150);
 	}
 	{
 		SimWorld world;
-		Monster* rat = ratWith(world, SkillId::SharpArrows, 0);
+		Monster* rat = ratWith(world, SkillId::EdgeOfSatet, 0);
 		CHECK(shootUntil(world, *rat, MissileKind::Arrow, 60, [](const Monster& m) { return m.Bleeds(); }) == 61);
 	}
 }
 
 TEST_CASE(
-	"archer-skills: Sting of Serket poisons a bow hit, medium at rank I, strong at rank II; not a stone or a blade"
+	"archer-skills: Sting of Serket poisons a ranged hit, medium at rank I, strong at rank II; a stone too, not a blade"
 ) {
 	for (int rank = 1; rank <= 2; rank++) {
 		SimWorld world;
-		Monster* rat = ratWith(world, SkillId::PoisonArrows, rank);
+		Monster* rat = ratWith(world, SkillId::StingOfSerket, rank);
 		CHECK(shootUntil(world, *rat, MissileKind::Arrow, 150, [](const Monster& m) { return m.Poisoned(); }) <= 150);
 		CHECK(rat->PoisonMask() == (rank == 1 ? 2 : 4));
 	}
 	SimWorld world;
-	Monster* rat = ratWith(world, SkillId::PoisonArrows, 2);
-	CHECK(shootUntil(world, *rat, MissileKind::Stone, 60, [](const Monster& m) { return m.Poisoned(); }) == 61);
+	Monster* rat = ratWith(world, SkillId::StingOfSerket, 2);
 	CHECK(hitUntil(world, *rat, 60, [](const Monster& m) { return m.Poisoned(); }) == 61); // a blade: no
+	SimWorld sling; // plan ranged-skills-all-weapons
+	Monster* other = ratWith(sling, SkillId::StingOfSerket, 1);
+	CHECK(shootUntil(sling, *other, MissileKind::Stone, 150, [](const Monster& m) { return m.Poisoned(); }) <= 150);
 }
 
 TEST_CASE("archer-skills: Fang of Wadjet poisons a blade's hit, medium at rank I, strong at rank II; not an arrow") {

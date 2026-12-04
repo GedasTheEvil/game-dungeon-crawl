@@ -98,7 +98,7 @@ same input on two actions is a warning: the first action in the list below keeps
 | `quick_heal` | `3, h` | Drink a healing potion |
 | `quick_stamina` | `4, 0` | Drink a stamina potion |
 | `quick_antidote` | `5, equals` | Drink an antidote (only while poisoned) |
-| `stamina_skills` | `q` | Switch the learnt stamina skills on / off (flaming arrows) |
+| `stamina_skills` | `q` | Switch the learnt stamina skills on / off (Fire of Ra, Power hit) |
 | `inventory` | `i` | Open / close the inventory |
 | `map` | `m` | Open / close the draft map |
 | `journal` | `j` | Open / close the journal |

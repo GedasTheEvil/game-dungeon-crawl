@@ -20,7 +20,7 @@ struct Missile {
 	int damage;
 	DamageMix mix;
 	int startMs; // GameClock time of the shot
-	bool fire = false; // a fire arrow (lightArrows): it flies burning
+	bool fire = false; // a fire arrow (lightArrows) or a Fire of Ra shot: it flies burning
 	bool exact = false; // a test weapon's shot (plan test-weapons): 1 HP, whatever the rest says
 	float t = 0.f; // seconds flown so far
 	int stuckMs = -1; // GameClock time it hit a wall or the floor (or a monster: the stick turns back); < 0: flying

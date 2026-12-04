@@ -89,7 +89,7 @@ TEST_CASE("unique-skills: each unique skill is learnt only by the character that
 		}
 	}
 	CHECK_FALSE(isUniqueSkill(SkillId::HornsOfKhnum));
-	CHECK_FALSE(isUniqueSkill(SkillId::SharpArrows)); // the hunter's start skill, everyone's to learn
+	CHECK_FALSE(isUniqueSkill(SkillId::EdgeOfSatet)); // the hunter's start skill, everyone's to learn
 	CHECK_FALSE(isUniqueSkill(SkillId::WisdomOfSeshat)); // plan map-needs-seshat: the archeologist's start skill
 }
 

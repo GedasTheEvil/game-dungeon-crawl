@@ -104,7 +104,7 @@ TEST_CASE("character-select: each one's start: the club for all, the archeologis
 	CHECK(hunter.bag.Count(ItemKind::Dagger) == 1);
 	CHECK(hunter.bag.Count(ItemKind::SelfBow) == 1);
 	CHECK(hunter.bag.Equipped() == ItemKind::Dagger);
-	CHECK(hunter.stats.heka.Rank(SkillId::SharpArrows) == 1);
+	CHECK(hunter.stats.heka.Rank(SkillId::EdgeOfSatet) == 1);
 	CHECK(hunter.stats.heka.Free() == 0);
 
 	const Started guide("guide");
@@ -118,7 +118,7 @@ TEST_CASE("character-select: a start skill's rank II costs a heka, its rank I no
 	Started hunter("hunter");
 	hunter.stats.heka.Earn(5);
 	CHECK(hunter.stats.heka.Free() == 1);
-	CHECK(hunter.stats.Upgrade(SkillId::SharpArrows));
+	CHECK(hunter.stats.Upgrade(SkillId::EdgeOfSatet));
 	CHECK(hunter.stats.heka.Free() == 0);
 }
 
@@ -163,7 +163,7 @@ TEST_CASE("character-select: the save keeps the character and its free skill; an
 	loadAs(world, "hunter");
 	world.SaveAndLoad();
 	CHECK(std::string(world.player.stats.Character().id) == "hunter");
-	CHECK(world.player.stats.heka.Granted(SkillId::SharpArrows));
+	CHECK(world.player.stats.heka.Granted(SkillId::EdgeOfSatet));
 	CHECK(world.player.stats.heka.Free() == 0);
 	CHECK(world.player.stats.heka.Barred(SkillId::Hieroglyphs));
 

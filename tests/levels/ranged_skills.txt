@@ -1,0 +1,5 @@
+; Plan ranged-skills-all-weapons (tests/play/ranged-skills-all-weapons.txt): the player (col 2), giant rats (T) and
+; giant bats (F) in a row, a mummy last (col 30: tough to pierce, weak to fire).
+########################################
+#.S.$....T....F....T....F.....u.......E#
+########################################

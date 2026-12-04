@@ -137,8 +137,8 @@ std::optional<FieldNote> skillNote(SkillId skill) {
 		return FieldNote::Dodge;
 	case SkillId::PowerHit:
 		return FieldNote::PowerHit;
-	case SkillId::FlamingArrows:
-		return FieldNote::FlamingArrows;
+	case SkillId::FireOfRa:
+		return FieldNote::FireOfRa;
 	case SkillId::Hieroglyphs:
 		return FieldNote::WordsOfThoth;
 	case SkillId::KaOfOsiris:
@@ -159,10 +159,10 @@ std::optional<FieldNote> skillNote(SkillId skill) {
 		return FieldNote::QuiverOfNeith;
 	case SkillId::Bleed:
 		return FieldNote::Bleed;
-	case SkillId::SharpArrows:
-		return FieldNote::SharpArrows;
-	case SkillId::PoisonArrows:
-		return FieldNote::PoisonArrows;
+	case SkillId::EdgeOfSatet:
+		return FieldNote::EdgeOfSatet;
+	case SkillId::StingOfSerket:
+		return FieldNote::StingOfSerket;
 	case SkillId::PoisonBlade:
 		return FieldNote::PoisonBlade;
 	case SkillId::TouchOfImhotep:

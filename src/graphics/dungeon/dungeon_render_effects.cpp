@@ -66,6 +66,9 @@ constexpr float BIG_COAL_SCALE = 2.f; // Babi's big coal (plan babi-boss), of a 
 // The was-sceptre's bolt (plan lector-priest): the Anubis's fireball a little smaller, its core pale gold.
 constexpr float SCEPTRE_BOLT_SCALE = 0.8f;
 constexpr Rgb SCEPTRE_BOLT_CORE = {1.f, 0.88f, 0.55f};
+// Fire of Ra on the bolt (plan ranged-skills-all-weapons): a hotter, redder core, a size bigger.
+constexpr Rgb SCEPTRE_BOLT_CORE_RA = {1.f, 0.55f, 0.2f};
+constexpr float SCEPTRE_BOLT_SCALE_RA = 1.05f;
 
 // Flame clouds trailing behind a fiery glob, in world units along its flight.
 constexpr float GLOB_TRAIL_STEP = 2.2f;
@@ -241,11 +244,12 @@ void DungeonView::drawMissiles() {
 				RenderConfig::TILE_SIZE * (a.Y() - firstRow),
 				ARROW_DEPTH
 			);
-			gMv.scale(SCEPTRE_BOLT_SCALE, SCEPTRE_BOLT_SCALE, SCEPTRE_BOLT_SCALE);
+			const float boltScale = a.fire ? SCEPTRE_BOLT_SCALE_RA : SCEPTRE_BOLT_SCALE;
+			gMv.scale(boltScale, boltScale, boltScale);
 			const float vy = a.vy - ARROW_GRAVITY * a.t;
 			drawGlobWithFlames(
 				assets.textures.nullTex,
-				SCEPTRE_BOLT_CORE,
+				a.fire ? SCEPTRE_BOLT_CORE_RA : SCEPTRE_BOLT_CORE,
 				FIRE_BOLT,
 				static_cast<uint32_t>(a.startMs),
 				0.f,
@@ -287,7 +291,7 @@ void DungeonView::drawMissiles() {
 		gMv.scale(scale, scale, scale);
 		model->Show();
 		gMv.pop();
-		if (a.fire && a.stuckMs < 0) // the tip burns
+		if (a.fire && a.stuckMs < 0) // the tip burns (any missile with Fire of Ra, plan ranged-skills-all-weapons)
 			Fire::draw(
 				Fire::ARROW,
 				RenderConfig::TILE_SIZE * (x - firstCol),

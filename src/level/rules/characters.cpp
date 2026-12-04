@@ -16,7 +16,7 @@ constexpr std::array<SkillId, 1> ARCHEOLOGIST_SKILLS{SkillId::WisdomOfSeshat};
 constexpr std::array<SkillId, 1> ARCHEOLOGIST_UNIQUE{SkillId::Hieroglyphs};
 constexpr std::array<SkillId, 1> GUARD_UNIQUE{SkillId::WrathOfSekhmet};
 constexpr std::array<SkillId, 1> GUIDE_UNIQUE{SkillId::CharmOfBes};
-constexpr std::array<SkillId, 1> HUNTER_SKILLS{SkillId::SharpArrows}; // Arrows of Satet
+constexpr std::array<SkillId, 1> HUNTER_SKILLS{SkillId::EdgeOfSatet}; // Edge of Satet
 constexpr std::array<SkillId, 1> HUNTER_UNIQUE{SkillId::HuntOfOnuris}; // plan hunter-onuris
 constexpr std::array<ItemKind, 2> GUARD_ITEMS{ItemKind::Khopesh, ItemKind::Sling};
 constexpr std::array<ItemKind, 2> HUNTER_ITEMS{ItemKind::Dagger, ItemKind::SelfBow}; // the knife and its ranged twin

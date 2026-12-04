@@ -128,7 +128,7 @@ enum class FieldNote : unsigned char {
 	PoisonDrips,
 	Dodge,
 	PowerHit,
-	FlamingArrows,
+	FireOfRa,
 	WordsOfThoth,
 	// Plan heka-surplus: the new skills, written on learning, in SkillId order.
 	KaOfOsiris,
@@ -159,8 +159,8 @@ enum class FieldNote : unsigned char {
 	HeartHeavy,
 	Bleeding, // the first time the player bleeds (plan bleeding)
 	Bleed, // the Bleed skill learnt (plan skill-bleed)
-	SharpArrows, // the skills of plan archer-skills learnt
-	PoisonArrows,
+	EdgeOfSatet, // the skills of plan archer-skills learnt
+	StingOfSerket,
 	PoisonBlade,
 	TouchOfImhotep, // plan skill-regeneration
 	FireWard, // the first Dew of Tefnut, lesser or greater (plan fire-ward-potion)

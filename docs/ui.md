@@ -506,7 +506,7 @@ trough, gradient fill, 1.5 px `GOLD_DIM` frame and `GOLD` end diamonds (the boss
 count badge like the inventory slots and a key cap under each like the options table. A fourth slot, without a key
 cap, shows the worn amulet (its type's icon, the tier I .. IV in the badge) while one is on; the key sockets sit right
 of it, and under them a gem per worn ring (left hand, then right), a lozenge in the gem's colour on a gold setting. While a heka waits to be spent, a lapis tile with the heka mark and a breathing gold halo sits above the
-panel's right end, the Heka key under it. Once flaming arrows is learnt, a small tile with a flame (lapis while the
+panel's right end, the Heka key under it. Once Fire of Ra or Power hit is learnt, a small tile with a flame (lapis while the
 stamina-skill key, default Q, has the skills on, stone while off) sits right of the stamina bar, the key left of it; a
 skill refused for lack of stamina blinks it red. Above the panel, one status card per running effect
 ([plan](plan/solved/curse-blessing-cards.md), `src/level/ui/status_list.*`, `drawStatuses`): a painted background by kind from

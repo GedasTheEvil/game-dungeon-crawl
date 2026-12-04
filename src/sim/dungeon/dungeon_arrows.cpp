@@ -116,11 +116,10 @@ void Dungeon::Shoot(
 	float aimRange,
 	bool exact
 ) {
-	// Arrows of Satet (plan archer-skills): a bow shot carries cut on top, all of it cut.
+	// Edge of Satet (plan archer-skills): every shot of a ranged weapon carries cut on top, all of it cut
+	// (plan ranged-skills-all-weapons).
 	DamageMix mix = baseMix;
-	int damage = baseDamage;
-	if (kind == MissileKind::Arrow)
-		damage = addCut(damage, mix, sharpArrowCut(sim.player->stats.heka.Rank(SkillId::SharpArrows)));
+	const int damage = addCut(baseDamage, mix, sharpArrowCut(sim.player->stats.heka.Rank(SkillId::EdgeOfSatet)));
 	const float x0 = mapX + static_cast<float>(dir) * ARROW_LAUNCH_AHEAD;
 	const float y0 = mapY + height - PlayerSink() / RenderConfig::TILE_SIZE; // wading, the bow is down in the water
 	float targetX = x0 + static_cast<float>(dir) * std::min(ARROW_FREE_RANGE, aimRange);
@@ -169,20 +168,21 @@ void Dungeon::Shoot(
 		if (sim.player->fireArrows == 0)
 			sim.events->Status("The last fire arrow");
 	}
-	// Flaming arrows (plan skill-flaming-arrows): on a bow shot not already lit by a brazier,
-	// FLAMING_ARROW_BONUS_PERCENT of the damage comes on top, as fire. Too little stamina: a normal arrow, no cost, the
-	// HUD sign blinks.
+	// Fire of Ra (plan skill-flaming-arrows): on a shot not already lit by a brazier, FIRE_OF_RA_PERCENT of the
+	// damage comes on top, as fire; on the was-sceptre's bolt FIRE_OF_RA_BOLT_PERCENT (plan ranged-skills-all-weapons).
+	// Too little stamina: a normal shot, no cost, the HUD sign blinks.
 	Player& player = *sim.player;
 	int shotDamage = damage;
 	bool flaming = false;
-	if (!fire && kind == MissileKind::Arrow && player.staminaSkills && player.stats.heka.Has(SkillId::FlamingArrows)) {
-		const int cost = std::max(1, player.stats.MaxStamina() * FLAMING_ARROW_STAMINA_PERCENT / 100);
+	if (!fire && player.staminaSkills && player.stats.heka.Has(SkillId::FireOfRa)) {
+		const int cost = std::max(1, player.stats.MaxStamina() * FIRE_OF_RA_STAMINA_PERCENT / 100);
 		if (player.stats.ConsumeStamina(cost)) {
 			flaming = true;
+			const bool bolt = kind == MissileKind::Bolt;
 			const int bonus = player.stats.heka.ByRank( // plan skill-upgrades
-				SkillId::FlamingArrows,
-				FLAMING_ARROW_BONUS_PERCENT,
-				FLAMING_ARROW_BONUS_PERCENT_2
+				SkillId::FireOfRa,
+				bolt ? FIRE_OF_RA_BOLT_PERCENT : FIRE_OF_RA_PERCENT,
+				bolt ? FIRE_OF_RA_BOLT_PERCENT_2 : FIRE_OF_RA_PERCENT_2
 			);
 			shotDamage = damage * (100 + bonus) / 100;
 			// The fire's share of the new total; the rest keeps its proportions, the rounding goes to the fire.
@@ -247,7 +247,7 @@ void Dungeon::updateMissiles() {
 						mon.InWater() ? a.damage * ARROW_WATER_DAMAGE_PCT / 100 : a.damage,
 						&a.mix,
 						a.exact,
-						a.kind == MissileKind::Arrow ? HitBy::Bow : HitBy::Other,
+						a.kind == MissileKind::Arrow ? HitBy::Arrow : HitBy::OtherShot,
 						a.weapon
 					);
 					sim.events->Play(rules.hit);

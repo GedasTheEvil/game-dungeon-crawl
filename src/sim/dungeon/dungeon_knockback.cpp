@@ -14,7 +14,7 @@
 
 void Dungeon::knockbackRoll(Monster& mon, const DamageMix& mix, HitBy by, std::optional<ItemKind> weapon) {
 	const int rank = sim.player->stats.heka.Rank(SkillId::HornsOfKhnum);
-	const bool sling = by == HitBy::Other && weapon == ItemKind::Sling;
+	const bool sling = by == HitBy::OtherShot && weapon == ItemKind::Sling;
 	if (rank == 0 || (by != HitBy::Melee && !sling) || !mon.Alive())
 		return;
 	const bool fullPower = by == HitBy::Melee && sim.player->SwingShare() >= 1.f;

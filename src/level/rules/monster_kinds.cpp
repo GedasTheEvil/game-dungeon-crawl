@@ -42,7 +42,7 @@ constexpr DamageMix BABI_MIX = {40, 30, 30}; // Babi: a two-handed blow, then th
 // and mummies, the spear (and the bow) against scarabs, fire (a brazier's arrows) against mummies, plants, worms and
 // eggs. A boss has no weak spot (bossResist): neither weak nor vulnerable.
 // The rule (plan skill-flaming-arrows): whoever resists pierce (an arrow barely scratches it) is vulnerable to fire,
-// which the flaming arrows add. Exceptions, on purpose: the scorpion, a desert hunter used to heat, the water lotus, a
+// which Fire of Ra adds. Exceptions, on purpose: the scorpion, a desert hunter used to heat, the water lotus, a
 // wet stem that barely burns, and the ushabti, fired in a kiln (a unit test keeps the list: every new monster follows
 // the rule or joins it).
 constexpr Resistances WORM_RESIST =

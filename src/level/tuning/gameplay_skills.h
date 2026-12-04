@@ -20,10 +20,13 @@ constexpr float MONSTER_SPLASH_HALF_WIDTH = 0.3f;
 // arrow's damage. Mostly fire, so the journal learns the fire resistance from them (mainType).
 constexpr int FIRE_ARROW_SHOTS = 5;
 constexpr int FIRE_ARROW_PERCENT = 60;
-// Flaming arrows (plan skill-flaming-arrows): with the skill and the stamina-skill toggle on, a bow shot deals this
-// share of its damage on top as fire, for this share of max stamina. A brazier-lit arrow gets neither.
-constexpr int FLAMING_ARROW_BONUS_PERCENT = 40;
-constexpr int FLAMING_ARROW_STAMINA_PERCENT = 10;
+// Fire of Ra (plan skill-flaming-arrows, was Flaming arrows): with the skill and the stamina-skill toggle on, a shot of
+// any ranged weapon deals this share of its damage on top as fire, for this share of max stamina; the was-sceptre's
+// bolt FIRE_OF_RA_BOLT_PERCENT of its whole damage (shrine growth and might in), as the user asked (plan
+// ranged-skills-all-weapons). A brazier-lit arrow gets neither.
+constexpr int FIRE_OF_RA_PERCENT = 40;
+constexpr int FIRE_OF_RA_BOLT_PERCENT = 50;
+constexpr int FIRE_OF_RA_STAMINA_PERCENT = 10;
 // Shots (plan ranged-weaker-than-melee): a ranged weapon holds WeaponDef::shots. They come back one every
 // SHOT_RECOVERY_MS, the first SHOT_RECOVERY_DELAY_MS after that weapon's last shot (each shot restarts the wait); all
 // weapons in the bag at once. A refused shot (none left, a monster too close) tells it at most every
@@ -74,17 +77,17 @@ constexpr int BOSS_STUN_COOLDOWN_MS = 5000;
 constexpr int BLEED_CHANCE_PERCENT = 20;
 constexpr int BOSS_BLEED_PERCENT = 50;
 constexpr int BLEED_TIER_UP_PERCENT = 50;
-// Archer skills (plan archer-skills). Arrows of Satet: a bow shot carries SHARP_ARROW_CUT (rank I) or SHARP_ARROW_CUT_2
-// (rank II, in total) more damage, all of it cut, so the monster's cut resistance scales it. A bow hit that does not
-// kill may make it bleed at SHARP_ARROW_BLEED_PERCENT (both ranks; a boss half, then the cut rate as Bleed does), the
-// tier it starts at: weak at rank I, medium at rank II (the tier above that at half, on a monster already bleeding
-// medium). It is one roll with the Bleed skill's: the higher chance counts.
+// Archer skills (plan archer-skills). Edge of Satet: a ranged shot carries SHARP_ARROW_CUT (rank I) or
+// SHARP_ARROW_CUT_2 (rank II, in total) more damage, all of it cut, so the monster's cut resistance scales it. A ranged
+// hit that does not kill may make it bleed at SHARP_ARROW_BLEED_PERCENT (both ranks; a boss half, then the cut rate as
+// Bleed does), the tier it starts at: weak at rank I, medium at rank II (the tier above that at half, on a monster
+// already bleeding medium). It is one roll with the Bleed skill's: the higher chance counts.
 constexpr int SHARP_ARROW_CUT = 5;
 constexpr int SHARP_ARROW_CUT_2 = 10;
 constexpr int SHARP_ARROW_BLEED_PERCENT = 20;
-// Sting of Serket (bow hits) and Fang of Wadjet (melee hits): a hit that does not kill poisons at POISON_SKILL_PERCENT
-// (both ranks), medium at rank I and strong at rank II, then the monster's poison resistance (Monster::TakePoison).
-// With the venom amulet the chances add (one roll) and the stronger tier counts.
+// Sting of Serket (ranged hits) and Fang of Wadjet (melee hits): a hit that does not kill poisons at
+// POISON_SKILL_PERCENT (both ranks), medium at rank I and strong at rank II, then the monster's poison resistance
+// (Monster::TakePoison). With the venom amulet the chances add (one roll) and the stronger tier counts.
 constexpr int POISON_SKILL_PERCENT = 20;
 constexpr int WADE_SPLASH_MS = 450; // a splashing step while the player wades
 constexpr int WATER_JUMP_HINT_MS = 3000; // "too deep to jump" shows at most this often

@@ -36,6 +36,11 @@ class DungeonCheats {
 	// Scenario `killdrops` (plan kill-drop-bundle): a kill's weapon drop chance in percent (RollKillDrop), kept over
 	// level loads.
 	void SetKillDropPercent(int percent) { d.killDropPercent = percent; }
+	// The newest of the player's missiles in flight, its damage and mix as shot (plan ranged-skills-all-weapons); none:
+	// nullptr.
+	[[nodiscard]] const Missile* LastMissile() const {
+		return d.projectiles.missiles.empty() ? nullptr : &d.projectiles.missiles.back();
+	}
 	// A kill's drops, as dropLoot leaves them once its die clip has played, what a kill of mon would roll and the row a
 	// drop lies in (plan kill-drop-bundle).
 	void DropLoot(const Monster& mon, const std::vector<ItemKind>& items) { d.dropLoot(mon, items); }

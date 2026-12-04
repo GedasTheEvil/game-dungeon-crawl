@@ -451,12 +451,12 @@ text: Hold the attack and wind up: a melee blow let go after the wind-up hits ha
 	moment costs stamina, and a quarter of my stamina is the most a blow will take. While I hold, nothing regrows and
 	I cannot sprint. A tap is a plain swing, free. Q turns it on and off with the other stamina skills.
 
-[note.flaming-arrows]
-title: Flaming arrows
-text: Sekhmet's flame on the arrowhead. With the stamina skills on (Q), each arrow costs a tenth of my stamina and
+[note.fire-of-ra]
+title: Fire of Ra
+text: The sun's fire on whatever I shoot. With the stamina skills on (Q), each shot costs a tenth of my stamina and
 	hits two fifths harder, the extra as fire: it sets the target burning and gets past what shrugs off an ordinary
-	arrow. With too little stamina the arrow flies plain, and the sign on the screen blinks. A brazier's flame is free
-	and needs no skill.
+	arrow. The sceptre's bolt hits half again as hard. With too little stamina the shot flies plain, and the sign on
+	the screen blinks. A brazier's flame is free and needs no skill, but it lights arrows only.
 
 [note.words-of-thoth]
 title: Words of Thoth
@@ -514,17 +514,16 @@ text: A good cut does not stop at the cut. Now and then the beast I strike with 
 	club never. Thick hides let less of it through, the gods' great beasts only half as often, and mummies, statues
 	and clay have no blood to lose. It stacks with the rest of my tricks, each rolled on its own.
 
-[note.arrows-of-satet]
-title: Arrows of Satet
-text: Satet, she who shoots, has sharpened my heads. A bow shot cuts five deeper, and now and then the beast that
-	survives it keeps bleeding, as from a blade. Thick hides, the gods' great beasts and mummies let less of it
-	through. Only bows: not the sling, the stick or the javelin. With the Bleed skill it is one roll, the better
-	chance wins.
+[note.edge-of-satet]
+title: Edge of Satet
+text: Satet, she who shoots, puts an edge on all I throw. A ranged shot cuts five deeper, and now and then the beast
+	that survives it keeps bleeding, as from a blade, a sling stone or a stick too. Thick hides, the gods' great beasts
+	and mummies let less of it through. With the Bleed skill it is one roll, the better chance wins.
 
 [note.sting-of-serket]
 title: Sting of Serket
-text: A drop from Serket's tail on every arrowhead. Now and then a bow shot that does not kill poisons the beast, a
-	medium poison. Mummies, statues, plants and the Anubis guard are proof against it. With the venom amulet the
+text: A drop from Serket's tail on every arrowhead, stone and stick. Now and then a ranged shot that does not kill
+	poisons the beast, a medium poison. Mummies, statues, plants and the Anubis guard are proof against it. With the venom amulet the
 	chances add, and the stronger poison counts.
 
 [note.fang-of-wadjet]

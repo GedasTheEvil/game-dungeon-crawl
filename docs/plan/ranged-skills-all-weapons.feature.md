@@ -1,6 +1,6 @@
 # Arrow skills work with every ranged weapon, flaming bolts for the sceptre
 
-Status: draft 2026-12-04, size M, needs nothing first.
+Status: implemented 2026-12-04, waiting for the user's play-test. Was: draft 2026-12-04, size M, needs nothing first.
 
 ## Idea
 
@@ -51,9 +51,24 @@ throwing stick, javelin, the was-sceptre (and the test bow).
   monster missile not touched by them.
 * No save format change (the skills and weapons are saved as before).
 
+## Done (2026-12-04)
+
+* `HitBy { Melee, Arrow, OtherShot }` with `isRanged(by)` instead of a rename to `Ranged`: the archer skills test
+  `isRanged`; the stinger's coat (plan hunter-stingers) stays a bow's and a blade's ("a stone does not"), the Horns of
+  Khnum's knockback stays the sling's (`OtherShot`).
+* `SkillId::FireOfRa`, `EdgeOfSatet`, `StingOfSerket` (and the field notes); `FIRE_OF_RA_PERCENT`,
+  `FIRE_OF_RA_BOLT_PERCENT` 50, `FIRE_OF_RA_BOLT_PERCENT_2` 100 (the bow's ratio). Text keys `skill.fire-of-ra`,
+  `skill.edge-of-satet`, `note.fire-of-ra`, `note.edge-of-satet`. The skill icons and manual images keep their file
+  names. Old leaderboard records keep the old names (stored as text, history).
+* The bolt with Fire of Ra: an orange-red core, a size bigger. Other missiles: the flaming arrow's tip fire.
+* Tests: `tests/unit/ranged_skills_all_weapons_test.cpp`, `archer_skills_test.cpp` (stones cut, bleed, poison now);
+  looks: `tests/scenarios/ranged-skills-all-weapons-looks.txt`.
+
 ## Play-test
 
-* `bin/game --play tests/play/ranged-skills-all-weapons.txt`: the three skills learnt, a sling, a javelin and the
-  was-sceptre given, monsters in a row.
+* `bin/game --play tests/play/ranged-skills-all-weapons.txt`: Fire of Ra, Edge of Satet and Sting of Serket learnt; a
+  sling, a throwing stick, a javelin and the was-sceptre given; giant rats, giant bats and a mummy in a row. Q turns
+  Fire of Ra on.
+* The Heka page (K): the names read Fire of Ra, Edge of Satet, "Ranged shots ...".
 * Sling and javelin shots with the stamina skill on: they burn, cut and sometimes poison the monsters.
 * The sceptre with the stamina skill on: the bolt hits about half again harder, the extra as fire.

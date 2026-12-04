@@ -6,11 +6,12 @@
 #include "poison.h"
 #include <algorithm>
 
-// The rules of the archer skills (plan archer-skills): Arrows of Satet (SkillId::SharpArrows), Sting of Serket
-// (PoisonArrows) and Fang of Wadjet (PoisonBlade). Pure, so the unit tests roll them without a dungeon. Rank: 0 not
-// learnt, 1, 2 (Heka::Rank).
+// The rules of the archer skills (plan archer-skills): Edge of Satet (SkillId::EdgeOfSatet, was Arrows of Satet),
+// Sting of Serket (StingOfSerket) and Fang of Wadjet (PoisonBlade). Pure, so the unit tests roll them without a
+// dungeon. Rank: 0 not learnt, 1, 2 (Heka::Rank).
 
-// Arrows of Satet: the cut a bow shot carries on top of its damage, in total for the rank.
+// Edge of Satet: the cut a shot of any ranged weapon carries (plan ranged-skills-all-weapons) on top of its damage, in
+// total for the rank.
 [[nodiscard]] constexpr int sharpArrowCut(int rank) {
 	return rank == 2 ? SHARP_ARROW_CUT_2 : (rank == 1 ? SHARP_ARROW_CUT : 0);
 }
@@ -31,11 +32,11 @@
 	return total;
 }
 
-// Arrows of Satet's bleed: the first tier a bow hit starts (weak at rank I, medium at rank II), or -1 without the
+// Edge of Satet's bleed: the first tier a ranged hit starts (weak at rank I, medium at rank II), or -1 without the
 // skill.
 [[nodiscard]] constexpr int sharpBleedStart(int rank) { return rank == 2 ? 1 : (rank == 1 ? 0 : -1); }
 
-// The base chance, before the monster's cut rate (bleedChancePercent), that `tier` starts from a bow hit: the start
+// The base chance, before the monster's cut rate (bleedChancePercent), that `tier` starts from a ranged hit: the start
 // tier at SHARP_ARROW_BLEED_PERCENT, each tier above at half the one below (on a monster that bleeds the one below). A
 // boss at BOSS_BLEED_PERCENT of it. 0: this tier does not start.
 [[nodiscard]] constexpr int sharpBleedPercent(int rank, int tier, bool boss) {

@@ -57,7 +57,10 @@ struct HitboxView {
 
 // What struck a monster, for the archer skills (plan archer-skills): a blade, a bow's arrow, another missile (sling,
 // stick, javelin).
-enum class HitBy : std::uint8_t { Melee, Bow, Other };
+// What struck a monster: a blade, a bow's arrow or another of the player's missiles (stone, stick, javelin, bolt).
+enum class HitBy : std::uint8_t { Melee, Arrow, OtherShot };
+// Any of the player's missiles: the archer skills and Fire of Ra fit them all (plan ranged-skills-all-weapons).
+[[nodiscard]] constexpr bool isRanged(HitBy by) { return by != HitBy::Melee; }
 
 // Plan spike-pit-rescue: where a trap rescue puts the player (Dungeon::LastSafeGround); none until the player stood on
 // safe ground.
@@ -406,7 +409,7 @@ class Dungeon {
 	// (mix; nullptr: untyped), and a kill is rewarded (rewardKill). exactHit (a test weapon, plan test-weapons; a typed
 	// hit): the hit takes exactly 1 HP, not what the amulets, resistances, a stun or the weapon's damage make of dmg;
 	// the fire still sets it burning and the type's side effects still roll.
-	// by: what struck, for the archer skills (plan archer-skills): a bow's arrow, a blade, or another missile.
+	// by: what struck, for the archer skills (plan archer-skills): a blade, a bow's arrow or another missile (HitBy).
 	// `weapon`: the one that dealt it, counted in the run's stats (none: a cheat's or a test's hit).
 	void playerHit(
 		Monster& mon,
@@ -417,7 +420,7 @@ class Dungeon {
 		std::optional<ItemKind> weapon = std::nullopt
 	);
 	void touchPoison(const Monster& mon); // the plant's sap, after a melee hit
-	// The venom amulet's roll after a weapon hit, one with Sting of Serket (a bow's) or Fang of Wadjet (a blade's).
+	// The venom amulet's roll after a weapon hit, one with Sting of Serket (a shot's) or Fang of Wadjet (a blade's).
 	void venomHit(Monster& mon, HitBy by, std::optional<PoisonTier> coat);
 	// The Horns of Khnum's stun roll after a weapon hit that did not kill (plan skill-stun, Monster::StunHit); the
 	// first stun says so and writes its field note.

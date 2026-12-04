@@ -23,7 +23,7 @@ enum class SkillId : std::uint8_t {
 	FavourOfHapi,
 	SerketsFavour,
 	BlessingOfIsis,
-	FlamingArrows,
+	FireOfRa,
 	// Plan heka-surplus: more skills than heka, so each run picks a different set.
 	KaOfOsiris, // max health +SKILL_HEALTH_PERCENT
 	StrengthOfMontu, // Might +SKILL_MIGHT
@@ -35,8 +35,8 @@ enum class SkillId : std::uint8_t {
 	QuiverOfNeith, // ranged weapons hold QUIVER_SHOTS_PERCENT more shots, they come back QUIVER_RECOVERY_PERCENT faster
 	Bleed, // plan skill-bleed: a cutting hit may make a foe bleed (Dungeon::bleedRoll)
 	// Plan archer-skills: bow shots cut deeper and may bleed; bow shots and melee hits may poison.
-	SharpArrows, // Arrows of Satet (Dungeon::Shoot, Dungeon::bleedRoll)
-	PoisonArrows, // Sting of Serket (Dungeon::venomHit)
+	EdgeOfSatet, // Edge of Satet, was Arrows of Satet (Dungeon::Shoot, Dungeon::bleedRoll)
+	StingOfSerket, // Sting of Serket (Dungeon::venomHit)
 	PoisonBlade, // Fang of Wadjet (Dungeon::venomHit)
 	TouchOfImhotep, // plan skill-regeneration: heals, as every regeneration under the safe rule
 	// (PlayerStats::Regenerate)
@@ -91,7 +91,8 @@ constexpr int SKILL_STAMINA_PERCENT_2 = 50;
 constexpr int SKILL_SPEED_PERCENT_2 = 35; // 75%: movement and collision feel
 constexpr int QUIVER_SHOTS_PERCENT_2 = 70; // 75%
 constexpr int QUIVER_RECOVERY_PERCENT_2 = 44; // 75%
-constexpr int FLAMING_ARROW_BONUS_PERCENT_2 = 80; // same stamina cost
+constexpr int FIRE_OF_RA_PERCENT_2 = 80; // same stamina cost
+constexpr int FIRE_OF_RA_BOLT_PERCENT_2 = 100; // the bow's ratio: twice the fire
 constexpr int POWER_CURVE_RANK_2_PERCENT = 175; // 75%: rank II's bonus curve is this share of rank I's
 constexpr int EYE_OF_HORUS_RANGE_PERCENT_2 = 160;
 // Serket's favour and the Blessing of Isis: a poison or curse lasts 1 / divisor as long.
@@ -166,8 +167,8 @@ class Heka {
 	}
 	// Plan map-needs-seshat: the draft map opens only with the Wisdom of Seshat (exploration is recorded anyway).
 	[[nodiscard]] bool HasMap() const { return Has(SkillId::WisdomOfSeshat); }
-	// One that the stamina-skill toggle switches: flaming arrows, power hit.
-	[[nodiscard]] bool HasStaminaSkill() const { return Has(SkillId::FlamingArrows) || Has(SkillId::PowerHit); }
+	// One that the stamina-skill toggle switches: Fire of Ra, power hit.
+	[[nodiscard]] bool HasStaminaSkill() const { return Has(SkillId::FireOfRa) || Has(SkillId::PowerHit); }
 	// Not learnt yet, not sealed, not barred, and a heka free.
 	[[nodiscard]] bool CanLearn(SkillId id) const;
 	// Plan character-select: a character's start skill, learnt for free (no heka spent; its rank II costs one).

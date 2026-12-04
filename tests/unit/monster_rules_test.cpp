@@ -327,14 +327,14 @@ TEST_CASE("the player burns through armour; half water puts the fire out") {
 
 namespace {
 // The fire level's mummy in the bow's reach, the bow in hand, the player with the Flaming arrows skill.
-void readyFlamingArrows(SimWorld& world, bool skill, bool toggle) {
+void readyFireOfRa(SimWorld& world, bool skill, bool toggle) {
 	world.player.god = true;
 	REQUIRE(world.Load("tests/levels/fire"));
 	world.Give(ItemKind::SelfBow);
 	world.Equip(ItemKind::SelfBow);
 	if (skill) {
 		world.player.stats.heka.Earn(5);
-		REQUIRE(world.player.stats.heka.Learn(SkillId::FlamingArrows));
+		REQUIRE(world.player.stats.heka.Learn(SkillId::FireOfRa));
 	}
 	world.player.staminaSkills = toggle;
 	REQUIRE(world.WalkTo(12.f)); // the mummy wakes and climbs out
@@ -354,15 +354,15 @@ int shotDamage(SimWorld& world) {
 
 TEST_CASE("flaming arrows: with the skill on, a bow hit deals 40% more as fire, costs 10% stamina, and ignites") {
 	SimWorld plain;
-	readyFlamingArrows(plain, true, false);
+	readyFireOfRa(plain, true, false);
 	CHECK(shotDamage(plain) == 2); // toggle off: a normal arrow, the mummy's pierce is tough
 	CHECK_FALSE(plain.dungeon.NearestMonsterBurns());
 	CHECK(plain.player.stats.Stamina() == plain.player.stats.MaxStamina());
 
 	SimWorld lit;
-	readyFlamingArrows(lit, true, true);
+	readyFireOfRa(lit, true, true);
 	const int stamina = lit.player.stats.Stamina();
-	const int cost = lit.player.stats.MaxStamina() * FLAMING_ARROW_STAMINA_PERCENT / 100;
+	const int cost = lit.player.stats.MaxStamina() * FIRE_OF_RA_STAMINA_PERCENT / 100;
 	// The bow's 7 becomes 9.8 (+40%), 71% pierce (tough, 25%) and 29% fire (the mummy takes double): 7.
 	CHECK(shotDamage(lit) == 7);
 	CHECK(lit.dungeon.NearestMonsterBurns());
@@ -374,8 +374,8 @@ TEST_CASE("flaming arrows: with the skill on, a bow hit deals 40% more as fire, 
 
 TEST_CASE("flaming arrows: not enough stamina is a normal arrow at no cost, and the sign blinks") {
 	SimWorld world;
-	readyFlamingArrows(world, true, true);
-	const int low = world.player.stats.MaxStamina() * FLAMING_ARROW_STAMINA_PERCENT / 100 - 1;
+	readyFireOfRa(world, true, true);
+	const int low = world.player.stats.MaxStamina() * FIRE_OF_RA_STAMINA_PERCENT / 100 - 1;
 	world.player.stats.SetStamina(low);
 	CHECK_FALSE(world.player.staminaSkillRefusedMs.has_value());
 	CHECK(shotDamage(world) == 2);
@@ -386,7 +386,7 @@ TEST_CASE("flaming arrows: not enough stamina is a normal arrow at no cost, and 
 
 TEST_CASE("flaming arrows: no skill, no flames, even with the toggle on") {
 	SimWorld world;
-	readyFlamingArrows(world, false, true);
+	readyFireOfRa(world, false, true);
 	const int stamina = world.player.stats.Stamina();
 	CHECK(shotDamage(world) == 2);
 	CHECK(world.player.stats.Stamina() >= stamina);
@@ -394,7 +394,7 @@ TEST_CASE("flaming arrows: no skill, no flames, even with the toggle on") {
 
 TEST_CASE("flaming arrows: a brazier-lit arrow gets no bonus and costs no stamina") {
 	SimWorld world;
-	readyFlamingArrows(world, true, true);
+	readyFireOfRa(world, true, true);
 	world.player.fireArrows = FIRE_ARROW_SHOTS;
 	const int stamina = world.player.stats.Stamina();
 	// The brazier's 60% fire: 7 * (0.4 * 0.25 + 0.6 * 2) = 9, as without the skill.

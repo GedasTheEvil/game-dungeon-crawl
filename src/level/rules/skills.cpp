@@ -19,7 +19,7 @@ const std::array<SkillDef, SKILL_COUNT> SKILLS = {{
 	{"Serket's favour", "Poisons last half as long, 10% resisted", "Poisons last a third as long, 19% resisted", false},
 	{"Blessing of Isis", "Curses last half as long, 10% resisted", "Curses last a third as long, 19% resisted", false},
 	// Plan skill-flaming-arrows: a stamina skill, switched with the stamina-skill key.
-	{"Flaming arrows", "Bow shots burn, for stamina", "Twice the fire, same stamina", false},
+	{"Fire of Ra", "Ranged shots burn, for stamina", "Twice the fire, same stamina", false},
 	// Plan heka-surplus: stats (PlayerStats), Seshat's exploration and the trapped containers.
 	{"Ka of Osiris", "Max health +25%", "Max health +50%", false},
 	{"Strength of Montu", "Might +5", "Might +10", false},
@@ -35,9 +35,9 @@ const std::array<SkillDef, SKILL_COUNT> SKILLS = {{
 	 false},
 	// Plan skill-bleed: a cutting hit may make a foe bleed.
 	{"Bleed", "Cutting hits may make a foe bleed", "Bleeds nearly twice as often", false},
-	// Plan archer-skills: the archer's and the blade's tricks.
-	{"Arrows of Satet", "Bow shots cut 5 deeper, may bleed", "Bow shots cut 10 deeper, bleed medium", false},
-	{"Sting of Serket", "Bow shots may poison (medium)", "Bow shots may poison (strong)", false},
+	// Plan archer-skills: the archer's and the blade's tricks; every ranged weapon's (plan ranged-skills-all-weapons).
+	{"Edge of Satet", "Ranged shots cut 5 deeper, may bleed", "Ranged shots cut 10 deeper, bleed medium", false},
+	{"Sting of Serket", "Ranged shots may poison (medium)", "Ranged shots may poison (strong)", false},
 	{"Fang of Wadjet", "Melee hits may poison (medium)", "Melee hits may poison (strong)", false},
 	// Plan skill-regeneration: heals while safe (PlayerStats::Regenerate).
 	{"Touch of Imhotep", "Heal 1 health every 5 s", "Heal 0.25% max health every second", false},

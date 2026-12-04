@@ -28,9 +28,10 @@ rank2: Rank II: Serket calls her children off. Poisons last a third as long, abo
 lore: Isis has a knot for every curse. She ties fast.
 rank2: Rank II: her knots hold tighter. Curses last a third as long, about one in five never lands.
 
-[skill.flaming-arrows]
-lore: Sekhmet lends her flame: the arrow flies on fire, and what it hits burns.
-rank2: Rank II: Sekhmet's breath. Twice the fire on each arrow, for the same stamina.
+[skill.fire-of-ra]
+lore: The cobra on Ra's brow spits the sun's fire: arrow, stone, stick or javelin flies burning, and what it hits
+	burns. The was-sceptre's bolt burns half again as hard.
+rank2: Rank II: the noon sun. Twice the fire on each shot, for the same stamina.
 
 [skill.ka-of-osiris]
 lore: Osiris came back from death. A share of his ka keeps you standing longer.
@@ -67,13 +68,13 @@ rank2: Rank II: she hunts with you. 70% more shots, back 44% faster.
 lore: A clean cut keeps opening after the blade is gone. Blood and bone, not linen or stone.
 rank2: Rank II: the cut finds the vein. Foes bleed nearly twice as often.
 
-[skill.arrows-of-satet]
-lore: Satet, she who shoots, whets the head: bow shots cut 5 deeper, and a hit that lives may keep bleeding.
-	Not the sling, the stick or the javelin.
-rank2: Rank II: her own arrowheads. Bow shots cut 10 deeper, and the wound opens at medium.
+[skill.edge-of-satet]
+lore: Satet, she who shoots, puts an edge on whatever you throw: ranged shots cut 5 deeper, and a hit that lives may
+	keep bleeding. A sling stone or a stick too.
+rank2: Rank II: her own edge. Ranged shots cut 10 deeper, and the wound opens at medium.
 
 [skill.sting-of-serket]
-lore: Serket lends her sting: now and then a bow shot that does not kill leaves medium poison in the wound.
+lore: Serket lends her sting: now and then a ranged shot that does not kill leaves medium poison in the wound.
 rank2: Rank II: the sting goes deep. The poison is strong.
 
 [skill.fang-of-wadjet]

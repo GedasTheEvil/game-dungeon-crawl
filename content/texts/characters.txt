@@ -16,7 +16,7 @@ gate: Sealed. No lever, no lock, nothing to force.
 
 [character.hunter]
 who: Tracks game along the river. These halls have game of their own.
-bonus: Starts with a knife in hand, a bow and the Arrows of Satet. Keeps the torn pages found
+bonus: Starts with a knife in hand, a bow and the Edge of Satet. Keeps the torn pages found
 look1: No tracks I know. But whoever cut this had a steady hand.
 look2: The animals on this wall I know. The rest I leave to the scholars.
 look3: A hunt carved in stone. Ours are shorter, and they feed you.

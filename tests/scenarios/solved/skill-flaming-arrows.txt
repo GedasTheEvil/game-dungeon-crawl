@@ -6,7 +6,7 @@ level tests/levels/fire
 give ranged 0
 equip self-bow
 heka 9
-learn flaming_arrows
+learn fire_of_ra
 expect skills == 1
 screenshot hud_before
 key q

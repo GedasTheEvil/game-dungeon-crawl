@@ -1,0 +1,29 @@
+# Plan ranged-skills-all-weapons: with Fire of Ra on (Q), a sling stone burns in flight and the was-sceptre's bolt
+# flies hotter and redder.
+seed 1
+level tests/levels/ranged_skills
+god
+heka 1
+learn fire_of_ra
+give ranged 2
+give ranged 6
+key q
+wait 5
+walk right 1
+equip sling
+wait 30
+attack
+wait 20
+screenshot sling_a
+wait 12
+screenshot sling_b
+expect stamina < 100
+wait 2s
+equip was-sceptre
+wait 30
+attack
+wait 20
+screenshot sceptre_a
+wait 12
+screenshot sceptre_b
+quit

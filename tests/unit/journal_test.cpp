@@ -23,7 +23,7 @@ TEST_CASE("every skill but Stun has a field note, written on learning") {
 	CHECK(skillNote(SkillId::BlessingOfIsis) == FieldNote::BlessingOfIsis);
 	CHECK(skillNote(SkillId::Dodge) == FieldNote::Dodge);
 	CHECK(skillNote(SkillId::PowerHit) == FieldNote::PowerHit);
-	CHECK(skillNote(SkillId::FlamingArrows) == FieldNote::FlamingArrows);
+	CHECK(skillNote(SkillId::FireOfRa) == FieldNote::FireOfRa);
 	CHECK(skillNote(SkillId::Hieroglyphs) == FieldNote::WordsOfThoth);
 	CHECK_FALSE(skillNote(SkillId::HornsOfKhnum).has_value()); // its note is the first stunned monster's
 	Journal j;

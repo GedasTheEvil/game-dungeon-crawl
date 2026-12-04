@@ -51,8 +51,9 @@ if [ ! -x "$dir/Play" ] || [ ! -f "$dir/media/textures/ui/icon.png" ]; then
 	exit 1
 fi
 case "$dir" in
-	*[\"\\\`\$%]* | *[[:space:]]*)
-		echo "The folder path has a space or a special character: $dir" >&2
+	*[\"\\\`\$%]* | *"
+"*)
+		echo "The folder path has a special character (\" \\ \` \$ % or a line break): $dir" >&2
 		echo "Move the game to a plain path first." >&2
 		exit 1 ;;
 esac

@@ -3,12 +3,15 @@
 #include <SDL3/SDL_error.h>
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_mouse.h>
+#include <SDL3/SDL_surface.h>
 #include <SDL3/SDL_timer.h>
 #include <SDL3/SDL_video.h>
 #include <algorithm>
+#include "../../external/stb/stb_image.h"
 #include "../render/gl/gl_includes.h"
 #include "gl_window.h"
 #include "../core/logger.h"
+#include "../core/paths.h"
 #include "draw.h"
 #include "frame_rate.h"
 #include "../input/input_events.h"
@@ -88,6 +91,27 @@ void initGl() {
 	glDepthFunc(GL_LEQUAL);
 	glEnable(GL_DEPTH_TEST);
 }
+
+// The game's icon in the task bar and Alt+Tab (plan game-icon, tools/textures/game_icon.py). Wayland may ignore it and
+// take the icon from a .desktop file instead. A missing file is logged, the window keeps the desktop's icon.
+void setIcon(SDL_Window* window) {
+	constexpr const char* PATH = MEDIA_DIR "textures/ui/icon.png";
+	int width = 0;
+	int height = 0;
+	int channels = 0;
+	stbi_set_flip_vertically_on_load_thread(0); // rows top-down, as SDL wants them (Texture::Decode flips for GL)
+	stbi_uc* pixels = stbi_load(PATH, &width, &height, &channels, 4);
+	if (pixels == nullptr) {
+		LOG_ERRORF("graphics", "No window icon %s: %s", PATH, stbi_failure_reason());
+		return;
+	}
+	if (SDL_Surface* icon = SDL_CreateSurfaceFrom(width, height, SDL_PIXELFORMAT_RGBA32, pixels, width * 4)) {
+		if (!SDL_SetWindowIcon(window, icon))
+			LOG_ERRORF("graphics", "Window icon not set: %s", SDL_GetError());
+		SDL_DestroySurface(icon);
+	}
+	stbi_image_free(pixels);
+}
 } // namespace
 
 namespace Window {
@@ -98,6 +122,7 @@ bool open(int width, int height, bool fullscreen) {
 		flags |= SDL_WINDOW_FULLSCREEN;
 	if (!gGl.open("Dungeon Crawl", width, height, flags))
 		return false;
+	setIcon(gGl.window);
 	initGl();
 	resized();
 	return true;

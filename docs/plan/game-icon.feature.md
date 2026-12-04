@@ -1,6 +1,6 @@
 # Game icon: window, desktop and release icon
 
-Status: draft 2026-12-04, size S, needs nothing first.
+Status: implemented 2026-12-04, waiting for the user's play-test. Was: draft 2026-12-04, size S, needs nothing first.
 
 ## Idea
 
@@ -25,5 +25,5 @@ The user (2026-12-04): one 128x128 PNG is fine for now. No other sizes, no `.ico
 
 ## Play-test
 
-* Start the game (`bin/game`): the window's task bar entry and Alt+Tab show the new icon.
+* `bin/game --level 1`: the window's task bar entry and Alt+Tab show the new icon.
 * On X11 the icon shows; on Wayland it may stay the generic one (`SDL_VIDEO_DRIVER=x11 bin/game` to check), the `.desktop` file comes with [desktop-link](desktop-link.feature.draft.sonet.md).

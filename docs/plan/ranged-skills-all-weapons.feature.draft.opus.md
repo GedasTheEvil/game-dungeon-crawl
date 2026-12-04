@@ -30,16 +30,23 @@ throwing stick, javelin, the was-sceptre (and the test bow).
   ("twice the fire"). New tuning constants next to `FLAMING_ARROW_BONUS_PERCENT` (`src/level/rules/skills.h`), a
   per-weapon bonus (a `WeaponDef` field, or a check on `MissileKind::Bolt`) is the implementer's choice. The sceptre's
   own fire share (`mix = {40, 0, 20, 40}`) keeps its proportions as the bow's mix does: the bonus goes on top as fire.
-* **Arrows of Satet, Sting of Serket:** every ranged weapon. A blunt stone or stick then cuts too: fine, the
-  user asked for all.
-* **Brazier fire arrows** (`Player::fireArrows`, `dungeon_interact.cpp` lights them only with a bow owned): not a
-  skill, out of scope. Leave as is unless the user says otherwise.
+* **Arrows of Satet, Sting of Serket:** every ranged weapon. A blunt stone or stick then cuts and may bleed too
+  (the user, 2026-12-04: yes).
+* **Brazier fire arrows** (`Player::fireArrows`, `dungeon_interact.cpp` lights them only with a bow owned): bows
+  only, as today (the user, 2026-12-04). A shot lit at a brazier still neither gets the skill's bonus nor costs.
 * **The looks:** a flaming shot of a sling, stick or javelin burns as the flaming arrow does
   (`dungeon_render_effects.cpp`); the sceptre's bolt: a hotter, redder bolt or flames on it, the implementer's choice.
-* **Texts:** "Bow shots" becomes "Ranged shots" (or "Shots") in `src/level/rules/skills.cpp`, the lore and `rank2`
-  lines in `content/texts/skills.txt`, the manual (`docs/manual/index.html`) and the journal field notes
-  (`src/level/rules/journal.cpp`). The skill names stay (Flaming arrows, Arrows of Satet): the implementer may ask.
-  Glossary rows if a term changes.
+* **Names** (the user left the rename to the agent; decided 2026-12-04): "Flaming arrows" becomes **Fire of Ra**
+  (the sun's fire, the uraeus on his brow spits it; fits a bolt or a stone as well as an arrow). "Arrows of Satet"
+  becomes **Edge of Satet** (Satet, she who shoots, still the archer goddess; the edge is the cut, on any missile).
+  "Sting of Serket" stays (a sting fits every shot). `SkillId` names may stay or follow (`FlamingArrows`,
+  `SharpArrows`, `PoisonArrows`), the implementer's choice; the saves store the skills as bits by `SkillId` number (`Heka::Dump`), so a rename loads
+  old saves.
+* **Texts:** "Bow shots" becomes "Ranged shots" (or "Shots") and the new names in `src/level/rules/skills.cpp`, the lore
+  and `rank2` lines in `content/texts/skills.txt`, the manual (`docs/manual/index.html`), the journal field notes
+  (`src/level/rules/journal.cpp`), the HUD stamina-skill sign if it names the skill, the character select text (the
+  hunter starts with Arrows of Satet, `src/level/rules/characters.cpp`). Glossary rows: `sharp arrows`,
+  `flaming arrows`, `skill names`, `Hunter`, `starting bonus` (`docs/glossary.md`); grep the docs for the old names.
 * **Tests:** unit tests for a sling and a sceptre shot with each skill (damage, fire share, the sceptre's +50%), a
   monster missile not touched by them.
 * No save format change (the skills and weapons are saved as before).

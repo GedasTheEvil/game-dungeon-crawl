@@ -58,7 +58,7 @@ SaveSlots::Info SaveSlots::DescribeFile(const std::string& path) {
 	if (!fileTime(path, info.when))
 		return info;
 	info.used = true;
-	std::ifstream f(path);
+	std::ifstream f(path, std::ios::binary); // binary: \n on Windows too, and a sound seekg (plan windows-release)
 	std::string first;
 	f >> first;
 	if (first != FILE_TAG) { // a save from before the tag: the level comes first
@@ -132,7 +132,7 @@ std::optional<SaveSlots::Latest> SaveSlots::PickLatest(
 bool SaveSlots::SetFileDeaths(const std::string& path, int deaths) {
 	std::string text;
 	{
-		std::ifstream in(path);
+		std::ifstream in(path, std::ios::binary);
 		if (!in)
 			return false;
 		std::stringstream all;
@@ -146,7 +146,7 @@ bool SaveSlots::SetFileDeaths(const std::string& path, int deaths) {
 	std::error_code error;
 	const auto written = std::filesystem::last_write_time(path, error);
 	{
-		std::ofstream out(path);
+		std::ofstream out(path, std::ios::binary);
 		out << text;
 	}
 	if (!error)

@@ -15,31 +15,57 @@ else
 MARCH=-march=native
 endif
 RM=rm -f
+# WINDOWS=1 (with RELEASE=1, tools/release.sh --windows; plan windows-release): the game alone, cross-built with
+# llvm-mingw into build/release-win/bin/game.exe. Its compiler, SDL3 and FreeType come from tools/windows_toolchain.sh,
+# not pkg-config. libc++ and winpthread are linked in (only SDL3.dll ships next to it); -mwindows: no console window.
+ifdef WINDOWS
+WIN_DEPS=build/windows-deps
+CXX=$(WIN_DEPS)/llvm-mingw/bin/x86_64-w64-mingw32-clang++
+AR=$(WIN_DEPS)/llvm-mingw/bin/llvm-ar
+SDL_CFLAGS=-I$(WIN_DEPS)/sdl3/include
+SDL_LIBS=$(WIN_DEPS)/sdl3/lib/libSDL3.dll.a
+FT_CFLAGS=-I$(WIN_DEPS)/prefix/include/freetype2
+FT_LIBS=$(WIN_DEPS)/prefix/lib/libfreetype.a
+# mingw's M_PI and localtime_r, which glibc gives with _GNU_SOURCE.
+PLATFORM_DEFINES=-D_USE_MATH_DEFINES -D_POSIX_THREAD_SAFE_FUNCTIONS
+RELEASE_LDFLAGS=-static -mwindows
+EXE_SUFFIX=.exe
+else
+PLATFORM_DEFINES=-D_GNU_SOURCE=1
+endif
 # ccache in front of the compiler (plan check-build-header-rebuild): a rebuild after a branch switch, a merge or a
 # reverted header edit hits the cache. Silent fallback when ccache is absent; NO_CCACHE=1 opts out.
 ifndef NO_CCACHE
 CCACHE:=$(shell command -v ccache 2>/dev/null)
 endif
 # SDL3 (the game's window, input and audio, plans sdl3-window-input and sdl3-audio): its flags from pkg-config.
+ifndef WINDOWS
 SDL_CFLAGS:=$(shell pkg-config --cflags sdl3)
 SDL_LIBS:=$(shell pkg-config --libs sdl3)
 # FreeType (plan sharp-text-ttf): the render library bakes TrueType glyphs at the drawn pixel size. FreeType itself, not
 # SDL3_ttf: the libraries have no SDL (tools/check_layers.sh).
 FT_CFLAGS:=$(shell pkg-config --cflags freetype2)
 FT_LIBS:=$(shell pkg-config --libs freetype2)
+endif
 # -Wno-missing-field-initializers: a table row in designated initializers leaves out what it does not need.
 # The GL loader's header (external/glad, plan gl-core-foundation) as a system header: no warnings from its code.
 GLAD_CFLAGS=-isystem external/glad/include
-CXXFLAGS=-std=c++23 -Wall -Wextra -Wno-missing-field-initializers -pedantic -Wold-style-cast -O3 $(MARCH) $(RELEASE_DEFINES) $(SDL_CFLAGS) $(FT_CFLAGS) $(GLAD_CFLAGS) -D_GNU_SOURCE=1 -MMD -MP
+CXXFLAGS=-std=c++23 -Wall -Wextra -Wno-missing-field-initializers -pedantic -Wold-style-cast -O3 $(MARCH) $(RELEASE_DEFINES) $(SDL_CFLAGS) $(FT_CFLAGS) $(GLAD_CFLAGS) $(PLATFORM_DEFINES) -MMD -MP
 TIDY_CPPFLAGS=-std=c++23 $(SDL_CFLAGS) $(FT_CFLAGS) $(GLAD_CFLAGS) -D_GNU_SOURCE=1
 # Game and tools link only what they use: GL and SDL for every window (no GLUT, plan gl-core-tools).
 GL_LIBS=-lGL -lm -ldl $(FT_LIBS)
 # The game loads GL through SDL (SDL_GL_GetProcAddress, src/game/gl_window.cpp): no libGL link, SDL opens the driver.
+ifdef WINDOWS
+GAME_LIBS=$(FT_LIBS)
+else
 GAME_LIBS=-lm -ldl $(FT_LIBS)
+endif
 
 # Each src/<dir>/ may hold one level of topic sub-directories (src/level/ui/): still the same library.
 SOURCES=$(sort $(wildcard src/*/*.cpp src/*/*/*.cpp))
-ifdef RELEASE_HOST
+ifdef WINDOWS
+BUILD=build/release-win
+else ifdef RELEASE_HOST
 BUILD=build/release-host
 else ifdef RELEASE
 BUILD=build/release
@@ -80,7 +106,7 @@ LEVEL_LIB_OBJECTS=$(LEVEL_LIB_SOURCES:%.cpp=$(BUILD)/%.o)
 SIM_LIB_OBJECTS=$(SIM_LIB_SOURCES:%.cpp=$(BUILD)/%.o)
 RENDER_LIB_OBJECTS=$(RENDER_LIB_SOURCES:%.cpp=$(BUILD)/%.o) $(EXTERNAL_OBJECTS)
 
-EXECUTABLE=$(BIN)/game
+EXECUTABLE=$(BIN)/game$(EXE_SUFFIX)
 APP_SOURCES=$(filter-out $(BASE_LIB_SOURCES) $(LEVEL_LIB_SOURCES) $(SIM_LIB_SOURCES) $(RENDER_LIB_SOURCES),$(SOURCES))
 APP_OBJECTS=$(APP_SOURCES:%.cpp=$(BUILD)/%.o)
 
@@ -212,8 +238,9 @@ $(SNAPDIFF): $(SNAPDIFF_SOURCES:%.cpp=$(BUILD)/%.o) $(EXTERNAL_OBJECTS)
 	@mkdir -p $(@D)
 	$(GATE) $(CXX) $^ -o $@
 
-# The release zip (plans release-zip, portable-linux-release; tools/release.sh): the game built in the sniper container,
-# its lib/ (SDL3), media, content and Play. ARGS=--allow-dirty, --host (built on this PC), --smoke (run on other distros).
+# The release zip (plans release-zip, portable-linux-release, windows-release; tools/release.sh): the game built in the sniper container,
+# its lib/ (SDL3), media, content and Play. ARGS=--allow-dirty, --host (built on this PC), --smoke (run on other distros),
+# --windows (the Windows zip, cross-built).
 release:
 	./tools/release.sh $(ARGS)
 

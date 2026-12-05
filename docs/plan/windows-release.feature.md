@@ -1,6 +1,6 @@
 # Windows release zip: cross-built with llvm-mingw, smoke-tested in Wine
 
-Status: draft 2026-12-03, size L, needs nothing first.
+Status: implemented 2026-12-05, waiting for the user's play-test. Was: draft 2026-12-03, size L, needs nothing first.
 
 ## Idea
 
@@ -76,6 +76,9 @@ Open points (the implementer's choice):
 
 ## Play-test
 
-* `tools/release.sh --windows`, unpack the zip on a Windows PC (or `wine Play.bat`), double-click `Play.bat`.
+* `make release ARGS="--windows"`: `release-<version>-windows.zip`; unpack it on a Windows PC, double-click `Play.bat`
+  (or here: `cd` into the unpacked folder, `wine cmd /c Play.bat`).
 * Menu, options, play level 1 a few minutes: music, sound, mouse, keys 1/2, save and load a slot.
 * Quit, start again: the save and the settings are still there. No console window opened.
+* Linux unchanged (saves and settings now written in binary mode): `bin/game --level 1`, change a setting, save, quit,
+  start again: both still there.

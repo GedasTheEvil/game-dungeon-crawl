@@ -1,6 +1,7 @@
 #include <SDL3/SDL_error.h>
 #include <SDL3/SDL_init.h>
 #include <SDL3/SDL_hints.h>
+#include <SDL3/SDL_stdinc.h>
 #include <cstdlib>
 #include <malloc.h>
 #include <stdexcept>
@@ -25,10 +26,12 @@ static bool background = false; // --no-sound: an agent's or a tool's run, not r
 
 // A run in the background (--no-sound, a scenario): no music or sound effects, and the window on X11, so under
 // xvfb-run it opens there and not on a Wayland desktop (SDL3 prefers Wayland; WAYLAND_DISPLAY outlives xvfb-run). An
-// SDL_VIDEO_DRIVER set by the caller wins.
+// SDL_VIDEO_DRIVER set by the caller wins. Windows has no X11 (plan windows-release).
 static void runInBackground() {
-	setenv("SDL_AUDIO_DRIVER", "dummy", 1);
-	setenv("SDL_VIDEO_DRIVER", "x11", 0);
+	SDL_setenv_unsafe("SDL_AUDIO_DRIVER", "dummy", 1);
+#ifndef _WIN32
+	SDL_setenv_unsafe("SDL_VIDEO_DRIVER", "x11", 0);
+#endif
 }
 
 // The command line: a scenario run, a hand-played level or scenario (Scenario::loadPlay), or the plain game.
@@ -73,8 +76,10 @@ static bool parseArgs(int argc, char* argv[]) {
 
 int main(int argc, char* argv[]) {
 	// One malloc arena: the loading threads' own arenas (plan faster-loading) kept up to 0.3 GB of freed memory, and
-	// were no faster.
+	// were no faster. glibc only: Windows' heap has no such arenas (plan windows-release).
+#ifdef __GLIBC__
 	mallopt(M_ARENA_MAX, 1);
+#endif
 	Paths::enterRootDir(); // game.log, saves/ and the media from the repo root, wherever bin/game starts
 	Logger::initialize();
 

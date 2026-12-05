@@ -236,8 +236,6 @@ void drawRings(const PlayerHud::View& v) {
 	}
 }
 
-constexpr int SLOT_COUNT = PlayerHud::SLOT_COUNT;
-constexpr int ANTIDOTE_SLOT = PlayerHud::ANTIDOTE_SLOT;
 constexpr int AMULET_SLOT = PlayerHud::AMULET_SLOT;
 // The amulet slot only while one is worn; the others always (an empty potion slot shows none is left).
 bool shown(const PlayerHud::View& v, int i) { return i != AMULET_SLOT || v.slots[i].icon != PlayerHud::Icon::None; }

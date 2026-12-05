@@ -52,6 +52,18 @@ read their file arguments from the current directory.
   (`tools/release_smoke.sh ZIP [NAME...]`: Xvfb, Mesa, Install-check and a short scenario, no sound).
   `ARGS=--host` builds on this PC instead (`build/release-host`, no `lib/`, `-host` in the zip name): the target then
   needs this PC's glibc and `libsdl3-0`.
+* `make release ARGS=--windows` (plan [windows-release](plan/windows-release.feature.md)): `release-<version>-windows.zip`,
+  cross-built on this PC, no Windows machine. `tools/windows_toolchain.sh` fetches the pinned llvm-mingw (clang,
+  libc++, UCRT; no root), SDL3's mingw tree (the Linux release's SDL3 version) and FreeType (built static with
+  llvm-mingw, needs `cmake`) into `build/windows-deps/` (sha256 checked); `make RELEASE=1 WINDOWS=1` builds the game
+  alone into `build/release-win/bin/game.exe` (libc++ and winpthread linked in, `-mwindows`: no console window,
+  `game.log` is the log). The zip: `bin/game.exe`, `bin/SDL3.dll`, `Play.bat` (CRLF, starts from the game folder),
+  `media/`, `content/`, `manual/`, `release-notes.md`, empty `saves/`; no `Install-check`. `release.sh` fails when
+  `game.exe` needs a DLL outside Windows and `SDL3.dll`, and starts it once in Wine (`wine64`; own prefix
+  `build/windows-deps/wine-prefix`) from a folder named `Žaidimas` for 30 s: an early exit or an error in `game.log`
+  fails. Development, tests and tools stay on Linux: the Windows-only code is a few `#ifdef _WIN32` (the exe path in
+  `src/core/paths.cpp`, no X11 hint in `src/game/game.cpp`, no fork batch in `src/test/scenario.cpp`); saves and
+  `settings.ini` are written in binary mode, `\n` on both systems.
 * Version: `.version` in the repo root (shipped in the release zip), [pride versioning](https://pridever.org/)
   `PROUD.DEFAULT.SHAME`: PROUD for a release we are proud of, DEFAULT for a normal one, SHAME for fixing something
   embarrassing; a lower part resets to 0. `-dev` after it while a plan waits for its play-test. Who bumps what:

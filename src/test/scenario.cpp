@@ -36,7 +36,9 @@
 #include <string>
 #include <utility>
 #include <vector>
+#ifndef _WIN32
 #include <sys/wait.h>
+#endif
 #include <unistd.h>
 
 #include "../../external/stb/stb_image_write.h"
@@ -1325,6 +1327,13 @@ void step() {
 	}
 }
 
+#ifdef _WIN32
+// Windows has no fork (plan windows-release): the scenarios run on Linux only, the Windows game has no batch.
+int runInFork(const std::string& path) {
+	fprintf(stderr, "scenario: %s: a batch needs fork, Linux only\n", path.c_str());
+	return EXIT_CRASH;
+}
+#else
 // A batch's script in the forked game: the state is the parent's right after the load, as a lone run's first tick
 // sees it. It runs to its end without returning (finish exits).
 [[noreturn]] void runForked(const std::string& path) {
@@ -1339,6 +1348,20 @@ void step() {
 	for (;;)
 		step();
 }
+
+// A batch's script run in a fork of the loaded game: its exit code (EXIT_CRASH when it did not exit).
+int runInFork(const std::string& path) {
+	const pid_t pid = fork();
+	if (pid == 0)
+		runForked(path);
+	int status = 0;
+	if (pid < 0)
+		perror("scenario: fork");
+	else if (waitpid(pid, &status, 0) == pid && WIFEXITED(status))
+		return WEXITSTATUS(status);
+	return EXIT_CRASH;
+}
+#endif
 
 // Runs the batch's scripts one after another, each in a fork of the loaded game, so the assets load once
 // (plan scenario-light-startup). Prints "batch: start PATH" before a script's output and "batch: exit CODE SECONDS"
@@ -1355,15 +1378,7 @@ void step() {
 		fflush(stdout);
 		fflush(stderr);
 		const auto started = std::chrono::steady_clock::now();
-		const pid_t pid = fork();
-		if (pid == 0)
-			runForked(path);
-		int status = 0;
-		int code = EXIT_CRASH;
-		if (pid < 0)
-			perror("scenario: fork");
-		else if (waitpid(pid, &status, 0) == pid && WIFEXITED(status))
-			code = WEXITSTATUS(status);
+		const int code = runInFork(path);
 		const std::chrono::duration<double> took = std::chrono::steady_clock::now() - started;
 		printf("batch: exit %d %.2f\n", code, took.count());
 		if (code != EXIT_OK && code != EXIT_NEEDS_DRAW)

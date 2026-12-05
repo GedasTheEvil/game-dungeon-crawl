@@ -13,7 +13,7 @@ std::string gWritten; // the file's text as last read or written, so an unchange
 
 // The old file only had the motion effects switch.
 bool loadOld(Settings& settings) {
-	std::ifstream f(OLD_PATH);
+	std::ifstream f(OLD_PATH, std::ios::binary);
 	if (!f)
 		return false;
 	std::string name;
@@ -32,7 +32,7 @@ bool SettingsFile::Enabled() { return gEnabled; }
 void SettingsFile::Load(Settings& settings) {
 	if (!gEnabled)
 		return;
-	std::ifstream f(PATH);
+	std::ifstream f(PATH, std::ios::binary);
 	if (!f) {
 		gWritten = writeSettings(settings);
 		if (loadOld(settings)) {
@@ -57,7 +57,8 @@ void SettingsFile::Save(const Settings& settings) {
 	std::string text = writeSettings(settings);
 	if (text == gWritten)
 		return;
-	std::ofstream f(PATH);
+	// Binary: \n on Windows too, the file reads the same on Linux (plan windows-release).
+	std::ofstream f(PATH, std::ios::binary);
 	f << text;
 	if (!f) {
 		LOG_WARNINGF("game", "Cannot write %s", PATH);

@@ -1,12 +1,12 @@
 # Windows release zip: cross-built with llvm-mingw, smoke-tested in Wine
 
-Status: implemented 2026-12-05, waiting for the user's play-test. Was: draft 2026-12-03, size L, needs nothing first.
+Status: solved 2026-12-06 (play-tested by the user). Was: implemented 2026-12-05, waiting for the user's play-test. Was: draft 2026-12-03, size L, needs nothing first.
 
 ## Idea
 
 The 2011 release had a Windows port: Dev-C++ under Wine, one `#ifdef` in the code. The code is still almost portable,
 so a Windows zip next to the Linux one (`make release`) is cheap now: cross-compile on this PC, test in Wine, no
-Windows machine needed to build. Follows [portable-linux-release](solved/portable-linux-release.tooling.md) (it left
+Windows machine needed to build. Follows [portable-linux-release](portable-linux-release.tooling.md) (it left
 Windows out of scope).
 
 Facts (2026-12-03, 1.18.0):
@@ -64,7 +64,7 @@ scenarios, play scripts and the tools stay on Linux; nothing in the dev loop bui
 * Release-time sanity only (not a test suite): `release.sh --windows` starts the exe once in Wine (installed here),
   `xvfb-run -a timeout -k 5 30 wine bin/game.exe --no-sound --level 1`, and fails if it exits early or `game.log`
   has an error (Wine's GL goes to the host Mesa). No scenarios, no unit tests on Windows.
-* Docs: [development.md](../development.md) (the Windows build, its downloads), release notes come via `plan.py`.
+* Docs: [development.md](../../development.md) (the Windows build, its downloads), release notes come via `plan.py`.
 
 Open points (the implementer's choice):
 

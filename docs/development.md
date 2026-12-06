@@ -52,7 +52,7 @@ read their file arguments from the current directory.
   (`tools/release_smoke.sh ZIP [NAME...]`: Xvfb, Mesa, Install-check and a short scenario, no sound).
   `ARGS=--host` builds on this PC instead (`build/release-host`, no `lib/`, `-host` in the zip name): the target then
   needs this PC's glibc and `libsdl3-0`.
-* `make release ARGS=--windows` (plan [windows-release](plan/windows-release.feature.md)): `release-<version>-windows.zip`,
+* `make release ARGS=--windows` (plan [windows-release](plan/solved/windows-release.feature.md)): `release-<version>-windows.zip`,
   cross-built on this PC, no Windows machine. `tools/windows_toolchain.sh` fetches the pinned llvm-mingw (clang,
   libc++, UCRT; no root), SDL3's mingw tree (the Linux release's SDL3 version) and FreeType (built static with
   llvm-mingw, needs `cmake`) into `build/windows-deps/` (sha256 checked); `make RELEASE=1 WINDOWS=1` builds the game

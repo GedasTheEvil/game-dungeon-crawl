@@ -172,3 +172,11 @@ Features:
 * `desktop-link`: Desktop link: an Install script adds the game to the Linux app menu with its icon
 * `game-icon`: Game icon: window, desktop and release icon
 * `ranged-skills-all-weapons`: Arrow skills work with every ranged weapon, flaming bolts for the sceptre
+
+## 1.23.0 (2026-12-06)
+
+Features:
+
+* `camera-zoom`: Camera zoom in and out with the + and - keys
+* `water-zone-pacing`: Zone 7 water pacing: slow wading, Hapi potions before deep water
+* `windows-release`: Windows release zip: cross-built with llvm-mingw, smoke-tested in Wine

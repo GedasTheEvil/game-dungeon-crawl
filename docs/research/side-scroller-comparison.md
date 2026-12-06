@@ -206,6 +206,6 @@ For each death cause, ask: could the player see it, did it warn, could they reac
 6: [checker-unlit-hazards](../plan/checker-unlit-hazards.feature.draft.opus.md),
 8: [reload-same-rolls](../plan/wont-do/reload-same-rolls.feature.md) (won't do: rerolls by a reload stay allowed),
 9: [boss-fairness-audit](../plan/solved/boss-fairness-audit.feature.md),
-10: [water-zone-pacing](../plan/water-zone-pacing.feature.md).
+10: [water-zone-pacing](../plan/solved/water-zone-pacing.feature.md).
 7 (a minimal map for everyone) has no draft: the map behind Wisdom of Seshat was the user's decision of 2026-12-02
 ([map-needs-seshat](../plan/solved/map-needs-seshat.feature.md)).

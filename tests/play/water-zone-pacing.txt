@@ -1,9 +1,0 @@
-# Plan water-zone-pacing, for `bin/game --play tests/play/water-zone-pacing.txt`: lvl28 (Cisterns of Sobek), a
-# level-53 player with the gear of that depth (balance today), no Favour of Hapi. A Blessing of Hapi chest lies a few
-# steps before the first water; every stretch of water on the way has a dry step at most 8 cells apart.
-level 28
-xp 1520000
-gear 24 19 80
-give melee 4
-equip khopesh
-give potion 1 5

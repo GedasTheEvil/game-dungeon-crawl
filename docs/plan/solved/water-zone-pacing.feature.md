@@ -1,10 +1,10 @@
 # Zone 7 water pacing: slow wading, Hapi potions before deep water
 
-Status: implemented 2026-12-04, waiting for the user's play-test. Was: draft 2026-12-03, size S, needs nothing first.
+Status: solved 2026-12-06 (play-tested by the user). Was: implemented 2026-12-04, waiting for the user's play-test. Was: draft 2026-12-03, size S, needs nothing first.
 
 ## Idea
 
-From the [side-scroller research](../research/side-scroller-comparison.md#9-water-levels): water levels are the most
+From the [side-scroller research](../../research/side-scroller-comparison.md#9-water-levels): water levels are the most
 hated levels of the genre (Sonic 1's Labyrinth Zone, TMNT's dam level, Ocarina's Water Temple), mostly for slow,
 imprecise movement and long stretches of it. Our Cisterns of Sobek (lvl28 to lvl32) are the water zone: wading is
 slow, crocodiles and hippos swim faster than the player, and the Blessing of Hapi potion or the Favour of Hapi skill

@@ -131,8 +131,8 @@ Once the user confirms an implemented plan is solved (tested / verified): `tools
   and rewrites the paths to them; a scenario that only mentions it is listed, park it by hand if it is about it;
 * removes its play script (`tests/play/` holds only plans waiting for a play-test), and its extra starts
   `tests/play/<slug>.<variant>.txt` (another character, say; `playtest` lists their commands too);
-* bumps `.version` for the solved plans' kinds and drops its `-dev` once no plan waits ([AGENTS.md](../AGENTS.md#version));
-  `move <slug> implemented` adds the `-dev`;
+* drops `.version`'s `-dev` once no plan waits; the number went up at `move <slug> implemented`, which adds the `-dev`
+  ([AGENTS.md](../AGENTS.md#version));
 * prints the commit message, and the tag command when the version changed without `-dev`.
 * on that tag-worthy version, appends its section to [release-notes.md](release-notes.md): the feature and bug plans
   implemented or solved since the last tag, not listed yet (tooling left out), as `` `slug`: title ``, never linked (the

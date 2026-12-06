@@ -19,7 +19,7 @@
                                goes straight to solved
     solve SLUG... [--playtested]
                                move solved, park the scenarios that are about it in tests/scenarios/solved/, remove
-                               its play script, bump .version (AGENTS.md, Version), print a commit message
+                               its play script, drop .version's -dev once no plan waits (AGENTS.md, Version), print a commit message
     reject SLUG NOTE...        a failed play-test: a "Play-test feedback" round with one "- [ ]" item per NOTE
     verdict TEXT...            the user's play-test reply, one item a line (or ";"): "ok SLUG" / "✓ SLUG" solves it
                                (play-tested), "no SLUG: note" / "✗ SLUG: note" rejects it
@@ -36,8 +36,9 @@
                                (not in solved/ and wont-do/ plans: those are history, their links may rot)
 
 Version (AGENTS.md, Version): .version is PROUD.DEFAULT.SHAME, with "-dev" while a plan is implemented and not solved.
-Only solve bumps the number (a feature: DEFAULT + 1, SHAME 0; bugs only: SHAME + 1; tooling: none); every move sets
-or drops "-dev". A version without "-dev" that changed gets its git tag, and a section in docs/release-notes.md: the
+The number goes up when a plan is implemented, once per cycle (from the last version without -dev to the next): a
+feature DEFAULT + 1, SHAME 0; a bug SHAME + 1 unless the cycle bumped already; tooling none. Solving only drops "-dev",
+with the last waiting plan. A version without "-dev" that changed gets its git tag, and a section in docs/release-notes.md: the
 feature and bug plans moved into solved/ since the last tag (tooling left out).
 
 A plan is found by its slug: SLUG[.KIND][.draft.MODEL].md in docs/plan/, solved/ or wont-do/. KIND: bug, feature,
@@ -700,7 +701,8 @@ def move(slug, stage, force=False, note="", in_solve=False):
     if where == "wont-do" and not re.search(r"won't do", status_line(new_path), re.I):
         print("Status line: add \"Won't do DATE: reason\" (docs/plans.md, Won't do)")
     if not in_solve:
-        sync_version()
+        # Implemented, or solved straight from a draft: the plan's kind bumps the cycle (bumped).
+        sync_version([kind or "feature"] if plan.stage == "draft" and where in ("implemented", "solved") else ())
     return 1 if broken else 0
 
 
@@ -708,19 +710,24 @@ VERSION_FILE = ROOT / ".version"
 VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)(-dev)?$")
 
 
-def bumped(number, kinds):
-    """The number (PROUD.DEFAULT.SHAME) after solving plans of these kinds: a feature (or an old plan without a kind)
-    raises DEFAULT once and resets SHAME, else a bug raises SHAME, tooling leaves it."""
+def bumped(version, kinds):
+    """The number (PROUD.DEFAULT.SHAME) after implementing plans of these kinds, from version (with or without -dev).
+    One bump per cycle (a release to the next): without -dev a feature (or an old plan without a kind) raises DEFAULT
+    and resets SHAME, else a bug raises SHAME. With -dev the cycle bumped already: SHAME 0 was a feature (nothing more),
+    SHAME > 0 a bug (a feature still raises DEFAULT, a bug nothing). Tooling leaves it."""
+    number = version.removesuffix("-dev")
     proud, default, shame = (int(x) for x in number.split("."))
-    if "feature" in kinds:
+    open_cycle = version.endswith("-dev")
+    if "feature" in kinds and not (open_cycle and shame == 0):
         return f"{proud}.{default + 1}.0"
-    if "bug" in kinds:
+    if "bug" in kinds and not open_cycle:
         return f"{proud}.{default}.{shame + 1}"
     return number
 
 
 def sync_version(kinds=()):
-    """Bumps .version for the plans of `kinds` just solved, and sets "-dev" while any plan waits for its play-test.
+    """Bumps .version for the plans of `kinds` just implemented (bumped), and sets "-dev" while any plan waits for its
+    play-test.
     Returns (old, new), both None without a .version file."""
     if not VERSION_FILE.exists():
         return None, None
@@ -729,7 +736,7 @@ def sync_version(kinds=()):
     if not m:
         print(f".version holds {old!r}, not PROUD.DEFAULT.SHAME[-dev]: left as it is", file=sys.stderr)
         return old, old
-    number = bumped(old.removesuffix("-dev"), kinds)
+    number = bumped(old, kinds)
     waiting = any(p.stage == "implemented" for p in plans().values())
     new = number + ("-dev" if waiting else "")
     if new != old:
@@ -925,7 +932,7 @@ def solve(args):
         print(f"no plan {', '.join(unknown)}", file=sys.stderr)
         return 1
     code, parked, removed, behaviour = 0, [], [], []
-    kinds = {index[slug].kind_or_default for slug in slugs if index[slug].stage != "solved"}
+    kinds = {index[slug].kind_or_default for slug in slugs if index[slug].stage == "draft"}  # implemented: bumped
     for slug in slugs:
         code |= move(slug, "solved", note=" (play-tested by the user)" if playtested else "", in_solve=True)
         about, mention = scenarios_about(slug)

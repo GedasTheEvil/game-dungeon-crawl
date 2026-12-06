@@ -130,11 +130,11 @@ class Repo(unittest.TestCase):
         self.assertIn("(../../../tests/scenarios/solved/fix_x.txt)", solved)
         self.assertNotIn("needs fix-x", self.run_tool("status"))
 
-    def test_version_dev_while_waiting_bumped_on_solve(self):
+    def test_version_bumped_on_implement_dev_dropped_on_solve(self):
         with open(self.root / "docs/plan/fix-x.bug.draft.opus.md", "a") as f:
             f.write("\n## Play-test\n\n* Look at x.\n")
         self.run_tool("move", "fix-x", "implemented")
-        self.assertEqual(self.read(".version"), "1.2.3-dev\n")  # implemented: no new number yet
+        self.assertEqual(self.read(".version"), "1.2.4-dev\n")  # a bug implemented: SHAME + 1, waits
         self.run_tool("lint")
         out = self.run_tool("verdict", "ok fix-x")
         self.assertEqual(self.read(".version"), "1.2.4\n")  # a bug: SHAME + 1, nothing waits: no -dev
@@ -144,12 +144,24 @@ class Repo(unittest.TestCase):
         (self.root / ".version").write_text("1.2.4-dev\n")
         self.assertIn("no plan waits", self.run_tool("lint", code=1))
 
-    def test_version_feature_bump_keeps_dev_while_others_wait(self):
-        self.implement_all()
-        self.assertEqual(self.read(".version"), "1.2.3-dev\n")
+    def test_version_one_bump_per_cycle_kept_while_others_wait(self):
+        self.implement_all()  # the bug (1.2.4-dev), then the feature (no kind): DEFAULT + 1 over it
+        self.assertEqual(self.read(".version"), "1.3.0-dev\n")
         out = self.run_tool("solve", "feat-y", "--playtested")
-        self.assertEqual(self.read(".version"), "1.3.0-dev\n")  # a feature (no kind): DEFAULT + 1; fix-x still waits
+        self.assertEqual(self.read(".version"), "1.3.0-dev\n")  # solving changes no number; fix-x still waits
         self.assertNotIn("git tag", out)
+        out = self.run_tool("solve", "fix-x", "--playtested")
+        self.assertEqual(self.read(".version"), "1.3.0\n")  # the last one: -dev dropped
+        self.assertIn("git tag -a 1.3.0", out)
+
+    def test_bumped_once_per_cycle(self):
+        self.assertEqual(plan.bumped("1.10.0", {"bug"}), "1.10.1")
+        self.assertEqual(plan.bumped("1.10.1-dev", {"feature"}), "1.11.0")
+        self.assertEqual(plan.bumped("1.11.0-dev", {"feature"}), "1.11.0")
+        self.assertEqual(plan.bumped("1.11.0-dev", {"bug"}), "1.11.0")
+        self.assertEqual(plan.bumped("1.10.1-dev", {"bug"}), "1.10.1")
+        self.assertEqual(plan.bumped("1.10.0", {"feature", "bug"}), "1.11.0")
+        self.assertEqual(plan.bumped("1.10.0", {"tooling"}), "1.10.0")
 
     def implement_all(self):
         for slug, name in (("fix-x", "fix-x.bug.draft.opus.md"), ("feat-y", "feat-y.draft.sonet.md")):
@@ -172,19 +184,19 @@ class Repo(unittest.TestCase):
         self.assertEqual(self.read(".version"), "1.3.0-dev\n")
         self.assertNotIn("## 1.3", self.read("docs/release-notes.md"))  # -dev stays: no section
         out = self.run_tool("verdict", "ok fix-x")
-        self.assertIn("docs/release-notes.md: section 1.3.1", out)
+        self.assertIn("docs/release-notes.md: section 1.3.0", out)
         notes = self.read("docs/release-notes.md")
-        section = notes.split("## 1.3.1 (")[1]
+        section = notes.split("## 1.3.0 (")[1]
         self.assertIn("Features:\n\n* `feat-y`: Y\n", section)
         self.assertIn("Bugs:\n\n* `fix-x`: Fix x\n", section)
         self.assertNotIn("tool-z", notes)
-        self.run_tool("lint")  # 1.3.1 not tagged yet, but it is .version
+        self.run_tool("lint")  # 1.3.0 not tagged yet, but it is .version
         self.git("add", ".")
-        self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "1.3.1")
-        self.git("tag", "1.3.1")
+        self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "1.3.0")
+        self.git("tag", "1.3.0")
         self.run_tool("release-notes", "--rebuild")
         rebuilt = self.read("docs/release-notes.md")
-        self.assertIn("## 1.3.1 (", rebuilt)
+        self.assertIn("## 1.3.0 (", rebuilt)
         self.assertIn("* `fix-x`: Fix x\n", rebuilt)
         self.assertNotIn("](", rebuilt)
         self.run_tool("lint")

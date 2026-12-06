@@ -82,9 +82,11 @@ Still ask before other git actions (rewriting `master` history, config, other br
 
 ## Version
 `.version` is `PROUD.DEFAULT.SHAME` ([development.md](docs/development.md#build-and-run)), with a `-dev` suffix
-while any plan is implemented and not yet solved (waiting for the user's play-test). The number changes only when
-plans are solved: `tools/plan.py solve` / `verdict` bump it (a feature: DEFAULT +1, SHAME 0; bugs only: SHAME +1;
-several at once: DEFAULT +1 once; tooling: none), `move ... implemented` adds `-dev`, the last solve drops it.
+while any plan is implemented and not yet solved (waiting for the user's play-test). The number goes up when a plan
+is implemented (`move ... implemented`, which adds `-dev`), counted from the last version without `-dev`: a bug
+SHAME +1, a feature DEFAULT +1 and SHAME 0, once per cycle (1.10.0 + bug: 1.10.1-dev; + feature: 1.11.0-dev; + more
+features or bugs: still 1.11.0-dev); tooling: none. Solving (`solve` / `verdict`) changes no number; the solve of the
+last waiting plan drops `-dev` (1.11.0). A rejected play-test keeps the version.
 Never edit `.version` by hand; `plan.py lint` (make check) fails when `-dev` does not match the plans. PROUD is the
 user's alone: never change it.
 A version without `-dev` that changed gets a git tag named as it (`git tag -a 1.4.2 -m 1.4.2`, no `v`; `solve`

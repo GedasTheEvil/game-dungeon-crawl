@@ -1,13 +1,13 @@
 #!/bin/bash
 # The release zip (plan release-zip): the portable game build, media, content, Play, the player manual (manual/)
-# and an empty saves/ in release-<version>.zip in the repo root (version: .version, pride versioning PROUD.DEFAULT.SHAME, see
+# and an empty saves/ in dungeon-crawl-<version>.zip in the repo root (version: .version, pride versioning PROUD.DEFAULT.SHAME, see
 # docs/development.md); Install-check (plan install-helper-script) checks the target PC,
 # Install-desktop (plan desktop-link) adds the game to the app menu.
 # Portable (plan portable-linux-release): bin/game is built in the Steam Runtime sniper container
 # (tools/release_build.sh), lib/ holds the SDL3 it was built with; both need only glibc >= GLIBC_FLOOR, checked here.
 # --host builds on this PC instead (build/release-host, no lib/: the target needs this PC's glibc and libsdl3-0).
 # --smoke runs the zip on other distros afterwards (tools/release_smoke.sh, pulls their images).
-# --windows (plan windows-release): release-<version>-windows.zip instead, game.exe cross-built with llvm-mingw
+# --windows (plan windows-release): dungeon-crawl-<version>-windows.zip instead, game.exe cross-built with llvm-mingw
 # (tools/windows_toolchain.sh, makefile WINDOWS=1), SDL3.dll next to it, Play.bat; started once in Wine as a check.
 # Usage: tools/release.sh [--allow-dirty] [--host] [--smoke] [--windows]
 set -eu
@@ -84,7 +84,7 @@ windows_smoke() { # zip
 windows_release() {
 	tools/windows_toolchain.sh
 	make RELEASE=1 WINDOWS=1 build/release-win/bin/game.exe
-	local zip_path=$PWD/release-$version-windows.zip
+	local zip_path=$PWD/dungeon-crawl-$version-windows.zip
 	rm -f "$zip_path"
 	mkdir release
 	trap 'rm -rf release' EXIT
@@ -132,7 +132,7 @@ else
 	game=build/release/bin/game
 fi
 
-zip_path="$PWD/release-$version.zip"
+zip_path="$PWD/dungeon-crawl-$version.zip"
 rm -f "$zip_path"
 mkdir release
 trap 'rm -rf release' EXIT

@@ -37,7 +37,7 @@ read their file arguments from the current directory.
 * ccache is used in front of the compiler when installed (`apt install ccache`; plan
   [check-build-header-rebuild](plan/solved/check-build-header-rebuild.tooling.md)): a rebuild after a branch
   switch, a merge or a reverted header edit hits the cache. `make NO_CCACHE=1` opts out; no ccache, no error. `ccache -s` shows the hit rate.
-* `make release` (plan [release-zip](plan/solved/release-zip.tooling.md)): `release-<version>.zip` in the repo
+* `make release` (plan [release-zip](plan/solved/release-zip.tooling.md)): `dungeon-crawl-<version>.zip` in the repo
   root (version: `.version`, `-dirty` appended for a dirty tree, which is refused unless `make release ARGS=--allow-dirty`).
   Holds `Play`, `Install-desktop` (plan [desktop-link](plan/solved/desktop-link.feature.md): app menu entry and icon in the home, `--desktop`, `--remove`; test `tools/install_desktop_test.sh`), `Install-check` (plan [install-helper-script](plan/solved/install-helper-script.feature.md): checks the glibc floor, the bundled `lib/` and a GL driver, lists the missing libs, prints one `apt install` line, installs nothing; test `tools/install_check_test.sh`), `bin/game` (the game only, `-march=x86-64-v2`), `lib/libSDL3.so.0`,
   `media/`, `content/`, the player manual `manual/` (a copy of `docs/manual/`, open `manual/index.html`) and an empty `saves/`. The music fallback `soundtrack.ogg` ships if it is present locally.
@@ -52,7 +52,7 @@ read their file arguments from the current directory.
   (`tools/release_smoke.sh ZIP [NAME...]`: Xvfb, Mesa, Install-check and a short scenario, no sound).
   `ARGS=--host` builds on this PC instead (`build/release-host`, no `lib/`, `-host` in the zip name): the target then
   needs this PC's glibc and `libsdl3-0`.
-* `make release ARGS=--windows` (plan [windows-release](plan/solved/windows-release.feature.md)): `release-<version>-windows.zip`,
+* `make release ARGS=--windows` (plan [windows-release](plan/solved/windows-release.feature.md)): `dungeon-crawl-<version>-windows.zip`,
   cross-built on this PC, no Windows machine. `tools/windows_toolchain.sh` fetches the pinned llvm-mingw (clang,
   libc++, UCRT; no root), SDL3's mingw tree (the Linux release's SDL3 version) and FreeType (built static with
   llvm-mingw, needs `cmake`) into `build/windows-deps/` (sha256 checked); `make RELEASE=1 WINDOWS=1` builds the game

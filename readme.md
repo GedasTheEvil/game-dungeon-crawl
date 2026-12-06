@@ -21,8 +21,10 @@ Started as my bachelor's degree work in 2011.
 
 ## Play
 
-Linux only. Build it ([development.md](docs/development.md)), then run `./Play`. The release zip (`make release`) runs
-on any x86-64 Linux with glibc 2.31+ and OpenGL 3.3: unzip, `./Install-check`, `./Play`. Keyboard, mouse or gamepad.
+Build it on Linux ([development.md](docs/development.md)), then run `./Play`. The release zip (`make release`) runs
+on any x86-64 Linux with glibc 2.31+ and OpenGL 3.3: unzip, `./Install-check`, `./Play`; `./Install-desktop` adds it
+to the app menu. The Windows zip (`make release ARGS=--windows`, cross-built on Linux): unzip, `Play.bat`. Keyboard,
+mouse or gamepad.
 
 * The player's manual (characters, controls, monsters, items, skills): [docs/manual/index.html](docs/manual/index.html),
   also in the game under Extras > How to Play for the keys.

@@ -273,15 +273,16 @@ constexpr std::array<ItemDef, FIRST_AMULET> ITEMS = {{
 		  .testOnly = true}},
 	// The lector priest's own (plan lector-priest): the forked staff with the animal head, as the Anubis swings it. Its
 	// head shoots a bolt of light, blunt, fire and pierce, so no monster shrugs all of it off. Never found; a shrine
-	// raises it a level, once each (29 in the campaign): half again a self-bow at the start, past a top composite bow
-	// per second over a fight well before its top (tests/unit/lector_priest_test.cpp). The post-campaign reward: it
+	// raises it a level, once each (29 in the campaign): past a chariot bow of its level at the start, past a top
+	// composite bow per second over a fight well before its top (tests/unit/lector_priest_test.cpp). The post-campaign
+	// reward: it
 	// hits harder than the bows and shoots at nearly point blank.
 	{.file = {ItemType::RANGED_WEAPON, 6},
 	 .text = {"Was-Sceptre", "Sceptre", "was-sceptre", ""},
 	 .weapon =
 		 {.model = "was_sceptre",
 		  .scale = 14,
-		  .damage = 12,
+		  .damage = 24,
 		  .range = 30,
 		  .shots = 5,
 		  .minRange = 1,

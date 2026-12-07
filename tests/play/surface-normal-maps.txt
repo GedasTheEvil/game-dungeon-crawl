@@ -1,4 +1,0 @@
-# Surface normal maps (plan surface-normal-maps): level 44, the Lake of Fire's basalt. Walls, floors and ceilings lit
-# through their normal maps. Earlier stones: bin/game --level 1 (cave), --level 5 (limestone blocks).
-god
-level 44

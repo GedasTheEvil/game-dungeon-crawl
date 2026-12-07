@@ -198,3 +198,9 @@ Bugs:
 Features:
 
 * `wall-normal-maps`: Wall normal maps proof of concept: stone and sandstone walls
+
+## 1.26.0 (2026-12-07)
+
+Features:
+
+* `surface-normal-maps`: Normal maps for every dungeon wall, floor and ceiling

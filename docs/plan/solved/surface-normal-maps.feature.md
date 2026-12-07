@@ -1,10 +1,10 @@
 # Normal maps for every dungeon wall, floor and ceiling
 
-Status: implemented 2026-12-07, waiting for the user's play-test. Was: draft 2026-12-07, size M, needs nothing first.
+Status: solved 2026-12-07 (play-tested by the user). Was: implemented 2026-12-07, waiting for the user's play-test. Was: draft 2026-12-07, size M, needs nothing first.
 
 ## Idea
 
-The follow-up of [wall-normal-maps](solved/wall-normal-maps.feature.md) (play-tested ok on stone and sandstone): every
+The follow-up of [wall-normal-maps](wall-normal-maps.feature.md) (play-tested ok on stone and sandstone): every
 surface texture in `media/textures/dungeon/` gets its `<name>_n.png`, so the lights shade the relief everywhere and
 no wall kind keeps the baked upper-left light next to a normal-mapped one (the `wall_plaster_broken` seam).
 
@@ -31,7 +31,7 @@ no wall kind keeps the baked upper-left light next to a normal-mapped one (the `
 * The cavity only darkens narrow hollows (`CAVITY_REACH` 3.5 px: joints, cracks, chips), and barely on the rough
   rock (`ROUGH_HOLLOWS` 0.2): wider, it turned the rock's lumps and grain into dark speckles.
 * Toon mode: the lamps light the relief flat, the ambient part stays.
-* Scenario `tests/scenarios/surface-normal-maps.txt`: one shot per stone (levels 1, 5, 21, 30, 33, 44, 50) and toon.
+* Scenario `tests/scenarios/solved/surface-normal-maps.txt`: one shot per stone (levels 1, 5, 21, 30, 33, 44, 50) and toon.
 
 ## Play-test
 

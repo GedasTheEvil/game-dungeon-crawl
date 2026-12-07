@@ -927,8 +927,9 @@ class Dungeon {
 	// Tells a refused shot, at most every SHOT_REFUSAL_REPEAT_MS: the dry click (Empty), or the dull knock and "Too
 	// close to shoot" (TooClose); the HUD's weapon slot blinks (Player::shotRefusedMs).
 	void RefuseShot(ShotRefusal why);
-	// The ranged weapon's shot at the draw's end: Shoot, one of its shots spent. A monster that came too close during
-	// the draw stops it (RefuseShot, nothing spent): false.
+	// The ranged weapon's shot at the draw's end: Shoot, one of its shots spent. No too-close check here: a draw
+	// already begun leaves even at point-blank (plan bow-draw-point-blank; ShotRefused is checked when it starts).
+	// False only when no shot is left (RefuseShot).
 	bool ShootWeapon(ItemKind weapon, int damage, int dir, float height, float aimRange);
 	// The interact key: does what InteractVerb says, nothing on None.
 	void Interact();

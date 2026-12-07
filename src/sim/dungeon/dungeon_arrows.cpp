@@ -96,8 +96,10 @@ void Dungeon::RefuseShot(ShotRefusal why) {
 	}
 }
 bool Dungeon::ShootWeapon(ItemKind weapon, int damage, int dir, float height, float aimRange) {
-	if (const ShotRefusal why = ShotRefused(weapon, dir); why != ShotRefusal::None) {
-		RefuseShot(why);
+	// Only the shots left are checked here: a monster that came too close during the draw does not stop it (plan
+	// bow-draw-point-blank; the too-close rule is checked when the draw starts, PlayerControl::BeginAttack).
+	if (sim.items->ShotsLeft(weapon, sim.player->stats.Shots(weapon)) == 0) {
+		RefuseShot(ShotRefusal::Empty);
 		return false;
 	}
 	const bool exact = weaponDef(weapon).testOnly; // plan test-weapons: 1 HP a hit, no shot spent

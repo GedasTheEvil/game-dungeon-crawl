@@ -137,6 +137,36 @@ TEST_CASE("a monster too close: no shot, nothing spent; from farther the shot fl
 	CHECK(world.Nearest() < plant);
 }
 
+// Plan bow-draw-point-blank: the too-close rule is checked when the draw starts only; a draw begun goes through.
+TEST_CASE("bow-draw-point-blank: a monster inside the minimum range at the draw's end is still shot") {
+	SimWorld world;
+	world.player.god = true;
+	REQUIRE(world.Load("tests/levels/archery"));
+	world.Equip(ItemKind::SelfBow);
+	world.WaitTicks(30);
+	REQUIRE(world.Walk(11.6f));
+	// Just out of the minimum range: back off to where the plant is no longer too close, then face it again.
+	for (int i = 0; i < 200 && world.dungeon.ShotRefused(ItemKind::SelfBow, 1) != Dungeon::ShotRefusal::None; i++)
+		world.HoldWalk(-1, UPDATE_TICK_MS);
+	world.HoldWalk(-1, 3 * UPDATE_TICK_MS); // a margin, so that the step forward is not too close yet
+	world.HoldWalk(1, UPDATE_TICK_MS);
+	world.WaitTicks(10);
+	const int plant = world.Nearest();
+	REQUIRE(world.dungeon.ShotRefused(ItemKind::SelfBow, 1) == Dungeon::ShotRefusal::None);
+	REQUIRE(world.Attack());
+	// The plant is rooted, so the player closes in during the draw: the same as a monster stepping in.
+	for (int i = 0; i < 40 && world.dungeon.ShotRefused(ItemKind::SelfBow, 1) == Dungeon::ShotRefusal::None; i++)
+		world.HoldWalk(1, UPDATE_TICK_MS);
+	REQUIRE(world.dungeon.ShotRefused(ItemKind::SelfBow, 1) == Dungeon::ShotRefusal::TooClose);
+	REQUIRE(world.player.attackStartMs >= 0);
+	REQUIRE_FALSE(world.player.attackLanded); // still drawing
+	world.Wait(1500);
+	CHECK_FALSE(world.Told("Too close to shoot"));
+	CHECK_FALSE(heard(world, WorldSound::ShotTooClose));
+	CHECK(world.items.ShotsLeft(ItemKind::SelfBow, 5) == 4);
+	CHECK(world.Nearest() < plant);
+}
+
 TEST_CASE("the minimum range counts only monsters: a wall right ahead never blocks a shot") {
 	SimWorld world; // the archery range's east end: the wall at col 23
 	world.player.god = true;

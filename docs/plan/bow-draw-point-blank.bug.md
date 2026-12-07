@@ -1,6 +1,6 @@
 # Bow: a draw already started fires even if a monster comes too close
 
-Status: draft 2026-12-07, size S, needs nothing first.
+Status: implemented 2026-12-07, waiting for the user's play-test. Was: draft 2026-12-07, size S, needs nothing first.
 
 The too-close rule ([ranged-weaker-than-melee](solved/ranged-weaker-than-melee.md)) is checked twice: when the draw
 starts (`PlayerControl::BeginAttack` → `Dungeon::ShotRefused`) and again at the draw's end (`Dungeon::ShootWeapon`,

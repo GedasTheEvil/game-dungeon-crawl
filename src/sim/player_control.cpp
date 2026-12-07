@@ -72,7 +72,8 @@ bool PlayerControl::UpdateAttack(int facing, float handHeight) {
 		const int damage = player.stats.Damage(weaponDamage(kind, def.damage, bag.Level(kind)));
 		const float reach = player.stats.WeaponReach(kind);
 		if (isRanged(kind)) {
-			// A monster come too close during the draw stops the shot (plan ranged-weaker-than-melee): the swing ends.
+			// The shot leaves at the draw's end, even with a monster come too close since the draw began (plan
+			// bow-draw-point-blank); only an empty bag of shots ends the swing.
 			if (!dungeon.ShootWeapon(kind, damage, facing, handHeight, reach)) {
 				player.attackStartMs = -1;
 				return false;

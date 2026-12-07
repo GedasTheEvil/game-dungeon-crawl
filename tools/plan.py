@@ -732,7 +732,12 @@ def move(slug, stage, force=False, note="", in_solve=False):
     text = REL_LINK.sub(lambda m: f"]({(old.parent / m.group(1)).resolve()}{m.group(2) or ''})", text)
     old.write_text(text)
     new_path.parent.mkdir(exist_ok=True)
-    subprocess.run(["git", "mv", str(old), str(new_path)], cwd=ROOT, check=True)
+    if subprocess.run(["git", "ls-files", "--error-unmatch", str(old)], cwd=ROOT, capture_output=True).returncode:
+        # A draft not committed yet (`new` leaves it unstaged, so a parallel task's commit does not take it along).
+        old.rename(new_path)
+        git("add", str(new_path), check=True)
+    else:
+        subprocess.run(["git", "mv", str(old), str(new_path)], cwd=ROOT, check=True)
     text = new_path.read_text()
     root = re.escape(str(ROOT))
     text = re.sub(rf"\]\(({root}/[^)#\s]+)(#[^)\s]*)?\)",

@@ -281,6 +281,13 @@ class Repo(unittest.TestCase):
         self.run_tool("lint")
         self.run_tool("new", "add-w", "--kind", "bug", "--model", "opus", "--size", "S", "Again", code=1)
 
+    def test_move_uncommitted_draft(self):
+        self.run_tool("new", "tool-w", "--kind", "tooling", "--model", "opus", "--size", "S", "W")
+        self.run_tool("move", "tool-w", "draft-sonet")
+        self.run_tool("move", "tool-w", "implemented")
+        self.assertIn("solved", self.read("docs/plan/solved/tool-w.tooling.md"))
+        self.assertFalse((self.root / "docs/plan/tool-w.tooling.draft.opus.md").exists())
+
     def test_find(self):
         out = self.run_tool("find", "IDEA", "y")
         self.assertIn("draft feat-y: Y", out)

@@ -180,3 +180,9 @@ Features:
 * `camera-zoom`: Camera zoom in and out with the + and - keys
 * `water-zone-pacing`: Zone 7 water pacing: slow wading, Hapi potions before deep water
 * `windows-release`: Windows release zip: cross-built with llvm-mingw, smoke-tested in Wine
+
+## 1.24.0 (2026-12-07)
+
+Features:
+
+* `boss-offscreen-tells`: Off-screen tells: boss attacks that start outside the view

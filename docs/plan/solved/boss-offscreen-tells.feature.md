@@ -1,10 +1,10 @@
 # Off-screen tells: boss attacks that start outside the view
 
-Status: implemented 2026-12-07, waiting for the user's play-test. Was: draft 2026-12-04, size M, needs nothing first.
+Status: solved 2026-12-07 (play-tested by the user). Was: implemented 2026-12-07, waiting for the user's play-test. Was: draft 2026-12-04, size M, needs nothing first.
 
 ## Idea
 
-From [boss-fairness-audit](solved/boss-fairness-audit.feature.md) (Off-screen hits): at 1x the camera shows about 1.75
+From [boss-fairness-audit](boss-fairness-audit.feature.md) (Off-screen hits): at 1x the camera shows about 1.75
 tiles either side of the player (1280x720, measured with Khepri's hitbox: his edge comes on the screen at a 1.5-tile
 gap), and about 1.3 rows above. Several boss attacks start farther out:
 
@@ -18,10 +18,10 @@ gap), and about 1.3 rows above. Several boss attacks start farther out:
 | Seth (lvl37) | roar (shoves, hurts) 2.0: yes; his charge's windup 2.5 to 7 out (the blow lands on the screen) | 2.0 / 7 | roar yes, charge no |
 
 Each has a tell (a windup clip, a sound), but the clip plays off the screen. Salt and Sanctuary's arenas got this
-complaint. No play data: the death log ([death-log](solved/death-log.tooling.md)) is empty so far, and the user has not
+complaint. No play data: the death log ([death-log](death-log.tooling.md)) is empty so far, and the user has not
 reported it; the reaches are measured.
 
-[camera-zoom](solved/camera-zoom.feature.md) (solved) already gives most of a fix: the zoom steps (80 / 100 / 125 /
+[camera-zoom](camera-zoom.feature.md) (solved) already gives most of a fix: the zoom steps (80 / 100 / 125 /
 150 %), the ease, the cap at the gameplay window, and the edge zone where monsters and their tells are not dimmed.
 This plan uses it in boss fights and adds an edge marker for what the zoom cannot show (the zoom's cap keeps it
 inside the gameplay window, and the player may play at 100 % or closer).
@@ -50,7 +50,7 @@ screenshots cover it.
 ### 2. The edge marker (the bulk)
 
 * A marker at the screen's edge on the boss's side while the boss is off the screen (its body's centre outside the
-  drawn frame, or above the top). A small arrow or eye in the HUD's look ([ui.md](../ui.md)), at the boss's screen
+  drawn frame, or above the top). A small arrow or eye in the HUD's look ([ui.md](../../ui.md)), at the boss's screen
   height clamped into the frame. It flashes while the boss winds up.
 * The screen point: `toScreen` (`game/draw.cpp`) of the boss's centre, the same projection the world was drawn with
   (so it follows the zoom, the peek and the shake). Not the 10x6 gameplay window: that is wider than the screen.

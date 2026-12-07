@@ -20,7 +20,7 @@ parts below instead of drawing their own.
 | Level gem (HUD badge) | `src/ui/hud/level_gem.cpp` | own scale, not a screen |
 | Player HUD (health, stamina, quick slots, keys, XP) | `src/ui/hud/player_hud.cpp` (values: `src/ui/hud/player_hud_view.cpp`) | 100 / `SCALE` high, width follows the window; over the game |
 | Boss bar | `src/ui/hud/boss_bar.cpp` | 100 high, width follows the window; moves above the player HUD when they would overlap |
-| Edge marker (the boss off the screen: a gold arrow on its side, red with a blinking glow while it winds up; [boss-offscreen-tells](plan/boss-offscreen-tells.feature.md)) | `src/ui/hud/edge_tell.cpp` (state: `edge_tell.h`) | 100 high, width follows the window; sides between y 30 and 80 (over the player HUD, under the status box) |
+| Edge marker (the boss off the screen: a gold arrow on its side, red with a blinking glow while it winds up; [boss-offscreen-tells](plan/solved/boss-offscreen-tells.feature.md)) | `src/ui/hud/edge_tell.cpp` (state: `edge_tell.h`) | 100 high, width follows the window; sides between y 30 and 80 (over the player HUD, under the status box) |
 | Zone banner (a campaign level starts: the hour and gate, the zone, its guardian; else the level) | `src/ui/hud/zone_banner.cpp` (text: `levelBanner`, `src/level/campaign.h`) | 100 high, width follows the window; over the game, under the status box |
 | Status box (gameplay message) | `src/ui/hud/status_box.cpp` | 100 high, width follows the window; over the game |
 | Interact prompt ("[E] Open") | `src/ui/hud/interact_prompt.cpp` (layout: `InteractPrompt` in `src/level/ui/ui_layout.h`) | the player HUD's canvas; bottom right, moves above the HUD when they would overlap |

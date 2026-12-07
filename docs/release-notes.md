@@ -186,3 +186,9 @@ Features:
 Features:
 
 * `boss-offscreen-tells`: Off-screen tells: boss attacks that start outside the view
+
+## 1.24.1 (2026-12-07)
+
+Bugs:
+
+* `bow-draw-point-blank`: Bow: a draw already started fires even if a monster comes too close

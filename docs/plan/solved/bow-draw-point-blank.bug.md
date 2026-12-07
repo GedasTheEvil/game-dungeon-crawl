@@ -1,8 +1,8 @@
 # Bow: a draw already started fires even if a monster comes too close
 
-Status: implemented 2026-12-07, waiting for the user's play-test. Was: draft 2026-12-07, size S, needs nothing first.
+Status: solved 2026-12-07 (play-tested by the user). Was: implemented 2026-12-07, waiting for the user's play-test. Was: draft 2026-12-07, size S, needs nothing first.
 
-The too-close rule ([ranged-weaker-than-melee](solved/ranged-weaker-than-melee.md)) is checked twice: when the draw
+The too-close rule ([ranged-weaker-than-melee](ranged-weaker-than-melee.md)) is checked twice: when the draw
 starts (`PlayerControl::BeginAttack` → `Dungeon::ShotRefused`) and again at the draw's end (`Dungeon::ShootWeapon`,
 called from `PlayerControl::UpdateAttack`). The second check cancels a draw the player already committed to. The user
 wants it gone: once the draw has started, the shot leaves, even at point-blank.

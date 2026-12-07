@@ -1,6 +1,0 @@
-# Plan bow-draw-point-blank, for `bin/game --play tests/play/bow-draw-point-blank.txt`: the Hunter (bow in hand) on level 1,
-# in god mode. Find a walking monster, start the draw while it is a few steps off and let it come in: the arrow still
-# leaves and hits. With a monster already at your feet, attack still says "Too close to shoot".
-god
-level 1
-character hunter

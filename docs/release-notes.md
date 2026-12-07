@@ -192,3 +192,9 @@ Features:
 Bugs:
 
 * `bow-draw-point-blank`: Bow: a draw already started fires even if a monster comes too close
+
+## 1.25.0 (2026-12-07)
+
+Features:
+
+* `wall-normal-maps`: Wall normal maps proof of concept: stone and sandstone walls

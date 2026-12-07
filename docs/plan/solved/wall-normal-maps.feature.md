@@ -1,6 +1,6 @@
 # Wall normal maps proof of concept: stone and sandstone walls
 
-Status: implemented 2026-12-07, waiting for the user's play-test. Was: draft 2026-12-07, size M, needs nothing first.
+Status: solved 2026-12-07 (play-tested by the user). Was: implemented 2026-12-07, waiting for the user's play-test. Was: draft 2026-12-07, size M, needs nothing first.
 
 ## Idea
 
@@ -52,7 +52,7 @@ Decided with the user:
   on average).
 * Toon mode: the map is off (the cel bands over the relief looked blotchy); toon walls show the cavity darkening only.
 * Known seam: `wall_plaster_broken`'s bare stone half keeps the baked light beside a normal-mapped `wall_stone`.
-* Scenario `tests/scenarios/wall-normal-maps.txt` (level 5 cracked stone, level 33 worn sandstone, toon).
+* Scenario `tests/scenarios/solved/wall-normal-maps.txt` (level 5 cracked stone, level 33 worn sandstone, toon).
 
 ## Play-test
 

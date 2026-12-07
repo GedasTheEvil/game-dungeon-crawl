@@ -1,4 +1,0 @@
-# Wall normal maps (plan wall-normal-maps): level 33, Seth's desert, on a worn sandstone wall. Walk along it with a
-# torch near. The stone walls: bin/game --level 5.
-god
-level 33 at 7 3

@@ -11,9 +11,9 @@ each other. All noise is periodic (FFT synthesis), so a texture also tiles with 
 exception is wall_plaster_broken: plaster on the left, bare stone (as wall_stone) on the right, the
 transition from a painted wall to a stone one (mirrored when the stone is on the left).
 
-Relief is baked in as shading from the upper left; the walls are flat quads. The normal-mapped ones (plan
-wall-normal-maps: lit()) instead get <name>_n.png, a tangent-space normal map of the same height field for the
-game's point lights, and only a cavity darkening in their colour.
+Relief is left to the game's point lights (plans wall-normal-maps, surface-normal-maps): finish() keeps only a
+cavity darkening in the colour and main() writes <name>_n.png beside each texture, a tangent-space normal map of the
+same height field; the surfaces are flat quads. The rock face alone keeps its relief baked in (baked()).
 """
 
 import math
@@ -100,18 +100,6 @@ def soften(a, sigma):
     return np.real(np.fft.ifft2(np.fft.fft2(a) * k)).astype(np.float32)
 
 
-def relief(h, strength):
-    """Lambert shading of height field h (periodic) lit from the upper left, 1 on flat ground.
-    The height is blurred first: grain belongs in the colour, shaded it turns into noise."""
-    h = soften(h, 1.2)
-    gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * 0.5 * strength
-    gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * 0.5 * strength
-    light = np.array([-0.42, -0.58, 0.70])
-    light /= np.linalg.norm(light)
-    d = (-gx * light[0] - gy * light[1] + light[2]) / np.sqrt(gx * gx + gy * gy + 1)
-    return np.clip(d / light[2], 0.35, 1.35)
-
-
 def blur(a, radius):
     img = Image.fromarray(np.clip(a * 255, 0, 255).astype(np.uint8))
     return np.asarray(img.filter(ImageFilter.GaussianBlur(radius)), np.float32) / 255
@@ -166,13 +154,34 @@ def cracks(seed, count, length, width):
     return lines(paths)
 
 
-def finish(col, h, strength):
-    return np.clip(col * relief(h, strength)[..., None], 0, 1)
+def baked(col, h, strength):
+    """The relief baked in as light from the upper left, no normal map: the rock face, seen from afar, lit by far
+    lights nearly head-on, where a normal map shows little."""
+    h = soften(h, 1.2)
+    gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * 0.5 * strength
+    gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * 0.5 * strength
+    light = np.array([-0.42, -0.58, 0.70])
+    light /= np.linalg.norm(light)
+    d = (-gx * light[0] - gy * light[1] + light[2]) / np.sqrt(gx * gx + gy * gy + 1)
+    return np.clip(col * np.clip(d / light[2], 0.35, 1.35)[..., None], 0, 1)
+
+
+# The normal map of the texture being made: finish() leaves it here, main() writes it (plan surface-normal-maps).
+normals = {"map": None}
+
+
+def finish(col, h, strength, hollows=1.0):
+    """The colour with the relief left to the lights; strength is the old baked relief's, the normal map's slopes
+    and the cavity's depth scale with it. hollows scales the cavity: low for rough rock, whose fine grain it would
+    darken into speckles."""
+    normals["map"] = normal_map(h, strength * NORMAL_SCALE)
+    return np.clip(col * (NORMAL_LIFT * cavity(h, strength * CAVITY_SCALE * hollows))[..., None], 0, 1)
 
 
 def normal_map(h, strength):
     """Tangent-space normal map of height field h (periodic, so it tiles), RGB = n * 0.5 + 0.5. u runs right, v up
-    (image top = top of the wall). Blurred more than relief()'s: the point lights shade the grain into noise."""
+    (image top = top of the wall). Blurred first, and more than the colour's grain: shaded by the point lights, fine
+    grain turns into noise."""
     h = soften(h, NORMAL_SOFTEN)
     gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * 0.5 * strength
     gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * 0.5 * strength  # down the image: v falls
@@ -184,21 +193,18 @@ def normal_map(h, strength):
 def cavity(h, depth):
     """1 on the surface, darker where h lies below its neighbourhood (joints, crack and chip bottoms): the light no
     lamp gives, kept in the colour of a normal-mapped texture."""
-    below = soften(h, 6.0) - soften(h, 1.2)
+    below = soften(h, CAVITY_REACH) - soften(h, 1.2)
     return np.clip(1 - depth * np.maximum(below, 0), 0.55, 1)
 
 
-# Normal-mapped textures (plan wall-normal-maps): their relief strength, against relief()'s baked 5.0 the point
-# lights' wrapped Lambert (0.7 of the diffuse) shows less, so the slopes are steeper.
-NORMAL_STRENGTH = 16.0
+# The normal maps' slopes per unit of the old baked strength (plan wall-normal-maps: 16 for 5): the point lights'
+# wrapped Lambert (0.7 of the diffuse) from nearly in front shows less, so the slopes are steeper.
+NORMAL_SCALE = 3.2  # the world shader (render/lighting.cpp) undoes it for the ambient relief: keep both
 NORMAL_SOFTEN = 2.2
-CAVITY_DEPTH = 2.6
+CAVITY_SCALE = 0.52  # the cavity's depth per unit of strength (2.6 for 5)
+ROUGH_HOLLOWS = 0.2  # finish()'s hollows for the rough rock (cave walls, rough ceiling)
+CAVITY_REACH = 3.5  # px: the hollows it darkens are narrower (joints, cracks, chips), not the rock's lumps
 NORMAL_LIFT = 1.06  # the colour's, against the light the tilted normals lose on average
-
-
-def lit(col, h):
-    """(colour, normal map): the relief left to the game's lights."""
-    return np.clip(col * (NORMAL_LIFT * cavity(h, CAVITY_DEPTH))[..., None], 0, 1), normal_map(h, NORMAL_STRENGTH)
 
 
 # ---------------------------------------------------------------- block layouts
@@ -361,8 +367,13 @@ def plastered(mask):
     s_col = s_col * (1 - 0.9 * ao)[..., None]
     # Shaded apart, each is periodic; the broken edge is not, so its lip gets gradients that do not wrap.
     gy, gx = np.gradient(blur(m, 1.2) * 6)
-    lip = np.clip(1 + 0.42 * gx + 0.58 * gy, 0.4, 1.6)
-    return np.clip(lerp(finish(s_col, s_h, 5.0), finish(p_col, p_h, 5.0), m) * lip[..., None], 0, 1)
+    stone_col = finish(s_col, s_h, 5.0)
+    stone_n = normals["map"]
+    plaster_col = finish(p_col, p_h, 5.0)
+    # The maps blended by the mask, the lip's slope from its gradient (image rows go down, v up).
+    n = lerp(stone_n, normals["map"], m) * 2 - 1 + np.stack([-gx, gy, np.zeros_like(gx)], -1) * 1.5
+    normals["map"] = n / np.linalg.norm(n, axis=-1, keepdims=True) * 0.5 + 0.5
+    return np.clip(lerp(stone_col, plaster_col, m), 0, 1)
 
 
 def wall_plaster():
@@ -384,29 +395,29 @@ def wall_plaster_broken():
 
 def wall_stone():
     col, h = stone()
-    return lit(col, h)
+    return finish(col, h, 5.0)
 
 
 def wall_stone_cracked():
     col, h = stone(chips=3, crack_count=1)
-    return lit(col, h)
+    return finish(col, h, 5.0)
 
 
 def wall_stone_sand():
     mound = 95 * np.sin(np.pi * X / N) ** 2 * (0.75 + 0.25 * noise(301, 1.8)[0][None, :])
     col, h = stone(extra_sand=mound * edge_fade(v=False)[0][None, :], joint_sand=0.9)
-    return lit(col, h)
+    return finish(col, h, 5.0)
 
 
 def wall_sandstone():
     col, h = stone(desert=True, joint_sand=0.5)
-    return lit(col, h)
+    return finish(col, h, 5.0)
 
 
 def wall_sandstone_worn():
     mound = 70 * np.sin(np.pi * X / N) ** 2 * (0.75 + 0.25 * noise(302, 1.8)[0][None, :])
     col, h = stone(extra_sand=mound * edge_fade(v=False)[0][None, :], chips=4, crack_count=1, joint_sand=1.0, desert=True)
-    return lit(col, h)
+    return finish(col, h, 5.0)
 
 
 def rough(strata_amount, vein=False, dark=1.0):
@@ -436,7 +447,7 @@ def rough_wall(strata_amount, vein=False):
     sand = smoothstep(-2, 2, Y - (N - sand_line()) + 4 * noise(110, 0.8))
     col = lerp(col, lerp(SAND_DARK, SAND, np.clip(0.55 + 0.25 * noise(113, 0.6), 0, 1)), sand)
     h = lerp(h[..., None], np.full((N, N, 1), 0.2), sand)[..., 0]
-    return finish(col, h, 4.0)
+    return finish(col, h, 4.0, ROUGH_HOLLOWS)
 
 
 def wall_rough():
@@ -593,7 +604,7 @@ def ceiling_sandstone_sandy():
 
 def ceiling_rough():
     col, h = rough(0.5, dark=0.8)
-    return finish(col, h, 4.0)
+    return finish(col, h, 4.0, ROUGH_HOLLOWS)
 
 
 def rock():
@@ -607,7 +618,7 @@ def rock():
     col = lerp(np.array([0.22, 0.17, 0.12]), np.array([0.38, 0.30, 0.21]),
                np.clip(0.5 + 0.2 * strata + 0.15 * mid + 0.12 * big, 0, 1))
     col *= (1 + 0.05 * fine + 0.06 * speckle(806, 0.02) - 0.5 * cr)[..., None]
-    return finish(col, h, 4.0)
+    return baked(col, h, 4.0)
 
 
 # ---------------------------------------------------------------- zone stones (plan zone-looks)
@@ -880,6 +891,9 @@ TEXTURES = [
 ]
 
 
+NO_NORMAL_MAP = {"floor_sand_edge"}  # an RGBA overlay over a floor, drawn without one
+
+
 def to_image(a):
     return Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8))
 
@@ -889,10 +903,10 @@ def main(out_dir, preview, only=None):
     for name, fn in TEXTURES:
         if only and name not in only:
             continue
+        normals["map"] = None
         out = fn()
-        if isinstance(out, tuple):  # (colour, normal map), plan wall-normal-maps
-            out, normals = out
-            to_image(normals).save(os.path.join(out_dir, name + "_n.png"), optimize=True)
+        if normals["map"] is not None and name not in NO_NORMAL_MAP:
+            to_image(normals["map"]).save(os.path.join(out_dir, name + "_n.png"), optimize=True)
         img = to_image(out)
         img.save(os.path.join(out_dir, name + ".png"), optimize=True)
         images[name] = img

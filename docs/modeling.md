@@ -165,7 +165,7 @@ Start from the one closest to the new model. Details per model: its docstring an
 | `ladder.py` | ladder pieces | stackable pieces in tile units |
 | `mechanism.py` | key, gate, lever, rock, crack, dart trap (pressure plate, dart holes), wall spikes and their slots, fire vent, sun disc, mirror (stand, mirror, pointer), ring platform, its housing and ring | static, one texture per lock colour |
 
-Generated textures (no model): `tools/textures/decals.py`, `surfaces.py` (also the walls' optional normal maps
-`<wall>_n.png`, plan wall-normal-maps); the UI sheets `hud_icons.py`,
+Generated textures (no model): `tools/textures/decals.py`, `surfaces.py` (also the surfaces' normal maps
+`<name>_n.png`, plan surface-normal-maps); the UI sheets `hud_icons.py`,
 `skill_icons.py`, `status_cards.py`, `journal_book.py`, `expedition_page.py`, `ribbon.py`, `inscriptions.py` (the
 hieroglyph sheet) and `font_sheet.py`.

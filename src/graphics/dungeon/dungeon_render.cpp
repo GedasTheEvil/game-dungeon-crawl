@@ -29,13 +29,6 @@ constexpr float RING_CHEST_SCALE = 6.f;
 constexpr float RING_CHEST_LIFT = 3.f;
 constexpr float SAND_EDGE_LIFT = 0.04f; // the spilled sand over the stone floor, clear of its depth
 
-// A wall's texture and, while lit, its normal map if it has one (plan wall-normal-maps). The caller ends the map
-// (Lighting::setNormalMap(0)) before it draws anything else.
-void bindWall(const DecorSet& tex, int style) {
-	tex.wallTex[style].Bind();
-	Lighting::setNormalMap(static_cast<unsigned>(tex.wallNormal[style].ID()));
-}
-
 // One face of a cell, corners counter-clockwise from (s0, t0).
 void quad(const float n[3], const float v[4][3], const float st[4][2]) {
 	world().begin(Primitive::Quads);
@@ -46,7 +39,14 @@ void quad(const float n[3], const float v[4][3], const float st[4][2]) {
 	}
 	world().end();
 }
+// A wall's texture and its normal map.
+void bindWall(const DecorSet& tex, int style) { bindSurface(tex.wallTex[style], tex.wallNormal[style]); }
 } // namespace
+
+void bindSurface(const Texture& colour, const Texture& normal) {
+	colour.Bind();
+	Lighting::setNormalMap(static_cast<unsigned>(normal.ID()));
+}
 
 bool DungeonView::deepAt(int col, int row) const {
 	return d.IsInBounds(col, row) && d.MapAt(col, row).structure == Structure::DeepWater;
@@ -145,8 +145,9 @@ void DungeonView::drawCellSurfaces(int i, int j) {
 		const float n[3] = {0, 1, 0};
 		const float v[4][3] = {{box.left, b, 0}, {box.right, b, 0}, {box.right, b, -T}, {box.left, b, -T}};
 		const float st[4][2] = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
-		tex.floorTex[cell.floor].Bind();
+		bindSurface(tex.floorTex[cell.floor], tex.floorNormal[cell.floor]);
 		quad(n, v, st);
+		Lighting::setNormalMap(0); // the sand over it has none
 		if (cell.sandLeft || cell.sandRight) { // sand spilling over from the sand floor beside it
 			const float y = b + SAND_EDGE_LIFT;
 			const float lifted[4][3] = {{box.left, y, 0}, {box.right, y, 0}, {box.right, y, -T}, {box.left, y, -T}};
@@ -170,8 +171,9 @@ void DungeonView::drawCellSurfaces(int i, int j) {
 		const float n[3] = {0, -1, 0};
 		const float v[4][3] = {{0, h, 0}, {T, h, 0}, {T, h, -T}, {0, h, -T}};
 		const float st[4][2] = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
-		tex.ceilingTex[cell.ceiling].Bind();
+		bindSurface(tex.ceilingTex[cell.ceiling], tex.ceilingNormal[cell.ceiling]);
 		quad(n, v, st);
+		Lighting::setNormalMap(0);
 	}
 	if (hasShape(d.MapAt(i, j)))
 		drawShapeBlocks(i, j, b);
@@ -215,16 +217,14 @@ void DungeonView::drawShapeBlocks(int i, int j, float basinFloor) {
 				const float n[3] = {0, 1, 0};
 				const float v[4][3] = {{x0, y1, 0}, {x1, y1, 0}, {x1, y1, -T}, {x0, y1, -T}};
 				const float st[4][2] = {{x0 / T, 0}, {x1 / T, 0}, {x1 / T, 1}, {x0 / T, 1}};
-				Lighting::setNormalMap(0);
-				tex.floorTex[cell.floor].Bind();
+				bindSurface(tex.floorTex[cell.floor], tex.floorNormal[cell.floor]);
 				quad(n, v, st);
 			}
 			if (!solid(c, r - 1)) {
 				const float n[3] = {0, -1, 0};
 				const float v[4][3] = {{x0, y0, 0}, {x1, y0, 0}, {x1, y0, -T}, {x0, y0, -T}};
 				const float st[4][2] = {{x0 / T, 0}, {x1 / T, 0}, {x1 / T, 1}, {x0 / T, 1}};
-				Lighting::setNormalMap(0);
-				tex.ceilingTex[cell.ceiling].Bind();
+				bindSurface(tex.ceilingTex[cell.ceiling], tex.ceilingNormal[cell.ceiling]);
 				quad(n, v, st);
 			}
 			bindWall(tex, cell.wall);

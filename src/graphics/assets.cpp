@@ -24,7 +24,6 @@ namespace {
 // opaque at its left edge and thinning out by about half the cell; mirrored for the right.
 constexpr const char* FLOOR_SAND_EDGE_TEXTURE = MEDIA_DIR "textures/dungeon/floor_sand_edge.png";
 // The face of a solid cell: one image over 2 x 2 cells.
-constexpr const char* ROCK_TEXTURE = MEDIA_DIR "textures/dungeon/rock.png";
 
 // Static tile-unit model like the props: no Centrify, textured only. Null if the file is missing.
 std::unique_ptr<AnimatedModel> loadStaticModel(const char* path, Texture& tex) {
@@ -293,23 +292,22 @@ void loadDecor(DecorSet& decor) {
 	decor.decalTex.LoadPNG(MEDIA_DIR "textures/decorations/decals.png");
 	decor.inscriptionPlates.LoadPNG(MEDIA_DIR "textures/decorations/inscription_plates.png");
 	decor.hieroglyphTex.LoadPNG(MEDIA_DIR "textures/decorations/hieroglyphs.png");
-	auto loadSurfaces = [](Texture* tex, const char* const* names, int count) {
-		for (int s = 0; s < count; s++) {
-			char path[64];
-			snprintf(path, sizeof(path), MEDIA_DIR "textures/dungeon/%s.png", names[s]);
-			tex[s].LoadPNG(path);
-		}
-	};
-	loadSurfaces(decor.wallTex, WALL_STYLE_NAMES, WALL_STYLE_COUNT);
-	for (int s = 0; s < WALL_STYLE_COUNT; s++) { // optional: a wall without one stays as it is
+	// A texture and its optional normal map (a surface without one is lit flat).
+	auto loadSurface = [](Texture& tex, Texture& normal, const char* name) {
 		char path[64];
-		snprintf(path, sizeof(path), MEDIA_DIR "textures/dungeon/%s_n.png", WALL_STYLE_NAMES[s]);
+		snprintf(path, sizeof(path), MEDIA_DIR "textures/dungeon/%s.png", name);
+		tex.LoadPNG(path);
+		snprintf(path, sizeof(path), MEDIA_DIR "textures/dungeon/%s_n.png", name);
 		if (std::filesystem::exists(path))
-			decor.wallNormal[s].LoadPNG(path);
-	}
-	loadSurfaces(decor.floorTex, FLOOR_STYLE_NAMES, FLOOR_STYLE_COUNT);
-	loadSurfaces(decor.ceilingTex, CEILING_STYLE_NAMES, CEILING_STYLE_COUNT);
-	decor.rockTex.LoadPNG(ROCK_TEXTURE);
+			normal.LoadPNG(path);
+	};
+	for (int s = 0; s < WALL_STYLE_COUNT; s++)
+		loadSurface(decor.wallTex[s], decor.wallNormal[s], WALL_STYLE_NAMES[s]);
+	for (int s = 0; s < FLOOR_STYLE_COUNT; s++)
+		loadSurface(decor.floorTex[s], decor.floorNormal[s], FLOOR_STYLE_NAMES[s]);
+	for (int s = 0; s < CEILING_STYLE_COUNT; s++)
+		loadSurface(decor.ceilingTex[s], decor.ceilingNormal[s], CEILING_STYLE_NAMES[s]);
+	decor.rockTex.LoadPNG(MEDIA_DIR "textures/dungeon/rock.png");
 	decor.floorSandEdge.LoadPNG(FLOOR_SAND_EDGE_TEXTURE);
 	for (int d = 0; d < DECOR_COUNT; d++) {
 		if (decorModel(d) != d)

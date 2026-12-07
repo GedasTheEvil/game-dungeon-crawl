@@ -1,0 +1,30 @@
+# Surface normal maps (plan surface-normal-maps): every wall, floor and ceiling texture lit through its normal map,
+# one shot per stone: the cave's rough rock (level 1), limestone blocks (5), plaster (21), wet stone (30), sandstone
+# (33), basalt (44), granite (50). Toon mode last (normal maps off there).
+seed 1
+god
+level 1
+wait 5s
+screenshot cave
+level 5 at 9 21
+wait 5s
+screenshot stone
+level 21
+camera 30 10
+wait 5s
+screenshot plaster
+level 30
+wait 5s
+screenshot wetstone
+level 33 at 7 3
+wait 5s
+screenshot sandstone
+level 44
+wait 5s
+screenshot basalt
+level 50
+wait 5s
+screenshot granite
+toon on
+wait 5
+screenshot granite_toon

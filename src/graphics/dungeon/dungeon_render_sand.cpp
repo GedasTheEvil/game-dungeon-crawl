@@ -74,7 +74,7 @@ void DungeonView::drawSandDrift(int i, int j) {
 		for (int b = 0; b <= DRIFT_NZ; b++)
 			hs[a][b] = driftHeight(i, j, static_cast<float>(a) / DRIFT_NX, static_cast<float>(b) / DRIFT_NZ);
 
-	assets.decor.floorTex[FLOOR_SAND].Bind();
+	bindSurface(assets.decor.floorTex[FLOOR_SAND], assets.decor.floorNormal[FLOOR_SAND]);
 	if (quick)
 		world().colour(0.78f, 0.68f, 0.55f);
 	constexpr float DX = T / DRIFT_NX, DZ = T / DRIFT_NZ;
@@ -106,6 +106,7 @@ void DungeonView::drawSandDrift(int i, int j) {
 	}
 	world().end();
 	world().colour(1, 1, 1);
+	Lighting::setNormalMap(0);
 }
 // Same window and frame as drawSummonEffects: the dust of the steps in sand, a sand worm's ripple under the sand, the
 // sand falls pouring down.

@@ -128,13 +128,22 @@ SHADOW_LOOKUPS	return 1.0;
 // The normal map's normal (plan wall-normal-maps) around n, the frame from the screen derivatives of position and
 // texture coordinates (no tangent attribute; a mirrored texture flips with it). The derivatives are taken at the top
 // of main, before a discard can stop a neighbour.
-vec3 mappedNormal(vec3 n, vec3 dp1, vec3 dp2, vec2 duv1, vec2 duv2) {
+vec3 mappedNormal(vec3 n, vec3 m, vec3 dp1, vec3 dp2, vec2 duv1, vec2 duv2) {
 	vec3 dp2perp = cross(dp2, n), dp1perp = cross(n, dp1);
 	vec3 t = dp2perp * duv1.x + dp1perp * duv2.x;
 	vec3 b = dp2perp * duv1.y + dp1perp * duv2.y;
 	float scale = inversesqrt(max(max(dot(t, t), dot(b, b)), 1e-20));
-	vec3 m = texture(uNormalTex, vUv).xyz * 2.0 - 1.0;
 	return normalize(mat3(t * scale, b * scale, n) * m);
+}
+// The ambient light's share on a normal-mapped surface: the relief lit from the upper left, as the textures had it
+// baked in before (so the dark stays carved where no lamp reaches). m: the map's normal, its slopes NORMAL_SCALE times
+// the baked ones (tools/textures/surfaces.py).
+const float NORMAL_SCALE = 3.2;
+const vec3 AMBIENT_FROM = vec3(-0.42, 0.58, 0.70); // tangent space: up and to the left, out of the surface
+float ambientRelief(vec3 m) {
+	vec2 slope = m.xy / max(m.z, 0.05) / NORMAL_SCALE;
+	vec3 l = normalize(AMBIENT_FROM);
+	return clamp((dot(slope, l.xy) + l.z) / sqrt(dot(slope, slope) + 1.0) / l.z, 0.35, 1.35);
 }
 float edgeLight() {
 	if (uEdgeDim <= 0.0)
@@ -164,10 +173,14 @@ void main() {
 	vec3 view = uOrtho > 0.5 ? vec3(0.0, 0.0, -1.0) : vPos; // from the eye to the fragment
 	if (dot(n, view) > 0.0) // two-sided: the winding in the old models and tiles is not consistent
 		n = -n;
-	if (uNormalMap > 0.5 && uToon < 0.5) // cel bands over the relief turn blotchy: toon walls stay flat
-		n = mappedNormal(n, dp1, dp2, duv1, duv2);
-	vec3 eye = normalize(-view);
 	vec3 light = uAmbient;
+	if (uNormalMap > 0.5) {
+		vec3 m = texture(uNormalTex, vUv).xyz * 2.0 - 1.0;
+		light *= ambientRelief(m);
+		if (uToon < 0.5) // cel bands over the lamps' relief turn blotchy: in toon mode the lamps light it flat
+			n = mappedNormal(n, m, dp1, dp2, duv1, duv2);
+	}
+	vec3 eye = normalize(-view);
 	vec3 shine = vec3(0.0);
 	for (int i = 0; i < MAX_LIGHTS; i++) {
 		if (i >= uLightCount)

@@ -14,6 +14,10 @@
 class Item;
 struct Assets;
 
+// A dungeon surface's texture and, while lit, its normal map (plans wall-normal-maps, surface-normal-maps; ID 0: none,
+// lit flat). The caller ends the map (Lighting::setNormalMap(0)) before it draws anything else.
+void bindSurface(const Texture& colour, const Texture& normal);
+
 class DungeonView {
   public:
 	DungeonView(const Dungeon& dungeon, Assets& assets) : d(dungeon), assets(assets) {}

@@ -1,26 +1,29 @@
-// Wall normal maps (plan wall-normal-maps): `<wall>_n.png` beside a wall's texture, optional. The stone and sandstone
-// walls have one, of their texture's size, flat on average (blue up); every map belongs to a wall style.
+// Surface normal maps (plans wall-normal-maps, surface-normal-maps): `<name>_n.png` beside a dungeon texture,
+// optional in the game. Every wall, floor and ceiling has one (the rock face has its relief baked in), of its texture's
+// size, flat on average (blue up); every map belongs to a surface.
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
 #include "../../src/level/decor.h"
 #include "../../external/stb/stb_image.h"
+#include <algorithm>
 #include <filesystem>
+#include <iterator>
 #include <string>
+#include <vector>
 
 namespace {
 const std::string DIR = MEDIA_DIR "textures/dungeon/";
 
-bool isWallStyle(const std::string& name) {
-	for (const char* wall : WALL_STYLE_NAMES)
-		if (name == wall)
-			return true;
-	return false;
+std::vector<std::string> surfaces() {
+	std::vector<std::string> names(std::begin(WALL_STYLE_NAMES), std::end(WALL_STYLE_NAMES));
+	names.insert(names.end(), std::begin(FLOOR_STYLE_NAMES), std::end(FLOOR_STYLE_NAMES));
+	names.insert(names.end(), std::begin(CEILING_STYLE_NAMES), std::end(CEILING_STYLE_NAMES));
+	return names;
 }
 } // namespace
 
-TEST_CASE("wall normal maps: the stone and sandstone walls have one, of their texture's size, facing out") {
-	for (const int style : {WALL_STONE, WALL_STONE_CRACKED, WALL_STONE_SAND, WALL_SANDSTONE, WALL_SANDSTONE_WORN}) {
-		const std::string name = WALL_STYLE_NAMES[style];
+TEST_CASE("surface normal maps: every surface has one, of its texture's size, facing out") {
+	for (const std::string& name : surfaces()) {
 		CAPTURE(name);
 		int w = 0, h = 0, c = 0, nw = 0, nh = 0, nc = 0;
 		REQUIRE(stbi_info((DIR + name + ".png").c_str(), &w, &h, &c) == 1);
@@ -42,12 +45,13 @@ TEST_CASE("wall normal maps: the stone and sandstone walls have one, of their te
 	}
 }
 
-TEST_CASE("wall normal maps: every map belongs to a wall style") {
+TEST_CASE("surface normal maps: every map belongs to a surface") {
+	const std::vector<std::string> names = surfaces();
 	for (const auto& entry : std::filesystem::directory_iterator(DIR)) {
 		const std::string file = entry.path().filename().string();
 		if (!file.ends_with("_n.png"))
 			continue;
 		CAPTURE(file);
-		CHECK(isWallStyle(file.substr(0, file.size() - 6)));
+		CHECK(std::ranges::find(names, file.substr(0, file.size() - 6)) != names.end());
 	}
 }

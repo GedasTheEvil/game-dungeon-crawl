@@ -1,6 +1,6 @@
 # Wall normal maps proof of concept: stone and sandstone walls
 
-Status: draft 2026-12-07, size M, needs nothing first.
+Status: implemented 2026-12-07, waiting for the user's play-test. Was: draft 2026-12-07, size M, needs nothing first.
 
 ## Idea
 
@@ -43,11 +43,22 @@ Decided with the user:
   view), a torch or the player's light moving along the wall; screenshots before (`tools/baseline.sh`) and after, at
   the normal camera, plus one close shot. A unit test that a missing `_n.png` loads fine and draws the flag off.
 
+## Implementation notes
+
+* Stone walls first appear on level 5 (zones 0-1), sandstone on levels 33-41 (Seth's desert).
+* The torches and the player's light sit nearly in front of the wall and the shader's Lambert is wrapped (0.3 constant),
+  so the map needs steep slopes: `NORMAL_STRENGTH` 16 on the height blurred by `NORMAL_SOFTEN` 2.2 (less blur turns
+  the grain into noise), `CAVITY_DEPTH` 2.6, the colour lifted by `NORMAL_LIFT` 1.06 (tilted normals catch less light
+  on average).
+* Toon mode: the map is off (the cel bands over the relief looked blotchy); toon walls show the cavity darkening only.
+* Known seam: `wall_plaster_broken`'s bare stone half keeps the baked light beside a normal-mapped `wall_stone`.
+* Scenario `tests/scenarios/wall-normal-maps.txt` (level 5 cracked stone, level 33 worn sandstone, toon).
+
 ## Play-test
 
-* `bin/game --level N` (pick a level 1 to 5 with stone and sandstone walls; the implementer names it): walk along
-  stone and sandstone walls with a torch. Do joints, chips and cracks catch the light and move with it, not look
-  painted?
-* The stone/sandstone walls next to other wall kinds: no odd brightness jump at the seam.
-* Toon mode on: walls still look fine.
+* `bin/game --play tests/play/wall-normal-maps.txt` (level 33, worn sandstone; god mode) and `bin/game --level 5`
+  (stone): walk along the walls past the torches. Do joints, chips and cracks catch the light from the torch's side
+  and shift as you pass, not look painted?
+* Stone or sandstone walls next to other wall kinds: no odd brightness jump at the seam.
+* Toon mode (F1): walls still look fine (flat, as intended).
 * Worth expanding to the other walls, floors and ceilings?

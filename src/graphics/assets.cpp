@@ -301,6 +301,12 @@ void loadDecor(DecorSet& decor) {
 		}
 	};
 	loadSurfaces(decor.wallTex, WALL_STYLE_NAMES, WALL_STYLE_COUNT);
+	for (int s = 0; s < WALL_STYLE_COUNT; s++) { // optional: a wall without one stays as it is
+		char path[64];
+		snprintf(path, sizeof(path), MEDIA_DIR "textures/dungeon/%s_n.png", WALL_STYLE_NAMES[s]);
+		if (std::filesystem::exists(path))
+			decor.wallNormal[s].LoadPNG(path);
+	}
 	loadSurfaces(decor.floorTex, FLOOR_STYLE_NAMES, FLOOR_STYLE_COUNT);
 	loadSurfaces(decor.ceilingTex, CEILING_STYLE_NAMES, CEILING_STYLE_COUNT);
 	decor.rockTex.LoadPNG(ROCK_TEXTURE);

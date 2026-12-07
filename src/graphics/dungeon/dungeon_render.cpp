@@ -29,6 +29,13 @@ constexpr float RING_CHEST_SCALE = 6.f;
 constexpr float RING_CHEST_LIFT = 3.f;
 constexpr float SAND_EDGE_LIFT = 0.04f; // the spilled sand over the stone floor, clear of its depth
 
+// A wall's texture and, while lit, its normal map if it has one (plan wall-normal-maps). The caller ends the map
+// (Lighting::setNormalMap(0)) before it draws anything else.
+void bindWall(const DecorSet& tex, int style) {
+	tex.wallTex[style].Bind();
+	Lighting::setNormalMap(static_cast<unsigned>(tex.wallNormal[style].ID()));
+}
+
 // One face of a cell, corners counter-clockwise from (s0, t0).
 void quad(const float n[3], const float v[4][3], const float st[4][2]) {
 	world().begin(Primitive::Quads);
@@ -106,7 +113,7 @@ void DungeonView::drawCellSurfaces(int i, int j) {
 	const float tb = b / T; // the wall texture runs on below the row
 	const float u0 = w0 + (w1 - w0) * box.left / T;
 	const float u1 = w0 + (w1 - w0) * box.right / T;
-	tex.wallTex[cell.wall].Bind();
+	bindWall(tex, cell.wall);
 	{
 		const float n[3] = {0, 0, 1};
 		const float v[4][3] = {{box.left, b, -T}, {box.right, b, -T}, {box.right, h, -T}, {box.left, h, -T}};
@@ -133,6 +140,7 @@ void DungeonView::drawCellSurfaces(int i, int j) {
 		const float st[4][2] = {{w0, tb}, {w1, tb}, {w1, top / T}, {w0, top / T}};
 		quad(n, v, st);
 	}
+	Lighting::setNormalMap(0);
 	if (d.isRock(i, j - 1) || box.bottom > 0.f) {
 		const float n[3] = {0, 1, 0};
 		const float v[4][3] = {{box.left, b, 0}, {box.right, b, 0}, {box.right, b, -T}, {box.left, b, -T}};
@@ -170,8 +178,9 @@ void DungeonView::drawCellSurfaces(int i, int j) {
 	if (inSand(d.MapAt(i, j)))
 		drawSandDrift(i, j);
 	if (const int side = windbreakSide(i, j); side != 0) {
-		tex.wallTex[cell.wall].Bind();
+		bindWall(tex, cell.wall);
 		drawWindbreak(side, d.isRock(i, j - 1), d.isRock(i, j + 1));
+		Lighting::setNormalMap(0);
 	}
 	world().colour(1, 1, 1);
 }
@@ -206,6 +215,7 @@ void DungeonView::drawShapeBlocks(int i, int j, float basinFloor) {
 				const float n[3] = {0, 1, 0};
 				const float v[4][3] = {{x0, y1, 0}, {x1, y1, 0}, {x1, y1, -T}, {x0, y1, -T}};
 				const float st[4][2] = {{x0 / T, 0}, {x1 / T, 0}, {x1 / T, 1}, {x0 / T, 1}};
+				Lighting::setNormalMap(0);
 				tex.floorTex[cell.floor].Bind();
 				quad(n, v, st);
 			}
@@ -213,10 +223,11 @@ void DungeonView::drawShapeBlocks(int i, int j, float basinFloor) {
 				const float n[3] = {0, -1, 0};
 				const float v[4][3] = {{x0, y0, 0}, {x1, y0, 0}, {x1, y0, -T}, {x0, y0, -T}};
 				const float st[4][2] = {{x0 / T, 0}, {x1 / T, 0}, {x1 / T, 1}, {x0 / T, 1}};
+				Lighting::setNormalMap(0);
 				tex.ceilingTex[cell.ceiling].Bind();
 				quad(n, v, st);
 			}
-			tex.wallTex[cell.wall].Bind();
+			bindWall(tex, cell.wall);
 			for (const int side : {-1, 1}) {
 				if (solid(c + side, r))
 					continue;
@@ -240,10 +251,11 @@ void DungeonView::drawShapeBlocks(int i, int j, float basinFloor) {
 			const float n[3] = {0, 0, 1};
 			const float v[4][3] = {{x0, y0, 0}, {x1, y0, 0}, {x1, y1, 0}, {x0, y1, 0}};
 			const float st[4][2] = {{x0 / T, y0 / T}, {x1 / T, y0 / T}, {x1 / T, y1 / T}, {x0 / T, y1 / T}};
-			tex.wallTex[cell.wall].Bind();
+			bindWall(tex, cell.wall);
 			quad(n, v, st);
 		}
 	}
+	Lighting::setNormalMap(0);
 }
 // The container (containers.h) in its stance, at its frame of the opening clip; once open, the item turns over it
 // (treasureSpin()). An emptied container stays, open. The item prototype is shared: its angle and size are only

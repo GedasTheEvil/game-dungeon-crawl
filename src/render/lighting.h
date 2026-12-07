@@ -87,6 +87,10 @@ DefaultShader::Fog emissiveFog();
 // metal), not see-through; the draw's alpha is the colour's alone. The models set it (AnimatedModel::Show).
 void setMetalMask(bool on);
 
+// Normal mapping (plan wall-normal-maps) while set: the next lit draws take their normals from this GL texture, a
+// tangent-space normal map on the bound texture's coordinates (u right, v up); 0 ends it. Ignored outside begin..end.
+void setNormalMap(unsigned texture);
+
 // Model frame blending (plan model-frame-interpolation): the vertex attributes a model draw puts its next key frame's
 // positions and normals in.
 // Beside DefaultShader's position 0, normal 1, colour 6 and texture coordinate 7.

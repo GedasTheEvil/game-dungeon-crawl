@@ -11,7 +11,9 @@ each other. All noise is periodic (FFT synthesis), so a texture also tiles with 
 exception is wall_plaster_broken: plaster on the left, bare stone (as wall_stone) on the right, the
 transition from a painted wall to a stone one (mirrored when the stone is on the left).
 
-Relief is baked in as shading from the upper left; the walls are flat quads.
+Relief is baked in as shading from the upper left; the walls are flat quads. The normal-mapped ones (plan
+wall-normal-maps: lit()) instead get <name>_n.png, a tangent-space normal map of the same height field for the
+game's point lights, and only a cavity darkening in their colour.
 """
 
 import math
@@ -166,6 +168,37 @@ def cracks(seed, count, length, width):
 
 def finish(col, h, strength):
     return np.clip(col * relief(h, strength)[..., None], 0, 1)
+
+
+def normal_map(h, strength):
+    """Tangent-space normal map of height field h (periodic, so it tiles), RGB = n * 0.5 + 0.5. u runs right, v up
+    (image top = top of the wall). Blurred more than relief()'s: the point lights shade the grain into noise."""
+    h = soften(h, NORMAL_SOFTEN)
+    gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * 0.5 * strength
+    gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * 0.5 * strength  # down the image: v falls
+    n = np.stack([-gx, gy, np.ones_like(h)], -1)
+    n /= np.linalg.norm(n, axis=-1, keepdims=True)
+    return n * 0.5 + 0.5
+
+
+def cavity(h, depth):
+    """1 on the surface, darker where h lies below its neighbourhood (joints, crack and chip bottoms): the light no
+    lamp gives, kept in the colour of a normal-mapped texture."""
+    below = soften(h, 6.0) - soften(h, 1.2)
+    return np.clip(1 - depth * np.maximum(below, 0), 0.55, 1)
+
+
+# Normal-mapped textures (plan wall-normal-maps): their relief strength, against relief()'s baked 5.0 the point
+# lights' wrapped Lambert (0.7 of the diffuse) shows less, so the slopes are steeper.
+NORMAL_STRENGTH = 16.0
+NORMAL_SOFTEN = 2.2
+CAVITY_DEPTH = 2.6
+NORMAL_LIFT = 1.06  # the colour's, against the light the tilted normals lose on average
+
+
+def lit(col, h):
+    """(colour, normal map): the relief left to the game's lights."""
+    return np.clip(col * (NORMAL_LIFT * cavity(h, CAVITY_DEPTH))[..., None], 0, 1), normal_map(h, NORMAL_STRENGTH)
 
 
 # ---------------------------------------------------------------- block layouts
@@ -351,29 +384,29 @@ def wall_plaster_broken():
 
 def wall_stone():
     col, h = stone()
-    return finish(col, h, 5.0)
+    return lit(col, h)
 
 
 def wall_stone_cracked():
     col, h = stone(chips=3, crack_count=1)
-    return finish(col, h, 5.0)
+    return lit(col, h)
 
 
 def wall_stone_sand():
     mound = 95 * np.sin(np.pi * X / N) ** 2 * (0.75 + 0.25 * noise(301, 1.8)[0][None, :])
     col, h = stone(extra_sand=mound * edge_fade(v=False)[0][None, :], joint_sand=0.9)
-    return finish(col, h, 5.0)
+    return lit(col, h)
 
 
 def wall_sandstone():
     col, h = stone(desert=True, joint_sand=0.5)
-    return finish(col, h, 5.0)
+    return lit(col, h)
 
 
 def wall_sandstone_worn():
     mound = 70 * np.sin(np.pi * X / N) ** 2 * (0.75 + 0.25 * noise(302, 1.8)[0][None, :])
     col, h = stone(extra_sand=mound * edge_fade(v=False)[0][None, :], chips=4, crack_count=1, joint_sand=1.0, desert=True)
-    return finish(col, h, 5.0)
+    return lit(col, h)
 
 
 def rough(strata_amount, vein=False, dark=1.0):
@@ -856,7 +889,11 @@ def main(out_dir, preview, only=None):
     for name, fn in TEXTURES:
         if only and name not in only:
             continue
-        img = to_image(fn())
+        out = fn()
+        if isinstance(out, tuple):  # (colour, normal map), plan wall-normal-maps
+            out, normals = out
+            to_image(normals).save(os.path.join(out_dir, name + "_n.png"), optimize=True)
+        img = to_image(out)
         img.save(os.path.join(out_dir, name + ".png"), optimize=True)
         images[name] = img
         print("wrote", name)

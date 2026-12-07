@@ -111,6 +111,8 @@ struct DecorSet {
 	Texture stargateTrackTex, stargateChevronTex;
 	std::unique_ptr<AnimatedModel> stargateTrack, stargateChevron;
 	Texture ladderTex[LADDER_STYLE_COUNT][LADDER_PIECE_COUNT];
+	// A wall's normal map (plan wall-normal-maps): `<name>_n.png` beside its texture, optional (ID 0 without one).
+	Texture wallNormal[WALL_STYLE_COUNT];
 	Texture wallTex[WALL_STYLE_COUNT], floorTex[FLOOR_STYLE_COUNT], ceilingTex[CEILING_STYLE_COUNT], rockTex;
 	Texture floorSandEdge; // FLOOR_SAND_EDGE_TEXTURE, RGBA
 	std::unique_ptr<AnimatedModel> ladder[LADDER_STYLE_COUNT][LADDER_PIECE_COUNT]; // null if the file failed to load

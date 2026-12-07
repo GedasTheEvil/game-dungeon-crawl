@@ -16,6 +16,8 @@
 
 namespace {
 constexpr int MAX_LIGHTS = 16;
+// The normal map's texture unit (plan wall-normal-maps), past the shadow maps'.
+constexpr int NORMAL_UNIT = ShadowMaps::FIRST_UNIT + ShadowMaps::MAX_SHADOWS;
 
 // The world shader (plan gl-core-world), GLSL 330 core: Batch's vertices (DefaultShader's attribute locations) or a
 // model's vertex array, the matrices as uniforms.
@@ -63,6 +65,9 @@ uniform float uToon; // 1 = cel bands (see toonLight)
 // 1 = the texture's alpha is the metal mask (plan metallic-shading): 1 matte, 0 all metal; the draw's alpha is
 // vColour's alone.
 uniform float uMetalMask;
+// 1 = uNormalTex is a tangent-space normal map on uTex's coordinates (plan wall-normal-maps): u right, v up.
+uniform float uNormalMap;
+uniform sampler2D uNormalTex;
 uniform float uAlphaRef; // a fragment at or below it is dropped (glAlphaFunc(GL_GREATER)); -1: none
 uniform float uOrtho; // 1 = an orthographic view (the inventory): the eye looks down -z at every fragment
 // The edge zone (plan camera-zoom): past uEdgeFrame (window pixels: left, bottom, right, top) the draw dims by uEdgeDim,
@@ -120,6 +125,17 @@ float shadowOf(int i, vec3 p) {
 	float far = uLightPos[i].w;
 SHADOW_LOOKUPS	return 1.0;
 }
+// The normal map's normal (plan wall-normal-maps) around n, the frame from the screen derivatives of position and
+// texture coordinates (no tangent attribute; a mirrored texture flips with it). The derivatives are taken at the top
+// of main, before a discard can stop a neighbour.
+vec3 mappedNormal(vec3 n, vec3 dp1, vec3 dp2, vec2 duv1, vec2 duv2) {
+	vec3 dp2perp = cross(dp2, n), dp1perp = cross(n, dp1);
+	vec3 t = dp2perp * duv1.x + dp1perp * duv2.x;
+	vec3 b = dp2perp * duv1.y + dp1perp * duv2.y;
+	float scale = inversesqrt(max(max(dot(t, t), dot(b, b)), 1e-20));
+	vec3 m = texture(uNormalTex, vUv).xyz * 2.0 - 1.0;
+	return normalize(mat3(t * scale, b * scale, n) * m);
+}
 float edgeLight() {
 	if (uEdgeDim <= 0.0)
 		return 1.0;
@@ -128,6 +144,8 @@ float edgeLight() {
 	return 1.0 - uEdgeDim * smoothstep(0.0, uEdgeFade, max(past.x, past.y));
 }
 void main() {
+	vec3 dp1 = dFdx(vPos), dp2 = dFdy(vPos);
+	vec2 duv1 = dFdx(vUv), duv2 = dFdy(vUv);
 	vec4 tex = texture(uTex, vUv);
 	vec4 base = tex * vColour;
 	float metal = 0.0;
@@ -146,6 +164,8 @@ void main() {
 	vec3 view = uOrtho > 0.5 ? vec3(0.0, 0.0, -1.0) : vPos; // from the eye to the fragment
 	if (dot(n, view) > 0.0) // two-sided: the winding in the old models and tiles is not consistent
 		n = -n;
+	if (uNormalMap > 0.5 && uToon < 0.5) // cel bands over the relief turn blotchy: toon walls stay flat
+		n = mappedNormal(n, dp1, dp2, duv1, duv2);
 	vec3 eye = normalize(-view);
 	vec3 light = uAmbient;
 	vec3 shine = vec3(0.0);
@@ -209,14 +229,14 @@ struct Uploaded {
 	bool valid = false;
 	Mat4 projection, modelView;
 	std::array<float, 4> tint{};
-	float emissive = 0.f, metalMask = 0.f, blend = 0.f, alphaRef = 0.f, edgeDim = 0.f;
+	float emissive = 0.f, metalMask = 0.f, normalMap = 0.f, blend = 0.f, alphaRef = 0.f, edgeDim = 0.f;
 };
 
 // A build of the lighting program (one per WideLines::Stage) and its uniforms' locations.
 struct Program {
 	GLuint id = 0;
 	GLint ambient = -1, fog = -1, fogStart = -1, emissive = -1, toon = -1, count = -1, pos = -1, colour = -1;
-	GLint blend = -1, metalMask = -1, ortho = -1, alphaRef = -1;
+	GLint blend = -1, metalMask = -1, normalMap = -1, ortho = -1, alphaRef = -1;
 	GLint edgeFrame = -1, edgeFade = -1, edgeDim = -1;
 	GLint shadowCount = -1, shadowLight = -1, shadowStrength = -1;
 	GLint mvp = -1, modelView = -1, normalMatrix = -1, tint = -1;
@@ -230,6 +250,7 @@ struct State {
 	float ortho = 0.f;
 	float emissive = 0.f;
 	float metalMask = 0.f;
+	float normalMap = 0.f; // setNormalMap
 	float blend = 0.f;
 	bool edgeExempt = false; // setEdgeExempt
 	int lightCount = 0;
@@ -273,6 +294,7 @@ Program build(WideLines::Stage stage) {
 	p.colour = at("uLightColor");
 	p.blend = at("uBlend");
 	p.metalMask = at("uMetalMask");
+	p.normalMap = at("uNormalMap");
 	p.ortho = at("uOrtho");
 	p.alphaRef = at("uAlphaRef");
 	p.edgeFrame = at("uEdgeFrame");
@@ -287,6 +309,7 @@ Program build(WideLines::Stage stage) {
 	p.shadowStrength = at("uShadowStrength");
 	glUseProgram(p.id);
 	glUniform1i(at("uTex"), 0);
+	glUniform1i(at("uNormalTex"), NORMAL_UNIT);
 	for (int s = 0; s < ShadowMaps::MAX_SHADOWS; s++)
 		glUniform1i(at(("uShadow" + std::to_string(s)).c_str()), ShadowMaps::FIRST_UNIT + s);
 	glUniform1f(p.alphaRef, -1.f);
@@ -461,6 +484,7 @@ bool Lighting::use(const DefaultShader::Style& style, const Mat4& projection, co
 	Uploaded& held = core.held;
 	setFloat(held.valid, core.emissive, held.emissive, gState.emissive);
 	setFloat(held.valid, core.metalMask, held.metalMask, gState.metalMask);
+	setFloat(held.valid, core.normalMap, held.normalMap, gState.normalMap);
 	setFloat(held.valid, core.blend, held.blend, gState.blend);
 	setFloat(held.valid, core.edgeDim, held.edgeDim, gState.edgeExempt ? 0.f : gEdge.dim);
 	setFloat(
@@ -504,6 +528,18 @@ DefaultShader::Fog Lighting::emissiveFog() {
 }
 
 void Lighting::setMetalMask(bool on) { gState.metalMask = on ? 1.f : 0.f; }
+
+void Lighting::setNormalMap(unsigned texture) {
+	const float on = texture != 0 && gActive ? 1.f : 0.f;
+	if (on == 0.f && gState.normalMap == 0.f)
+		return;
+	gState.normalMap = on;
+	if (on == 0.f)
+		return;
+	glActiveTexture(GL_TEXTURE0 + NORMAL_UNIT);
+	glBindTexture(GL_TEXTURE_2D, texture);
+	glActiveTexture(GL_TEXTURE0);
+}
 
 bool Lighting::setBlend(float t) {
 	if (!gActive)

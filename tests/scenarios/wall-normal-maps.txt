@@ -1,0 +1,20 @@
+# Wall normal maps (plan wall-normal-maps): the stone walls of level 5 and the sandstone of level 33 lit by the
+# player's light and the torches, the joints, chips and cracks shaded by where the light is. Two shots a few steps
+# apart: the relief's light moves with the player. Toon mode last.
+seed 1
+god
+level 5 at 9 21
+wait 5s
+screenshot stone_a
+hold right 400ms
+wait 5
+screenshot stone_b
+level 33 at 7 3
+wait 5s
+screenshot sandstone_a
+hold left 400ms
+wait 5
+screenshot sandstone_b
+toon on
+wait 5
+screenshot sandstone_toon

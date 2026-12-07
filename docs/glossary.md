@@ -425,7 +425,7 @@ Sections: [Map and levels](#map-and-levels), [Monsters](#monsters), [Combat](#co
 | effects stream | | the random stream for what only shows (a clip's start frame); never shifts the game's rolls | `GameRandom` |
 | gameplay stream | | the random stream for what changes the game: loot, riddles, poison rolls | `GameRandom` |
 | implemented plan | | a plan done but not confirmed by the user, `docs/plan/<slug>.<kind>.md` | `docs/plan` |
-| play script | | `tests/play/<plan-slug>.txt`: setup commands for `bin/game --play`, so the user play-tests an implemented plan right at the feature; removed when it is solved | `tests/play` |
+| play script | | `tests/play/<plan-slug>.txt`: setup commands for `bin/game --play`, so the user play-tests an implemented plan right at the feature; removed when it is solved; `done-check` runs it as a silent scenario (a setup command that failed, a player dead in the first 5 s) | `tests/play` |
 | play-test checklist | | a plan's `## Play-test` section: what the user does and should see, printed by `plan.py playtest` | `tools/plan.py` |
 | rework | | an implemented plan that failed a play-test: `plan.py reject` (or `verdict`) adds a `## Play-test feedback` round of `- [ ]` items; ticked `- [x]` when fixed | `tools/plan.py` |
 | verdict | | the user's play-test reply, `ok SLUG` / `no SLUG: note`, fed to `plan.py verdict`: solves or rejects | `tools/plan.py` |
@@ -460,6 +460,7 @@ Sections: [Map and levels](#map-and-levels), [Monsters](#monsters), [Combat](#co
 | job | | ([wait-job-tool](plan/solved/wait-job-tool.tooling.md)) a long command started detached by `tools/job.sh start NAME -- CMD`: its log, pid and exit code in `tmp/jobs/NAME/` of the main folder; `job.sh wait NAME SECONDS` waits for it with a deadline | `tools/job.sh` |
 | baseline | | the committed state (HEAD, or `-r REF`) checked out in `tmp/baseline`, a local clone: `tools/baseline.sh 'CMD'` syncs it and runs CMD there, the "before" of a before vs after | `tools/baseline.sh` |
 | wait loop | | a hand-written `until`/`while ... sleep` loop around a long command; got stuck for hours when its condition never came, so the project's Bash hook blocks it: use a job | `tools/hooks/no_wait_loops.sh` |
+| doc hint | | ([doc-hint-hook](plan/solved/doc-hint-hook.tooling.md)) the project's hook pausing an agent's first change of a play script, scenario, UI, save code, level or model until it has read that kind's doc; once per doc and thread | `tools/hooks/doc_hints.py` |
 | GL core path | | ([gl-core-foundation](plan/solved/gl-core-foundation.feature.md)) the drawing on OpenGL 3.3 core: `MatrixStack`, `Batch`, the default shaders, `GlState`, loaded by glad; ported file by file, the context a 3.3 core one since [gl-core-profile](plan/solved/gl-core-profile.feature.md) ([development.md](development.md#gl-core-path)) | `initGlContext`, `src/render/gl/gl_includes.h` |
 | batch | | (GL core path) immediate mode on a streaming buffer: `begin`, `colour`, `texCoord`, `vertex`, `end` draw with a default shader under `gMv` and `gProj`; quads become triangles | `Batch`, `Primitive`, `drawScreenQuad` |
 | matrix stack | | (GL core path) the CPU twin of GL's matrix stack, same verbs; `gMv` the model view, `gProj` the projection | `MatrixStack`, `Mat4`, `project` |

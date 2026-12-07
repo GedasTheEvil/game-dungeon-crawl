@@ -390,7 +390,13 @@ def script_warnings(script):
     """A level a play script loads that is gone or changed after the script."""
     out = []
     since = commit_time(script)
-    for line in script.read_text().splitlines():
+    lines = script.read_text().splitlines()
+    words = {line.split()[0] for line in lines if line.strip() and not line.lstrip().startswith("#")}
+    deep = [m for line in lines if (m := re.match(r"\s*level\s+(?:gen:\d+:|\S*lvl)?(\d+)\b", line))]
+    if deep and int(deep[0].group(1)) > MAX_PLAY_LEVEL and not words & {"god", "xp", "gear"}:
+        out.append(f"level {deep[0].group(1)} with a fresh level 1 player (no god, xp or gear): it rarely lives to "
+                   "the feature")
+    for line in lines:
         m = re.match(r"\s*level\s+(\S+)", line)
         if not m or m.group(1).startswith("gen:"):
             continue
@@ -400,6 +406,46 @@ def script_warnings(script):
         elif since and (commit_time(lvl) or 0) > since:
             out.append(f"its level {rel(lvl)} changed after the script: check the script still sets the scene")
     return out
+
+
+PLAY_CHECK_WAIT = "5s"  # the play script's player must live this long after the setup, standing still
+
+
+def play_check_failures(scripts, run=None):
+    """Runs play scripts as silent scenarios (plan doc-hint-hook): a setup command that does nothing in --play (a
+    `learn` with no heka, an `equip` of an item not given) fails here, and so does a player who dies standing still
+    in the first PLAY_CHECK_WAIT. Returns (failures, warning or None)."""
+    game, runner = ROOT / "bin/game", ROOT / "tools/run_scenarios.sh"
+    if run is None and not (game.exists() and runner.exists()):
+        return [], "bin/game is not built: the play scripts were not run (make, then done-check again)"
+    out_dir = ROOT / "tmp/playcheck"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    copies = {}
+    for script in scripts:
+        text = script.read_text().rstrip("\n")
+        copy = out_dir / f"{script.stem}.playcheck.txt"
+        copy.write_text(f"{text}\nwait {PLAY_CHECK_WAIT}\nexpect alive == 1\n")
+        copies[str(copy.relative_to(ROOT))] = (script, len(text.splitlines()))
+    if run is None:
+        def run(paths):
+            return subprocess.run(["timeout", "-k", "5", "300", str(runner), *paths], cwd=ROOT,
+                                  capture_output=True, text=True).stdout
+    fails, current = [], None
+    for line in run(list(copies)).splitlines():
+        if line.startswith("== "):
+            current = copies.get(line[3:].strip())
+            continue
+        m = re.match(r"FAIL line (\d+): (.*)", line)
+        if not current or not m:
+            continue
+        script, own = current
+        name = rel(script) if script.is_relative_to(ROOT) else script
+        if int(m.group(1)) > own:
+            fails.append(f"{name}: the player dies within {PLAY_CHECK_WAIT} of the start, standing still; "
+                         "give god, xp and gear, or start in a safer cell")
+        else:
+            fails.append(f"{name} line {m.group(1)}: {m.group(2)} (in --play it silently does nothing)")
+    return fails, None
 
 
 def waiting_since(plan):
@@ -480,6 +526,11 @@ def done_check(plan, quiet=False):
             fails.append(f"no \"{CHECKLIST}\" section: 2-5 lines, what the user does and what they should see")
         script = play_script(plan.slug)
         warns += script_warnings(script) if script else []
+        scripts = ([script] if script else []) + extra_play_scripts(plan.slug)
+        if scripts:
+            run_fails, run_warn = play_check_failures(scripts)
+            fails += run_fails
+            warns += [run_warn] if run_warn else []
     if not quiet:
         for f in fails:
             print(f"FAIL  {f}")

@@ -45,6 +45,38 @@ class Names(unittest.TestCase):
         self.assertEqual(plan.deep_level("bin/game --no-sound --level gen:42:9"), 9)
         self.assertIsNone(plan.deep_level("bin/game --level gen:42:3"))
 
+    def test_deep_play_script(self):
+        d = Path(tempfile.mkdtemp())
+        deep, armed, shallow = d / "deep.txt", d / "armed.txt", d / "shallow.txt"
+        deep.write_text("# level 1 in a comment\nseed 1\nlevel 30 at 2 3\n")
+        armed.write_text("level 30\nxp 40000\n")
+        shallow.write_text("level tests/levels/bleeding\n")
+        self.assertIn("level 30 with a fresh level 1 player", " ".join(plan.script_warnings(deep)))
+        self.assertEqual(plan.script_warnings(armed), [])
+        self.assertEqual(plan.script_warnings(shallow), [])
+        shutil.rmtree(d)
+
+    def test_play_check(self):
+        d = Path(tempfile.mkdtemp())
+        a, b = d / "a.txt", d / "b.txt"
+        a.write_text("level 1\nlearn bleed\n")
+        b.write_text("level 2\n")
+        seen = []
+
+        def run(paths):
+            seen.extend(paths)
+            return (f"== {paths[0]}\nFAIL 1/3\nFAIL line 2: learn bleed: no heka to spend\n"
+                    f"== {paths[1]}\nFAIL line 3: expect alive == 1: got 0\n== 1/2 scenarios passed\n")
+
+        fails, warn = plan.play_check_failures([a, b], run)
+        self.assertIsNone(warn)
+        self.assertEqual(seen, ["tmp/playcheck/a.playcheck.txt", "tmp/playcheck/b.playcheck.txt"])
+        self.assertTrue((plan.ROOT / seen[0]).read_text().endswith("learn bleed\nwait 5s\nexpect alive == 1\n"))
+        self.assertEqual(len(fails), 2)
+        self.assertIn("line 2: learn bleed: no heka", fails[0])
+        self.assertIn("dies within 5s", fails[1])
+        shutil.rmtree(d)
+
 
 class Repo(unittest.TestCase):
     def setUp(self):

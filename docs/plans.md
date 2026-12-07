@@ -93,7 +93,10 @@ FAIL line (`--force` moves anyway; say why in the commit):
 * a bug: a unit test or scenario that names the plan;
 * a bug or a feature: a play command (`tests/play/<slug>.txt`, or `bin/game --level N` in the plan) and a
   `## Play-test` section: 2 to 5 lines, what the user does and what they should see;
-* warnings: no code or test names the plan, a play script whose level changed after it;
+* the play scripts run as silent scenarios (copies in `tmp/playcheck/`): a setup command that failed (a `learn`
+  with no `heka`, an `equip` of an item not given: in `--play` they do nothing, unseen) or a player dead within 5 s
+  of the start, standing still;
+* warnings: no code or test names the plan, a play script whose level changed after it, a level deeper than 5 with no `god`, `xp` or `gear`;
 * the reminders it prints (draft points, journal and glossary rows, boss abilities, Where is X).
 
 The move drops the `draft.<model>` part, rewrites the links and starts the Status line with "implemented <today>,

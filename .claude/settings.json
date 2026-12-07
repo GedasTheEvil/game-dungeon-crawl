@@ -17,6 +17,15 @@
             "command": "\"$CLAUDE_PROJECT_DIR\"/tools/hooks/no_wait_loops.sh"
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|mcp__blender__execute_blender_code",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"$CLAUDE_PROJECT_DIR\"/tools/hooks/doc_hints.py"
+          }
+        ]
       }
     ]
   }

@@ -1,0 +1,23 @@
+# Plan boss-offscreen-tells: Khepri (lvl4) pounces at 100 % without the pull-back: the player backs off once the fight is on, the
+# edge marker shows on his side while he is off the screen and flashes at the windup. Then with the pull-back: the
+# camera at the farthest step, the setting kept at 100.
+resolution 1280 720
+seed 1
+god
+level 4 at 3 2
+pullback off
+walk to 8.5
+wait 1s
+walk to 5.5
+waittell
+screenshot nopull_tell
+wait 4
+screenshot nopull_after
+expect zoom == 100
+pullback on
+wait 500ms
+waittell
+screenshot pull_tell
+expect zoom == 100
+expect alive == 1
+quit

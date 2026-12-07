@@ -50,6 +50,10 @@ int cameraZoomNext(int percent, int dir, int farthest) {
 
 int cameraZoomTarget(int percent, int farthest) { return std::min(snapCameraZoom(percent), farthest); }
 
+int cameraZoomFightTarget(int percent, int farthest, bool pullBack) {
+	return pullBack ? farthest : cameraZoomTarget(percent, farthest); // the setting is never past farthest
+}
+
 float CameraZoomEase::Step(float target, int nowMs) {
 	if (!started) {
 		started = true;

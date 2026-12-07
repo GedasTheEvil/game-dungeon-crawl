@@ -805,6 +805,22 @@ void DungeonView::Draw(const HitboxView* hitboxes, const std::function<void()>& 
 	drawStunStars();
 	gMv.pop();
 }
+DungeonView::Point DungeonView::MonsterCentre(const Monster& mon) const {
+	// pushLevelFrame's offset, then DrawMonsters' one cell left, then drawHitboxes' map units from the window's corner.
+	const CutShot shot = d.cutScene.Shot();
+	const float camX = d.mapX + shot.dx, camY = d.mapY + shot.dy;
+	const float frameX = -RenderConfig::TILE_SIZE * (camX - static_cast<float>(static_cast<int>(camX))) +
+						 RenderConfig::TILE_SIZE * 2 - RenderConfig::TILE_SIZE;
+	const float frameY = -RenderConfig::TILE_SIZE * (camY - static_cast<float>(static_cast<int>(camY))) +
+						 RenderConfig::TILE_RENDER_Y;
+	const auto firstCol = static_cast<float>(d.view().firstCol());
+	const auto firstRow = static_cast<float>(d.view().originRow);
+	return {
+		frameX + RenderConfig::TILE_SIZE * (mon.CentreX() - firstCol),
+		frameY + RenderConfig::TILE_SIZE * ((mon.BottomY() + mon.TopY()) / 2.f - firstRow),
+		RenderConfig::MONSTER_DEPTH
+	};
+}
 // Debug view (RenderSettings::Hitboxes), in DrawMonsters' frame: the monster boxes red, the player's green, the reach
 // of the equipped weapon yellow.
 void DungeonView::drawHitboxes(const HitboxView& weapon) {

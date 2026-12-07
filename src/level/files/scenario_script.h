@@ -19,6 +19,7 @@ enum class CommandType : unsigned char {
 	Level,
 	Wait,
 	WaitTraps,
+	WaitTell, // until the boss in play winds up a tell (plan boss-offscreen-tells)
 	Walk,
 	Hold,
 	Sprint,
@@ -33,6 +34,7 @@ enum class CommandType : unsigned char {
 	ToonBlurFirst,
 	UiFont,
 	CutScenes,
+	PullBack, // Options > Graphics > Boss pull-back (plan boss-offscreen-tells)
 	Hitboxes,
 	Hints,
 	Gifts,

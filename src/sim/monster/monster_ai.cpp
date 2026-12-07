@@ -269,6 +269,16 @@ bool Monster::AttackingRanged() const {
 	return Alive() && state == ModelState::AttackRanged && !type->model.Finished(state, playback);
 }
 
+bool Monster::Telling() const {
+	if (!Alive())
+		return false;
+	if (Screeching() || pouncing() || charge.phase == ChargePhase::Windup || grab.phase == GrabPhase::Tell)
+		return true;
+	if (RollingBall()) // the roll plays the ranged clip too
+		return !roll.kicked;
+	return type->ranged && AttackingRanged() && !ShotReleased();
+}
+
 bool Monster::TakeShot(float px, float& outX, float& outY) {
 	if (!type->ranged || rangedReleased || !AttackingRanged() ||
 		type->model.Progress(state, playback) < type->ranged->release)

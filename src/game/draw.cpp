@@ -6,6 +6,7 @@
 #include "../ui/inventory.h"
 #include "../ui/hud/level_gem.h"
 #include "../ui/hud/boss_bar.h"
+#include "../ui/hud/edge_tell.h"
 #include "../ui/hud/status_box.h"
 #include "../ui/hud/zone_banner.h"
 #include "../ui/hud/interact_prompt.h"
@@ -284,13 +285,15 @@ void drawGameplay() {
 	Batch& world = Lighting::batch();
 
 	// The zoom (plan camera-zoom): eased to the step, as far as this window allows; a cut-scene's camera is the 1x one.
+	// A boss fight pulls it back to the farthest step (plan boss-offscreen-tells), and lets it ease back after.
 	if (cutScene)
 		gZoom.Jump(1.f, GameClock::now());
 	else
 		gZoom.Step(
-			static_cast<float>(cameraZoomTarget(
+			static_cast<float>(cameraZoomFightTarget(
 				Game().settings.graphics.cameraDistance,
-				cameraZoomFarthest(aspect, RenderConfig::TILE_SIZE)
+				cameraZoomFarthest(aspect, RenderConfig::TILE_SIZE),
+				Game().settings.graphics.bossPullBack && Game().dungeon.Boss() != nullptr
 			)) / 100.f,
 			GameClock::now()
 		);
@@ -370,6 +373,12 @@ void drawGameplay() {
 		hitboxes = HitboxView{Game().player->stats.WeaponReach(kind), !isRanged(kind), Game().camera.Facing()};
 	}
 	Game().dungeonView.Draw(hitboxes ? &*hitboxes : nullptr, playerCaster);
+	// The boss on the window as the world was drawn, for the HUD's edge marker (plan boss-offscreen-tells).
+	std::optional<ScreenPoint> bossAt;
+	if (const Monster* boss = Game().dungeon.Boss()) {
+		const DungeonView::Point c = Game().dungeonView.MonsterCentre(*boss);
+		bossAt = toScreen(c.x, c.y, c.z);
+	}
 
 	gMv.pop();
 
@@ -469,6 +478,8 @@ void drawGameplay() {
 		Game().assets.fonts.hudBody,
 		Game().assets.fonts.hudSmall
 	);
+	if (const Monster* boss = Game().dungeon.Boss(); boss && bossAt && Game().player->Alive())
+		EdgeTell::draw(bossAt->x, bossAt->y, boss->Telling(), Game().render.resX, Game().render.resY, GameClock::now());
 	if (const Monster* boss = Game().dungeon.Boss())
 		BossBar::draw(
 			boss->Type()->name,

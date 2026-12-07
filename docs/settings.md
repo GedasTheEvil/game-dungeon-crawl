@@ -38,6 +38,8 @@ cut_scenes = on         ; the view goes to a far gate a lever or a boss's death 
 camera_recenter = on    ; a look-key peek eases back to straight ahead when left alone (a mouse turn stays)
 camera_distance = 100   ; the zoom keys' step: 80 / 100 / 125 / 150 percent of the camera's distance (another number
                         ; snaps to the nearest); a window too wide for a step draws the farthest that fits
+boss_pull_back = on     ; a boss fight pulls the camera back to the farthest step that fits, eased back after
+                        ; (the camera_distance kept); off: the zoom keys' step in fights too
 
 [mouse]
 sensitivity = 100       ; 20-300 percent, how far the view turns per mouse movement

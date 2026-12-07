@@ -1,6 +1,6 @@
 # Off-screen tells: boss attacks that start outside the view
 
-Status: draft 2026-12-04, size M, needs nothing first.
+Status: implemented 2026-12-07, waiting for the user's play-test. Was: draft 2026-12-04, size M, needs nothing first.
 
 ## Idea
 
@@ -81,10 +81,30 @@ screenshots cover it.
 Nothing saved changes: the pull-back and the marker are view state. A new `settings.ini` key, if the option is added,
 defaults to on for old files.
 
+## Done (2026-12-07)
+
+* Pull-back: `cameraZoomFightTarget` (`level/input/camera_zoom.*`), in `drawGameplay` while `Dungeon::Boss()` and the
+  option are on; the ease and the cut-scene's jump as before. The option is in (Options > Graphics > Boss pull-back,
+  `boss_pull_back` in `settings.ini`, on by default and for old files; a played-back recording keeps the player's).
+  The zoom keys change the setting only; `-` in a fight does not lower the pull-back (left out).
+* Marker: `EdgeTell::marker` (`ui/hud/edge_tell.h`, pure) and `EdgeTell::draw` (`edge_tell.cpp`), next to the boss
+  bar, not in cut-scenes, not while the player is dead. The point: `DungeonView::MonsterCentre` (the hitbox's middle,
+  the debug hitboxes' mapping) through `toScreen` in the world's frame. Left / right between y 30 and 80 of the
+  100-high canvas (over the player HUD, under the status box), top at y 97; below the screen: none. A gold arrow with a
+  stud; while telling the arrow is red all through and a red glow blinks (120 ms): a still frame shows the tell too.
+* `Monster::Telling` covers the screech, a ranged clip before its release (only for a kind with a ranged attack: the
+  roll plays that clip too), a charge's windup, a pounce, a roll's windup before the kick, a grab's tell. Minions: not
+  covered (the marker is the boss's only).
+* Scenarios: `boss-offscreen-tells-{khepri,shezmu,priest,apep,seth,anubis}`, with two new commands: `pullback on|off`
+  and `waittell` (until the boss tells). Seen: Khepri's pounce and Seth's and Anubis's windups from off the screen at
+  100 % (the red arrow); with the pull-back Khepri is in view, Seth only half (the arrow stays). The Bat of Shezmu, the
+  High Priest and Apep were on the screen at their tells in these runs.
+
 ## Play-test
 
 * `bin/game --play tests/play/boss-offscreen-tells.txt` (Apep's room, lvl27): with the zoom at 100 %, walk in: the
   camera pulls back as the fight starts and goes back after. Back away from Apep until he is off the screen: the edge
-  marker shows on his side and flashes before each spit.
-* `bin/game --level 4` (Khepri): at 100 % the camera pulls back in the fight; when he pounces from off the screen,
-  the marker flashes on his side.
+  marker shows on his side and turns red before each spit.
+* `bin/game --play tests/play/boss-offscreen-tells.khepri.txt` (Khepri, lvl4): Options > Graphics > Boss pull-back
+  off, walk right to him and back off: when he pounces from off the screen, the arrow on his side turns red. Turn it
+  on again: the camera pulls back in the fight.

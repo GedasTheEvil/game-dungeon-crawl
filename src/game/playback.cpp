@@ -78,9 +78,9 @@ void applyVolumes() {
 	Audio::SetVolumes(playedVolume(sound.music, sound), gPlay.speed.Fast() ? 0 : playedVolume(sound.effects, sound));
 }
 
-// The recorded settings, but the window, the sound, the camera's distance and the mouse's feel the player's (+ and -
-// are the playback's speed here, not the zoom: plan camera-zoom): only the rules matter to the replay (the recorded
-// bindings stay: they map the recorded key codes; the recorded mouse turns the recorded looks).
+// The recorded settings, but the window, the sound, the camera's distance and pull-back and the mouse's feel the
+// player's (+ and - are the playback's speed here, not the zoom: plan camera-zoom): only the rules matter to the replay
+// (the recorded bindings stay: they map the recorded key codes; the recorded mouse turns the recorded looks).
 void applyRecordedSettings(Settings recorded) {
 	const Settings& own = gPlay.kept.settings;
 	recorded.display.width = own.display.width;
@@ -88,6 +88,7 @@ void applyRecordedSettings(Settings recorded) {
 	recorded.display.fullscreen = own.display.fullscreen;
 	recorded.sound = own.sound;
 	recorded.graphics.cameraDistance = own.graphics.cameraDistance;
+	recorded.graphics.bossPullBack = own.graphics.bossPullBack; // the view, as the zoom
 	Game().settings = recorded;
 	Game().ApplySettings(false);
 	applyVolumes();

@@ -22,6 +22,12 @@ class DungeonView {
 	void Draw(const HitboxView* hitboxes = nullptr, const std::function<void()>& extraCasters = {});
 	// The water over everything in it (the player too), see-through: after the player, in Draw's frame.
 	void DrawWater();
+	// The middle of mon's hitbox in Draw's frame (world units; where its body is drawn, the debug hitbox's middle): the
+	// HUD's edge marker projects it as the world was drawn (plan boss-offscreen-tells). Wherever it is, drawn or not.
+	struct Point {
+		float x, y, z;
+	};
+	[[nodiscard]] Point MonsterCentre(const Monster& mon) const;
 	// Options > Graphics > Shadows (plan model-shadows): off, no contact shadow is cast or drawn. On at start.
 	void SetShadows(bool on) { shadowsOn = on; }
 

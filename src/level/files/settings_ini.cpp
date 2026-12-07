@@ -80,6 +80,7 @@ std::vector<Key> keysOf(Settings& s) {
 		 CAMERA_ZOOM_STEPS.back(),
 		 nullptr,
 		 &s.graphics.cameraDistance},
+		{"graphics", "boss_pull_back", K::Bool, 0, 0, &s.graphics.bossPullBack, nullptr},
 		{"mouse", "sensitivity", K::Int, MIN_MOUSE_SENSITIVITY, MAX_MOUSE_SENSITIVITY, nullptr, &s.mouse.sensitivity},
 		{"mouse", "invert_y", K::Bool, 0, 0, &s.mouse.invertY, nullptr},
 		{"gamepad", "look_speed", K::Int, MIN_PAD_LOOK_SPEED, MAX_PAD_LOOK_SPEED, nullptr, &s.gamepad.lookSpeed},
@@ -269,7 +270,8 @@ std::string writeSettings(const Settings& settings) {
 	out << "frame_rate = " << settings.display.frameRate << "\n";
 	out << "brightness = " << settings.display.brightness << "\n";
 	out << "ui_font = " << uiFontName(settings.display.uiFont) << "\n";
-	out << "\n; Visual effects, each on/off; camera_distance in percent, 80 / 100 / 125 / 150 (the zoom keys).\n"
+	out << "\n; Visual effects, each on/off; camera_distance in percent, 80 / 100 / 125 / 150 (the zoom keys); "
+		   "boss_pull_back: a boss fight pulls the camera back.\n"
 		   "[graphics]\n";
 	out << "motion_effects = " << onOff(settings.graphics.motionEffects) << "\n";
 	out << "toon = " << onOff(settings.graphics.toon) << "\n";
@@ -279,6 +281,7 @@ std::string writeSettings(const Settings& settings) {
 	out << "cut_scenes = " << onOff(settings.graphics.cutScenes) << "\n";
 	out << "camera_recenter = " << onOff(settings.graphics.cameraRecenter) << "\n";
 	out << "camera_distance = " << settings.graphics.cameraDistance << "\n";
+	out << "boss_pull_back = " << onOff(settings.graphics.bossPullBack) << "\n";
 	out << "\n; Mouse look speed in percent (20-300), invert_y on/off.\n[mouse]\n";
 	out << "sensitivity = " << settings.mouse.sensitivity << "\n";
 	out << "invert_y = " << onOff(settings.mouse.invertY) << "\n";

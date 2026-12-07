@@ -418,6 +418,10 @@ void runSetupCommand(const Command& cmd) {
 		Game().dungeon.SetCutScenes(cmd.a > 0.5f);
 		report(cmd, true, "");
 		return;
+	case CommandType::PullBack: // Options > Graphics > Boss pull-back (plan boss-offscreen-tells)
+		Game().settings.graphics.bossPullBack = cmd.a > 0.5f;
+		report(cmd, true, "");
+		return;
 	case CommandType::Hitboxes:
 		Game().render.Hitboxes = cmd.a > 0.5f;
 		report(cmd, true, "");
@@ -892,6 +896,7 @@ bool runInstant(const Command& cmd) {
 	case CommandType::ToonBlurFirst:
 	case CommandType::UiFont:
 	case CommandType::CutScenes:
+	case CommandType::PullBack:
 	case CommandType::Hitboxes:
 	case CommandType::Hints:
 	case CommandType::Gifts:
@@ -975,6 +980,7 @@ bool runInstant(const Command& cmd) {
 		return true;
 	case CommandType::Wait:
 	case CommandType::WaitTraps:
+	case CommandType::WaitTell:
 	case CommandType::Walk:
 	case CommandType::Hold:
 		return false;
@@ -1043,6 +1049,23 @@ void runCommands() {
 			}
 			gRunner.waiting = false;
 			report(cmd, clear, clear ? "" : "the traps never let the player through");
+			gRunner.next++;
+			continue;
+		}
+		if (cmd.type == CommandType::WaitTell) { // plan boss-offscreen-tells
+			constexpr int WAIT_TELL_TICKS = 1200;
+			if (!gRunner.waiting) {
+				gRunner.waiting = true;
+				gRunner.waitLeft = WAIT_TELL_TICKS;
+			}
+			const Monster* boss = Game().dungeon.Boss();
+			const bool telling = boss != nullptr && boss->Telling();
+			if (!telling && gRunner.waitLeft > 0) {
+				gRunner.waitLeft--;
+				return;
+			}
+			gRunner.waiting = false;
+			report(cmd, telling, telling ? "" : "the boss never wound up a tell");
 			gRunner.next++;
 			continue;
 		}

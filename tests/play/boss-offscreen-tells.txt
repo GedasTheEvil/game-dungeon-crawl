@@ -1,0 +1,5 @@
+# Plan boss-offscreen-tells, for `bin/game --play tests/play/boss-offscreen-tells.txt`: Apep's room (lvl27, the arrival
+# ledge), in god mode, the zoom at 100 %. Walk right into the fight: the camera pulls back, and eases back after. Back
+# away from Apep until he is off the screen: the arrow at the edge shows his side and turns red before each spit.
+god
+level 27 at 6 3

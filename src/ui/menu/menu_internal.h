@@ -146,6 +146,7 @@ enum class OptionId : std::uint8_t {
 	Shadows, // plan model-shadows
 	CutScenes,
 	CameraRecenter,
+	BossPullBack, // plan boss-offscreen-tells
 	MouseSensitivity,
 	InvertY,
 	PadLookSpeed, // plan sdl3-gamepad

@@ -559,6 +559,7 @@ bool isPlaySetupCommand(CommandType type) {
 	case CommandType::ToonBlurFirst:
 	case CommandType::UiFont:
 	case CommandType::CutScenes:
+	case CommandType::PullBack:
 	case CommandType::Hitboxes:
 	case CommandType::Hints:
 	case CommandType::Gifts:
@@ -595,6 +596,7 @@ const std::vector<CommandDef>& commandDefs() {
 		 CommandType::WaitTraps,
 		 parseWaitTraps,
 		 "<col> <count> <left|right>: until the rhythm traps from col on the player's row can be walked through"},
+		{"waittell", CommandType::WaitTell, noArgs, ": until the boss in play winds up a tell"},
 		{"walk", CommandType::Walk, parseWalk, "<left|right|up|down> <tiles> | walk to <map x>"},
 		{"hold", CommandType::Hold, parseHold, "<left|right|up|down> <ticks|Nms|Ns>"},
 		{"sprint", CommandType::Sprint, onOff, "<on|off>"},
@@ -609,6 +611,7 @@ const std::vector<CommandDef>& commandDefs() {
 		{"toonblurfirst", CommandType::ToonBlurFirst, onOff, "<on|off>"},
 		{"uifont", CommandType::UiFont, parseUiFont, "<parchment|dejavu>"},
 		{"cutscenes", CommandType::CutScenes, onOff, "<on|off>"},
+		{"pullback", CommandType::PullBack, onOff, "<on|off>"},
 		{"hitboxes", CommandType::Hitboxes, onOff, "<on|off>"},
 		{"hints", CommandType::Hints, onOff, "<on|off> (the first hints in any run, plan controls-help)"},
 		{"gifts", CommandType::Gifts, onOff, "<on|off> (every offering brings a gift, plan offering-gift)"},

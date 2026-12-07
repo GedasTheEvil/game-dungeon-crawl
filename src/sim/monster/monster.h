@@ -418,6 +418,9 @@ class Monster {
 	void AttackRanged(); // stands still and plays the ranged clip; the shot leaves at its release
 	[[nodiscard]] bool AttackingRanged() const; // the ranged clip is playing: it does not walk or bite
 	[[nodiscard]] bool ShotReleased() const { return rangedReleased; } // this clip's shot has left (or none)
+	// A tell is under way (plan boss-offscreen-tells): a screech's, a ranged clip before its shot leaves, a charge's
+	// windup, a pounce, a roll's windup before the kick, a grab's. The HUD's edge marker flashes on it.
+	[[nodiscard]] bool Telling() const;
 	// The throw under way (or the last one) is a volley thrower's big coal (VolleyRules::bigEvery, plan babi-boss).
 	[[nodiscard]] bool BigThrow() const;
 	// Once per shot, at the clip's release: true and the point (map units) the shot leaves from, never past the near

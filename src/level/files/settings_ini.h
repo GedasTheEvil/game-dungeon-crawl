@@ -48,6 +48,8 @@ struct Settings {
 		bool cameraRecenter = true; // a look-key peek eases back when left alone (plan controls-smoothing)
 		// The camera's distance in percent, one of CAMERA_ZOOM_STEPS (plan camera-zoom: the zoom keys).
 		int cameraDistance = CAMERA_ZOOM_DEFAULT;
+		// A boss fight pulls the camera back to the farthest step (plan boss-offscreen-tells); view only.
+		bool bossPullBack = true;
 	} graphics;
 	struct Mouse {
 		int sensitivity = 100; // percent of MOUSE_LOOK_SENSITIVITY (plan settings-extras)

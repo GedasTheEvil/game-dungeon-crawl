@@ -36,6 +36,9 @@ constexpr float CAMERA_ZOOM_TAU_MS = 50.f;
 [[nodiscard]] int cameraZoomNext(int percent, int dir, int farthest);
 // The step the camera goes to: the setting, but no farther than farthest (a window made narrower since).
 [[nodiscard]] int cameraZoomTarget(int percent, int farthest);
+// The boss-fight pull-back (plan boss-offscreen-tells): in a fight with the pull-back on, the farthest step this window
+// allows (never closer than the setting's); else the setting's step. View only: the setting does not change.
+[[nodiscard]] int cameraZoomFightTarget(int percent, int farthest, bool pullBack);
 
 // The drawn distance factor (1 = CAMERA_DISTANCE), easing to the step's.
 class CameraZoomEase {

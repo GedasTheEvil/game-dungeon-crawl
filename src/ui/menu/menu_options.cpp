@@ -48,7 +48,7 @@ constexpr std::array<OptionRow, 7> DISPLAY_ROWS = {{
 	 "Record sessions",
 	 "The last 10 sessions kept in saves/recordings, for bug reports; from the next start"},
 }};
-constexpr std::array<OptionRow, 6> GRAPHICS_ROWS = {{
+constexpr std::array<OptionRow, 7> GRAPHICS_ROWS = {{
 	{OptionId::MotionEffects, OptionKind::Switch, "Motion effects", "Sprint blur, wider view and darker edges"},
 	{OptionId::Toon, OptionKind::Switch, "Toon shading", "Cel bands and ink outlines (F1)"},
 	{OptionId::Blood, OptionKind::Switch, "Blood", "Blood splashes of hits and deaths"},
@@ -58,6 +58,8 @@ constexpr std::array<OptionRow, 6> GRAPHICS_ROWS = {{
 	 "Shadows",
 	 "Basic: a patch under each figure; Realistic: cast by the lights"},
 	{OptionId::CutScenes, OptionKind::Switch, "Cut-scenes", "The view goes to a far gate as it opens"},
+	// Plan boss-offscreen-tells.
+	{OptionId::BossPullBack, OptionKind::Switch, "Boss pull-back", "The camera pulls back in a boss fight"},
 }};
 // Plan settings-extras: the mouse rows, and the camera's recentre beside them.
 constexpr std::array<OptionRow, 3> MOUSE_ROWS = {{
@@ -117,6 +119,8 @@ bool& switchOf(const ScreenWorld& world, OptionId id) {
 		return s.graphics.cutScenes;
 	case OptionId::CameraRecenter:
 		return s.graphics.cameraRecenter;
+	case OptionId::BossPullBack:
+		return s.graphics.bossPullBack;
 	case OptionId::InvertY:
 		return s.mouse.invertY;
 	case OptionId::PadInvertY:

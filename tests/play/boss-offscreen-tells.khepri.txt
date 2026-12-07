@@ -1,0 +1,5 @@
+# Plan boss-offscreen-tells, Khepri (lvl4): `bin/game --play tests/play/boss-offscreen-tells.khepri.txt`, in god mode.
+# Walk right to him with the pull-back off (Options > Graphics > Boss pull-back) and back off: when he pounces from off
+# the screen, the arrow on his side turns red.
+god
+level 4 at 3 2

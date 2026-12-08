@@ -1,6 +1,6 @@
 # Weapon at max level shows its spares to offer
 
-Status: draft 2026-12-08, size S, needs nothing first.
+Status: draft 2026-12-08, size S, needs nothing first. Won't do 2026-12-08: replaced by weapon-copies-spent (spares offered at any level, the copies row counts per level).
 
 ## Idea
 

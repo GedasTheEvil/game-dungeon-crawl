@@ -1,0 +1,44 @@
+# Crafting skill, weapons past level 4, rings and amulets away from a shrine
+
+Status: draft 2026-12-08, size L, needs first: [weapon-copies-spent](weapon-copies-spent.feature.draft.opus.md),
+[shrine-upgrade-pairs](shrine-upgrade-pairs.feature.draft.sonet.md).
+
+## Idea
+
+From the user: a new skill, Crafting, one rank. Without it the weapon cap drops from level 5 to 4; with it there is
+no cap. With it, rings and amulets also upgrade away from a shrine, for 3 instead of 2. At a shrine, a Crafting
+upgrade may jump two steps.
+
+## Plan
+
+* Skill: "Crafting", one rank (`nullptr` rank-2 text, like Hunt of Onuris), in every character's set (not a unique
+  one). Add it like the last skills (plan hunter-onuris, plan skill-regeneration): `SkillId`, `SKILLS`, the icon, the
+  lore and texts, the journal id, the save of learnt skills (new tag or the existing skill bits; old saves: not
+  learnt). Name: "Crafting" unless a god fits better (Ptah is the craftsmen's god but "Djed of Ptah" is taken; the
+  implementer may name it, e.g. "Hands of ..."). Rank text: "Weapons past level 4; upgrade rings and amulets
+  anywhere".
+* Weapon cap: `MAX_WEAPON_LEVEL` becomes 4 without Crafting, none with it (the cost stays L copies from L to L + 1,
+  plan weapon-copies-spent). The cap now depends on the player's heka: `CanUpgrade` and `Spares` take it (a flag or the
+  cap). The UI "Max level" row and spares follow. A weapon already at level 5 (an old save, no Crafting) keeps level
+  5 and cannot go higher; the save load clamp (`item_bag_legacy.cpp`, `topWeaponLevel`) must not cut it to 4.
+* Away from a shrine with Crafting: a ring or an amulet upgrades from 3 of a kind (not 2). The Upgrade button shows
+  (today Offer/Merge show only at a shrine) and asks first: "Upgrade away from a shrine? It takes 3 <name>s, not 2."
+  (the shared confirm box). Without Crafting: as now (shrine only, the amulet's disabled "Only at a shrine" hint).
+* At a shrine with Crafting, any upgrade (weapon, ring, amulet) has a 10% chance to go up two steps for the cost of
+  one: a weapon +2 levels, a ring two metals, an amulet two tiers. At the top it goes up one (no grand + 1). The roll
+  uses the game's seeded random (the sim's, so scenarios are repeatable). A toast or message says so ("Ptah guides
+  your hands: two steps"). Weapons still upgrade anywhere; the jump is only at a shrine.
+* Tuning constants (3 copies, 10%) in the gameplay tuning header with the other skill numbers.
+* Boss abilities: none. Balance: weapons past level 5 now grow without cap (L copies per step, decided with the
+  user); count the copies of each weapon in the 54 levels and note in the plan how far a weapon can get.
+* Save: learnt skill (see above); no other new data. Old saves: no Crafting, levels kept.
+* Unit tests: cap 4 without, 6 reachable with; level 5 kept on load without Crafting; 3 rings away from a shrine;
+  the jump with a forced roll, and not past the top.
+
+## Play-test
+
+* `bin/game --play tests/play/skill-crafting.txt`: Crafting not yet learnt, heka to learn it, a level 4 club with 10
+  copies, 3 copper rings, 3 lesser armor amulets, near a shrine.
+* Away from the shrine, I: the club at "Max level"; the ring has no Upgrade. Learn Crafting (K).
+* I: the club upgrades to 5 and 6. The ring's Upgrade asks about 3 rings; yes: a silver ring, 0 copper left.
+* At the shrine, upgrade the amulet pairs a few times (give more): now and then two tiers at once, with the message.

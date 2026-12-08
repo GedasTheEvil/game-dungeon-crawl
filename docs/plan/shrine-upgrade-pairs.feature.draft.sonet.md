@@ -24,8 +24,9 @@ largest first; plan amulet-upgrades) and a ring merge asks "Merge two ... into a
   journal or help pages that mention merging).
 * No confirmation box at a shrine for a ring upgrade (drop the `confirm.Ask` in `AskMerge`; the amulet upgrade has
   none today). Offer keeps its confirmation ("It is gone for good").
-* No save format change (counts and kinds only). An old save with spares of mixed tiers keeps them; they just pay by
-  pairs now.
+* No save format change (counts and kinds only). Nothing loses value: the worths are powers of two, so whatever the
+  points paid before, pairs pay too, in more steps (1 minor + 2 lesser: the lessers make a minor, the two minors a
+  normal). Offering is unchanged.
 * Unit tests: 2 lesser amulets upgrade, 1 lesser + 1 minor does not; the worn one carries over; a grand one does
   not upgrade.
 

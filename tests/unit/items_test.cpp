@@ -64,9 +64,8 @@ TEST_CASE("weapons before potions") {
 }
 
 TEST_CASE("weapon levels") {
-	CHECK(upgradeCost(1) == 2);
-	CHECK(upgradeCost(3) == 7);
-	CHECK(upgradeCost(4) == 11);
+	CHECK(upgradeCopies(1) == 1); // plan weapon-copies-spent: L copies from L to L + 1
+	CHECK(upgradeCopies(4) == 4);
 	CHECK(weaponDamage(ItemKind::ShortSword, 35, 1) == 35);
 	CHECK(weaponDamage(ItemKind::ShortSword, 35, 2) == 39); // +10%
 	CHECK(weaponDamage(ItemKind::Club, 10, 5) == 26); // +40% a level: 10 x 2.6
@@ -110,20 +109,28 @@ TEST_CASE("using takes a potion out and equips a weapon") {
 	CHECK(bag.Count(ItemKind::Spear) == 1); // equipping keeps it
 }
 
-TEST_CASE("upgrades take enough copies, up to the max level") {
+TEST_CASE("upgrades spend L copies, up to the max level (plan weapon-copies-spent)") {
 	ItemBag bag;
 	bag.Add(ItemKind::ShortSword);
-	CHECK_FALSE(bag.CanUpgrade(ItemKind::ShortSword, true, AtShrine::Yes)); // 1 of 2
+	CHECK_FALSE(bag.CanUpgrade(ItemKind::ShortSword, true, AtShrine::Yes)); // the sword, no copy
 	bag.Add(ItemKind::ShortSword);
 	CHECK_FALSE(bag.CanUpgrade(ItemKind::ShortSword, false, AtShrine::Yes)); // dead
 	CHECK(bag.Upgrade(ItemKind::ShortSword, true, AtShrine::Yes));
 	CHECK(bag.Level(ItemKind::ShortSword) == 2);
-	CHECK_FALSE(bag.CanUpgrade(ItemKind::ShortSword, true, AtShrine::Yes)); // 2 of 4
-	for (int i = 0; i < 20; i++)
+	CHECK(bag.Count(ItemKind::ShortSword) == 1); // the copy spent
+	bag.Add(ItemKind::ShortSword);
+	CHECK_FALSE(bag.CanUpgrade(ItemKind::ShortSword, true, AtShrine::Yes)); // 1 of 2
+	bag.Add(ItemKind::ShortSword);
+	CHECK(bag.Upgrade(ItemKind::ShortSword, true, AtShrine::No)); // anywhere
+	CHECK(bag.Level(ItemKind::ShortSword) == 3);
+	CHECK(bag.Count(ItemKind::ShortSword) == 1);
+	// The same totals as before up to level 5: 11 held in all.
+	for (int i = 0; i < 7; i++)
 		bag.Add(ItemKind::ShortSword);
 	while (bag.Upgrade(ItemKind::ShortSword, true, AtShrine::Yes)) {
 	}
 	CHECK(bag.Level(ItemKind::ShortSword) == MAX_WEAPON_LEVEL);
+	CHECK(bag.Count(ItemKind::ShortSword) == 1);
 	bag.Add(ItemKind::SmallHealth);
 	bag.Add(ItemKind::SmallHealth);
 	CHECK_FALSE(bag.CanUpgrade(ItemKind::SmallHealth, true, AtShrine::Yes)); // potions have no levels
@@ -226,7 +233,7 @@ TEST_CASE("the bag survives a save and a load") {
 	CHECK(bag.Use(ItemKind::SelfBow, BagUser{true, 1, 1, 1, 1}));
 	std::stringstream file;
 	bag.Save(file);
-	CHECK(file.str().starts_with("INV9 "));
+	CHECK(file.str().starts_with("INV10 "));
 
 	ItemBag loaded;
 	loaded.Load(file);
@@ -638,14 +645,20 @@ TEST_CASE("shrine-offerings: a worn ring that merges stays worn as the new metal
 	CHECK_FALSE(both.RingOn(Hand::Right));
 }
 
-TEST_CASE("shrine-offerings: only spares are offered, never a worn item or a weapon copy still to count") {
+TEST_CASE("shrine-offerings: only spares are offered, never a worn item or the weapon itself") {
 	ItemBag bag;
-	CHECK(bag.Spares(ItemKind::Club) == 0); // level 1: its copies count towards the next level
+	CHECK(bag.Spares(ItemKind::Club) == 0); // the club itself
+	bag.Add(ItemKind::Club);
+	bag.Add(ItemKind::Club);
+	CHECK(bag.Spares(ItemKind::Club) == 2); // plan weapon-copies-spent: below the max level too
+	CHECK(bag.Offer(ItemKind::Club, true, AtShrine::Yes));
+	CHECK(bag.Spares(ItemKind::Club) == 1);
+	CHECK(bag.Level(ItemKind::Club) == 1);
 	while (bag.Level(ItemKind::Club) < MAX_WEAPON_LEVEL) {
 		bag.Add(ItemKind::Club);
 		bag.Upgrade(ItemKind::Club, true, AtShrine::No);
 	}
-	CHECK(bag.Spares(ItemKind::Club) == 0); // the copies the top level took
+	CHECK(bag.Spares(ItemKind::Club) == 0); // the copies the levels spent
 	bag.Add(ItemKind::Club);
 	CHECK(bag.Spares(ItemKind::Club) == 1);
 	CHECK_FALSE(bag.CanOffer(ItemKind::Club, true, AtShrine::No));

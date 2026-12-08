@@ -979,7 +979,7 @@ void Inventory::DrawWeaponDetails() {
 	statRow(typeY - 2 * ROW, "Speed", attacksPerSecond(shown), attacksPerSecond(current), "/s");
 	statRow(typeY - 3 * ROW, "Range", shown.range, current.range);
 
-	// Progress towards the next level: copies collected / copies needed.
+	// Progress towards the next level (plan weapon-copies-spent): copies held / copies the next level spends.
 	int level = bag.Level(kindOf(selectedSlot));
 	const float copiesY = typeY - 4 * ROW;
 	if (isShrineRaised(kindOf(selectedSlot))) { // plan lector-priest: no copies, a level a shrine
@@ -1001,9 +1001,10 @@ void Inventory::DrawWeaponDetails() {
 	if (level >= MAX_WEAPON_LEVEL) {
 		text(body, valueX, copiesY, "Max level", INK);
 	} else {
-		int cost = upgradeCost(level);
-		snprintf(buf, sizeof(buf), "%d / %d", bag.Count(kindOf(selectedSlot)), cost);
-		text(body, valueX, copiesY, buf, bag.Count(kindOf(selectedSlot)) >= cost ? INK_GREEN : INK);
+		const int need = upgradeCopies(level);
+		const int have = std::max(0, bag.Count(kindOf(selectedSlot)) - 1); // the weapon itself is no copy
+		snprintf(buf, sizeof(buf), "%d / %d", have, need);
+		text(body, valueX, copiesY, buf, have >= need ? INK_GREEN : INK);
 		snprintf(buf, sizeof(buf), "next %d dmg", weaponDamage(kindOf(selectedSlot), shown.damage, level + 1));
 		text(small, valueX + body.TextWidth("00 / 00") + 1.5f, copiesY + 0.2f, buf, INK_FADED);
 	}

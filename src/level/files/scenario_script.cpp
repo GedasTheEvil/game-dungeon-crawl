@@ -360,6 +360,17 @@ bool parseEquip(const Args& args, Command& cmd) {
 	return args.size() == 1 && parseItemSlug(args[0], 0, WEAPON_KIND_COUNT, cmd.item);
 }
 
+// upgrade: a weapon and how many times (ticks, default 1).
+bool parseUpgrade(const Args& args, Command& cmd) {
+	float times = 1.f;
+	cmd.ticks = 1;
+	if (args.empty() || args.size() > 2 || !parseItemSlug(args[0], 0, WEAPON_KIND_COUNT, cmd.item) ||
+		(args.size() == 2 && !parseFloat(args[1], times)))
+		return false;
+	cmd.ticks = static_cast<int>(times);
+	return cmd.ticks >= 1;
+}
+
 // An amulet or "off", or a ring and its hand (ticks: Hand).
 bool parseWear(const Args& args, Command& cmd) {
 	cmd.item = ItemKind::Club; // "off": the worn amulet comes off
@@ -570,6 +581,7 @@ bool isPlaySetupCommand(CommandType type) {
 	case CommandType::Level:
 	case CommandType::Give:
 	case CommandType::Equip:
+	case CommandType::Upgrade:
 	case CommandType::Wear:
 	case CommandType::Xp:
 	case CommandType::Gear:
@@ -672,6 +684,7 @@ const std::vector<CommandDef>& commandDefs() {
 		 "<item>: club, short_sword, small_health, ... (its label, _ for spaces)"},
 		{"sort", CommandType::Sort, parseSort, "<found|name|strength|recent>"},
 		{"equip", CommandType::Equip, parseEquip, "<weapon>: club, short_sword, spear, self-bow, ..."},
+		{"upgrade", CommandType::Upgrade, parseUpgrade, "<weapon> [times]: club, short_sword, ..., held copies spent"},
 		{"wear",
 		 CommandType::Wear,
 		 parseWear,

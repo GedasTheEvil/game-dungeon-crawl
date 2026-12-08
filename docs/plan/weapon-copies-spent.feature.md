@@ -1,6 +1,6 @@
 # Weapon upgrades spend their copies, spares offered at any level
 
-Status: draft 2026-12-08, size M, needs nothing first.
+Status: implemented 2026-12-08, waiting for the user's play-test. Was: draft 2026-12-08, size M, needs nothing first.
 
 ## Idea
 
@@ -37,6 +37,22 @@ changes to spending.
   player level" still holds.
 * Unit tests: spend on upgrade, `Spares` below max, the save conversion (old level 5 with 13 copies, old level 3 with
   5 copies: 5 - 3 = 2 left, 2 / 3 shown).
+
+## Implementation notes
+
+* `upgradeCopies(L) = L` replaces `upgradeCost`; `CanUpgrade` needs `Count - 1 >= L`, `Upgrade` subtracts L; `Spares`
+  of a weapon is `Count - 1` at any level.
+* Save: a new bag tag `INV10` (AGENTS.md: never change what a tag's line holds), `SaveSlots::VERSION` 4, fixture
+  `tests/saves/old/format-v4.sav`. An `INV9` or positional (INV2 to INV8) bag loses the copies its levels spent,
+  `(L - 1)L / 2`, at least the weapon itself (`ItemBag::TakeOffSpentCopies`). The draft's example "old level 3 with 5
+  copies ... 2 / 3 shown" miscounted the weapon itself: 5 - 3 = 2 held is the spear and 1 copy, "1 / 3" (2 short,
+  as it was before: 5 of 7).
+* New scenario setup command `upgrade WEAPON [N]` ([testing.md](../testing.md)), for play scripts with an upgraded
+  weapon.
+* Balance (plan shrine-offerings: offering every spare of a level stays well under one player level): a level holds
+  about 13 treasures (lvl10), a few of them weapon copies; 4 copies at level 10 give about 900 XP (200 + 0.1 % of
+  ~22k) against ~3.4k to the next player level. Early (player level 2 to 3) 4 copies give ~800 against 1000 to 1600:
+  under, and every copy offered is a copy not spent on a level, the same base as a small potion's offer. No change.
 
 ## Play-test
 

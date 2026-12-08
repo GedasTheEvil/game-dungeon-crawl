@@ -51,6 +51,7 @@ const std::map<std::string, std::string> EXAMPLES = {
 	{"select", "select small_health"},
 	{"sort", "sort strength"},
 	{"equip", "equip spear"},
+	{"upgrade", "upgrade club 2"},
 	{"wear", "wear amulet_of_health"},
 	{"xp", "xp 1000"},
 	{"gear", "gear 14 18 46"},
@@ -211,6 +212,8 @@ TEST_CASE("bad lines say what is wrong") {
 	CHECK_FALSE(errorOf("expect potion99 == 1").empty());
 	CHECK_FALSE(errorOf("give potion 99").empty());
 	CHECK_FALSE(errorOf("equip small_health").empty()); // not a weapon
+	CHECK_FALSE(errorOf("upgrade small_health").empty()); // not a weapon (plan weapon-copies-spent)
+	CHECK_FALSE(errorOf("upgrade club 0").empty());
 	CHECK_FALSE(errorOf("wear club").empty()); // not an amulet
 	CHECK_FALSE(errorOf("screenshot a/b").empty());
 	CHECK_FALSE(errorOf("firehit 0").empty());

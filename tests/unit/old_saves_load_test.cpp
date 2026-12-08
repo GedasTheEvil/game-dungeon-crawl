@@ -67,6 +67,8 @@ TEST_CASE(
 		{"v1.16.0.sav", 3, "archeologist", 43, 3, 0},
 		// Format v3 (plan weapon-key-last-held): a short sword and a self-bow given too, the sword in hand.
 		{"format-v3.sav", 3, "archeologist", 43, 4, 0},
+		// Format v4 (plan weapon-copies-spent): INV10, the short sword given with 2 copies and upgraded once.
+		{"format-v4.sav", 3, "archeologist", 43, 3, 0},
 		// The user's own: Slot 4 (save3.sav, 2026-10-31, INV8), Slot 5 (save4.sav, 2026-10-08: no SAVEGAME tag, INV4),
 		// Slot 6 (save5.sav, 2026-11-15, a new game).
 		{"user-save3.sav", 10, "archeologist", 534, 22, 2},
@@ -96,6 +98,20 @@ TEST_CASE(
 	}
 }
 
+TEST_CASE(
+	"a v4 save keeps its weapon copies as saved; older ones lose the copies their levels spent (plan "
+	"weapon-copies-spent)"
+) {
+	SimWorld world;
+	REQUIRE(world.Load("tests/levels/win_run"));
+	std::string text;
+	REQUIRE(readWholeFile(std::string(OLD_SAVES) + "format-v4.sav", text));
+	UiViewState view;
+	REQUIRE(loadSaveGame(text, SaveParts{world.dungeon, world.player, world.items, world.journal, view}));
+	CHECK(world.items.Level(ItemKind::ShortSword) == 2);
+	CHECK(world.items.Count(ItemKind::ShortSword) == 2); // the sword and 1 copy: nothing taken off again
+}
+
 TEST_CASE("a save's tagged lines load in any order; a newer build's unknown ones are skipped (plan old-saves-load)") {
 	SimWorld world;
 	REQUIRE(world.Load("tests/levels/win_run"));
@@ -114,7 +130,7 @@ TEST_CASE("a save's tagged lines load in any order; a newer build's unknown ones
 	const size_t armorEnd = newer.find('\n', armor + 1);
 	const std::string armorLine = newer.substr(armor + 1, armorEnd - armor - 1);
 	newer.erase(armor + 1, armorLine.size() + 1);
-	newer = insertLine(newer, "INV9", armorLine);
+	newer = insertLine(newer, "INV10", armorLine);
 	// The settings: a new tag; after the journal, a newer build's part; a newer version.
 	newer = insertLine(newer, "FACING ", "NEWSETTING 4");
 	newer = insertLine(newer, std::string(SaveSlots::END_TAG), "LATER 5 6");

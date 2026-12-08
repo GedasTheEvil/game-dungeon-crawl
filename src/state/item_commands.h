@@ -18,6 +18,9 @@ class ItemCommands {
 	void AddItem(ItemKind kind); // found: its journal notes (ItemBag::Find)
 	// Equips the weapon (scenario `equip`). False if it is not in hand afterwards (not held, a potion).
 	bool Equip(ItemKind weapon);
+	// Upgrades the weapon one level, spending its copies (scenario `upgrade`; plan weapon-copies-spent). False if it
+	// cannot.
+	bool UpgradeWeapon(ItemKind weapon);
 	// Puts the amulet on, or takes the worn one off (nullopt) (scenario `wear`). False if it is not held or not worn
 	// afterwards.
 	bool Wear(std::optional<ItemKind> amulet);

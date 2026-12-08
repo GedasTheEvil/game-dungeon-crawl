@@ -18,7 +18,7 @@ TEST_CASE("the fixed save loads the same items whatever the ItemKind order") {
 	REQUIRE(static_cast<bool>(file));
 
 	CHECK(bag.Count(ItemKind::Club) == 2);
-	CHECK(bag.Count(ItemKind::SelfBow) == 2);
+	CHECK(bag.Count(ItemKind::SelfBow) == 1); // INV9: 2 held, level 2 spent one (plan weapon-copies-spent)
 	CHECK(bag.Level(ItemKind::SelfBow) == 2);
 	CHECK(bag.Count(ItemKind::Spear) == 1);
 	CHECK(bag.Level(ItemKind::Spear) == 1);
@@ -36,7 +36,7 @@ TEST_CASE("the fixed save loads the same items whatever the ItemKind order") {
 	int held = 0; // nothing else is in the bag
 	for (int i = 0; i < ITEM_KIND_COUNT; i++)
 		held += bag.Count(itemAt(i));
-	CHECK(held == 2 + 2 + 1 + 3 + 1 + 1 + 1 + 2);
+	CHECK(held == 2 + 1 + 1 + 3 + 1 + 1 + 1 + 2);
 
 	CHECK(run.Drunk(ItemKind::LargeHealth) == 2);
 	CHECK(run.Drunk(ItemKind::Antidote) == 1);
@@ -44,7 +44,7 @@ TEST_CASE("the fixed save loads the same items whatever the ItemKind order") {
 }
 
 TEST_CASE("a record of an unknown item is skipped, the rest loads") {
-	std::istringstream file("INV9 2 9 99 5 3 1 7 1 2 1 2 1 1 1 0 0 0 0 0 0 0\n");
+	std::istringstream file("INV10 2 9 99 5 3 1 7 1 2 1 2 1 1 1 0 0 0 0 0 0 0\n");
 	ItemBag bag;
 	bag.Load(file);
 	CHECK(bag.Count(ItemKind::Spear) == 1);

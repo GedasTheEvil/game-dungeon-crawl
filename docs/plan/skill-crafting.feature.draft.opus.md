@@ -1,6 +1,6 @@
 # Crafting skill, weapons past level 4, rings and amulets past tier 3 and away from a shrine
 
-Status: draft 2026-12-08, size L, needs first: [weapon-copies-spent](weapon-copies-spent.feature.draft.opus.md),
+Status: draft 2026-12-08, size L, needs first: [weapon-copies-spent](weapon-copies-spent.feature.md),
 [shrine-upgrade-pairs](shrine-upgrade-pairs.feature.draft.sonet.md).
 
 ## Idea

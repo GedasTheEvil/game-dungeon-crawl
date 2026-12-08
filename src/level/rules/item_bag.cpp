@@ -18,7 +18,7 @@ bool heals(ItemKind kind) { return kind == ItemKind::SmallHealth || kind == Item
 bool restoresStamina(ItemKind kind) { return kind == ItemKind::SmallStamina || kind == ItemKind::LargeStamina; }
 } // namespace
 
-int upgradeCost(int level) { return 1 + level * (level + 1) / 2; }
+int upgradeCopies(int level) { return level; }
 
 int topWeaponLevel(ItemKind weapon) {
 	const int top = isWeapon(weapon) ? weaponDef(weapon).topLevel : 0;
@@ -357,7 +357,7 @@ bool ItemBag::CanUpgrade(ItemKind kind, bool alive, AtShrine shrine) const {
 		return shrine == AtShrine::Yes && nextTier(kind) && Count(kind) > 0 &&
 			   UpgradePoints(kind) >= amuletWorth(amuletOf(kind).tier);
 	return isWeapon(kind) && !isShrineRaised(kind) && Level(kind) < MAX_WEAPON_LEVEL &&
-		   Count(kind) >= upgradeCost(Level(kind));
+		   Count(kind) - 1 >= upgradeCopies(Level(kind));
 }
 
 bool ItemBag::RaiseAtShrine(ItemKind kind) {
@@ -371,6 +371,7 @@ bool ItemBag::Upgrade(ItemKind kind, bool alive, AtShrine shrine) {
 	if (!CanUpgrade(kind, alive, shrine))
 		return false;
 	if (!isAmulet(kind)) {
+		counts[itemIndex(kind)] -= upgradeCopies(Level(kind));
 		levels[itemIndex(kind)]++;
 		return true;
 	}
@@ -402,7 +403,7 @@ int ItemBag::Spares(ItemKind kind) const {
 	if (isShrineRaised(kind)) // plan lector-priest: the one there is, never offered
 		return 0;
 	if (isWeapon(kind))
-		return Level(kind) >= MAX_WEAPON_LEVEL ? std::max(0, Count(kind) - upgradeCost(MAX_WEAPON_LEVEL - 1)) : 0;
+		return std::max(0, Count(kind) - 1); // the weapon itself stays
 	if (isAmulet(kind))
 		return std::max(0, Count(kind) - (worn == kind ? 1 : 0));
 	if (isRing(kind))
@@ -473,7 +474,7 @@ void ItemBag::Save(std::ostream& out) const {
 	int records = 0;
 	for (int i = 0; i < ITEM_KIND_COUNT; i++)
 		records += kept(i) ? 1 : 0;
-	out << "INV9 " << records;
+	out << "INV10 " << records;
 	for (int i = 0; i < ITEM_KIND_COUNT; i++) {
 		if (!kept(i))
 			continue;
@@ -539,6 +540,16 @@ void ItemBag::Equip(const SavedTail& tail) {
 	olderHand = tail.older == 1 ? Hand::Right : Hand::Left;
 }
 
+void ItemBag::TakeOffSpentCopies() {
+	for (int i = 0; i < ITEM_KIND_COUNT; i++) {
+		const ItemKind kind = itemAt(i);
+		if (!isWeapon(kind) || isShrineRaised(kind) || counts[i] <= 0)
+			continue;
+		const int spent = (levels[i] - 1) * levels[i] / 2; // the old totals 2, 4, 7, 11 less the weapon itself
+		counts[i] = std::max(1, counts[i] - spent);
+	}
+}
+
 void ItemBag::Load(std::istream& in) {
 	RefillShots();
 	for (int& count : counts)
@@ -553,12 +564,15 @@ void ItemBag::Load(std::istream& in) {
 	std::string tok;
 	in >> tok;
 	SavedTail tail;
-	if (tok == "INV9") {
+	if (tok == "INV10" || tok == "INV9") {
 		ReadRecords(in);
 		tail = ReadTail(in);
-	} else if (tok.size() == 4 && tok.starts_with("INV") && tok[3] >= '2' && tok[3] <= '8')
+		if (tok == "INV9")
+			TakeOffSpentCopies();
+	} else if (tok.size() == 4 && tok.starts_with("INV") && tok[3] >= '2' && tok[3] <= '8') {
 		ReadPositional(in, tok, tail); // a save from before the file ids (plan old-saves-load)
-	else { // neither: a broken save
+		TakeOffSpentCopies();
+	} else { // neither: a broken save
 		in.setstate(std::ios::failbit);
 		return;
 	}

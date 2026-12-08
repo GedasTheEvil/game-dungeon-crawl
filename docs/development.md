@@ -271,7 +271,7 @@ The facts live in one table each; the compiler and the unit tests point at the r
 Players keep their saves across versions: a save made by any release from 1.6.1 on must load in every later one
 ([old-saves-load](plan/solved/old-saves-load.bug.md)). The format (`writeSaveGame`, `src/sim/dungeon/dungeon_save.cpp`):
 `SAVEGAME v<N>` (`SaveSlots::VERSION`), the level number, the player's part (tagged lines, `PlayerStats::Dump`), the
-bag (`INV9`), the dungeon, the settings (tagged lines), the journal (its own version), `END`.
+bag (`INV10`; `INV9` read too), the dungeon, the settings (tagged lines), the journal (its own version), `END`.
 
 * New data goes on a tagged line of its own (`TAG values...`), read only when the tag is there: an older save lacks it
   and the data takes its default (as `CHARACTER`: the archeologist). A tag of the player's part goes into

@@ -49,6 +49,7 @@ enum class CommandType : unsigned char {
 	Select,
 	Sort,
 	Equip,
+	Upgrade, // plan weapon-copies-spent
 	Wear,
 	Xp,
 	Gear,

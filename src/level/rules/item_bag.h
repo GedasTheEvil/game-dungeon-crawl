@@ -17,10 +17,11 @@
 
 class Journal;
 
-// Weapon levels: going from level L to L + 1 takes 1 + L(L + 1)/2 copies collected (2, 4, 7, 11). Each level adds
-// the weapon's growth share of its base damage: the club grows most, the sword least (it starts strongest).
+// Weapon levels (plan weapon-copies-spent): going from level L to L + 1 spends L copies (1, 2, 3, 4: 2, 4, 7, 11 held
+// in all, the weapon itself counted). Each level adds the weapon's growth share of its base damage: the club grows
+// most, the sword least (it starts strongest).
 constexpr int MAX_WEAPON_LEVEL = 5;
-[[nodiscard]] int upgradeCost(int level); // copies needed to go from `level` to the next one
+[[nodiscard]] int upgradeCopies(int level); // copies spent to go from `level` to the next one
 // The weapon's top level: MAX_WEAPON_LEVEL, or its own (WeaponDef::topLevel, the shrine-raised was-sceptre's).
 [[nodiscard]] int topWeaponLevel(ItemKind weapon);
 [[nodiscard]] int weaponGrowthPercent(ItemKind weapon);
@@ -113,6 +114,9 @@ class ItemBag {
 	// A bag from before the file ids (INV2 to INV8, the user's saves of October and early November; plan
 	// old-saves-load): one column per item in the order of that time. item_bag_legacy.cpp.
 	void ReadPositional(std::istream& in, const std::string& tag, SavedTail& tail);
+	// A bag of before INV10 counted a weapon's every copy found (plan weapon-copies-spent): takes off the ones its
+	// level spent (0, 1, 3, 6, 10 for levels 1 to 5), keeping the weapon itself.
+	void TakeOffSpentCopies();
 
   public:
 	ItemBag() { Reset(); }
@@ -172,17 +176,17 @@ class ItemBag {
 	// last, if both hands wear it); else on the free hand, left first, or in place of the one worn longer (the caller
 	// applies ringBonus(Rings())). False if Block says no.
 	bool Use(ItemKind kind, const BagUser& player);
-	// A weapon: its copies reach upgradeCost (never a shrine-raised one: RaiseAtShrine). An amulet: at a shrine,
-	// UpgradePoints reach its worth (amuletWorth), below grand.
+	// A weapon: its copies (Count - 1) reach upgradeCopies (never a shrine-raised one: RaiseAtShrine). An amulet: at a
+	// shrine, UpgradePoints reach its worth (amuletWorth), below grand.
 	[[nodiscard]] bool CanUpgrade(ItemKind kind, bool alive, AtShrine shrine) const;
 	// Plan lector-priest: a shrine-raised weapon held and below its top level goes up one; the caller keeps which
 	// shrine did it (PlayerStats::RaiseAtShrine). False if not.
 	bool RaiseAtShrine(ItemKind kind);
-	// False if CanUpgrade says no. An amulet becomes one of the next tier (nextTier), the spares paying largest first;
-	// the worn one stays worn (the caller applies amuletBonus(Worn())).
+	// False if CanUpgrade says no. A weapon spends upgradeCopies of its copies. An amulet becomes one of the next tier
+	// (nextTier), the spares paying largest first; the worn one stays worn (the caller applies amuletBonus(Worn())).
 	bool Upgrade(ItemKind kind, bool alive, AtShrine shrine);
-	// What could be offered (plan shrine-offerings): a weapon's copies past the ones its top level took (none below
-	// MAX_WEAPON_LEVEL: they still count towards it), an amulet's or a ring's not worn, all of a potion's; no food.
+	// What could be offered (plan shrine-offerings): a weapon's copies, at any level (plan weapon-copies-spent; never
+	// the weapon itself), an amulet's or a ring's not worn, all of a potion's; no food.
 	[[nodiscard]] int Spares(ItemKind kind) const;
 	[[nodiscard]] bool CanOffer(ItemKind kind, bool alive, AtShrine shrine) const;
 	bool Offer(ItemKind kind, bool alive, AtShrine shrine); // one spare gone; the caller gives offerXP
@@ -198,11 +202,12 @@ class ItemBag {
 	// The potion the quick-drink key would take (quickPotion), counting from `current` of `max`.
 	[[nodiscard]] std::optional<ItemKind> QuickChoice(QuickKind kind, int current, int max) const;
 
-	// "INV9 <records> <type id count level found stamp>... <equipped type> <equipped id> <worn type> <worn id>
+	// "INV10 <records> <type id count level found stamp>... <equipped type> <equipped id> <worn type> <worn id>
 	// <left ring type> <left ring id> <right ring type> <right ring id> <older hand>" (type 0: none): one record per
 	// item with anything to keep, by file id (fileIdOf; plan save-items-by-file-id), so a new ItemKind moves nothing.
-	// Load skips a record of an unknown item. Any other tag (the positional INV2 to INV8 of before, or a newer
-	// build's) fails the stream: the caller refuses the save (plan refactor-item-bag-load).
+	// Load skips a record of an unknown item. INV9 (the same records) and the positional INV2 to INV8 of before held a
+	// weapon's every copy found: Load takes off the ones its level spent (plan weapon-copies-spent). Any other tag (a
+	// newer build's) fails the stream: the caller refuses the save (plan refactor-item-bag-load).
 	void Save(std::ostream& out) const;
 	void Load(std::istream& in);
 };

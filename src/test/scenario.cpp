@@ -567,6 +567,14 @@ void runItemCommand(const Command& cmd) {
 		}
 		report(cmd, true, "");
 		return;
+	case CommandType::Upgrade: // like the inventory's Upgrade button, N times (plan weapon-copies-spent)
+		for (int i = 0; i < cmd.ticks; i++)
+			if (!Game().itemCommands.UpgradeWeapon(cmd.item)) {
+				report(cmd, false, "not enough copies or the top level");
+				return;
+			}
+		report(cmd, true, "");
+		return;
 	case CommandType::Chest: { // opens N chests holding this item, like picking them up
 		int bonus = 0;
 		for (int i = 0; i < cmd.ticks; i++) {
@@ -952,6 +960,7 @@ bool runInstant(const Command& cmd) {
 	case CommandType::Sort:
 	case CommandType::Wear:
 	case CommandType::Equip:
+	case CommandType::Upgrade:
 	case CommandType::Chest:
 		runItemCommand(cmd);
 		return true;

@@ -1,6 +1,6 @@
 # Default options: realistic shadows, toon off, hotkeys 1-5
 
-Status: draft 2026-12-08, size S, needs nothing first.
+Status: implemented 2026-12-08, waiting for the user's play-test. Was: draft 2026-12-08, size S, needs nothing first.
 
 ## Idea
 

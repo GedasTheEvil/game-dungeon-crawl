@@ -42,6 +42,21 @@ TEST_CASE("the quick potions sit on the number row by the weapons, the old keys 
 	CHECK(keyCap(*controls.Of(BindAction::QuickHeal).First()) == "3");
 }
 
+TEST_CASE("fresh defaults: toon off, realistic shadows, 1-5 first keys") { // plan default-options-tweak
+	const Settings s;
+	CHECK_FALSE(s.graphics.toon);
+	CHECK(s.graphics.shadows == ShadowQuality::Realistic);
+	const BindAction actions[] = {
+		BindAction::EquipMelee,
+		BindAction::EquipRanged,
+		BindAction::QuickHeal,
+		BindAction::QuickStamina,
+		BindAction::QuickAntidote
+	};
+	for (int i = 0; i < 5; ++i)
+		CHECK(*s.controls.Of(actions[i]).First() == InputKey::Char(static_cast<unsigned char>('1' + i)));
+}
+
 TEST_CASE("sections, keys, comments and booleans") {
 	Settings s = parse(
 		"; comment\n# another\n\n[display]\n window_width = 1280 \nwindow_height=720\nfullscreen = on\n"
@@ -65,12 +80,12 @@ TEST_CASE("sections, keys, comments and booleans") {
 }
 
 TEST_CASE("the shadows setting: off, basic, realistic, and on as basic") { // plan model-shadows
-	CHECK(Settings{}.graphics.shadows == ShadowQuality::Basic);
+	CHECK(Settings{}.graphics.shadows == ShadowQuality::Realistic);
 	CHECK(parse("[graphics]\nshadows = realistic\n").graphics.shadows == ShadowQuality::Realistic);
 	CHECK(parse("[graphics]\nshadows = Basic\n").graphics.shadows == ShadowQuality::Basic);
 	CHECK(parse("[graphics]\nshadows = off\nshadows = on\n").graphics.shadows == ShadowQuality::Basic);
 	std::vector<std::string> warnings;
-	CHECK(parse("[graphics]\nshadows = ultra\n", warnings).graphics.shadows == ShadowQuality::Basic);
+	CHECK(parse("[graphics]\nshadows = ultra\n", warnings).graphics.shadows == ShadowQuality::Realistic);
 	CHECK(warnings.size() == 1);
 	for (ShadowQuality q : {ShadowQuality::Off, ShadowQuality::Basic, ShadowQuality::Realistic}) {
 		Settings s;

@@ -43,7 +43,7 @@ struct Settings {
 		bool toon = false; // cel bands and ink outlines (F1)
 		bool blood = true; // the blood splashes
 		bool lightFlicker = true; // torches, braziers and lamps flicker
-		ShadowQuality shadows = ShadowQuality::Basic; // the models' shadows (plan model-shadows)
+		ShadowQuality shadows = ShadowQuality::Realistic; // the models' shadows (plan model-shadows)
 		bool cutScenes = true; // the camera shows a gate a lever opened off the screen (plan cinematic-effects)
 		bool cameraRecenter = true; // a look-key peek eases back when left alone (plan controls-smoothing)
 		// The camera's distance in percent, one of CAMERA_ZOOM_STEPS (plan camera-zoom: the zoom keys).

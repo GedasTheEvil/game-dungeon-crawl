@@ -76,16 +76,18 @@ PlayerHud::View playerHudView(const ScreenWorld& world) {
 	);
 	view.slots[PlayerHud::ANTIDOTE_SLOT] = antidoteSlot(world);
 	if (std::optional<ItemKind> worn = world.bag.Worn()) {
-		constexpr const char* TIERS[AMULET_TIER_COUNT] = {"I", "II", "III", "IV"};
+		constexpr const char* TIERS[AMULET_TIER_COUNT] = {"I", "II", "III", "IV", "V"};
 		const Amulet amulet = amuletOf(*worn);
 		view.slots[PlayerHud::AMULET_SLOT].icon = PlayerHud::amuletIcon(amulet.type);
 		view.slots[PlayerHud::AMULET_SLOT].badge = TIERS[std::to_underlying(amulet.tier)];
+		view.slots[PlayerHud::AMULET_SLOT].blessed = amulet.tier == AmuletTier::Blessed;
 	}
 	for (int hand = 0; hand < HAND_COUNT; hand++)
 		if (std::optional<ItemKind> ring = world.bag.RingOn(static_cast<Hand>(hand))) {
 			const Rgb c = ringGemColour(ringOf(*ring).gem);
 			view.ringWorn[hand] = true;
-			view.ringSkyIron[hand] = ringOf(*ring).metal == RingMetal::SkyIron;
+			view.ringSkyIron[hand] = ringOf(*ring).metal >= RingMetal::SkyIron;
+			view.ringBlessed[hand] = ringOf(*ring).metal == RingMetal::Blessed;
 			view.ringGem[hand] = {c.r, c.g, c.b};
 		}
 	view.statuses = statusList(stats, world.dungeon.PlayerTerrainMood()); // a web: hostile (plan same-hazards-for-all)

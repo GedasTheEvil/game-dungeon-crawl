@@ -766,6 +766,12 @@ void Inventory::DrawSlot(int slot) {
 
 	if (!owned) // unfound items stay in shadow
 		fillRect(r, BLACK, BLACK, 0.35f);
+	else if (isBlessed(kindOf(slot))) { // plan blessed-tier: a soft gold shimmer over the tile
+		const float shimmer = 0.5f + 0.5f * std::sin(static_cast<float>(GameClock::now()) * 0.003f);
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+		fillRect({r.x, r.y + NAME_BAND_H, r.w, r.h - NAME_BAND_H}, GOLD, BLACK, 0.12f + 0.12f * shimmer);
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	}
 
 	if (selected) {
 		strokeRect(r, GOLD, 1.f, 3.f);
@@ -1037,8 +1043,15 @@ void Inventory::DrawDetails() {
 	const bool found = bag.Found(kindOf(selectedSlot)); // a potion used up still shows what it does
 	float cx = DETAIL_PANEL.cx();
 
-	// Shadow under the model on its plinth line.
-	ellipse(cx, PLINTH_Y, 12.f, 1.8f, INK, 0.45f);
+	// Shadow under the model on its plinth line; a Blessed one's a gold glow that breathes (plan blessed-tier).
+	if (found && bag.Count(kindOf(selectedSlot)) > 0 && isBlessed(kindOf(selectedSlot))) {
+		const float shimmer = 0.5f + 0.5f * std::sin(static_cast<float>(GameClock::now()) * 0.003f);
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+		ellipse(cx, PLINTH_Y + 9.f, 11.f, 11.f, GOLD, 0.10f + 0.10f * shimmer);
+		ellipse(cx, PLINTH_Y, 12.f, 1.8f, GOLD, 0.35f + 0.25f * shimmer);
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	} else
+		ellipse(cx, PLINTH_Y, 12.f, 1.8f, INK, 0.45f);
 
 	beginText();
 	constexpr float LORE_Y = 28.2f;

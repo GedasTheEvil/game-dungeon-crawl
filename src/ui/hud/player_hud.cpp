@@ -223,6 +223,9 @@ void drawStamina(const PlayerHud::View& v) {
 	bolt(ICON_X, bar.cy(), AMBER_TOP);
 }
 
+// Plan blessed-tier: a Blessed item's gold shimmer, its alpha now (a slow breath, never gone).
+float blessedShimmer(int now) { return 0.45f + 0.3f * std::sin(static_cast<float>(now) * 0.004f); }
+
 // A worn ring's gem: a lozenge in its colour on a gold setting, a dark iron one for sky iron.
 void drawRings(const PlayerHud::View& v) {
 	constexpr Color SKY_IRON_SETTING = {0.30f, 0.32f, 0.36f};
@@ -230,6 +233,8 @@ void drawRings(const PlayerHud::View& v) {
 		if (!v.ringWorn[hand])
 			continue;
 		const float x = RING_X + RING_STEP * static_cast<float>(hand);
+		if (v.ringBlessed[hand]) // plan blessed-tier: a soft gold shimmer
+			diamond(x, RING_Y, RING_SIZE + 1.1f, GOLD, blessedShimmer(GameClock::now()));
 		diamond(x, RING_Y, RING_SIZE + 0.45f, v.ringSkyIron[hand] ? SKY_IRON_SETTING : GOLD_DIM, 1.f);
 		diamond(x, RING_Y, RING_SIZE, v.ringGem[hand], 1.f);
 		diamond(x - 0.3f, RING_Y + 0.3f, RING_SIZE * 0.3f, {1.f, 1.f, 1.f}, 0.8f); // the glint
@@ -259,6 +264,8 @@ void drawSlot(const PlayerHud::Slot& s, const Rect& r, Font& small) {
 	float flash = fade(s.flashAgeMs, DRINK_FLASH_MS);
 	if (flash > 0.f)
 		additiveRing(r, 2.2f, GOLD, 0.8f * flash);
+	else if (s.blessed)
+		additiveRing(r, 2.2f, GOLD, blessedShimmer(GameClock::now()));
 	tile(r, TileStyle::Stone, flash > 0.f, false);
 	if (s.icon != PlayerHud::Icon::None && (s.count >= 0 || !s.badge.empty())) {
 		Rect badge = badgeRect(r);

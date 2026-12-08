@@ -35,7 +35,8 @@ TEST_CASE("skill-crafting: rings stop at Gold and amulets at Normal without the 
 	CHECK_FALSE(bag.CanMerge(ItemKind::GarnetGold, true, AtShrine::Yes));
 	CHECK(needsCrafting(ItemKind::GarnetGold, Crafting::No));
 	CHECK_FALSE(needsCrafting(ItemKind::GarnetGold, Crafting::Yes));
-	CHECK_FALSE(needsCrafting(ItemKind::GarnetSkyIron, Crafting::No)); // the top: nothing to need
+	CHECK(needsCrafting(ItemKind::GarnetSkyIron, Crafting::No)); // plan blessed-tier: Blessed above it
+	CHECK_FALSE(needsCrafting(ItemKind::GarnetBlessed, Crafting::No)); // the top: nothing to need
 	CHECK(bag.CanMerge(ItemKind::GarnetGold, true, AtShrine::Yes, Crafting::Yes));
 	addCopies(bag, ItemKind::StrengthNormal, 2);
 	CHECK_FALSE(bag.CanUpgrade(ItemKind::StrengthNormal, true, AtShrine::Yes));
@@ -107,8 +108,11 @@ TEST_CASE("skill-crafting: a shrine's jump goes up two steps for one, never past
 	CHECK(bag.Count(ItemKind::ArmorNormal) == 1);
 	CHECK(bag.Count(ItemKind::ArmorMinor) == 0);
 	bag.Add(ItemKind::ArmorNormal);
-	CHECK(bag.Upgrade(ItemKind::ArmorNormal, true, AtShrine::Yes, Crafting::Yes, 2) == 1); // Grand, the top
-	CHECK(bag.Count(ItemKind::ArmorGrand) == 1);
+	CHECK(bag.Upgrade(ItemKind::ArmorNormal, true, AtShrine::Yes, Crafting::Yes, 2) == 2); // plan blessed-tier
+	CHECK(bag.Count(ItemKind::ArmorBlessed) == 1);
+	addCopies(bag, ItemKind::ArmorGrand, 2);
+	CHECK(bag.Upgrade(ItemKind::ArmorGrand, true, AtShrine::Yes, Crafting::Yes, 2) == 1); // Blessed, the top
+	CHECK(bag.Count(ItemKind::ArmorBlessed) == 2);
 	addCopies(bag, ItemKind::LapisCopper, 2);
 	CHECK(bag.Merge(ItemKind::LapisCopper, true, AtShrine::Yes, Crafting::Yes, 2) == 2);
 	CHECK(bag.Count(ItemKind::LapisGold) == 1);

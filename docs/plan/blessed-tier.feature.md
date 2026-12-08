@@ -1,6 +1,6 @@
 # Blessed tier, a fifth ring and amulet step only Crafting makes
 
-Status: draft 2026-12-08, size M, needs [skill-crafting](skill-crafting.feature.md) first.
+Status: implemented 2026-12-08, waiting for the user's play-test. Was: draft 2026-12-08, size M, needs [skill-crafting](skill-crafting.feature.md) first.
 
 ## Idea
 
@@ -42,3 +42,22 @@ Strength).
 * I, the amulet: Upgrade: "Blessed Jackal Tooth", Might higher than Grand's, the gold shimmer on the icon.
 * The ring: Upgrade: "Blessed Sky-Iron Garnet Ring", its effect text stronger.
 * Away from the shrine with 3 grand amulets: Upgrade asks about the third one; yes: a Blessed amulet, 0 grand left.
+
+## Implementation notes
+
+* Kinds (`items.h`): an `XxxBlessed` after every `XxxGrand` and `XxxSkyIron`; `AmuletTier::Blessed` and
+  `RingMetal::Blessed` (the ring's band is the Sky-Iron texture), so `nextTier` / `nextMetal` / `upgradeStep` need no
+  special case. `isBlessed`, `isLevelItem`. File ids appended (`BLESSED_AMULET_FILE_ID` 62..77,
+  `BLESSED_RING_FILE_ID` 24..29): old saves and levels read the same items; no save format change.
+* Made: the skill-crafting rules as they are (`needsCrafting` past the third step): 2 at a shrine, 3 away, the
+  shrine's jump from tier 3. Never found: loot only rolls up to Grand / Gold (unchanged), the checker errors "a
+  Blessed item, only Crafting makes it (...)", the editor's palette and readme skip it (`isLevelItem`).
+* Bonuses: amulets about Grand x 1.5 (Strength 9, ...); the trap ward is already 100% immune, its blessed adds a 30%
+  fire guard (`BLESSED_TRAP_FIRE_GUARD`). Rings: Lapis 90, Feldspar 100, Jasper 25, Crystal 50, Amethyst 150; the
+  garnet heals 1% every 1.5 s. Caps: a worn blessed ring of the gem raises them (Jasper 25 -> 35, Crystal 50 -> 75,
+  Amethyst 200 -> 250); without one they stay as before, so two Sky-Iron rings did not change.
+* Offer XP: amulet worth 16 points (1600 XP), ring 2400.
+* Look: a gold shimmer on the inventory slot, a gold glow under the detail model, the HUD mark "V" with a pulsing
+  gold ring / diamond (`blessedShimmer`). Name "Blessed " + the amulet's noun (the tier word replaced): "Blessed Jackal
+  Tooth"; "Blessed Sky-Iron Garnet Ring"; shared lore `item.blessed`.
+* Tests: `tests/unit/blessed_tier_test.cpp`, `tests/scenarios/blessed_tier.txt`; play `tests/play/blessed-tier.txt`.

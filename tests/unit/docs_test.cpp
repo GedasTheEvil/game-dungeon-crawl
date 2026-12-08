@@ -63,7 +63,7 @@ TEST_CASE("the editor readme lists every structure, tile type, monster, lock col
 	for (int i = 0; i < ITEM_KIND_COUNT; i++) {
 		// Not for levels (plans test-weapons, hunter-onuris, hunter-stingers, lector-priest), so not in the editor's
 		// readme.
-		if (isTestWeapon(itemAt(i)) || isHuntPart(itemAt(i)) || isShrineRaised(itemAt(i)))
+		if (isTestWeapon(itemAt(i)) || isHuntPart(itemAt(i)) || isShrineRaised(itemAt(i)) || isBlessed(itemAt(i)))
 			continue;
 		ItemFileId id = fileIdOf(itemAt(i));
 		CHECK_MESSAGE(has(readme, std::to_string(id.id) + " " + itemText(itemAt(i)).label), itemText(itemAt(i)).label);

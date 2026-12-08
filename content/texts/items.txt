@@ -213,6 +213,11 @@ lore2: No hide is thick enough.
 lore1: Iron of heaven,
 lore2: fallen from Nut's body.
 
+# Plan blessed-tier: every blessed amulet and ring, made only by a Crafting upgrade.
+[item.blessed]
+lore1: A god's breath still on it:
+lore2: no tomb ever held one.
+
 # The test weapons (plan test-weapons): never found in the game.
 [item.smash-test]
 lore1: One hit, one hit point.

@@ -116,18 +116,19 @@ int upgradeTakes(AtShrine shrine, Crafting crafting) {
 namespace {
 // What an offering gives (plan shrine-offerings, offering-xp-scaling): a base, well under a fight's worth, plus a share
 // of the player's total XP, so it grows with them. An amulet's base: OFFER_XP_PER_POINT for each of its points
-// (amuletWorth), lesser 100 to grand 800.
+// (amuletWorth), lesser 100 to grand 800, blessed 1600 (plan blessed-tier).
 constexpr int OFFER_XP_WEAPON = 200;
 constexpr int OFFER_XP_PER_POINT = 100;
-constexpr int OFFER_XP_RING[RING_METAL_COUNT] = {150, 300, 600, 1200}; // copper, silver, gold, sky iron
+constexpr int OFFER_XP_RING[RING_METAL_COUNT] = {150, 300, 600, 1200, 2400}; // copper .. sky iron, blessed
 constexpr int OFFER_XP_LESSER_POTION = 200;
 constexpr int OFFER_XP_GREATER_POTION = 350;
-// The shares of total XP, in 1/10000: weapon and lesser potion 0.1 %, greater potion 0.2 %, rank I to IV 0.05 % to 0.4
+// The shares of total XP, in 1/10000: weapon and lesser potion 0.1 %, greater potion 0.2 %, rank I to V 0.05 % to 0.8
 // %.
 constexpr int SHARE_WEAPON = 10;
 constexpr int SHARE_LESSER_POTION = 10;
 constexpr int SHARE_GREATER_POTION = 20;
-constexpr int SHARE_BY_RANK[4] = {5, 10, 20, 40};
+constexpr int SHARE_BY_RANK[AMULET_TIER_COUNT] = {5, 10, 20, 40, 80};
+static_assert(AMULET_TIER_COUNT == RING_METAL_COUNT, "one rank per amulet tier and ring metal");
 
 constexpr bool isGreaterPotion(ItemKind potion) {
 	switch (potion) {
@@ -157,11 +158,11 @@ int offerXP(ItemKind kind, double totalXP) {
 		return isGreaterPotion(kind) ? withShare(OFFER_XP_GREATER_POTION, SHARE_GREATER_POTION, totalXP)
 									 : withShare(OFFER_XP_LESSER_POTION, SHARE_LESSER_POTION, totalXP);
 	if (isAmulet(kind)) {
-		const int tier = static_cast<int>(amuletOf(kind).tier); // lesser I .. grand IV
+		const int tier = static_cast<int>(amuletOf(kind).tier); // lesser I .. blessed V
 		return withShare(OFFER_XP_PER_POINT * amuletWorth(amuletOf(kind).tier), SHARE_BY_RANK[tier], totalXP);
 	}
 	if (isRing(kind)) {
-		const int metal = static_cast<int>(ringOf(kind).metal); // copper I .. sky iron IV
+		const int metal = static_cast<int>(ringOf(kind).metal); // copper I .. blessed V
 		return withShare(OFFER_XP_RING[metal], SHARE_BY_RANK[metal], totalXP);
 	}
 	return 0;
@@ -608,7 +609,7 @@ void noteItem(ItemKind kind, Journal& journal) {
 	}
 	if (isRing(kind)) {
 		journal.LearnNote(ringNote(ringOf(kind).gem));
-		if (ringOf(kind).metal == RingMetal::SkyIron)
+		if (ringOf(kind).metal >= RingMetal::SkyIron) // a blessed one is sky iron too (plan blessed-tier)
 			journal.LearnNote(FieldNote::SkyIron);
 		return;
 	}

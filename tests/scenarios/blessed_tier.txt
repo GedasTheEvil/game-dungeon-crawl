@@ -1,0 +1,60 @@
+# Plan blessed-tier: without Hands of Ptah two Grand amulets and two Sky-Iron rings stay; learnt, the shrine makes a
+# Blessed amulet and a Blessed ring of them; away from the shrine three Grand amulets make one after the box. Shots of
+# the inventory and the HUD with the gold shimmer.
+seed 1
+god
+level tests/levels/resistance_tiers at 5 2
+peace
+prop 5 shrine_montu
+heka 1
+give amulet 3 5
+give ring 18 2
+wait 5
+key i
+wait 5
+select grand_amulet_of_strength
+key u
+expect amulet3 == 5
+expect amulet62 == 0
+select sky-iron_ring_of_regeneration
+key u
+expect ring18 == 2
+key esc
+learn hands_of_ptah
+key i
+wait 5
+select grand_amulet_of_strength
+wait 5
+key u
+wait 5
+expect amulet3 == 3
+expect amulet62 == 1
+select sky-iron_ring_of_regeneration
+key u
+wait 5
+expect ring18 == 0
+expect ring24 == 1
+select blessed_sky-iron_ring_of_regeneration
+wait 5
+screenshot blessed_ring
+select blessed_amulet_of_strength
+wait 5
+screenshot blessed_amulet
+key esc
+walk right 3
+key i
+wait 5
+select grand_amulet_of_strength
+key u
+wait 5
+screenshot away_box
+key enter
+wait 5
+expect amulet3 == 0
+expect amulet62 == 2
+key esc
+wear blessed_amulet_of_strength
+wear blessed_sky-iron_ring_of_regeneration left
+expect worn == 62
+wait 10
+screenshot hud_blessed

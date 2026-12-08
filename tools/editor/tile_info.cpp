@@ -59,8 +59,9 @@ Choices itemIds(int type) {
 	for (int i = 0; i < ITEM_KIND_COUNT; i++) {
 		ItemKind kind = itemAt(i);
 		ItemFileId file = fileIdOf(kind);
-		// The test weapons and the sceptre are not for levels (plans test-weapons, lector-priest).
-		if (file.type != type || (isWeapon(kind) && !isLootWeapon(kind)))
+		// The test weapons, the sceptre and the Blessed items are not for levels (plans test-weapons, lector-priest,
+		// blessed-tier).
+		if (file.type != type || !isLevelItem(kind))
 			continue;
 		const ItemText& text = itemText(kind);
 		std::string meaning = text.name;

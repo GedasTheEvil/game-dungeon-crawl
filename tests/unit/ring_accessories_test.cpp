@@ -128,6 +128,11 @@ TEST_CASE("the ring bonus: both hands count, the same gem stacks, two identical 
 		ringSumText(ringBonus(worn(ItemKind::GarnetSkyIron, ItemKind::GarnetGold)), RingGem::Garnet) ==
 		"heals 1% health every 2 s, 1 every 3.0 s"
 	);
+	CHECK( // plan blessed-tier: a blessed garnet heals 1% every 1.5 s
+		ringSumText(ringBonus(worn(ItemKind::GarnetBlessed, ItemKind::GarnetSkyIron)), RingGem::Garnet) ==
+		"heals 1% health every 0.9 s"
+	);
+	CHECK(std::string(itemText(ItemKind::GarnetBlessed).effect) == "Heals 1% health (at least 1) every 1.5 s");
 	CHECK(ringSumText(mixed, RingGem::Jasper).empty());
 }
 

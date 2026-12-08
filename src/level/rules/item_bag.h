@@ -33,17 +33,17 @@ enum class Crafting : bool { No, Yes }; // the Crafting skill learnt (plan skill
 [[nodiscard]] int weaponGrowthPercent(ItemKind weapon);
 [[nodiscard]] int weaponDamage(ItemKind weapon, int baseDamage, int level);
 
-// An amulet is worth lesser 1, minor 2, normal 4, grand 8 points: what an offering of it counts (offerXP). An upgrade
-// takes two of a kind (plan shrine-upgrade-pairs), no points.
+// An amulet is worth lesser 1, minor 2, normal 4, grand 8, blessed 16 points: what an offering of it counts (offerXP).
+// An upgrade takes two of a kind (plan shrine-upgrade-pairs), no points.
 [[nodiscard]] int amuletWorth(AmuletTier tier);
-[[nodiscard]] std::optional<ItemKind> nextTier(ItemKind amulet); // nullopt: grand, the top
+[[nodiscard]] std::optional<ItemKind> nextTier(ItemKind amulet); // nullopt: blessed, the top
 
 // Shrine offerings (plan shrine-offerings). Amulets and rings are magic: two of a kind upgrade (a ring's code name:
 // merge) into one of the next step only at a god's shrine; with Crafting also away from one, for CRAFT_AWAY_COPIES
 // (plan skill-crafting). Weapons are plain craft: anywhere. At a shrine a spare (Spares) is offered for XP by its rank
 // (offerXP).
 enum class AtShrine : bool { No, Yes };
-[[nodiscard]] std::optional<ItemKind> nextMetal(ItemKind ring); // nullopt: sky iron, the top
+[[nodiscard]] std::optional<ItemKind> nextMetal(ItemKind ring); // nullopt: blessed, the top
 // A ring's or an amulet's step: its metal or its tier, 0 the lowest; the next one (nextMetal, nextTier).
 [[nodiscard]] int upgradeStep(ItemKind kind);
 [[nodiscard]] std::optional<ItemKind> nextStep(ItemKind kind);

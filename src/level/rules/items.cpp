@@ -509,11 +509,17 @@ constexpr std::array<Amulet, AMULET_KIND_COUNT> AMULETS = [] {
 	return amulets;
 }();
 static_assert(
-	AMULETS.back().type == AmuletType::QuickShots && AMULETS.back().tier == AmuletTier::Grand,
-	"AMULETS ends with grand quick shots, the last amulet"
+	std::ranges::count_if(AMULETS, [](Amulet a) { return a.tier != AmuletTier::Blessed; }) ==
+		ItemType::BLESSED_AMULET_FILE_ID,
+	"the blessed amulets' file ids come after the ones of before (plan blessed-tier)"
+);
+static_assert(
+	AMULETS.back().type == AmuletType::QuickShots && AMULETS.back().tier == AmuletTier::Blessed,
+	"AMULETS ends with blessed quick shots, the last amulet"
 );
 
-// Per type: the bonus of each tier (lesser, minor, normal, grand; 0: no such tier) and the texts its tiers share (the
+// Per type: the bonus of each tier (lesser, minor, normal, grand, blessed: about half again a grand's, plan
+// blessed-tier; 0: no such tier) and the texts its tiers share (the
 // lore lines: content/texts/items.txt, [item.<model>]).
 struct AmuletTypeDef {
 	const char* model; // media/models/items/<model>.md3
@@ -524,47 +530,63 @@ struct AmuletTypeDef {
 	const char* effect; // printf format of the amount
 };
 constexpr std::array<AmuletTypeDef, AMULET_TYPE_COUNT> AMULET_TYPES = {{
-	{"amulet_strength", {1, 2, 4, 6}, "Jackal Tooth", "Strength", "Str.", "Might +%d while worn"},
-	{"amulet_armor", {1, 2, 4, 6}, "Bronze Scarab", "Armor", "Arm.", "Armor +%d while worn"},
-	{"amulet_health", {5, 10, 20, 30}, "Carnelian Heart", "Health", "Life", "Max health +%d%% while worn"},
+	{"amulet_strength", {1, 2, 4, 6, 9}, "Jackal Tooth", "Strength", "Str.", "Might +%d while worn"},
+	{"amulet_armor", {1, 2, 4, 6, 9}, "Bronze Scarab", "Armor", "Arm.", "Armor +%d while worn"},
+	{"amulet_health", {5, 10, 20, 30, 45}, "Carnelian Heart", "Health", "Life", "Max health +%d%% while worn"},
 	{"amulet_poison",
-	 {10, 25, 50, 80},
+	 {10, 25, 50, 80, 95},
 	 "Serket's Scorpion",
 	 "Poison Guard",
 	 "Pois.",
 	 "Resists poison %d%% of the time"},
 	{"amulet_traps",
-	 {25, 50, 75, 100},
+	 {25, 50, 75, 100, 100},
 	 "Wedjat",
 	 "Trap Guard",
 	 "Trap",
 	 "Trap damage and chest traps -%d%%"}, // chest traps: the chance they do not go off (plan trapped-chests)
-	{"amulet_blunt", {8, 16, 28, 40}, "Djed Pillar", "Smash Guard", "Smash Guard", "Smash guard: you take %d%% less"},
-	{"amulet_slash", {8, 16, 28, 40}, "Knot of Isis", "Cut Guard", "Cut Guard", "Cut guard: you take %d%% less"},
-	{"amulet_pierce", {8, 16, 28, 40}, "Shen Ring", "Stab Guard", "Stab Guard", "Stab guard: you take %d%% less"},
+	{"amulet_blunt",
+	 {8, 16, 28, 40, 55},
+	 "Djed Pillar",
+	 "Smash Guard",
+	 "Smash Guard",
+	 "Smash guard: you take %d%% less"},
+	{"amulet_slash", {8, 16, 28, 40, 55}, "Knot of Isis", "Cut Guard", "Cut Guard", "Cut guard: you take %d%% less"},
+	{"amulet_pierce", {8, 16, 28, 40, 55}, "Shen Ring", "Stab Guard", "Stab Guard", "Stab guard: you take %d%% less"},
 	{"amulet_regeneration",
-	 {0, 0, 1, 2},
+	 {0, 0, 1, 2, 3},
 	 "Faience Lotus",
 	 "Regeneration",
 	 "Regen",
 	 "Heals %d health a second when safe"},
-	{"amulet_venom", {10, 15, 20, 30}, "Wadjet's Cobra", "Venom", "Venom", "%d%% of hits poison (%s)"},
-	// Never more than 80%: fire always hurts a little. Armour does not stop fire, only this does (plan fire-damage).
-	{"amulet_fire", {20, 40, 60, 80}, "Sun Disc", "Fire Guard", "Fire Guard", "Fire guard: you take %d%% less"},
+	{"amulet_venom", {10, 15, 20, 30, 45}, "Wadjet's Cobra", "Venom", "Venom", "%d%% of hits poison (%s)"},
+	// Never all of it: fire always hurts a little (80 %, the blessed 90 %). Armour does not stop fire, only this does
+	// (plan fire-damage).
+	{"amulet_fire", {20, 40, 60, 80, 90}, "Sun Disc", "Fire Guard", "Fire Guard", "Fire guard: you take %d%% less"},
 	// The matching share of the weapon's damage mix grows (plan amulet-extras).
-	{"amulet_crushing", {10, 20, 30, 50}, "Seth's Mace", "Crushing", "Smash Power", "Smash power: you deal %d%% more"},
-	{"amulet_cleaving", {10, 20, 30, 50}, "Montu's Khopesh", "Cleaving", "Cut Power", "Cut power: you deal %d%% more"},
+	{"amulet_crushing",
+	 {10, 20, 30, 50, 75},
+	 "Seth's Mace",
+	 "Crushing",
+	 "Smash Power",
+	 "Smash power: you deal %d%% more"},
+	{"amulet_cleaving",
+	 {10, 20, 30, 50, 75},
+	 "Montu's Khopesh",
+	 "Cleaving",
+	 "Cut Power",
+	 "Cut power: you deal %d%% more"},
 	{"amulet_piercing",
-	 {10, 20, 30, 50},
+	 {10, 20, 30, 50, 75},
 	 "Neith's Arrowhead",
 	 "Piercing",
 	 "Stab Power",
 	 "Stab power: you deal %d%% more"},
 	// The ranged weapons' shots (plan ranged-weaker-than-melee): more of them (plan amulet-more-shots), back sooner
 	// (plan amulet-quick-shots).
-	{"amulet_shots", {25, 50, 75, 100}, "Satet's Quiver", "Shots", "Shots", "Ranged weapons hold %d%% more shots"},
+	{"amulet_shots", {25, 50, 75, 100, 150}, "Satet's Quiver", "Shots", "Shots", "Ranged weapons hold %d%% more shots"},
 	{"amulet_quick_shots",
-	 {25, 50, 75, 100},
+	 {25, 50, 75, 100, 150},
 	 "Bastet's Cat",
 	 "Quick Shots",
 	 "Quick Shots",
@@ -572,9 +594,9 @@ constexpr std::array<AmuletTypeDef, AMULET_TYPE_COUNT> AMULET_TYPES = {{
 }};
 // The venom amulet's poison, by tier: the stronger amulets poison more often and worse.
 constexpr std::array<PoisonTier, AMULET_TIER_COUNT> VENOM_TIERS =
-	{PoisonTier::Weak, PoisonTier::Weak, PoisonTier::Medium, PoisonTier::Strong};
+	{PoisonTier::Weak, PoisonTier::Weak, PoisonTier::Medium, PoisonTier::Strong, PoisonTier::Strong};
 constexpr const char* POISON_TIER_WORDS[POISON_TIER_COUNT] = {"weak", "medium", "strong"};
-constexpr const char* TIER_NUMERALS[AMULET_TIER_COUNT] = {"I", "II", "III", "IV"};
+constexpr const char* TIER_NUMERALS[AMULET_TIER_COUNT] = {"I", "II", "III", "IV", "V"};
 
 const AmuletTypeDef& typeDef(AmuletType type) { return AMULET_TYPES[std::to_underlying(type)]; }
 
@@ -582,6 +604,9 @@ const AmuletTypeDef& typeDef(AmuletType type) { return AMULET_TYPES[std::to_unde
 const char* loreLine(const char* name, int line) {
 	return gameText("item." + textSlug(name) + ".lore" + std::to_string(line)).c_str();
 }
+constexpr const char* BLESSED_LORE = "blessed";
+// Plan blessed-tier: the grand trap guard is immune already; the blessed one also guards against fire, this much.
+constexpr int BLESSED_TRAP_FIRE_GUARD = 30; // [item.blessed] in content/texts/items.txt (plan blessed-tier)
 int amount(Amulet a) { return typeDef(a.type).amount[std::to_underlying(a.tier)]; }
 
 // Built once: the names are put together from the type and the tier.
@@ -589,7 +614,7 @@ struct AmuletTexts {
 	std::array<std::string, AMULET_KIND_COUNT> names, shortNames, labels, effects;
 	std::array<ItemText, AMULET_KIND_COUNT> texts{};
 	AmuletTexts() {
-		constexpr const char* TIER_WORDS[AMULET_TIER_COUNT] = {"lesser", "minor", "", "grand"};
+		constexpr const char* TIER_WORDS[AMULET_TIER_COUNT] = {"lesser", "minor", "", "grand", "blessed"};
 		for (size_t i = 0; i < AMULETS.size(); i++) {
 			const Amulet a = AMULETS[i];
 			const AmuletTypeDef& def = typeDef(a.type);
@@ -608,6 +633,9 @@ struct AmuletTexts {
 			case AmuletTier::Grand:
 				names[i] = "Grand " + noun;
 				break;
+			case AmuletTier::Blessed: // plan blessed-tier
+				names[i] = "Blessed " + noun;
+				break;
 			}
 			shortNames[i] = std::string(def.shortNoun) + " " + TIER_NUMERALS[std::to_underlying(a.tier)];
 			const std::string tierWord = TIER_WORDS[std::to_underlying(a.tier)];
@@ -617,7 +645,9 @@ struct AmuletTexts {
 			for (char& c : labels[i])
 				c = static_cast<char>(c >= 'A' && c <= 'Z' ? c - 'A' + 'a' : c);
 			char effect[64];
-			if (a.type == AmuletType::TrapWard && amount(a) >= 100)
+			if (a.type == AmuletType::TrapWard && a.tier == AmuletTier::Blessed)
+				std::snprintf(effect, sizeof(effect), "Immune to traps, fire guard %d%%", BLESSED_TRAP_FIRE_GUARD);
+			else if (a.type == AmuletType::TrapWard && amount(a) >= 100)
 				std::snprintf(effect, sizeof(effect), "Immune to traps");
 			else if (a.type == AmuletType::Venom)
 				std::snprintf(
@@ -630,13 +660,15 @@ struct AmuletTexts {
 			else
 				std::snprintf(effect, sizeof(effect), def.effect, amount(a));
 			effects[i] = effect;
+			// Plan blessed-tier: the blessed ones share one lore, as the sky-iron rings do.
+			const char* lore = a.tier == AmuletTier::Blessed ? BLESSED_LORE : def.model;
 			texts[i] = {
 				names[i].c_str(),
 				shortNames[i].c_str(),
 				labels[i].c_str(),
 				effects[i].c_str(),
-				loreLine(def.model, 1),
-				loreLine(def.model, 2)
+				loreLine(lore, 1),
+				loreLine(lore, 2)
 			};
 		}
 	}
@@ -658,9 +690,9 @@ constexpr std::array<RingGemDef, RING_GEM_COUNT> RING_GEMS = {{
 	{"Crystal", "crystal", "reach", {0.82f, 0.92f, 1.f}}, // near clear, a cold blue
 	{"Amethyst", "amethyst", "sundering", {0.62f, 0.22f, 0.92f}},
 }};
-constexpr const char* METAL_WORDS[RING_METAL_COUNT] = {"Copper", "Silver", "Gold", "Sky-Iron"};
-constexpr const char* METAL_TEXTURES[RING_METAL_COUNT] =
-	{"ring_band_copper", "ring_band_silver", "ring_band_gold", "ring_band_sky_iron"};
+constexpr const char* METAL_WORDS[RING_METAL_COUNT] = {"Copper", "Silver", "Gold", "Sky-Iron", "Blessed Sky-Iron"};
+constexpr const char* METAL_TEXTURES[RING_METAL_COUNT] = // the blessed: the sky iron band (plan blessed-tier)
+	{"ring_band_copper", "ring_band_silver", "ring_band_gold", "ring_band_sky_iron", "ring_band_sky_iron"};
 
 const RingGemDef& gemDef(RingGem gem) { return RING_GEMS[std::to_underlying(gem)]; }
 
@@ -670,14 +702,15 @@ std::string ringEffect(Ring r) {
 	char effect[64];
 	switch (r.gem) {
 	case RingGem::Garnet:
-		if (r.metal == RingMetal::SkyIron)
-			std::snprintf(
-				effect,
-				sizeof(effect),
-				"Heals 1%% health (at least 1) every %d s",
-				RingEffect::GARNET_SKY_IRON_MS / 1000
-			);
-		else
+		if (r.metal >= RingMetal::SkyIron) { // the blessed: every 1.5 s, its tenths written
+			const int ms = RingEffect::garnetPercentMs(r.metal);
+			char every[16];
+			if (ms % 1000 == 0)
+				std::snprintf(every, sizeof(every), "%d", ms / 1000);
+			else
+				std::snprintf(every, sizeof(every), "%d.%d", ms / 1000, ms % 1000 / 100);
+			std::snprintf(effect, sizeof(effect), "Heals 1%% health (at least 1) every %s s", every);
+		} else
 			std::snprintf(effect, sizeof(effect), "Heals 1 health every %d s", RingEffect::GARNET_MS_PER_HP[m] / 1000);
 		break;
 	case RingGem::Lapis:
@@ -716,9 +749,11 @@ struct RingTexts {
 			for (char& c : labels[i])
 				c = static_cast<char>(c >= 'A' && c <= 'Z' ? c - 'A' + 'a' : c);
 			effects[i] = ringEffect(r);
-			// The sky-iron rings share the metal's lore (plan sky-iron-rings), the others the gem's.
-			const std::string lore = r.metal == RingMetal::SkyIron ? std::string("ring_sky_iron")
-																   : std::string("ring_") + def.slug;
+			// The sky-iron rings share the metal's lore (plan sky-iron-rings), the blessed ones the blessed step's
+			// (plan blessed-tier), the others the gem's.
+			const std::string lore = r.metal == RingMetal::Blessed	 ? std::string(BLESSED_LORE)
+									 : r.metal == RingMetal::SkyIron ? std::string("ring_sky_iron")
+																	 : std::string("ring_") + def.slug;
 			texts[i] = {
 				names[i].c_str(),
 				shortNames[i].c_str(),
@@ -740,15 +775,17 @@ const char* ringBandTexture(RingMetal metal) { return METAL_TEXTURES[std::to_und
 
 RingBonus ringBonus(const WornRings& worn) {
 	RingBonus bonus;
+	std::array<bool, RING_GEM_COUNT> blessed{}; // a blessed ring of the gem worn: its raised cap
 	for (const std::optional<ItemKind>& on : worn) {
 		if (!on || !isRing(*on))
 			continue;
 		const Ring r = ringOf(*on);
+		blessed[std::to_underlying(r.gem)] = blessed[std::to_underlying(r.gem)] || r.metal == RingMetal::Blessed;
 		const auto m = std::to_underlying(r.metal);
 		switch (r.gem) {
 		case RingGem::Garnet:
-			if (r.metal == RingMetal::SkyIron)
-				bonus.regenPercentPerHour += RingEffect::GARNET_SKY_IRON_PERCENT_PER_HOUR;
+			if (r.metal >= RingMetal::SkyIron)
+				bonus.regenPercentPerHour += RingEffect::MS_PER_HOUR / RingEffect::garnetPercentMs(r.metal);
 			else
 				bonus.regenHpPerHour += RingEffect::MS_PER_HOUR / RingEffect::GARNET_MS_PER_HP[m];
 			break;
@@ -766,14 +803,31 @@ RingBonus ringBonus(const WornRings& worn) {
 			break;
 		case RingGem::Amethyst:
 			bonus.amethystPercent += RingEffect::AMETHYST_PERCENT[m];
-			bonus.amethystMovesImmune = bonus.amethystMovesImmune || r.metal == RingMetal::SkyIron;
+			bonus.amethystMovesImmune = bonus.amethystMovesImmune || r.metal >= RingMetal::SkyIron;
 			break;
 		}
 	}
-	bonus.speedPercent = std::min(bonus.speedPercent, RingEffect::JASPER_CAP);
-	bonus.reachPercent = std::min(bonus.reachPercent, RingEffect::CRYSTAL_CAP);
-	bonus.amethystPercent = std::min(bonus.amethystPercent, RingEffect::AMETHYST_CAP);
+	auto cap = [&blessed](RingGem gem, int plain, int raised) {
+		return blessed[std::to_underlying(gem)] ? raised : plain;
+	};
+	bonus.speedPercent = std::min(
+		bonus.speedPercent,
+		cap(RingGem::Jasper, RingEffect::JASPER_CAP, RingEffect::JASPER_BLESSED_CAP)
+	);
+	bonus.reachPercent = std::min(
+		bonus.reachPercent,
+		cap(RingGem::Crystal, RingEffect::CRYSTAL_CAP, RingEffect::CRYSTAL_BLESSED_CAP)
+	);
+	bonus.amethystPercent = std::min(
+		bonus.amethystPercent,
+		cap(RingGem::Amethyst, RingEffect::AMETHYST_CAP, RingEffect::AMETHYST_BLESSED_CAP)
+	);
 	return bonus;
+}
+
+bool isBlessed(ItemKind kind) {
+	return (isAmulet(kind) && amuletOf(kind).tier == AmuletTier::Blessed) ||
+		   (isRing(kind) && ringOf(kind).metal == RingMetal::Blessed);
 }
 
 Amulet amuletOf(ItemKind amulet) { return AMULETS[static_cast<size_t>(itemIndex(amulet) - FIRST_AMULET)]; }
@@ -806,6 +860,8 @@ AmuletBonus amuletBonus(std::optional<ItemKind> worn) {
 		break;
 	case AmuletType::TrapWard:
 		bonus.trapCutPercent = n;
+		if (a.tier == AmuletTier::Blessed) // plan blessed-tier: immune already, so the fire of the vents too
+			bonus.resist[FIRE] = NORMAL - BLESSED_TRAP_FIRE_GUARD;
 		break;
 	case AmuletType::BluntWard:
 		bonus.resist[std::to_underlying(DamageType::Blunt)] = NORMAL - n;
@@ -852,19 +908,27 @@ std::string ringSumText(const RingBonus& bonus, RingGem gem) {
 		const double flatEvery = bonus.regenHpPerHour > 0
 									 ? static_cast<double>(RingEffect::MS_PER_HOUR) / 1000.0 / bonus.regenHpPerHour
 									 : 0.0;
-		const int percent = bonus.regenPercentPerHour / RingEffect::GARNET_SKY_IRON_PERCENT_PER_HOUR;
-		const int skyEvery = RingEffect::GARNET_SKY_IRON_MS / 1000;
-		if (percent > 0 && bonus.regenHpPerHour > 0)
+		// Sky iron alone: "2% health every 2 s"; with a blessed one (plan blessed-tier): "1% health every 0.9 s".
+		char share[32] = "";
+		if (bonus.regenPercentPerHour % RingEffect::GARNET_SKY_IRON_PERCENT_PER_HOUR == 0)
 			std::snprintf(
-				text,
-				sizeof(text),
-				"heals %d%% health every %d s, 1 every %.1f s",
-				percent,
-				skyEvery,
-				flatEvery
+				share,
+				sizeof(share),
+				"%d%% health every %d s",
+				bonus.regenPercentPerHour / RingEffect::GARNET_SKY_IRON_PERCENT_PER_HOUR,
+				RingEffect::GARNET_SKY_IRON_MS / 1000
 			);
-		else if (percent > 0)
-			std::snprintf(text, sizeof(text), "heals %d%% health every %d s", percent, skyEvery);
+		else
+			std::snprintf(
+				share,
+				sizeof(share),
+				"1%% health every %.1f s",
+				static_cast<double>(RingEffect::MS_PER_HOUR) / 1000.0 / bonus.regenPercentPerHour
+			);
+		if (bonus.regenPercentPerHour > 0 && bonus.regenHpPerHour > 0)
+			std::snprintf(text, sizeof(text), "heals %s, 1 every %.1f s", share, flatEvery);
+		else if (bonus.regenPercentPerHour > 0)
+			std::snprintf(text, sizeof(text), "heals %s", share);
 		else if (bonus.regenHpPerHour > 0)
 			std::snprintf(text, sizeof(text), "heals 1 health every %.1f s", flatEvery);
 		break;
@@ -928,6 +992,8 @@ ItemFileId fileIdOf(ItemKind kind) {
 	if (isRing(kind)) {
 		const Ring r = ringOf(kind);
 		const int gem = static_cast<int>(r.gem);
+		if (r.metal == RingMetal::Blessed)
+			return {ItemType::RING, ItemType::BLESSED_RING_FILE_ID + gem};
 		return {
 			ItemType::RING,
 			r.metal == RingMetal::SkyIron
@@ -935,20 +1001,38 @@ ItemFileId fileIdOf(ItemKind kind) {
 				: gem * ItemType::SKY_IRON_RING_FILE_ID / RING_GEM_COUNT + static_cast<int>(r.metal)
 		};
 	}
-	if (isAmulet(kind))
-		return {ItemType::AMULET, itemIndex(kind) - FIRST_AMULET};
+	if (isAmulet(kind)) {
+		const Amulet a = amuletOf(kind);
+		if (a.tier == AmuletTier::Blessed) // plan blessed-tier: appended, the ids of before keep reading
+			return {ItemType::AMULET, ItemType::BLESSED_AMULET_FILE_ID + static_cast<int>(a.type)};
+		int id = 0; // its place among the lesser to grand amulets
+		for (int i = FIRST_AMULET; i < itemIndex(kind); i++)
+			id += amuletOf(itemAt(i)).tier == AmuletTier::Blessed ? 0 : 1;
+		return {ItemType::AMULET, id};
+	}
 	return ITEMS[static_cast<size_t>(itemIndex(kind))].file;
 }
 
 std::optional<ItemKind> itemFromFile(int type, int id) {
-	if (type == ItemType::AMULET)
-		return id >= 0 && id < AMULET_KIND_COUNT ? std::optional(itemAt(FIRST_AMULET + id)) : std::nullopt;
+	if (type == ItemType::AMULET) {
+		if (id >= ItemType::BLESSED_AMULET_FILE_ID && id < ItemType::BLESSED_AMULET_FILE_ID + AMULET_TYPE_COUNT)
+			return amuletKind(static_cast<AmuletType>(id - ItemType::BLESSED_AMULET_FILE_ID), AmuletTier::Blessed);
+		for (int i = FIRST_AMULET, place = 0; i < FIRST_RING && id >= 0; i++) {
+			if (amuletOf(itemAt(i)).tier == AmuletTier::Blessed)
+				continue;
+			if (place++ == id)
+				return itemAt(i);
+		}
+		return std::nullopt;
+	}
 	if (type == ItemType::RING) {
 		constexpr int OLD_METALS = ItemType::SKY_IRON_RING_FILE_ID / RING_GEM_COUNT; // copper, silver, gold
 		if (id >= 0 && id < ItemType::SKY_IRON_RING_FILE_ID)
 			return ringKind(static_cast<RingGem>(id / OLD_METALS), static_cast<RingMetal>(id % OLD_METALS));
 		if (id >= ItemType::SKY_IRON_RING_FILE_ID && id < ItemType::SKY_IRON_RING_FILE_ID + RING_GEM_COUNT)
 			return ringKind(static_cast<RingGem>(id - ItemType::SKY_IRON_RING_FILE_ID), RingMetal::SkyIron);
+		if (id >= ItemType::BLESSED_RING_FILE_ID && id < ItemType::BLESSED_RING_FILE_ID + RING_GEM_COUNT)
+			return ringKind(static_cast<RingGem>(id - ItemType::BLESSED_RING_FILE_ID), RingMetal::Blessed);
 		return std::nullopt;
 	}
 	for (int i = 0; i < FIRST_AMULET; i++)

@@ -31,7 +31,7 @@ TEST_CASE("the typed might amulets: four tiers, +10 / 20 / 30 / 50% of one damag
 	CHECK(amuletBonus(ItemKind::StrengthGrand).typeMightPercent[BLUNT] == 0);
 	CHECK(*amuletKind(AmuletType::Crushing, AmuletTier::Lesser) == ItemKind::CrushingLesser);
 	CHECK(*amuletKind(AmuletType::Piercing, AmuletTier::Grand) == ItemKind::PiercingGrand);
-	CHECK(static_cast<int>(ItemKind::CrushingLesser) == static_cast<int>(ItemKind::FireWardGrand) + 1); // after fire
+	CHECK(static_cast<int>(ItemKind::CrushingLesser) == static_cast<int>(ItemKind::FireWardBlessed) + 1); // after fire
 }
 
 TEST_CASE("typed might amulet names and effects") {

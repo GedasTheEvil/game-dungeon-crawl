@@ -275,8 +275,8 @@ TEST_CASE("a bag without a known tag is refused cleanly") {
 	}
 }
 
-TEST_CASE("amulets: four tiers a type, regeneration only normal and grand") {
-	CHECK(AMULET_KIND_COUNT == 15 * AMULET_TIER_COUNT + 2);
+TEST_CASE("amulets: five tiers a type, regeneration only normal, grand and blessed") {
+	CHECK(AMULET_KIND_COUNT == 15 * AMULET_TIER_COUNT + 3);
 	CHECK(*amuletKind(AmuletType::FireWard, AmuletTier::Grand) == ItemKind::FireWardGrand);
 	CHECK(*amuletKind(AmuletType::Venom, AmuletTier::Lesser) == ItemKind::VenomLesser);
 	CHECK(isAmulet(ItemKind::StrengthLesser));
@@ -293,6 +293,13 @@ TEST_CASE("amulets: four tiers a type, regeneration only normal and grand") {
 	CHECK(fileIdOf(ItemKind::StrengthLesser).type == ItemType::AMULET);
 	CHECK(fileIdOf(ItemKind::StrengthLesser).id == 0);
 	CHECK_FALSE(itemFromFile(ItemType::AMULET, AMULET_KIND_COUNT).has_value());
+	// Plan blessed-tier: the ids of before keep their amulets, the blessed ones come after.
+	CHECK(fileIdOf(ItemKind::RegenerationNormal).id == 32);
+	CHECK(fileIdOf(ItemKind::QuickShotsGrand).id == ItemType::BLESSED_AMULET_FILE_ID - 1);
+	CHECK(fileIdOf(ItemKind::StrengthBlessed).id == ItemType::BLESSED_AMULET_FILE_ID);
+	CHECK(fileIdOf(ItemKind::QuickShotsBlessed).id == ItemType::BLESSED_AMULET_FILE_ID + AMULET_TYPE_COUNT - 1);
+	for (int i = FIRST_AMULET; i < FIRST_RING; i++)
+		CHECK(itemFromFile(ItemType::AMULET, fileIdOf(itemAt(i)).id) == itemAt(i));
 }
 
 TEST_CASE("amulet names and effects") {
@@ -548,7 +555,8 @@ TEST_CASE("amulet upgrade: the worn one is one of the two and the new one is wor
 TEST_CASE("regeneration: normal + normal -> grand") {
 	ItemBag bag;
 	CHECK(*nextTier(ItemKind::RegenerationNormal) == ItemKind::RegenerationGrand);
-	CHECK_FALSE(nextTier(ItemKind::RegenerationGrand).has_value());
+	CHECK(*nextTier(ItemKind::RegenerationGrand) == ItemKind::RegenerationBlessed); // plan blessed-tier
+	CHECK_FALSE(nextTier(ItemKind::RegenerationBlessed).has_value());
 	bag.Add(ItemKind::RegenerationNormal);
 	CHECK_FALSE(bag.CanUpgrade(ItemKind::RegenerationNormal, true, AtShrine::Yes));
 	bag.Add(ItemKind::RegenerationNormal);
@@ -589,8 +597,9 @@ TEST_CASE("shrine-offerings: two rings of a gem and metal merge into one of the 
 	CHECK(bag.Merge(ItemKind::GarnetGold, true, AtShrine::Yes, Crafting::Yes));
 	CHECK(bag.Count(ItemKind::GarnetSkyIron) == 1);
 	bag.Add(ItemKind::GarnetSkyIron);
-	CHECK_FALSE(nextMetal(ItemKind::GarnetSkyIron));
-	CHECK_FALSE(bag.CanMerge(ItemKind::GarnetSkyIron, true, AtShrine::Yes));
+	CHECK(nextMetal(ItemKind::GarnetSkyIron) == ItemKind::GarnetBlessed); // plan blessed-tier
+	CHECK_FALSE(nextMetal(ItemKind::GarnetBlessed));
+	CHECK_FALSE(bag.CanMerge(ItemKind::GarnetSkyIron, true, AtShrine::Yes)); // Crafting only
 	CHECK_FALSE(bag.CanMerge(ItemKind::ArmorLesser, true, AtShrine::Yes)); // not a ring
 }
 

@@ -35,13 +35,18 @@ namespace {
 
 void countContent(const LevelGrid& grid, LevelReport& r) {
 	// A test weapon in a chest (plan test-weapons) is an error: only `give` and `equip` reach them. So is the sceptre
-	// (plan lector-priest): never found, its owner starts with it.
+	// (plan lector-priest): never found, its owner starts with it; and a Blessed amulet or ring (plan blessed-tier):
+	// only a Crafting upgrade makes it.
 	auto noteTestWeapon = [&r](const Tile& t, int col, int row) {
 		const std::optional<ItemKind> item = itemFromFile(t.attr, t.value);
-		if (item && isWeapon(*item) && !isLootWeapon(*item))
+		if (item && !isLevelItem(*item))
 			r.errors.push_back(
-				std::string(isTestWeapon(*item) ? "a test weapon (" : "a weapon never found (") + itemText(*item).name +
-				") in a chest at col " + std::to_string(col) + ", row " + std::to_string(row)
+				std::string(
+					isTestWeapon(*item) ? "a test weapon ("
+					: isBlessed(*item)	? "a Blessed item, only Crafting makes it ("
+										: "a weapon never found ("
+				) +
+				itemText(*item).name + ") in a chest at col " + std::to_string(col) + ", row " + std::to_string(row)
 			);
 	};
 	int minCol = LEVEL_WIDTH, maxCol = -1, minRow = LEVEL_HEIGHT, maxRow = -1;

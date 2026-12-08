@@ -37,7 +37,8 @@ struct Slot {
 	Icon icon = Icon::None; // None: an empty slot (no potion of that kind left)
 	ui::Color tint = {1, 1, 1};
 	int count = -1; // badge; < 0: none (the weapon)
-	std::string badge; // badge text instead of the count (the amulet's tier, I .. IV)
+	std::string badge; // badge text instead of the count (the amulet's tier, I .. V)
+	bool blessed = false; // a Blessed amulet (plan blessed-tier): a soft gold shimmer round the slot
 	std::string key; // the key cap under the slot (from the bindings); empty: no cap (the amulet)
 	int flashAgeMs = 1000000; // since the last use (a quick drink), for the flash
 	// The weapon slot, a ranged weapon (plan ranged-weaker-than-melee): its shots, as pips once one is spent (full:
@@ -67,6 +68,7 @@ struct View {
 	bool ringWorn[HAND_COUNT] = {};
 	ui::Color ringGem[HAND_COUNT] = {};
 	bool ringSkyIron[HAND_COUNT] = {}; // a sky-iron ring (plan sky-iron-rings): a dark iron setting, not gold
+	bool ringBlessed[HAND_COUNT] = {}; // a Blessed one (plan blessed-tier): a soft gold shimmer round it too
 	// The running effects in display order (statusList), each a card with an icon. poisoned: the health bar is green.
 	StatusList statuses;
 	bool poisoned = false;

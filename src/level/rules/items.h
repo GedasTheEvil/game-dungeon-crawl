@@ -57,97 +57,119 @@ enum class ItemKind : std::uint8_t {
 	// is the great one. Also only a hunter's kill leaves it.
 	Stinger,
 	GreatStinger,
-	// The amulets (plan amulets), one inventory row per type: lesser, minor, normal, grand.
+	// The amulets (plan amulets), one inventory row per type: lesser, minor, normal, grand, blessed.
 	StrengthLesser, // the first amulet
 	StrengthMinor,
 	StrengthNormal,
 	StrengthGrand,
+	StrengthBlessed, // plan blessed-tier: never found, only a Crafting upgrade makes it
 	ArmorLesser,
 	ArmorMinor,
 	ArmorNormal,
 	ArmorGrand,
+	ArmorBlessed,
 	HealthLesser,
 	HealthMinor,
 	HealthNormal,
 	HealthGrand,
+	HealthBlessed,
 	PoisonWardLesser,
 	PoisonWardMinor,
 	PoisonWardNormal,
 	PoisonWardGrand,
+	PoisonWardBlessed,
 	TrapWardLesser,
 	TrapWardMinor,
 	TrapWardNormal,
 	TrapWardGrand,
+	TrapWardBlessed,
 	BluntWardLesser,
 	BluntWardMinor,
 	BluntWardNormal,
 	BluntWardGrand,
+	BluntWardBlessed,
 	SlashWardLesser,
 	SlashWardMinor,
 	SlashWardNormal,
 	SlashWardGrand,
+	SlashWardBlessed,
 	PierceWardLesser,
 	PierceWardMinor,
 	PierceWardNormal,
 	PierceWardGrand,
+	PierceWardBlessed,
 	RegenerationNormal, // no lesser or minor tier; one lies on lvl37, bosses drop it
 	RegenerationGrand,
+	RegenerationBlessed,
 	VenomLesser, // plan venom-amulet
 	VenomMinor,
 	VenomNormal,
 	VenomGrand,
+	VenomBlessed,
 	FireWardLesser, // plan fire-damage
 	FireWardMinor,
 	FireWardNormal,
 	FireWardGrand,
+	FireWardBlessed,
 	CrushingLesser, // plan amulet-extras: more damage of one type
 	CrushingMinor,
 	CrushingNormal,
 	CrushingGrand,
+	CrushingBlessed,
 	CleavingLesser,
 	CleavingMinor,
 	CleavingNormal,
 	CleavingGrand,
+	CleavingBlessed,
 	PiercingLesser,
 	PiercingMinor,
 	PiercingNormal,
 	PiercingGrand,
+	PiercingBlessed,
 	ShotsLesser, // plan amulet-more-shots: a ranged weapon holds more shots
 	ShotsMinor,
 	ShotsNormal,
 	ShotsGrand,
+	ShotsBlessed,
 	QuickShotsLesser, // plan amulet-quick-shots: the shots come back faster
 	QuickShotsMinor,
 	QuickShotsNormal,
 	QuickShotsGrand,
+	QuickShotsBlessed,
 	// The rings (plan ring-accessories), one inventory row per gem: copper, silver, gold, sky iron (plan
-	// sky-iron-rings).
+	// sky-iron-rings), blessed sky iron (plan blessed-tier).
 	GarnetCopper, // the first ring
 	GarnetSilver,
 	GarnetGold,
 	GarnetSkyIron,
+	GarnetBlessed, // plan blessed-tier: a Blessed Sky-Iron ring, as the amulets'
 	LapisCopper,
 	LapisSilver,
 	LapisGold,
 	LapisSkyIron,
+	LapisBlessed,
 	FeldsparCopper,
 	FeldsparSilver,
 	FeldsparGold,
 	FeldsparSkyIron,
+	FeldsparBlessed,
 	JasperCopper,
 	JasperSilver,
 	JasperGold,
 	JasperSkyIron,
+	JasperBlessed,
 	CrystalCopper,
 	CrystalSilver,
 	CrystalGold,
 	CrystalSkyIron,
+	CrystalBlessed,
 	AmethystCopper,
 	AmethystSilver,
 	AmethystGold,
 	AmethystSkyIron,
+	AmethystBlessed,
 };
-constexpr int ITEM_KIND_COUNT = static_cast<int>(ItemKind::AmethystSkyIron) + 1;
+constexpr int ITEM_KIND_COUNT = static_cast<int>(ItemKind::AmethystBlessed) + 1;
 constexpr int WEAPON_KIND_COUNT = static_cast<int>(ItemKind::SmallHealth); // the first potion
 constexpr int FIRST_AMULET = static_cast<int>(ItemKind::StrengthLesser);
 constexpr int FIRST_RING = static_cast<int>(ItemKind::GarnetCopper);
@@ -206,10 +228,15 @@ constexpr int EMPTY = 0; // an empty treasure chest
 constexpr int MELEE_WEAPON = 1;
 constexpr int RANGED_WEAPON = 2;
 constexpr int POTION = 3;
-constexpr int AMULET = 4; // id: the amulet's place among the amulets (0 = lesser strength)
+// id: the amulet's place among the lesser to grand amulets (0 = lesser strength), then the blessed ones by type
+// (BLESSED_AMULET_FILE_ID + type; plan blessed-tier), so the ids of before keep reading.
+constexpr int AMULET = 4;
+constexpr int BLESSED_AMULET_FILE_ID = 62;
 constexpr int RING = 5; // id: the ring's place among the copper to gold rings (0 = copper garnet), then the sky-iron
-// ones by gem (SKY_IRON_RING_FILE_ID + gem), so the ids of before sky iron keep reading
+// ones by gem (SKY_IRON_RING_FILE_ID + gem), then the blessed ones (BLESSED_RING_FILE_ID + gem), so the ids of before
+// keep reading
 constexpr int SKY_IRON_RING_FILE_ID = 18;
+constexpr int BLESSED_RING_FILE_ID = 24;
 } // namespace ItemType
 
 struct ItemFileId {
@@ -362,6 +389,12 @@ struct ItemDef {
 [[nodiscard]] inline bool isLootWeapon(ItemKind kind) {
 	return isWeapon(kind) && !isTestWeapon(kind) && !isShrineRaised(kind);
 }
+// Plan blessed-tier: a Blessed amulet or ring, the step only a Crafting upgrade makes (isBlessed in items.cpp).
+[[nodiscard]] bool isBlessed(ItemKind kind);
+// What a level's chest may hold (the checker, the editor): not a weapon never found, not a Blessed item.
+[[nodiscard]] inline bool isLevelItem(ItemKind kind) {
+	return (!isWeapon(kind) || isLootWeapon(kind)) && !isBlessed(kind);
+}
 [[nodiscard]] inline const DamageMix& weaponMix(ItemKind weapon) { return weaponDef(weapon).mix; }
 // Tiles: the melee reach from the player's box edge, or how far the ranged weapon aims (WeaponDef::range).
 [[nodiscard]] inline float weaponReach(ItemKind weapon) { return 0.1f * static_cast<float>(weaponDef(weapon).range); }
@@ -443,8 +476,8 @@ enum class AmuletType : std::uint8_t {
 	QuickShots, // plan amulet-quick-shots: the shots come back faster
 };
 constexpr int AMULET_TYPE_COUNT = 16;
-enum class AmuletTier : std::uint8_t { Lesser, Minor, Normal, Grand };
-constexpr int AMULET_TIER_COUNT = 4;
+enum class AmuletTier : std::uint8_t { Lesser, Minor, Normal, Grand, Blessed }; // Blessed: plan blessed-tier
+constexpr int AMULET_TIER_COUNT = 5;
 
 struct Amulet {
 	AmuletType type;
@@ -489,8 +522,9 @@ enum class RingGem : std::uint8_t {
 };
 constexpr int RING_GEM_COUNT = 6;
 // Sky iron (plan sky-iron-rings): meteoric iron, the gods' metal, above gold; only from merging two gold rings.
-enum class RingMetal : std::uint8_t { Copper, Silver, Gold, SkyIron };
-constexpr int RING_METAL_COUNT = 4;
+// Blessed (plan blessed-tier): a blessed sky-iron ring, its band the sky iron one; only a Crafting upgrade makes it.
+enum class RingMetal : std::uint8_t { Copper, Silver, Gold, SkyIron, Blessed };
+constexpr int RING_METAL_COUNT = 5;
 
 struct Ring {
 	RingGem gem;
@@ -517,24 +551,33 @@ enum class Hand : std::uint8_t { Left, Right };
 constexpr int HAND_COUNT = 2;
 using WornRings = std::array<std::optional<ItemKind>, HAND_COUNT>;
 
-// One ring's numbers, by metal (copper, silver, gold, sky iron). Both worn rings always count, two of the same too; the
-// sums stop at the caps below.
+// One ring's numbers, by metal (copper, silver, gold, sky iron, blessed: plan blessed-tier, about half again the sky
+// iron's step). Both worn rings always count, two of the same too; the sums stop at the caps below. A blessed ring of
+// the gem worn raises its cap (the BLESSED ones), so that it adds over two sky-iron rings; without one the caps stay.
 namespace RingEffect {
-constexpr std::array<int, RING_METAL_COUNT> GARNET_MS_PER_HP = {8000, 5000, 3000, 0}; // sky iron: GARNET_SKY_IRON_MS
-constexpr std::array<int, RING_METAL_COUNT> LAPIS_PERCENT = {15, 25, 40, 60}; // faster stamina regeneration
-constexpr std::array<int, RING_METAL_COUNT> FELDSPAR_PERCENT = {20, 35, 50, 70}; // poison's time runs this much faster
-constexpr std::array<int, RING_METAL_COUNT> JASPER_PERCENT = {5, 8, 12, 17}; // walk, sprint and climb speed
-constexpr std::array<int, RING_METAL_COUNT> CRYSTAL_PERCENT = {10, 15, 25, 35}; // weapon reach
+constexpr std::array<int, RING_METAL_COUNT> GARNET_MS_PER_HP = {8000, 5000, 3000, 0, 0}; // then garnetPercentMs
+constexpr std::array<int, RING_METAL_COUNT> LAPIS_PERCENT = {15, 25, 40, 60, 90}; // faster stamina regeneration
+constexpr std::array<int, RING_METAL_COUNT> FELDSPAR_PERCENT = {20, 35, 50, 70, 100}; // poison's time runs faster
+constexpr std::array<int, RING_METAL_COUNT> JASPER_PERCENT = {5, 8, 12, 17, 25}; // walk, sprint and climb speed
+constexpr std::array<int, RING_METAL_COUNT> CRYSTAL_PERCENT = {10, 15, 25, 35, 50}; // weapon reach
 // Of a resistance tier: a monster's rates move this share of a tier toward more damage (amethystResist, plan
 // resistance-tiers).
-constexpr std::array<int, RING_METAL_COUNT> AMETHYST_PERCENT = {10, 20, 50, 100}; // sky iron also moves IMMUNE
+constexpr std::array<int, RING_METAL_COUNT> AMETHYST_PERCENT = {10, 20, 50, 100, 150}; // sky iron up moves IMMUNE
 constexpr int JASPER_CAP = 25;
 constexpr int CRYSTAL_CAP = 50;
 constexpr int AMETHYST_CAP = 200; // two tiers
+constexpr int JASPER_BLESSED_CAP = 35;
+constexpr int CRYSTAL_BLESSED_CAP = 75;
+constexpr int AMETHYST_BLESSED_CAP = 250; // two tiers and a half
 constexpr int MS_PER_HOUR = 3600000;
-// The sky-iron garnet: max(1, 1% of max HP) every 2 s, in percent of max HP an hour (RingBonus::regenPercentPerHour).
+// The sky-iron garnet: max(1, 1% of max HP) every 2 s, the blessed every 1.5 s, in percent of max HP an hour
+// (RingBonus::regenPercentPerHour).
 constexpr int GARNET_SKY_IRON_MS = 2000;
+constexpr int GARNET_BLESSED_MS = 1500;
 constexpr int GARNET_SKY_IRON_PERCENT_PER_HOUR = MS_PER_HOUR / GARNET_SKY_IRON_MS;
+[[nodiscard]] constexpr int garnetPercentMs(RingMetal metal) {
+	return metal == RingMetal::Blessed ? GARNET_BLESSED_MS : GARNET_SKY_IRON_MS;
+}
 } // namespace RingEffect
 
 // What the worn rings give together, all zero without one.

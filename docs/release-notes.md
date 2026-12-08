@@ -210,3 +210,9 @@ Features:
 Features:
 
 * `decal-normal-maps`: Decal normal maps: decals take the wall relief, cracks and carvings get their own
+
+## 1.28.0 (2026-12-08)
+
+Features:
+
+* `floor-ceiling-decals`: Floor and ceiling decals: cracks, plants, mold and sand dust on the floor and ceiling strips

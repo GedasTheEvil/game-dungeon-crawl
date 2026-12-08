@@ -1,6 +1,6 @@
 # Floor and ceiling decals: cracks, plants, mold and sand dust on the floor and ceiling strips
 
-Status: implemented 2026-12-08, waiting for the user's play-test. Was: draft 2026-12-08, size M, needs nothing first.
+Status: solved 2026-12-08 (play-tested by the user). Was: implemented 2026-12-08, waiting for the user's play-test. Was: draft 2026-12-08, size M, needs nothing first.
 
 ## Idea
 
@@ -59,7 +59,7 @@ scorch marks, bones, glyphs or anything with a clear outline the player might tr
   column to the first ceiling: corridors two cells tall have theirs on the upper row).
 * Tests: `decor_test.cpp` (every scattered one over the campaign off anything the player uses or avoids),
   `surface_normal_maps_test.cpp` (the atlas), `scenario_script_test.cpp`; scenario
-  `tests/scenarios/floor-ceiling-decals.txt` (every kind placed on limestone and sandstone, toon).
+  `tests/scenarios/solved/floor-ceiling-decals.txt` (every kind placed on limestone and sandstone, toon).
 * No `checkDressing` check: the scatter's rule (`isEmptyCell`, no shape) already keeps them off every fixture and
   object, and the unit test holds it over the campaign.
 * Old saves: not touched (scattered from the seed at load, nothing saved).

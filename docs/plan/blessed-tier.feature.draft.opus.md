@@ -16,8 +16,8 @@ Strength).
   the Sky-Iron ring; the implementer's choice, the one that keeps `nextTier` / `nextMetal` and the tables simple). New
   stable item file ids (plan save-items-by-file-id), appended: old saves load unchanged.
 * How it is made: 2 of tier 4 at a shrine, or 3 away from one (the skill-crafting rules), only with Crafting. The
-  Crafting 10% two-step jump at a shrine can reach it from tier 3. Proposed, the user may change it: Blessed only at
-  a shrine (a god blesses it), not away from one. Then the 3-copies rule does not apply to this step.
+  Crafting 10% two-step jump at a shrine can reach it from tier 3. Decided with the user: no shrine-only rule, the
+  same 2 / 3 as every other ring and amulet step (skill-crafting: the third copy pays for the blessing from afar).
 * Never found: the level checker rejects a Blessed item in a level (as it rejects the test weapons, plan
   test-weapons); loot and drop tables never roll it; the editor does not offer it. Scenarios and play scripts may
   `give` it.
@@ -32,7 +32,7 @@ Strength).
   new Blender model.
 * Offer XP: a step above tier 4 in `offerXP`.
 * Save: new item ids only, no format change. Old saves have no Blessed items.
-* Unit tests: Blessed made only with Crafting (and only at a shrine, if kept), the checker rejecting one in a level,
+* Unit tests: Blessed made only with Crafting (2 at a shrine, 3 away), the checker rejecting one in a level,
   the bonus above Grand / Sky-Iron, the names.
 
 ## Play-test
@@ -41,4 +41,4 @@ Strength).
   garnet rings.
 * I, the amulet: Upgrade: "Blessed Jackal Tooth", Might higher than Grand's, the gold shimmer on the icon.
 * The ring: Upgrade: "Blessed Sky-Iron Garnet Ring", its effect text stronger.
-* Away from the shrine with 3 grand amulets: no Upgrade to Blessed (if shrine-only is kept).
+* Away from the shrine with 3 grand amulets: Upgrade asks about the third one; yes: a Blessed amulet, 0 grand left.

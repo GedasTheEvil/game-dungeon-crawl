@@ -26,8 +26,10 @@ upgrade may jump two steps.
   details row says why ("Crafting needed" in place of "n / 2" at the cap, the Upgrade button disabled). Old saves keep
   the Grand amulets and Sky iron rings they have.
 * Away from a shrine with Crafting: a ring or an amulet upgrades from 3 of a kind (not 2). The Upgrade button shows
-  (today Offer/Merge show only at a shrine) and asks first: "Upgrade away from a shrine? It takes 3 <name>s, not 2."
-  (the shared confirm box). Without Crafting: as now (shrine only, the amulet's disabled "Only at a shrine" hint).
+  (today Offer/Merge show only at a shrine) and asks first (the shared confirm box). The story (from the user): every
+  ring and amulet upgrade needs a god's blessing; at a shrine the god gives it for the pair, away from one the third
+  copy is given up to call the blessing from afar. The box says so, e.g. "No shrine here: a third <name> is given
+  up to call the blessing from afar. Upgrade?"; the skill's lore and rank text tell the same. Without Crafting: as now (shrine only, the amulet's disabled "Only at a shrine" hint).
 * At a shrine with Crafting, any upgrade (weapon, ring, amulet) has a 10% chance to go up two steps for the cost of
   one: a weapon +2 levels, a ring two metals, an amulet two tiers. At the top it goes up one (no grand + 1). The roll
   uses the game's seeded random (the sim's, so scenarios are repeatable). A toast or message says so ("Ptah guides

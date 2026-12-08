@@ -1,6 +1,6 @@
 # Amulets upgrade like rings, two of a tier into one of the next, one Upgrade button
 
-Status: draft 2026-12-08, size M, needs nothing first.
+Status: implemented 2026-12-08, waiting for the user's play-test. Was: draft 2026-12-08, size M, needs nothing first.
 
 ## Idea
 

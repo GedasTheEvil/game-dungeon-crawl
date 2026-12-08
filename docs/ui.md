@@ -385,8 +385,8 @@ is: no name in the slot, "Unknown" with no type, stats or lore in the details. O
 silhouette and its place among the found. The arrow keys follow the grid's order; the number keys do nothing here
 and the slots show no key labels ([plan/solved/inventory-keys.md](plan/solved/inventory-keys.md)).
 In the Amulets tab the worn amulet's name band is lapis, like the weapon in hand, and its button reads "Take off"
-instead of "Wear". Under the effect the details show "Upgrade: n / m points" (green once the spares pay, "Top tier" for
-a grand); when they pay, the button splits into Wear / Take off and Upgrade like a weapon's, and the slot shows the
+instead of "Wear". Under the effect the details show "n / 2" (the amulets of its kind held, green at 2, "Top tier" for
+a grand); at a shrine, when two are held, the button splits into Wear / Take off and Upgrade like a weapon's, and the slot shows the
 pulsing upgrade arrow ([plan/solved/amulet-upgrades.md](plan/solved/amulet-upgrades.md)).
 In the Rings tab a worn ring's name band is lapis too, with a lapis badge per hand it is on over the band: `L` in the
 left corner, `R` in the right. The ring card has two buttons, Left hand and Right hand, where the others have Use and

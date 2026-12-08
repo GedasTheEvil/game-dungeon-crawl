@@ -417,7 +417,7 @@ text: A little shrine in the rock, Isis on her throne inside, her wings spread o
 	none would take: the next one slid off like water. It does not last, two minutes or so, but she does not tire of
 	being asked. She hid her son from Seth in the marshes; she can hide one archaeologist for a moment.
 	The offering table takes more than bread: a spare amulet or ring, a weapon I have no more use for, even a potion, and I come
-	away wiser, the more so the more I already know. Her magic grows an amulet and joins two rings into a finer one; my hands could never do that.
+	away wiser, the more so the more I already know. Her magic grows an amulet and upgrades two rings into a finer one; my hands could never do that.
 
 [note.wall-spikes]
 title: Wall spikes
@@ -569,7 +569,7 @@ title: The Shrine of Ptah
 text: Ptah of Memphis in his skullcap, wrapped like a mummy, holding his sceptre with the djed pillar on it. He
 	made the world by speaking it; he made my skin harder by my asking. Armor up by five for two minutes. The
 	craftsmen's god keeps his work short and good.
-	He joins two rings into a finer one, and takes my spares for something better than gold.
+	He upgrades two rings into a finer one, and takes my spares for something better than gold.
 
 [note.shrine-of-amun]
 title: The Shrine of Amun

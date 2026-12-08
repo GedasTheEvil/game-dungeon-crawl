@@ -56,7 +56,7 @@ ActionResult mergeRings(PlayerActor& actor, ItemKind ring, God god) {
 	applyRings(actor);
 	actor.stats.Offered(god);
 	actor.events.Play(prayerSound(god));
-	return {true, std::string(godDef(god).name) + " joins the rings: " + itemText(*next).name, next};
+	return {true, std::string(godDef(god).name) + " upgrades the rings: " + itemText(*next).name, next};
 }
 
 ActionResult wearRingOn(PlayerActor& actor, ItemKind ring, Hand hand) {

@@ -1,0 +1,9 @@
+# Shrine upgrade pairs (plan shrine-upgrade-pairs): the Shrine of Isis in lvl18, on its altar. Two lesser armor amulets
+# (one worn), one minor might amulet and two copper garnet rings are in the bag; open the inventory (I).
+god
+peace
+level 18 at 37 11
+give amulet 4 2
+give amulet 1
+give ring 0 2
+wear lesser_amulet_of_armor

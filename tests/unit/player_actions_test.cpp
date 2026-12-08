@@ -64,7 +64,7 @@ TEST_CASE("two gold rings merged at a shrine make a sky iron one: its note once,
 	CHECK(a.bag.Count(ItemKind::GarnetSkyIron) == 1);
 	CHECK(a.bag.Count(ItemKind::GarnetGold) == 0);
 	CHECK(std::ranges::count(a.journal.Notes(), FieldNote::SkyIron) == 1);
-	CHECK(merged.text == "Ptah joins the rings: " + std::string(itemText(ItemKind::GarnetSkyIron).name));
+	CHECK(merged.text == "Ptah upgrades the rings: " + std::string(itemText(ItemKind::GarnetSkyIron).name));
 }
 
 TEST_CASE("a solved riddle adds its XP and counts in the run") {

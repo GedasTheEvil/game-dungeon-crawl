@@ -335,27 +335,11 @@ bool ItemBag::WearOn(ItemKind ring, Hand hand, bool alive) {
 	return true;
 }
 
-int ItemBag::UpgradePoints(ItemKind amulet) const {
-	if (!isAmulet(amulet) || Count(amulet) <= 0)
-		return 0;
-	const Amulet a = amuletOf(amulet);
-	int points = 0;
-	for (int tier = 0; tier <= static_cast<int>(a.tier); tier++) {
-		const std::optional<ItemKind> spare = amuletKind(a.type, static_cast<AmuletTier>(tier));
-		if (!spare)
-			continue;
-		const int held = Count(*spare) - (*spare == amulet || worn == *spare ? 1 : 0);
-		points += std::max(0, held) * amuletWorth(static_cast<AmuletTier>(tier));
-	}
-	return points;
-}
-
 bool ItemBag::CanUpgrade(ItemKind kind, bool alive, AtShrine shrine) const {
 	if (!alive)
 		return false;
 	if (isAmulet(kind))
-		return shrine == AtShrine::Yes && nextTier(kind) && Count(kind) > 0 &&
-			   UpgradePoints(kind) >= amuletWorth(amuletOf(kind).tier);
+		return shrine == AtShrine::Yes && nextTier(kind) && Count(kind) >= 2;
 	return isWeapon(kind) && !isShrineRaised(kind) && Level(kind) < MAX_WEAPON_LEVEL &&
 		   Count(kind) - 1 >= upgradeCopies(Level(kind));
 }
@@ -378,21 +362,8 @@ bool ItemBag::Upgrade(ItemKind kind, bool alive, AtShrine shrine) {
 	const std::optional<ItemKind> upgraded = nextTier(kind);
 	if (!upgraded)
 		return false;
-	// Spares largest first: with powers of two they always pay exactly.
-	const Amulet a = amuletOf(kind);
 	const bool wasWorn = worn == kind;
-	counts[itemIndex(kind)]--;
-	int owed = amuletWorth(a.tier);
-	for (int tier = static_cast<int>(a.tier); tier >= 0 && owed > 0; tier--) {
-		const std::optional<ItemKind> spare = amuletKind(a.type, static_cast<AmuletTier>(tier));
-		if (!spare)
-			continue;
-		const int worth = amuletWorth(static_cast<AmuletTier>(tier));
-		const int held = Count(*spare) - (*spare != kind && worn == *spare ? 1 : 0); // kind's own is taken off already
-		const int taken = std::min(std::max(0, held), owed / worth);
-		counts[itemIndex(*spare)] -= taken;
-		owed -= taken * worth;
-	}
+	counts[itemIndex(kind)] -= 2;
 	Add(*upgraded);
 	if (wasWorn)
 		worn = upgraded;

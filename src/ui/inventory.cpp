@@ -217,13 +217,8 @@ void Inventory::AskOffer(int slot) {
 
 void Inventory::AskMerge(int slot) {
 	const ItemKind ring = kindOf(slot);
-	const std::optional<ItemKind> next = nextMetal(ring);
-	if (!next || !bag.CanMerge(ring, world.player.Alive(), AtOne()))
-		return;
-	std::string two = itemText(ring).name; // "Copper Ring of Reach" -> "Copper Rings of Reach"
-	if (const size_t at = two.find("Ring"); at != std::string::npos)
-		two.insert(at + 4, "s");
-	confirm.Ask("Merge two " + two + " into a " + itemText(*next).name + "?", [this, ring] { Merge(ring); });
+	if (bag.CanMerge(ring, world.player.Alive(), AtOne()))
+		Merge(ring); // no box: the upgrade loses nothing (plan shrine-upgrade-pairs)
 }
 
 void Inventory::Offer(ItemKind kind) {
@@ -907,22 +902,15 @@ void Inventory::DrawAmuletDetails(const ItemText& info) {
 		textCentered(small, cx, STAT_Y + 0.5f, (std::string("Worn now: ") + itemText(*worn).name).c_str(), INK_FADED);
 	else if (!worn)
 		textCentered(small, cx, STAT_Y + 0.5f, "One amulet at a time", INK_FADED);
-	// Upgrade progress: the spares' points of the cost (plan amulet-upgrades).
-	char points[40] = "Top tier";
-	const bool top = !nextTier(kindOf(selectedSlot));
-	const int cost = amuletWorth(amuletOf(kindOf(selectedSlot)).tier);
-	const int have = bag.UpgradePoints(kindOf(selectedSlot));
+	// Upgrade progress: how many of this kind are held, of the two an upgrade takes (plan shrine-upgrade-pairs).
+	const ItemKind kind = kindOf(selectedSlot);
+	if (bag.Count(kind) <= 0)
+		return;
+	const bool top = !nextTier(kind);
+	char pair[16] = "Top tier";
 	if (!top)
-		snprintf(
-			points,
-			sizeof(points),
-			"Upgrade: %d / %d %s",
-			std::min(have, cost),
-			cost,
-			cost == 1 ? "point" : "points"
-		);
-	if (bag.Count(kindOf(selectedSlot)) > 0)
-		textCentered(small, cx, STAT_Y - 3.2f, points, !top && have >= cost ? INK_GREEN : INK_FADED);
+		snprintf(pair, sizeof(pair), "%d / 2", std::min(bag.Count(kind), 2));
+	textCentered(small, cx, STAT_Y - 3.2f, pair, !top && bag.Count(kind) >= 2 ? INK_GREEN : INK_FADED);
 }
 
 void Inventory::DrawWeaponDetails() {
@@ -1103,7 +1091,7 @@ void Inventory::DrawButtons() {
 	DrawShrineButtons();
 }
 
-// At a shrine (plan shrine-offerings): Offer a spare, and Merge two rings.
+// At a shrine (plan shrine-offerings): Offer a spare, and Upgrade two rings into one.
 void Inventory::DrawShrineButtons() {
 	const ShrineRow row = ShrineButtons();
 	if (row == ShrineRow::None)
@@ -1111,7 +1099,7 @@ void Inventory::DrawShrineButtons() {
 	const bool alive = world.player.Alive();
 	DrawButton(Target::OfferButton, "Offer", bag.CanOffer(kindOf(selectedSlot), alive, AtShrine::Yes));
 	if (row == ShrineRow::OfferMerge)
-		DrawButton(Target::MergeButton, "Merge", bag.CanMerge(kindOf(selectedSlot), alive, AtShrine::Yes));
+		DrawButton(Target::MergeButton, "Upgrade", bag.CanMerge(kindOf(selectedSlot), alive, AtShrine::Yes));
 }
 
 void Inventory::DrawButton(Target which, const char* label, bool enabled) {

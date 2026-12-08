@@ -27,12 +27,12 @@ constexpr int MAX_WEAPON_LEVEL = 5;
 [[nodiscard]] int weaponGrowthPercent(ItemKind weapon);
 [[nodiscard]] int weaponDamage(ItemKind weapon, int baseDamage, int level);
 
-// Amulet upgrades (plan amulet-upgrades): an amulet is worth lesser 1, minor 2, normal 4, grand 8 points. Going up a
-// tier costs the amulet's own worth again, paid by spares of its type of its tier or lower.
+// An amulet is worth lesser 1, minor 2, normal 4, grand 8 points: what an offering of it counts (offerXP). An upgrade
+// takes two of a kind (plan shrine-upgrade-pairs), no points.
 [[nodiscard]] int amuletWorth(AmuletTier tier);
 [[nodiscard]] std::optional<ItemKind> nextTier(ItemKind amulet); // nullopt: grand, the top
 
-// Shrine offerings (plan shrine-offerings). Amulets and rings are magic: they upgrade (an amulet) or merge (two rings
+// Shrine offerings (plan shrine-offerings). Amulets and rings are magic: they upgrade (an amulet) or upgrade (two rings
 // of a gem and metal into one of the next metal) only at a god's shrine. Weapons are plain craft: anywhere. At a
 // shrine a spare (Spares) is offered for XP by its rank (offerXP).
 enum class AtShrine : bool { No, Yes };
@@ -177,13 +177,13 @@ class ItemBag {
 	// applies ringBonus(Rings())). False if Block says no.
 	bool Use(ItemKind kind, const BagUser& player);
 	// A weapon: its copies (Count - 1) reach upgradeCopies (never a shrine-raised one: RaiseAtShrine). An amulet: at a
-	// shrine, UpgradePoints reach its worth (amuletWorth), below grand.
+	// shrine, two of its type and tier, below grand (plan shrine-upgrade-pairs).
 	[[nodiscard]] bool CanUpgrade(ItemKind kind, bool alive, AtShrine shrine) const;
 	// Plan lector-priest: a shrine-raised weapon held and below its top level goes up one; the caller keeps which
 	// shrine did it (PlayerStats::RaiseAtShrine). False if not.
 	bool RaiseAtShrine(ItemKind kind);
-	// False if CanUpgrade says no. A weapon spends upgradeCopies of its copies. An amulet becomes one of the next tier
-	// (nextTier), the spares paying largest first; the worn one stays worn (the caller applies amuletBonus(Worn())).
+	// False if CanUpgrade says no. A weapon spends upgradeCopies of its copies. Two amulets of a kind become one of the
+	// next tier (nextTier); if the worn one was among them, the new one is worn (the caller applies amuletBonus(Worn())).
 	bool Upgrade(ItemKind kind, bool alive, AtShrine shrine);
 	// What could be offered (plan shrine-offerings): a weapon's copies, at any level (plan weapon-copies-spent; never
 	// the weapon itself), an amulet's or a ring's not worn, all of a potion's; no food.
@@ -194,9 +194,6 @@ class ItemBag {
 	// of the two wears the new ring (the caller applies ringBonus(Rings())); a second such hand comes free.
 	[[nodiscard]] bool CanMerge(ItemKind ring, bool alive, AtShrine shrine) const;
 	bool Merge(ItemKind ring, bool alive, AtShrine shrine);
-	// The points the spares of an amulet's type could pay to upgrade it: the ones of its tier or lower, but the
-	// amulet itself and the worn one.
-	[[nodiscard]] int UpgradePoints(ItemKind amulet) const;
 	// Plan hunter-onuris: all the raw meat becomes cooked meat (found, its note); how many pieces, 0 for none.
 	int Cook(Journal& journal);
 	// The potion the quick-drink key would take (quickPotion), counting from `current` of `max`.

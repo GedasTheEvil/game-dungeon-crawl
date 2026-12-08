@@ -470,60 +470,48 @@ TEST_CASE("sort by recent: the last found first, a fresh copy comes up") {
 	CHECK(bag.Stamp(ItemKind::Antidote) == 0);
 }
 
-TEST_CASE("amulet upgrade: each tier step takes its worth from same-type spares") {
+TEST_CASE("amulet upgrade: two of a kind make one of the next tier (plan shrine-upgrade-pairs)") {
 	ItemBag bag;
 	CHECK(amuletWorth(AmuletTier::Lesser) == 1);
 	CHECK(amuletWorth(AmuletTier::Grand) == 8);
 	bag.Add(ItemKind::ArmorLesser);
-	CHECK_FALSE(bag.CanUpgrade(ItemKind::ArmorLesser, true, AtShrine::Yes)); // no spare
+	CHECK_FALSE(bag.CanUpgrade(ItemKind::ArmorLesser, true, AtShrine::Yes)); // one is not a pair
 	bag.Add(ItemKind::StrengthLesser);
-	CHECK_FALSE(bag.CanUpgrade(ItemKind::ArmorLesser, true, AtShrine::Yes)); // another type pays nothing
+	CHECK_FALSE(bag.CanUpgrade(ItemKind::ArmorLesser, true, AtShrine::Yes)); // another type is no partner
 	bag.Add(ItemKind::ArmorLesser);
-	CHECK(bag.UpgradePoints(ItemKind::ArmorLesser) == 1);
 	CHECK_FALSE(bag.CanUpgrade(ItemKind::ArmorLesser, false, AtShrine::Yes)); // dead
-	CHECK(bag.Upgrade(ItemKind::ArmorLesser, true, AtShrine::Yes)); // lesser -> minor: + 1 lesser
+	CHECK_FALSE(bag.CanUpgrade(ItemKind::ArmorLesser, true, AtShrine::No)); // only at a shrine
+	CHECK(bag.Upgrade(ItemKind::ArmorLesser, true, AtShrine::Yes));
 	CHECK(bag.Count(ItemKind::ArmorLesser) == 0);
 	CHECK(bag.Count(ItemKind::ArmorMinor) == 1);
 	CHECK(bag.Found(ItemKind::ArmorMinor));
 
+	// 1 lesser + 1 minor: no pair, the lower tier pays nothing
 	bag.Add(ItemKind::ArmorLesser);
-	CHECK_FALSE(bag.CanUpgrade(ItemKind::ArmorMinor, true, AtShrine::Yes)); // 1 of 2 points
-	bag.Add(ItemKind::ArmorLesser);
-	CHECK(bag.Upgrade(ItemKind::ArmorMinor, true, AtShrine::Yes)); // minor -> normal: 2 lessers
-	CHECK(bag.Count(ItemKind::ArmorLesser) == 0);
-	CHECK(bag.Count(ItemKind::ArmorNormal) == 1);
+	CHECK_FALSE(bag.CanUpgrade(ItemKind::ArmorMinor, true, AtShrine::Yes));
+	CHECK_FALSE(bag.CanUpgrade(ItemKind::ArmorLesser, true, AtShrine::Yes));
+	CHECK_FALSE(bag.Upgrade(ItemKind::ArmorMinor, true, AtShrine::Yes));
 
-	// normal -> grand: 1 minor + 2 lessers; the larger spare goes first, the normal spare is not wanted
+	// the same worth in more steps: 2 lessers, then 2 minors, then 2 normals
+	bag.Add(ItemKind::ArmorLesser);
 	bag.Add(ItemKind::ArmorMinor);
-	bag.Add(ItemKind::ArmorLesser);
-	bag.Add(ItemKind::ArmorLesser);
-	bag.Add(ItemKind::ArmorLesser);
-	CHECK(bag.UpgradePoints(ItemKind::ArmorNormal) == 5);
+	CHECK(bag.Upgrade(ItemKind::ArmorLesser, true, AtShrine::Yes));
+	CHECK(bag.Upgrade(ItemKind::ArmorMinor, true, AtShrine::Yes)); // 3 minors now: 2 pay
+	CHECK(bag.Count(ItemKind::ArmorNormal) == 1);
+	CHECK(bag.Count(ItemKind::ArmorMinor) == 1);
+	bag.Reset();
+	bag.Add(ItemKind::ArmorNormal);
+	bag.Add(ItemKind::ArmorNormal);
 	CHECK(bag.Upgrade(ItemKind::ArmorNormal, true, AtShrine::Yes));
 	CHECK(bag.Count(ItemKind::ArmorGrand) == 1);
 	CHECK(bag.Count(ItemKind::ArmorNormal) == 0);
-	CHECK(bag.Count(ItemKind::ArmorMinor) == 0);
-	CHECK(bag.Count(ItemKind::ArmorLesser) == 1);
 
-	// grand is the top; a grand never pays for a lower one
+	// grand is the top, even in a pair
 	bag.Add(ItemKind::ArmorGrand);
 	CHECK_FALSE(bag.CanUpgrade(ItemKind::ArmorGrand, true, AtShrine::Yes));
-	CHECK(bag.UpgradePoints(ItemKind::ArmorLesser) == 0);
 }
 
-TEST_CASE("amulet upgrade: largest spares first, the normal one before minors") {
-	ItemBag bag;
-	bag.Add(ItemKind::HealthNormal);
-	bag.Add(ItemKind::HealthNormal);
-	bag.Add(ItemKind::HealthMinor);
-	bag.Add(ItemKind::HealthMinor);
-	CHECK(bag.Upgrade(ItemKind::HealthNormal, true, AtShrine::Yes));
-	CHECK(bag.Count(ItemKind::HealthNormal) == 0);
-	CHECK(bag.Count(ItemKind::HealthMinor) == 2);
-	CHECK(bag.Count(ItemKind::HealthGrand) == 1);
-}
-
-TEST_CASE("amulet upgrade: the worn one is upgraded and stays worn, never a spare") {
+TEST_CASE("amulet upgrade: the worn one is one of the two and the new one is worn") {
 	ItemBag bag;
 	const BagUser player{true, 10, 50, 100, 100};
 	bag.Add(ItemKind::StrengthLesser);
@@ -533,35 +521,23 @@ TEST_CASE("amulet upgrade: the worn one is upgraded and stays worn, never a spar
 	CHECK(bag.Worn() == ItemKind::StrengthMinor);
 	CHECK(bag.Count(ItemKind::StrengthLesser) == 0);
 
-	// two minors, one worn: the worn one goes up, the other pays
+	// a worn lesser beside a minor pair: the pair upgrades, the worn one stays
 	bag.Add(ItemKind::StrengthMinor);
-	CHECK(bag.UpgradePoints(ItemKind::StrengthMinor) == 2);
-	CHECK(bag.Upgrade(ItemKind::StrengthMinor, true, AtShrine::Yes));
-	CHECK(bag.Worn() == ItemKind::StrengthNormal);
-	CHECK(bag.Count(ItemKind::StrengthMinor) == 0);
-	CHECK(bag.Count(ItemKind::StrengthNormal) == 1);
-
-	// a worn lesser does not pay for a minor of its type
 	bag.Add(ItemKind::StrengthLesser);
-	bag.Add(ItemKind::StrengthMinor);
-	const BagUser alive{true, 10, 50, 100, 100};
-	REQUIRE(bag.Use(ItemKind::StrengthLesser, alive));
-	CHECK(bag.UpgradePoints(ItemKind::StrengthMinor) == 0);
-	bag.Add(ItemKind::StrengthLesser);
-	CHECK(bag.UpgradePoints(ItemKind::StrengthMinor) == 1);
-	bag.Add(ItemKind::StrengthLesser);
+	REQUIRE(bag.Use(ItemKind::StrengthLesser, player)); // takes the minor off, puts the lesser on
+	CHECK(bag.Worn() == ItemKind::StrengthLesser);
 	REQUIRE(bag.Upgrade(ItemKind::StrengthMinor, true, AtShrine::Yes));
 	CHECK(bag.Worn() == ItemKind::StrengthLesser);
-	CHECK(bag.Count(ItemKind::StrengthLesser) == 1); // the worn one
-	CHECK(bag.Count(ItemKind::StrengthNormal) == 2);
+	CHECK(bag.Count(ItemKind::StrengthLesser) == 1);
+	CHECK(bag.Count(ItemKind::StrengthNormal) == 1);
 
-	// the same with nothing else: no upgrade
+	// a worn lesser alone with a minor: no pair
 	ItemBag other;
 	other.Add(ItemKind::TrapWardLesser);
 	other.Add(ItemKind::TrapWardMinor);
 	REQUIRE(other.Use(ItemKind::TrapWardLesser, player));
-	CHECK(other.UpgradePoints(ItemKind::TrapWardMinor) == 0);
 	CHECK_FALSE(other.CanUpgrade(ItemKind::TrapWardMinor, true, AtShrine::Yes));
+	CHECK_FALSE(other.CanUpgrade(ItemKind::TrapWardLesser, true, AtShrine::Yes));
 }
 
 TEST_CASE("regeneration: normal + normal -> grand") {

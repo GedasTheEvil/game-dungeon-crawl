@@ -44,14 +44,14 @@ TEST_CASE("a flame lights its own cell and the next one either way along its row
 	CHECK(world.dungeon.Lit(29, row));
 }
 
-TEST_CASE("in the dark the camel spider runs at the player, a little slower than they walk, and bites") {
+TEST_CASE("in the dark the camel spider runs at the player, a little faster than they walk, and bites") {
 	SimWorld world;
 	loadHall(world);
 	const Monster* s = spider(world);
 	REQUIRE(s != nullptr);
 	const float from = s->CentreX();
 	world.Wait(1000);
-	CHECK(from - s->CentreX() > 0.9f); // about 1 tile a second (halved by the user), the player walks ~1.25
+	CHECK(from - s->CentreX() > WALK_SPEED); // ~1.1 tiles a second in the dark: not out-walked, out-run
 	const int hp = world.Hp();
 	world.Wait(15000);
 	CHECK(world.Hp() < hp);

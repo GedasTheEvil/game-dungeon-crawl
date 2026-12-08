@@ -77,7 +77,7 @@ TEST_CASE("in the dark she runs at the player faster than the camel spider, and 
 	const Monster* m = wake(world, loadHall(world));
 	const float from = m->CentreX();
 	world.Wait(1000);
-	CHECK(from - m->CentreX() > 1.2f); // the camel spider's ~1.05 tiles a second
+	CHECK(from - m->CentreX() > 1.2f); // the camel spider's ~1.1 tiles a second
 	CHECK(world.dungeon.LivingMinions() >= monsterKind(MonsterMotherOfWebs)->boss.minAlive);
 	const Monster* spider = find(world, MonsterCamelSpider);
 	REQUIRE(spider != nullptr);

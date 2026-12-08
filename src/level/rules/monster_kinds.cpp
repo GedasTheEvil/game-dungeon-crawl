@@ -1157,9 +1157,9 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .climbGrip = 0.118f,
 	 .kin = MonsterMummy,
 	 .boss = {MonsterMummy, 1, 1, 2000, 10, 0, Summon::Coffin}},
-	// The camel spider of the soldiers' stories (plan camel-spider): weak, a scissor bite; a walk a little slower than
-	// the player's (halved by the user). It runs at the player in the dark and keeps out of the light of torches and
-	// braziers, so a lit stretch is a wall to it. Early-middle levels, after the scorpions' sand.
+	// The camel spider of the soldiers' stories (plan camel-spider): weak, a scissor bite; in its native dark a little
+	// faster than the player's walk, slower than their sprint. It runs at the player in the dark and keeps out of the
+	// light of torches and braziers, so a lit stretch is a wall to it. Early-middle levels, after the scorpions' sand.
 	{.id = MonsterCamelSpider,
 	 .glyph = 'h',
 	 .name = "Camel spider",
@@ -1170,7 +1170,7 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .texture = "monsters/camel_spider",
 	 .scale = 28,
 	 .blood = {0.55f, 0.6f, 0.35f}, // pale yellow-green haemolymph
-	 .speed = 14, // halved by the user: 28 ran like crazy
+	 .speed = 14, // x1.5 in its native dark: the player's walk + 10% (out-run, not out-walked); 28 ran like crazy
 	 .maxHealth = 330,
 	 .damage = 5,
 	 .attackMs = 550,
@@ -1429,7 +1429,7 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .sounds = "monsters/mother",
 	 .scale = 70, // 2.5 x the camel spider's
 	 .blood = {0.42f, 0.48f, 0.26f},
-	 .speed = 17, // halved with her kin's
+	 .speed = 17, // her kin's ratio of before (34 : 28)
 	 .maxHealth = 800,
 	 .damage = 10,
 	 .attackMs = 600,
@@ -1550,7 +1550,7 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .texture = "monsters/camel_spider_tiny",
 	 .scale = 10,
 	 .blood = {0.5f, 0.55f, 0.32f},
-	 .speed = 10, // halved with the camel spider's
+	 .speed = 10, // the camel spider's ratio of before (20 : 28)
 	 .maxHealth = 18, // two blows of the club; bin/balance: 3% of the player's HP in 2 s (each of a group)
 	 .damage = 1,
 	 .attackMs = 500,

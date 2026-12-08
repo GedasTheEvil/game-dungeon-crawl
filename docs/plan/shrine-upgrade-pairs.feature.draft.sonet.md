@@ -27,6 +27,9 @@ largest first; plan amulet-upgrades) and a ring merge asks "Merge two ... into a
 * No save format change (counts and kinds only). Nothing loses value: the worths are powers of two, so whatever the
   points paid before, pairs pay too, in more steps (1 minor + 2 lesser: the lessers make a minor, the two minors a
   normal). Offering is unchanged.
+* The old points rule has tests and a parked scenario (`tests/scenarios/solved/amulet_upgrade.txt`, the
+  amulet-upgrades unit tests, `grep -rn UpgradePoints tests src`): rewrite them for pairs, don't delete the cases
+  (a worn one, a grand one). Texts that explain points (journal, tooltips, `content/texts/`): pairs now.
 * Unit tests: 2 lesser amulets upgrade, 1 lesser + 1 minor does not; the worn one carries over; a grand one does
   not upgrade.
 

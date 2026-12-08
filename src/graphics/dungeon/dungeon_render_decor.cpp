@@ -277,9 +277,16 @@ struct FlameSource {
 	uint32_t seed;
 };
 
-FlameSource flameSource(const Flame& f) {
+FlameSource flameSource(const Flame& f, const Tile& cell) {
 	const float t = RenderConfig::TILE_SIZE;
-	FlameSource out{RenderConfig::TILE_HALF + f.x * t, f.y * t, -t + f.z * t, &Lighting::TORCH, &Fire::TORCH, f.seed};
+	FlameSource out{
+		RenderConfig::TILE_HALF + f.x * t,
+		flameHeight(f, cell) * t,
+		-t + f.z * t,
+		&Lighting::TORCH,
+		&Fire::TORCH,
+		f.seed
+	};
 	if (f.kind == FlameKind::Brazier) {
 		out.light = &Lighting::BRAZIER;
 		out.fire = &Fire::BRAZIER;
@@ -306,7 +313,7 @@ void DungeonView::addLights(const CellRect& drawn) {
 			float ox = static_cast<float>(i - col0) * RenderConfig::TILE_SIZE;
 			float oy = static_cast<float>(j - row0) * RenderConfig::TILE_SIZE;
 			for (int k = 0; k < n; k++) {
-				const FlameSource f = flameSource(flames[k]);
+				const FlameSource f = flameSource(flames[k], d.MapAt(i, j));
 				Lighting::add(ox + f.x, oy + f.y + LIGHT_LIFT, f.z + LIGHT_LIFT, *f.light, f.seed);
 			}
 			if (lightShaft(i, j)) // daylight on the floor (plan desert-chapter)
@@ -332,7 +339,7 @@ void DungeonView::drawFires(const CellRect& drawn) {
 			float ox = static_cast<float>(i - col0) * RenderConfig::TILE_SIZE;
 			float oy = static_cast<float>(j - row0) * RenderConfig::TILE_SIZE;
 			for (int k = 0; k < n; k++) {
-				const FlameSource f = flameSource(flames[k]);
+				const FlameSource f = flameSource(flames[k], d.MapAt(i, j));
 				Fire::draw(*f.fire, ox + f.x, oy + f.y, f.z, f.seed);
 			}
 		}
@@ -349,7 +356,7 @@ void DungeonView::drawFires(const CellRect& drawn) {
 		const float oy = static_cast<float>(j - row0) * RenderConfig::TILE_SIZE;
 		for (int k = 0; k < n; k++)
 			if (flames[k].kind != FlameKind::Brazier) {
-				const FlameSource f = flameSource(flames[k]);
+				const FlameSource f = flameSource(flames[k], d.MapAt(i, j));
 				const float fade = 1.f - static_cast<float>(age) / static_cast<float>(SNUFF_MS);
 				Fire::draw(*f.fire, ox + f.x, oy + f.y, f.z, f.seed, fade * fade);
 			}
@@ -362,7 +369,7 @@ void DungeonView::drawFires(const CellRect& drawn) {
 		if (age < 0 || age >= COOK_SMOKE_MS || !drawn.contains(static_cast<float>(i) + 0.5f, j) ||
 			flamesAt(d.decoration, m.cell, flames) == 0)
 			continue;
-		const FlameSource f = flameSource(flames[0]);
+		const FlameSource f = flameSource(flames[0], d.MapAt(i, j));
 		const float fade = 1.f - static_cast<float>(age) / static_cast<float>(COOK_SMOKE_MS);
 		Fire::draw(
 			Fire::COOK_SMOKE,

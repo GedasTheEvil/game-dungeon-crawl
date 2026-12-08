@@ -409,6 +409,9 @@ inline bool isSolidTile(const Tile& t) {
 [[nodiscard]] inline float floorHeight(const Tile& t, float x) {
 	return static_cast<float>(nextSubcellRow(t, subcellOf(x), 0, false)) * SUBCELL_SIZE;
 }
+// How high a prop stands in the cell, in tiles (plan raised-prop-flame): on the floor under the cell's middle, 0 in an
+// unshaped cell. The prop's model and its flames both lift by it.
+[[nodiscard]] inline float propLift(const Tile& t) { return hasShape(t) ? floorHeight(t, 0.5f) : 0.f; }
 // The ceiling height over x: the bottom of the lowest solid sub-cell above the floor (floorHeight) in x's column, 1 for
 // none (the cell's top).
 [[nodiscard]] inline float ceilingHeight(const Tile& t, float x) {

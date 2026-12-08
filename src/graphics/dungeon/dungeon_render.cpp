@@ -719,7 +719,7 @@ void DungeonView::pushLevelFrame() const {
 // under its middle (plan subcell-physics), in half water on the basin floor; a ladder runs on up out of it.
 void DungeonView::drawCellModels(int i, int j) {
 	const Tile tile = d.MapAt(i, j);
-	const float raised = hasShape(tile) ? floorHeight(tile, 0.5f) * RenderConfig::TILE_SIZE : 0.f;
+	const float raised = propLift(tile) * RenderConfig::TILE_SIZE;
 	gMv.push();
 	gMv.translate(0, raised, 0);
 	drawDecorTile(i, j);

@@ -34,6 +34,9 @@ struct Flame {
 	FlameKind kind;
 	uint32_t seed;
 };
+// The flame's height over the cell's bottom, tile units (plan raised-prop-flame): its y lifted with the prop (and the
+// wall torch, drawn in the same frame) onto the floor of a shaped cell.
+[[nodiscard]] inline float flameHeight(const Flame& f, const Tile& cell) { return f.y + propLift(cell); }
 constexpr int MAX_CELL_FLAMES = 2; // a prop's fire and a torch
 // The flames in cell (LevelGrid index): how many it wrote to out. A doused torch or lamp has none, unless withDoused
 // (its smoke as it goes out).

@@ -427,3 +427,18 @@ TEST_CASE("floor and ceiling decals stay off anything the player uses or avoids 
 	}
 	MESSAGE(total, " floor and ceiling decals over the campaign");
 }
+
+TEST_CASE("plan raised-prop-flame: a brazier's flame stands on a raised shaped cell's floor, as its bowl does") {
+	DecorLayout layout;
+	layout.decor[0].type = DECOR_BRAZIER;
+	Flame flames[MAX_CELL_FLAMES];
+	REQUIRE(flamesAt(layout, 0, flames) == 1);
+	Tile flat;
+	Tile step; // the bottom two sub-cell rows solid: half a tile high
+	step.structure = Structure::Empty;
+	step.shape = static_cast<std::uint16_t>(0x00FF);
+	REQUIRE(hasShape(step));
+	CHECK(flameHeight(flames[0], flat) == doctest::Approx(flames[0].y));
+	CHECK(flameHeight(flames[0], step) - flameHeight(flames[0], flat) == doctest::Approx(0.5f));
+	CHECK(propLift(step) == doctest::Approx(0.5f));
+}

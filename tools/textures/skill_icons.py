@@ -406,11 +406,30 @@ def horns_of_khnum():
     return img
 
 
+def hands_of_ptah():
+    """Plan skill-crafting: Ptah's potter's wheel in faience, two bone hands shaping a gold ring above it."""
+    img, d = canvas()
+    d.ellipse([86, 380, 426, 470], fill=FAIENCE, outline=INK, width=LINE)  # the wheel
+    d.rectangle([236, 300, 276, 400], fill=WOOD, outline=INK, width=LINE)  # its spindle
+    d.ellipse([176, 120, 336, 280], fill=None, outline=INK, width=44 + 2 * LINE)
+    d.ellipse([176, 120, 336, 280], fill=None, outline=GOLD, width=44)  # the ring
+    for side in (-1, 1):  # the hands, fingers towards the ring
+        x0 = 256 + side * 190
+        d.rounded_rectangle([min(x0, x0 - side * 90), 150, max(x0, x0 - side * 90), 330], radius=36, fill=BONE,
+                            outline=INK, width=LINE)
+        for k in range(3):
+            y = 160 + 52 * k
+            x1 = x0 - side * 90
+            d.rounded_rectangle([min(x1, x1 - side * 60), y, max(x1, x1 - side * 60), y + 42], radius=18, fill=BONE,
+                                outline=INK, width=LINE)
+    return img
+
+
 # Order = atlas cell: the heka mark, then SkillId order.
 ICONS = [heka, horns_of_khnum, thoth, dodge, power_hit, eye_of_horus, hapi, serket, isis, flaming_arrows, ka_of_osiris,
          strength_of_montu, djed_of_ptah, breath_of_shu, speed_of_mafdet, wisdom_of_seshat, disarm_trap,
          quiver_of_neith, bleed_skill, sharp_arrows, poison_arrows, poison_blade, touch_of_imhotep, wrath_of_sekhmet,
-         charm_of_bes, hunt_of_onuris]
+         charm_of_bes, hunt_of_onuris, hands_of_ptah]
 ROWS = (len(ICONS) + GRID - 1) // GRID
 
 

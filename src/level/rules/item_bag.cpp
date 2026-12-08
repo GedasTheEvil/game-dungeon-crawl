@@ -1,5 +1,6 @@
 #include "item_bag.h"
 #include "journal.h"
+#include "../tuning/gameplay_skills.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -22,7 +23,13 @@ int upgradeCopies(int level) { return level; }
 
 int topWeaponLevel(ItemKind weapon) {
 	const int top = isWeapon(weapon) ? weaponDef(weapon).topLevel : 0;
-	return top > 0 ? top : MAX_WEAPON_LEVEL;
+	return top > 0 ? top : WEAPON_LEVEL_LIMIT;
+}
+
+int weaponCap(ItemKind weapon, Crafting crafting) {
+	if (isShrineRaised(weapon))
+		return topWeaponLevel(weapon);
+	return crafting == Crafting::Yes ? WEAPON_LEVEL_LIMIT : WEAPON_CAP;
 }
 
 int weaponGrowthPercent(ItemKind weapon) { return weaponDef(weapon).growthPercent; }
@@ -66,16 +73,44 @@ int amuletWorth(AmuletTier tier) { return 1 << static_cast<int>(tier); }
 
 std::optional<ItemKind> nextTier(ItemKind amulet) {
 	const Amulet a = amuletOf(amulet);
-	if (a.tier == AmuletTier::Grand)
+	if (static_cast<int>(a.tier) + 1 >= AMULET_TIER_COUNT)
 		return std::nullopt;
 	return amuletKind(a.type, static_cast<AmuletTier>(static_cast<int>(a.tier) + 1));
 }
 
 std::optional<ItemKind> nextMetal(ItemKind ring) {
 	const Ring r = ringOf(ring);
-	if (r.metal == RingMetal::SkyIron)
+	if (static_cast<int>(r.metal) + 1 >= RING_METAL_COUNT)
 		return std::nullopt;
 	return ringKind(r.gem, static_cast<RingMetal>(static_cast<int>(r.metal) + 1));
+}
+
+int upgradeStep(ItemKind kind) {
+	if (isAmulet(kind))
+		return static_cast<int>(amuletOf(kind).tier);
+	return isRing(kind) ? static_cast<int>(ringOf(kind).metal) : 0;
+}
+
+std::optional<ItemKind> nextStep(ItemKind kind) {
+	if (isAmulet(kind))
+		return nextTier(kind);
+	return isRing(kind) ? nextMetal(kind) : std::nullopt;
+}
+
+ItemKind stepsUp(ItemKind kind, int steps) {
+	for (int s = 0; s < steps; s++)
+		kind = nextStep(kind).value_or(kind);
+	return kind;
+}
+
+bool needsCrafting(ItemKind kind, Crafting crafting) {
+	return crafting == Crafting::No && nextStep(kind) && upgradeStep(kind) >= CRAFTLESS_TOP_STEP;
+}
+
+int upgradeTakes(AtShrine shrine, Crafting crafting) {
+	if (shrine == AtShrine::Yes)
+		return CRAFT_SHRINE_COPIES;
+	return crafting == Crafting::Yes ? CRAFT_AWAY_COPIES : 0;
 }
 
 namespace {
@@ -335,12 +370,24 @@ bool ItemBag::WearOn(ItemKind ring, Hand hand, bool alive) {
 	return true;
 }
 
-bool ItemBag::CanUpgrade(ItemKind kind, bool alive, AtShrine shrine) const {
+bool ItemBag::CanStep(ItemKind kind, AtShrine shrine, Crafting crafting) const {
+	const int takes = upgradeTakes(shrine, crafting);
+	return nextStep(kind) && !needsCrafting(kind, crafting) && takes > 0 && Count(kind) >= takes;
+}
+
+ItemKind ItemBag::TakeForStep(ItemKind kind, AtShrine shrine, Crafting crafting, int steps) {
+	const ItemKind up = stepsUp(kind, std::clamp(steps, 1, 2)); // plan skill-crafting: a shrine's jump, one at the top
+	counts[itemIndex(kind)] -= upgradeTakes(shrine, crafting);
+	Add(up);
+	return up;
+}
+
+bool ItemBag::CanUpgrade(ItemKind kind, bool alive, AtShrine shrine, Crafting crafting) const {
 	if (!alive)
 		return false;
 	if (isAmulet(kind))
-		return shrine == AtShrine::Yes && nextTier(kind) && Count(kind) >= 2;
-	return isWeapon(kind) && !isShrineRaised(kind) && Level(kind) < MAX_WEAPON_LEVEL &&
+		return CanStep(kind, shrine, crafting);
+	return isWeapon(kind) && !isShrineRaised(kind) && Level(kind) < weaponCap(kind, crafting) &&
 		   Count(kind) - 1 >= upgradeCopies(Level(kind));
 }
 
@@ -351,23 +398,21 @@ bool ItemBag::RaiseAtShrine(ItemKind kind) {
 	return true;
 }
 
-bool ItemBag::Upgrade(ItemKind kind, bool alive, AtShrine shrine) {
-	if (!CanUpgrade(kind, alive, shrine))
-		return false;
+int ItemBag::Upgrade(ItemKind kind, bool alive, AtShrine shrine, Crafting crafting, int steps) {
+	if (!CanUpgrade(kind, alive, shrine, crafting))
+		return 0;
 	if (!isAmulet(kind)) {
-		counts[itemIndex(kind)] -= upgradeCopies(Level(kind));
-		levels[itemIndex(kind)]++;
-		return true;
+		const int i = itemIndex(kind);
+		counts[i] -= upgradeCopies(levels[i]);
+		const int before = levels[i];
+		levels[i] = std::min(levels[i] + std::max(1, steps), std::max(before + 1, weaponCap(kind, crafting)));
+		return levels[i] - before;
 	}
-	const std::optional<ItemKind> upgraded = nextTier(kind);
-	if (!upgraded)
-		return false;
 	const bool wasWorn = worn == kind;
-	counts[itemIndex(kind)] -= 2;
-	Add(*upgraded);
-	if (wasWorn)
+	const ItemKind upgraded = TakeForStep(kind, shrine, crafting, steps);
+	if (wasWorn) // the worn one is among them: the new one is worn
 		worn = upgraded;
-	return true;
+	return upgradeStep(upgraded) - upgradeStep(kind);
 }
 
 int ItemBag::Spares(ItemKind kind) const {
@@ -395,17 +440,14 @@ bool ItemBag::Offer(ItemKind kind, bool alive, AtShrine shrine) {
 	return true;
 }
 
-bool ItemBag::CanMerge(ItemKind ring, bool alive, AtShrine shrine) const {
-	return alive && shrine == AtShrine::Yes && isRing(ring) && nextMetal(ring) && Count(ring) >= 2;
+bool ItemBag::CanMerge(ItemKind ring, bool alive, AtShrine shrine, Crafting crafting) const {
+	return alive && isRing(ring) && CanStep(ring, shrine, crafting);
 }
 
-bool ItemBag::Merge(ItemKind ring, bool alive, AtShrine shrine) {
-	const std::optional<ItemKind> next = nextMetal(ring);
-	if (!next || !CanMerge(ring, alive, shrine))
-		return false;
-	const ItemKind merged = *next;
-	counts[itemIndex(ring)] -= 2;
-	Add(merged);
+int ItemBag::Merge(ItemKind ring, bool alive, AtShrine shrine, Crafting crafting, int steps) {
+	if (!CanMerge(ring, alive, shrine, crafting))
+		return 0;
+	const ItemKind merged = TakeForStep(ring, shrine, crafting, steps);
 	// The hands that wore more of the ring than are left: the first wears the new one, any other comes free.
 	bool given = false;
 	for (std::optional<ItemKind>& on : rings)
@@ -416,7 +458,7 @@ bool ItemBag::Merge(ItemKind ring, bool alive, AtShrine shrine) {
 				on.reset();
 			given = true;
 		}
-	return true;
+	return upgradeStep(merged) - upgradeStep(ring);
 }
 
 int ItemBag::Cook(Journal& journal) {

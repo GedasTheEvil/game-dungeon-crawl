@@ -29,7 +29,7 @@ bool ItemCommands::UpgradeWeapon(ItemKind weapon) {
 	if (!isWeapon(weapon))
 		return false;
 	PlayerActor actor = Actor();
-	return upgradeItem(actor, weapon, AtShrine::No).done;
+	return upgradeItem(actor, weapon, AtShrine::No, game.random.gameplay).done;
 }
 
 bool ItemCommands::Wear(std::optional<ItemKind> amulet) {

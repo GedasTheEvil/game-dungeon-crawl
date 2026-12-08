@@ -57,8 +57,12 @@ TEST_CASE("two gold rings merged at a shrine make a sky iron one: its note once,
 	a.bag.Add(ItemKind::GarnetGold);
 	a.bag.Add(ItemKind::GarnetGold);
 	CHECK_FALSE(a.Noted(FieldNote::SkyIron));
+	Rng rng(1); // sky iron is the top: a shrine's jump goes up one all the same
+	PlayerActor without = a.Actor();
+	CHECK_FALSE(mergeRings(without, ItemKind::GarnetGold, God::Ptah, rng).done); // plan skill-crafting: Gold, the top
+	a.stats.heka.Grant(SkillId::Crafting);
 	PlayerActor actor = a.Actor();
-	const ActionResult merged = mergeRings(actor, ItemKind::GarnetGold, God::Ptah);
+	const ActionResult merged = mergeRings(actor, ItemKind::GarnetGold, God::Ptah, rng);
 	REQUIRE(merged.done);
 	CHECK(merged.select == ItemKind::GarnetSkyIron);
 	CHECK(a.bag.Count(ItemKind::GarnetSkyIron) == 1);

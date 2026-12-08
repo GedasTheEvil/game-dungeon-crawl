@@ -45,8 +45,11 @@ enum class SkillId : std::uint8_t {
 	CharmOfBes, // the guide's: snakes, scorpions and spiders leave the guide alone (Dungeon::updateCharm)
 	HuntOfOnuris, // plan hunter-onuris, the hunter's: slain beasts leave meat (Dungeon::rollKillDrops,
 	// MonsterKind::part)
+	// Plan skill-crafting: Hands of Ptah, every character's. Weapons past WEAPON_CAP, rings and amulets past
+	// CRAFTLESS_TOP_STEP and away from a shrine, a shrine's jump (ItemBag::CanUpgrade, craftSteps).
+	Crafting,
 };
-constexpr int SKILL_COUNT = 25;
+constexpr int SKILL_COUNT = 26;
 
 // The stat skills' gains (plan heka-surplus), applied where the stat is computed (PlayerStats).
 constexpr int SKILL_HEALTH_PERCENT = 25;

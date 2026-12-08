@@ -552,6 +552,13 @@ title: Hunt of Onuris
 text: Nothing that bleeds goes to waste. More than half the beasts I kill leave a piece of meat worth carrying: rats,
 	bats, snakes, crocodiles, baboons. Their kings leave two. Mummies, stone and beetles leave nothing.
 
+[note.hands-of-ptah]
+title: Hands of Ptah
+text: My hands have learnt the craftsman's patience. A weapon now grows past its fourth level, as far as I have
+	copies for. Rings and amulets want a god's blessing for every step: at a shrine the god gives it for two of a kind,
+	and now and then lifts them two steps at once. Far from any shrine I give up a third one to call the blessing from
+	afar. Gold rings and the Normal amulets go one step further.
+
 [note.meat]
 title: Meat
 text: A bite of raw meat heals a tenth of my health. Held over a brazier, a torch or a lamp it cooks through and heals

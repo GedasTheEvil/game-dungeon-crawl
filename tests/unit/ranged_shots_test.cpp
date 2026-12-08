@@ -199,7 +199,7 @@ TEST_CASE("each ranged weapon hits softer than its melee twin, per hit and per s
 		CHECK_FALSE(isRanged(t.melee));
 		CHECK(ranged.growthPercent == melee.growthPercent); // the caps hold at every level
 		int last = 0;
-		for (int level = 1; level <= MAX_WEAPON_LEVEL; level++) {
+		for (int level = 1; level <= 10; level++) { // plan skill-crafting: no cap with Crafting
 			CAPTURE(level);
 			const int hit = weaponDamage(t.ranged, ranged.damage, level);
 			const int twinHit = weaponDamage(t.melee, melee.damage, level);

@@ -121,6 +121,7 @@ constexpr std::array<const char*, FIELD_NOTE_COUNT - static_cast<int>(FieldNote:
 	"hunt-of-onuris",
 	"meat",
 	"stinger",
+	"hands-of-ptah", // plan skill-crafting
 };
 
 std::string fieldNoteKey(int note) {

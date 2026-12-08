@@ -4,6 +4,8 @@
 #include "../render/gl/matrix_stack.h"
 #include "../level/rules/player_stats.h"
 #include "../level/rules/player_actions.h"
+#include "../level/tuning/gameplay_skills.h"
+#include "../core/rng.h"
 #include "../sim/player_control.h"
 #include "../graphics/item.h"
 #include "../state/game_state.h"
@@ -181,20 +183,34 @@ bool Inventory::CanUse(int slot, const char** reason) const {
 	return block == UseBlock::None;
 }
 
-bool Inventory::CanUpgrade(int slot) const { return bag.CanUpgrade(kindOf(slot), world.player.Alive(), AtOne()); }
+bool Inventory::CanUpgrade(int slot) const {
+	return bag.CanUpgrade(kindOf(slot), world.player.Alive(), AtOne(), Crafts());
+}
+
+Crafting Inventory::Crafts() const { return craftingOf(world.player.stats); }
+
+// "No shrine here: a third Copper Garnet Ring is given up to call the blessing from afar. Upgrade?"
+void Inventory::AskAway(ItemKind kind, std::function<void()> yes) {
+	confirm.Ask(
+		std::string("No shrine here: a third ") + itemText(kind).name +
+			" is given up to call the blessing from afar. Upgrade?",
+		std::move(yes)
+	);
+}
 
 std::optional<God> Inventory::Shrine() const { return world.dungeon.ShrineHere(); }
 
 bool Inventory::ReadyAtShrine(int slot) const {
 	const bool alive = world.player.Alive();
-	return isRing(slot) ? bag.CanMerge(kindOf(slot), alive, AtShrine::Yes)
-						: bag.CanUpgrade(kindOf(slot), alive, AtShrine::Yes);
+	return isRing(slot) ? bag.CanMerge(kindOf(slot), alive, AtShrine::Yes, Crafts())
+						: bag.CanUpgrade(kindOf(slot), alive, AtShrine::Yes, Crafts());
 }
 
 ShrineRow Inventory::ShrineButtons() const {
-	if (!Shrine() || !bag.Found(kindOf(selectedSlot)) ||
-		isHuntPart(kindOf(selectedSlot))) // no offering of the hunt's parts
+	if (!bag.Found(kindOf(selectedSlot)) || isHuntPart(kindOf(selectedSlot))) // no offering of the hunt's parts
 		return ShrineRow::None;
+	if (!Shrine()) // plan skill-crafting: a ring's Upgrade away from a shrine, Offer greyed
+		return isRing(selectedSlot) && Crafts() == Crafting::Yes ? ShrineRow::OfferMerge : ShrineRow::None;
 	return isRing(selectedSlot) ? ShrineRow::OfferMerge : ShrineRow::Offer;
 }
 
@@ -217,8 +233,12 @@ void Inventory::AskOffer(int slot) {
 
 void Inventory::AskMerge(int slot) {
 	const ItemKind ring = kindOf(slot);
-	if (bag.CanMerge(ring, world.player.Alive(), AtOne()))
+	if (!bag.CanMerge(ring, world.player.Alive(), AtOne(), Crafts()))
+		return;
+	if (Shrine())
 		Merge(ring); // no box: the upgrade loses nothing (plan shrine-upgrade-pairs)
+	else
+		AskAway(ring, [this, ring] { Merge(ring); });
 }
 
 void Inventory::Offer(ItemKind kind) {
@@ -235,12 +255,9 @@ void Inventory::Offer(ItemKind kind) {
 }
 
 void Inventory::Merge(ItemKind ring) {
-	const std::optional<God> god = Shrine();
-	if (!god)
-		return;
 	const HeldItems before = Held();
 	PlayerActor actor = commands.Actor();
-	const ActionResult merged = mergeRings(actor, ring, *god);
+	const ActionResult merged = mergeRings(actor, ring, Shrine(), world.random.gameplay);
 	if (!merged.done)
 		return;
 	KeepPlaces(before);
@@ -257,13 +274,23 @@ void Inventory::WearOnHand(int slot, Hand hand) {
 
 void Inventory::Upgrade(int slot) {
 	const ItemKind kind = kindOf(slot);
-	if (::isAmulet(kind) && !Shrine() && ReadyAtShrine(slot)) {
-		ShowToast("Only a god can work this magic: upgrade it at a shrine");
-		return;
+	if (::isAmulet(kind) && !Shrine()) {
+		if (CanUpgrade(slot)) { // plan skill-crafting: three, after a yes
+			AskAway(kind, [this, kind] { ApplyUpgrade(kind); });
+			return;
+		}
+		if (ReadyAtShrine(slot)) {
+			ShowToast("Only a god can work this magic: upgrade it at a shrine");
+			return;
+		}
 	}
+	ApplyUpgrade(kind);
+}
+
+void Inventory::ApplyUpgrade(ItemKind kind) {
 	const HeldItems before = Held();
 	PlayerActor actor = commands.Actor();
-	const ActionResult upgraded = upgradeItem(actor, kind, AtOne());
+	const ActionResult upgraded = upgradeItem(actor, kind, AtOne(), world.random.gameplay);
 	if (!upgraded.done)
 		return;
 	KeepPlaces(before);
@@ -327,7 +354,9 @@ GridOrder Inventory::Order(ItemGroup group) const {
 
 bool Inventory::TwoButtons() const {
 	return isWeapon(selectedSlot) || isRing(selectedSlot) || isRawMeat(selectedSlot) ||
-		   (isAmulet(selectedSlot) && ReadyAtShrine(selectedSlot));
+		   (isAmulet(selectedSlot) &&
+			(ReadyAtShrine(selectedSlot) || CanUpgrade(selectedSlot) ||
+			 (bag.Count(kindOf(selectedSlot)) > 0 && needsCrafting(kindOf(selectedSlot), Crafts()))));
 }
 
 // Plan hunter-onuris: raw meat's second button, at a flame (Dungeon::FlameNear).
@@ -902,15 +931,20 @@ void Inventory::DrawAmuletDetails(const ItemText& info) {
 		textCentered(small, cx, STAT_Y + 0.5f, (std::string("Worn now: ") + itemText(*worn).name).c_str(), INK_FADED);
 	else if (!worn)
 		textCentered(small, cx, STAT_Y + 0.5f, "One amulet at a time", INK_FADED);
-	// Upgrade progress: how many of this kind are held, of the two an upgrade takes (plan shrine-upgrade-pairs).
+	// Upgrade progress: how many of this kind are held, of the two an upgrade takes (plan shrine-upgrade-pairs); three
+	// away from a shrine with Crafting, and the cap without it (plan skill-crafting).
 	const ItemKind kind = kindOf(selectedSlot);
 	if (bag.Count(kind) <= 0)
 		return;
 	const bool top = !nextTier(kind);
-	char pair[16] = "Top tier";
-	if (!top)
-		snprintf(pair, sizeof(pair), "%d / 2", std::min(bag.Count(kind), 2));
-	textCentered(small, cx, STAT_Y - 3.2f, pair, !top && bag.Count(kind) >= 2 ? INK_GREEN : INK_FADED);
+	const bool capped = needsCrafting(kind, Crafts());
+	const int takes = std::max(upgradeTakes(AtOne(), Crafts()), CRAFT_SHRINE_COPIES); // none away: a shrine's
+	char pair[24] = "Top tier";
+	if (capped)
+		snprintf(pair, sizeof(pair), "Crafting needed");
+	else if (!top)
+		snprintf(pair, sizeof(pair), "%d / %d", std::min(bag.Count(kind), takes), takes);
+	textCentered(small, cx, STAT_Y - 3.2f, pair, !top && !capped && bag.Count(kind) >= takes ? INK_GREEN : INK_FADED);
 }
 
 void Inventory::DrawWeaponDetails() {
@@ -986,7 +1020,7 @@ void Inventory::DrawWeaponDetails() {
 		return;
 	}
 	text(body, labelX, copiesY, "Copies", INK_FADED);
-	if (level >= MAX_WEAPON_LEVEL) {
+	if (level >= weaponCap(kindOf(selectedSlot), Crafts())) {
 		text(body, valueX, copiesY, "Max level", INK);
 	} else {
 		const int need = upgradeCopies(level);
@@ -1082,10 +1116,12 @@ void Inventory::DrawButtons() {
 		);
 	else if (isRawMeat(selectedSlot))
 		DrawButton(Target::UpgradeButton, CanCook() ? "Cook" : "Needs a flame", CanCook());
-	else if (TwoButtons()) // an amulet ready away from a shrine: where to go
+	else if (TwoButtons()) // an amulet ready away from a shrine: where to go; at the cap: what it needs
 		DrawButton(
 			Target::UpgradeButton,
-			isAmulet(selectedSlot) && !Shrine() ? "At a shrine" : "Upgrade",
+			isAmulet(selectedSlot) && needsCrafting(kindOf(selectedSlot), Crafts()) ? "Crafting needed"
+			: isAmulet(selectedSlot) && !Shrine() && Crafts() == Crafting::No		? "At a shrine"
+																					: "Upgrade",
 			CanUpgrade(selectedSlot)
 		);
 	DrawShrineButtons();
@@ -1097,9 +1133,14 @@ void Inventory::DrawShrineButtons() {
 	if (row == ShrineRow::None)
 		return;
 	const bool alive = world.player.Alive();
-	DrawButton(Target::OfferButton, "Offer", bag.CanOffer(kindOf(selectedSlot), alive, AtShrine::Yes));
+	const ItemKind kind = kindOf(selectedSlot);
+	DrawButton(Target::OfferButton, "Offer", bag.CanOffer(kind, alive, AtOne())); // away (Crafting): greyed
 	if (row == ShrineRow::OfferMerge)
-		DrawButton(Target::MergeButton, "Upgrade", bag.CanMerge(kindOf(selectedSlot), alive, AtShrine::Yes));
+		DrawButton(
+			Target::MergeButton,
+			needsCrafting(kind, Crafts()) ? "Crafting needed" : "Upgrade", // plan skill-crafting: Gold, the top without
+			bag.CanMerge(kind, alive, AtOne(), Crafts())
+		);
 }
 
 void Inventory::DrawButton(Target which, const char* label, bool enabled) {

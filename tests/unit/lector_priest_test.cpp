@@ -198,11 +198,13 @@ TEST_CASE("lector-priest: the top level stops the raise; anyone else's prayer ra
 
 TEST_CASE("lector-priest: past a chariot bow at the start, past a top composite bow at its top") {
 	const int top = topWeaponLevel(SCEPTRE);
-	CHECK(top > MAX_WEAPON_LEVEL);
+	// Plan skill-crafting: a bow has no top with Crafting; the sceptre's is past the level 5 of before.
+	constexpr int OLD_TOP = 5;
+	CHECK(top > OLD_TOP);
 	// The post-campaign reward: stronger than the best bow of its level from the start.
-	for (int level = 1; level <= MAX_WEAPON_LEVEL; level++)
+	for (int level = 1; level <= OLD_TOP; level++)
 		CHECK(fightDamage(SCEPTRE, level) > fightDamage(ItemKind::CompositeBow, level));
-	const int compositeTop = fightDamage(ItemKind::CompositeBow, MAX_WEAPON_LEVEL);
+	const int compositeTop = fightDamage(ItemKind::CompositeBow, OLD_TOP);
 	CHECK(fightDamage(SCEPTRE, top) > compositeTop);
 	CHECK(fightDamage(SCEPTRE, top - 1) <= fightDamage(SCEPTRE, top));
 	// Every level a gain.

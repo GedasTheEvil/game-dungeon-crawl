@@ -1,6 +1,6 @@
 # Blessed tier, a fifth ring and amulet step only Crafting makes
 
-Status: draft 2026-12-08, size M, needs [skill-crafting](skill-crafting.feature.draft.opus.md) first.
+Status: draft 2026-12-08, size M, needs [skill-crafting](skill-crafting.feature.md) first.
 
 ## Idea
 

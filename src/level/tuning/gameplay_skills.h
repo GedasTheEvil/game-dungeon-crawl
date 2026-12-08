@@ -92,4 +92,11 @@ constexpr int POISON_SKILL_PERCENT = 20;
 constexpr int WADE_SPLASH_MS = 450; // a splashing step while the player wades
 constexpr int WATER_JUMP_HINT_MS = 3000; // "too deep to jump" shows at most this often
 
+// Hands of Ptah, the Crafting skill (plan skill-crafting): away from a shrine a ring or an amulet upgrades from this
+// many of a kind (at a shrine 2, CRAFT_SHRINE_COPIES); at a shrine an upgrade goes up two steps this often, for the
+// cost of one.
+constexpr int CRAFT_SHRINE_COPIES = 2;
+constexpr int CRAFT_AWAY_COPIES = 3;
+constexpr int CRAFT_JUMP_PERCENT = 10;
+
 #endif

@@ -21,7 +21,7 @@ changes to spending.
   subtracts L.
 * `Spares` of a weapon: `Count - 1` at any level (the weapon itself is never offered). Shrine-raised weapons
   (lector-priest) unchanged: 0.
-* The cap stays `MAX_WEAPON_LEVEL = 5` in this plan (the cap changes in [skill-crafting](skill-crafting.feature.draft.opus.md)).
+* The cap stays `MAX_WEAPON_LEVEL = 5` in this plan (the cap changes in [skill-crafting](skill-crafting.feature.md)).
   At max level the copies row reads "Max level" and the copies are spares as now.
 * Inventory Copies row (`src/ui/inventory.cpp`, weapon details): "have / need" with have = `Count - 1`, need = L,
   green when ready; "next N dmg" as now.

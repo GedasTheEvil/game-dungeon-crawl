@@ -109,6 +109,12 @@ lore: Onuris, the divine huntsman who brought the lioness home from the desert, 
 	at a brazier, torch or lamp for 20%. A scorpion leaves its stinger: Coat poisons your next 4 hits (the queen's, 6).
 	Only the hunter can learn it: "Nothing that bleeds goes to waste."
 
+[skill.hands-of-ptah]
+lore: Ptah, who shaped the world on his potter's wheel, guides your hands. Your weapons grow past level 4 with no
+	end: from level L to the next takes L copies, as always. Every ring and amulet upgrade needs a god's blessing: at
+	a shrine the god gives it for a pair, and now and then, 1 time in 10, the pair goes up two steps. Away from a
+	shrine a third copy is given up to call the blessing from afar. Grand amulets and Sky iron rings come only from
+	your hands, or from the dungeon.
 [skill.horns-of-khnum]
 lore: Khnum, the ram-headed potter of the cataract, lends you his horns. A good knock on the head stops anything for
 	a moment, gods' beasts too: a blunt hit may stun a foe. A blow or a sling stone that does not kill may knock it

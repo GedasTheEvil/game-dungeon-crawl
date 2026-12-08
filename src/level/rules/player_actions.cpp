@@ -1,5 +1,6 @@
 #include "player_actions.h"
 #include "offering_gift.h"
+#include "../tuning/gameplay_skills.h"
 #include <cstdio>
 
 namespace {
@@ -27,6 +28,9 @@ std::string gift(PlayerActor& actor, God god, int level, bool always) {
 	return "";
 }
 
+// Plan skill-crafting: a shrine's jump, said first ("Ptah guides your hands: two steps. "), empty for one step.
+std::string jumpLine(int steps) { return steps >= 2 ? "Ptah guides your hands: two steps. " : ""; }
+
 WorldSound prayerSound(God god) {
 	return static_cast<WorldSound>(static_cast<int>(WorldSound::ShrinePray) + static_cast<int>(god));
 }
@@ -48,15 +52,30 @@ ActionResult offerItem(PlayerActor& actor, ItemKind kind, God god, int level, bo
 	return {true, buf + gift(actor, god, level, alwaysGift), std::nullopt};
 }
 
-ActionResult mergeRings(PlayerActor& actor, ItemKind ring, God god) {
-	const std::optional<ItemKind> next = nextMetal(ring);
-	if (!next || !actor.bag.Merge(ring, actor.user.alive, AtShrine::Yes))
+int craftSteps(AtShrine shrine, Crafting crafting, Rng& rng) {
+	return shrine == AtShrine::Yes && crafting == Crafting::Yes && rng.percent(CRAFT_JUMP_PERCENT) ? 2 : 1;
+}
+
+Crafting craftingOf(const PlayerStats& stats) {
+	return stats.heka.Has(SkillId::Crafting) ? Crafting::Yes : Crafting::No;
+}
+
+ActionResult mergeRings(PlayerActor& actor, ItemKind ring, std::optional<God> god, Rng& rng) {
+	const AtShrine shrine = god ? AtShrine::Yes : AtShrine::No;
+	const Crafting crafting = craftingOf(actor.stats);
+	if (!actor.bag.CanMerge(ring, actor.user.alive, shrine, crafting))
 		return {};
-	noteItem(*next, actor.journal); // a sky iron ring's note, as one found
+	const int steps = actor.bag.Merge(ring, actor.user.alive, shrine, crafting, craftSteps(shrine, crafting, rng));
+	const ItemKind made = stepsUp(ring, steps);
+	noteItem(made, actor.journal); // a sky iron ring's note, as one found
 	applyRings(actor);
-	actor.stats.Offered(god);
-	actor.events.Play(prayerSound(god));
-	return {true, std::string(godDef(god).name) + " upgrades the rings: " + itemText(*next).name, next};
+	if (god) {
+		actor.stats.Offered(*god);
+		actor.events.Play(prayerSound(*god));
+	} else
+		actor.events.Play(WorldSound::ItemOn);
+	const std::string giver = god ? godDef(*god).name : "Ptah";
+	return {true, jumpLine(steps) + giver + " upgrades the rings: " + itemText(made).name, made};
 }
 
 ActionResult wearRingOn(PlayerActor& actor, ItemKind ring, Hand hand) {
@@ -67,19 +86,23 @@ ActionResult wearRingOn(PlayerActor& actor, ItemKind ring, Hand hand) {
 	return {true, handLine(ring, actor.bag.RingOn(hand) == ring, hand), std::nullopt};
 }
 
-ActionResult upgradeItem(PlayerActor& actor, ItemKind kind, AtShrine shrine) {
-	if (!actor.bag.Upgrade(kind, actor.user.alive, shrine))
+ActionResult upgradeItem(PlayerActor& actor, ItemKind kind, AtShrine shrine, Rng& rng) {
+	const Crafting crafting = craftingOf(actor.stats);
+	if (!actor.bag.CanUpgrade(kind, actor.user.alive, shrine, crafting))
 		return {};
-	// An amulet: one of the next tier now; worn, it keeps the HP share.
-	if (const std::optional<ItemKind> upgraded = isAmulet(kind) ? nextTier(kind) : std::nullopt) {
+	const int steps = actor.bag.Upgrade(kind, actor.user.alive, shrine, crafting, craftSteps(shrine, crafting, rng));
+	// An amulet: one of the next tier now (two after a jump); worn, it keeps the HP share.
+	if (isAmulet(kind)) {
+		const ItemKind upgraded = stepsUp(kind, steps);
+		noteItem(upgraded, actor.journal);
 		if (actor.bag.Worn() == upgraded)
 			actor.stats.Wear(amuletBonus(upgraded), true);
 		actor.events.Play(WorldSound::ItemOn);
-		return {true, std::string("Upgraded: ") + itemText(*upgraded).name, upgraded};
+		return {true, jumpLine(steps) + "Upgraded: " + itemText(upgraded).name, upgraded};
 	}
 	char buf[64];
 	snprintf(buf, sizeof(buf), "%s reaches level %d", itemText(kind).name, actor.bag.Level(kind));
-	return {true, buf, std::nullopt};
+	return {true, jumpLine(steps) + buf, std::nullopt};
 }
 
 ActionResult useItem(PlayerActor& actor, ItemKind kind) {

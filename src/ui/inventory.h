@@ -78,10 +78,14 @@ class Inventory final : public UiScreen {
 	[[nodiscard]] bool CanUpgrade(int slot) const;
 	[[nodiscard]] bool CanCook() const; // plan hunter-onuris: raw meat held, a flame near
 	void Cook(); // all the raw meat cooked (Dungeon::CookMeat), cooked meat selected
-	// The god whose shrine the player stands at (plan shrine-offerings): amulets upgrade, rings merge and spares are
-	// offered only there.
+	// The god whose shrine the player stands at (plan shrine-offerings): spares are offered only there, amulets and
+	// rings upgrade there (with Crafting also away, plan skill-crafting).
 	[[nodiscard]] std::optional<God> Shrine() const;
 	[[nodiscard]] AtShrine AtOne() const { return Shrine() ? AtShrine::Yes : AtShrine::No; }
+	[[nodiscard]] Crafting Crafts() const; // plan skill-crafting: Hands of Ptah learnt
+	// Plan skill-crafting: away from a shrine, a ring or an amulet upgrades only after a yes ("a third ... is given
+	// up").
+	void AskAway(ItemKind kind, std::function<void()> yes);
 	// What a shrine would allow: an amulet's upgrade or a ring's merge (the slot's pulsing arrow, the Upgrade button
 	// that says where to go).
 	[[nodiscard]] bool ReadyAtShrine(int slot) const;
@@ -99,6 +103,7 @@ class Inventory final : public UiScreen {
 	}
 	void Use(int slot);
 	void Upgrade(int slot);
+	void ApplyUpgrade(ItemKind kind); // the upgrade itself, after Upgrade's checks or the box's yes
 	// The ring card's hand buttons (the Use and Upgrade buttons' places): on that hand, or off it.
 	void WearOnHand(int slot, Hand hand);
 	void Select(int slot);

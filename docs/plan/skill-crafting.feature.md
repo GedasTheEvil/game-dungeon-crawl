@@ -1,6 +1,6 @@
 # Crafting skill, weapons past level 4, rings and amulets past tier 3 and away from a shrine
 
-Status: draft 2026-12-08, size L, needs first: [weapon-copies-spent](weapon-copies-spent.feature.md),
+Status: implemented 2026-12-08, waiting for the user's play-test. Was: draft 2026-12-08, size L, needs first: [weapon-copies-spent](weapon-copies-spent.feature.md),
 [shrine-upgrade-pairs](shrine-upgrade-pairs.feature.md).
 
 ## Idea
@@ -40,6 +40,28 @@ upgrade may jump two steps.
 * Save: learnt skill (see above); no other new data. Old saves: no Crafting, levels kept.
 * Unit tests: Gold and Normal cap without Crafting; cap 4 without, 6 reachable with; level 5 kept on load without Crafting; 3 rings away from a shrine;
   the jump with a forced roll, and not past the top.
+
+## Implementation notes
+
+* Name: Hands of Ptah (`SkillId::Crafting`, appended: the save's skill bits, old saves have it not), one rank, every
+  character's; icon in `tools/textures/skill_icons.py` (a potter's wheel, two hands shaping a gold ring); lore
+  `skill.hands-of-ptah`, field note `note.hands-of-ptah` (`FieldNote::Crafting`, `FIELD_NOTE_COUNT` 101 + ...).
+* Rules (`item_bag.*`): `Crafting` flag on `CanUpgrade` / `Upgrade` / `CanMerge` / `Merge` (default No for the
+  tests); `WEAPON_CAP` 4, `weaponCap`; `WEAPON_LEVEL_LIMIT` 99 only bounds a save's number (the load clamp,
+  `topWeaponLevel`), so an old level 5 stays. Rings and amulets share `CanStep` / `TakeForStep` (`upgradeStep`,
+  `nextStep`, `needsCrafting`, `upgradeTakes`): 2 at a shrine, 3 away with Crafting. `Upgrade` / `Merge` return the
+  steps gone up; `steps` 2 is the jump, one at the top.
+* The jump: `craftSteps` (player_actions) rolls `CRAFT_JUMP_PERCENT` on the game's gameplay random at a shrine with
+  Crafting, for weapons, rings and amulets; the toast starts "Ptah guides your hands: two steps.".
+* Inventory: away from a shrine with Crafting a ring shows the shrine row (Offer greyed, Upgrade); an amulet's
+  Upgrade button. Both ask first (`AskAway`, the box text of the draft). At the cap the ring's Upgrade and the
+  amulet's button say "Crafting needed", the amulet's row too (the ring card has no "n / 2" row; its button tells).
+* Balance (weapons, from the chests placed in the 54 levels; a weapon chest's bonus copy, mimics and kill drops add
+  some): to reach level L takes 1 + L(L - 1) / 2 held. Club 33 placed + the start one and Flint Knife 35: level 8
+  (29 held), 9 with a few bonus copies; Bronze Sword 25, Nubian Bow 25: 7; Medjay Spear 20, Khopesh 18: 6; Medjay
+  Javelin 14: 5; Pear Mace 8, Epsilon Axe 7: 4; Chariot Bow 5, Duckbill Axe 4: 3 to 4. A level 8 club hits 3.8x its
+  base (+40 % a level), a level 7 sword 1.6x (+10 %). The was-sceptre's top no longer beats every bow at every level
+  with Crafting (the lector-priest test compares at level 5, the top of before).
 
 ## Play-test
 

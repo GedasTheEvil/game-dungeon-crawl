@@ -46,6 +46,8 @@ const std::array<SkillDef, SKILL_COUNT> SKILLS = {{
 	{"Charm of Bes", "Snakes, scorpions, spiders: attack only if hurt", nullptr, false},
 	// Plan hunter-onuris: the hunter's own.
 	{"Hunt of Onuris", "Slain beasts leave meat, stingers (60%)", nullptr, false}, // one rank
+	// Plan skill-crafting: Crafting, every character's.
+	{"Hands of Ptah", "Weapons past level 4; upgrade rings and amulets anywhere", nullptr, false}, // one rank
 }};
 
 const char* skillLore(SkillId id) { return gameText("skill." + textSlug(skillDef(id).name) + ".lore").c_str(); }

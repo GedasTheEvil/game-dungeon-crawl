@@ -11,6 +11,7 @@
 #include "../shrines.h"
 #include "skills.h"
 #include "world_events.h"
+#include "../../core/rng.h"
 #include <optional>
 #include <string>
 
@@ -38,12 +39,19 @@ void addItem(PlayerActor& actor, ItemKind kind);
 // A spare offered at the god's shrine (plan shrine-offerings): offerXP, the prayer's beam and sound, and now and then
 // a gift (plan offering-gift; `level` and the run's seed and offering count roll it, `alwaysGift` forces one).
 ActionResult offerItem(PlayerActor& actor, ItemKind kind, God god, int level, bool alwaysGift);
-// Two rings of one kind joined at the god's shrine into one of the next metal (plan ring-accessories); its notes.
-ActionResult mergeRings(PlayerActor& actor, ItemKind ring, God god);
+// Plan skill-crafting: how many steps an upgrade goes up: 2 now and then (CRAFT_JUMP_PERCENT) at a shrine with
+// Crafting, else 1. The game's seeded random rolls it.
+[[nodiscard]] int craftSteps(AtShrine shrine, Crafting crafting, Rng& rng);
+[[nodiscard]] Crafting craftingOf(const PlayerStats& stats); // Hands of Ptah learnt
+// A ring's upgrade (plan ring-accessories, shrine-upgrade-pairs): two of one kind at the god's shrine (god), or three
+// away from one with Crafting (no god; plan skill-crafting), into one of the next metal (two now and then at a
+// shrine: craftSteps); its notes.
+ActionResult mergeRings(PlayerActor& actor, ItemKind ring, std::optional<God> god, Rng& rng);
 // The ring card's hand button: the ring on that hand, or off it.
 ActionResult wearRingOn(PlayerActor& actor, ItemKind ring, Hand hand);
-// A weapon's level or an amulet's tier up; a worn amulet keeps its HP share.
-ActionResult upgradeItem(PlayerActor& actor, ItemKind kind, AtShrine shrine);
+// A weapon's level or an amulet's tier up (two now and then at a shrine with Crafting: craftSteps); a worn amulet keeps
+// its HP share.
+ActionResult upgradeItem(PlayerActor& actor, ItemKind kind, AtShrine shrine, Rng& rng);
 // The Use button: drink a potion, a ring on or off (the free hand first), an amulet on or off, a weapon in hand.
 ActionResult useItem(PlayerActor& actor, ItemKind kind);
 // The potion drunk: its gain to the player and the run's count; returns the feedback line. Food is eaten instead.

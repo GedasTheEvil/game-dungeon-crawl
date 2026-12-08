@@ -314,9 +314,9 @@ struct WeaponDef {
 	int generatedFrom = 0; // levelgen's weapon chests hold it from this difficulty on (0: from the start)
 	// Plan lector-priest: a character's own weapon, never found (no chest, drop, mimic, level or loot table, never a
 	// copy) and raised a level only at a shrine (PlayerStats::RaiseAtShrine), up to topLevel instead of
-	// MAX_WEAPON_LEVEL. No melee twin (the ranged-weaker-than-melee rule is not for it).
+	// weaponCap. No melee twin (the ranged-weaker-than-melee rule is not for it).
 	bool shrineRaised = false;
-	int topLevel = 0; // 0: MAX_WEAPON_LEVEL
+	int topLevel = 0; // 0: none of its own (weaponCap)
 };
 
 // The vessels the potions come in (tools/blender/models/items.py). Several potions share one, each with its own

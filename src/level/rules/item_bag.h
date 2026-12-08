@@ -17,13 +17,19 @@
 
 class Journal;
 
-// Weapon levels (plan weapon-copies-spent): going from level L to L + 1 spends L copies (1, 2, 3, 4: 2, 4, 7, 11 held
-// in all, the weapon itself counted). Each level adds the weapon's growth share of its base damage: the club grows
-// most, the sword least (it starts strongest).
-constexpr int MAX_WEAPON_LEVEL = 5;
+// Weapon levels (plan weapon-copies-spent): going from level L to L + 1 spends L copies (1, 2, 3: 2, 4, 7 held in all,
+// the weapon itself counted). Each level adds the weapon's growth share of its base damage: the club grows most, the
+// sword least (it starts strongest). Plan skill-crafting: WEAPON_CAP without the Crafting skill (Hands of Ptah), no cap
+// with it (WEAPON_LEVEL_LIMIT only bounds a save's number). A level above the cap (an old save's 5) is kept.
+constexpr int WEAPON_CAP = 4;
+constexpr int WEAPON_LEVEL_LIMIT = 99;
+enum class Crafting : bool { No, Yes }; // the Crafting skill learnt (plan skill-crafting)
 [[nodiscard]] int upgradeCopies(int level); // copies spent to go from `level` to the next one
-// The weapon's top level: MAX_WEAPON_LEVEL, or its own (WeaponDef::topLevel, the shrine-raised was-sceptre's).
+// The weapon's top level: WEAPON_LEVEL_LIMIT, or its own (WeaponDef::topLevel, the shrine-raised was-sceptre's).
 [[nodiscard]] int topWeaponLevel(ItemKind weapon);
+// The level upgrades stop at: WEAPON_CAP without Crafting, none (WEAPON_LEVEL_LIMIT) with it; a shrine-raised weapon's
+// own top.
+[[nodiscard]] int weaponCap(ItemKind weapon, Crafting crafting);
 [[nodiscard]] int weaponGrowthPercent(ItemKind weapon);
 [[nodiscard]] int weaponDamage(ItemKind weapon, int baseDamage, int level);
 
@@ -32,11 +38,24 @@ constexpr int MAX_WEAPON_LEVEL = 5;
 [[nodiscard]] int amuletWorth(AmuletTier tier);
 [[nodiscard]] std::optional<ItemKind> nextTier(ItemKind amulet); // nullopt: grand, the top
 
-// Shrine offerings (plan shrine-offerings). Amulets and rings are magic: they upgrade (an amulet) or upgrade (two rings
-// of a gem and metal into one of the next metal) only at a god's shrine. Weapons are plain craft: anywhere. At a
-// shrine a spare (Spares) is offered for XP by its rank (offerXP).
+// Shrine offerings (plan shrine-offerings). Amulets and rings are magic: two of a kind upgrade (a ring's code name:
+// merge) into one of the next step only at a god's shrine; with Crafting also away from one, for CRAFT_AWAY_COPIES
+// (plan skill-crafting). Weapons are plain craft: anywhere. At a shrine a spare (Spares) is offered for XP by its rank
+// (offerXP).
 enum class AtShrine : bool { No, Yes };
 [[nodiscard]] std::optional<ItemKind> nextMetal(ItemKind ring); // nullopt: sky iron, the top
+// A ring's or an amulet's step: its metal or its tier, 0 the lowest; the next one (nextMetal, nextTier).
+[[nodiscard]] int upgradeStep(ItemKind kind);
+[[nodiscard]] std::optional<ItemKind> nextStep(ItemKind kind);
+[[nodiscard]] ItemKind stepsUp(ItemKind kind, int steps); // `steps` steps above, stopping at the top
+// Plan skill-crafting: without Crafting upgrades stop at this step (Normal, Gold); Grand and Sky iron come only from
+// Crafting or the levels.
+constexpr int CRAFTLESS_TOP_STEP = 2;
+// A ring or an amulet with a next step that only Crafting reaches, and it is not learnt.
+[[nodiscard]] bool needsCrafting(ItemKind kind, Crafting crafting);
+// How many of a ring or an amulet one upgrade takes: CRAFT_SHRINE_COPIES at a shrine, CRAFT_AWAY_COPIES away from one
+// with Crafting, 0 (none) away without it.
+[[nodiscard]] int upgradeTakes(AtShrine shrine, Crafting crafting);
 // A base plus a share of the player's total XP (plan offering-xp-scaling), rounded down: weapon and lesser potion
 // 200 + 0.1 %, greater potion 350 + 0.2 %, an amulet's or ring's base plus 0.05 / 0.1 / 0.2 / 0.4 % by rank I to IV.
 [[nodiscard]] int offerXP(ItemKind kind, double totalXP);
@@ -117,6 +136,10 @@ class ItemBag {
 	// A bag of before INV10 counted a weapon's every copy found (plan weapon-copies-spent): takes off the ones its
 	// level spent (0, 1, 3, 6, 10 for levels 1 to 5), keeping the weapon itself.
 	void TakeOffSpentCopies();
+	// Plan skill-crafting: a ring's or an amulet's upgrade rule (upgradeTakes held, a next step, Crafting past
+	// CRAFTLESS_TOP_STEP), and taking them for one of the next step (two with steps 2, one at the top): the new kind.
+	[[nodiscard]] bool CanStep(ItemKind kind, AtShrine shrine, Crafting crafting) const;
+	ItemKind TakeForStep(ItemKind kind, AtShrine shrine, Crafting crafting, int steps);
 
   public:
 	ItemBag() { Reset(); }
@@ -176,24 +199,29 @@ class ItemBag {
 	// last, if both hands wear it); else on the free hand, left first, or in place of the one worn longer (the caller
 	// applies ringBonus(Rings())). False if Block says no.
 	bool Use(ItemKind kind, const BagUser& player);
-	// A weapon: its copies (Count - 1) reach upgradeCopies (never a shrine-raised one: RaiseAtShrine). An amulet: at a
-	// shrine, two of its type and tier, below grand (plan shrine-upgrade-pairs).
-	[[nodiscard]] bool CanUpgrade(ItemKind kind, bool alive, AtShrine shrine) const;
+	// A weapon below weaponCap: its copies (Count - 1) reach upgradeCopies (never a shrine-raised one: RaiseAtShrine).
+	// An amulet with a next tier (Crafting past CRAFTLESS_TOP_STEP): upgradeTakes of its type and tier (plans
+	// shrine-upgrade-pairs, skill-crafting).
+	[[nodiscard]] bool CanUpgrade(ItemKind kind, bool alive, AtShrine shrine, Crafting crafting = Crafting::No) const;
 	// Plan lector-priest: a shrine-raised weapon held and below its top level goes up one; the caller keeps which
 	// shrine did it (PlayerStats::RaiseAtShrine). False if not.
 	bool RaiseAtShrine(ItemKind kind);
-	// False if CanUpgrade says no. A weapon spends upgradeCopies of its copies. Two amulets of a kind become one of the
-	// next tier (nextTier); if the worn one was among them, the new one is worn (the caller applies amuletBonus(Worn())).
-	bool Upgrade(ItemKind kind, bool alive, AtShrine shrine);
+	// The steps gone up, 0 if CanUpgrade says no. A weapon spends upgradeCopies of its copies. upgradeTakes amulets of
+	// a kind become one of the next tier (nextTier); if the worn one was among them, the new one is worn (the caller
+	// applies amuletBonus(Worn())). steps 2 (plan skill-crafting: a shrine's jump) goes up two for the cost of one, one
+	// at the top.
+	int Upgrade(ItemKind kind, bool alive, AtShrine shrine, Crafting crafting = Crafting::No, int steps = 1);
 	// What could be offered (plan shrine-offerings): a weapon's copies, at any level (plan weapon-copies-spent; never
 	// the weapon itself), an amulet's or a ring's not worn, all of a potion's; no food.
 	[[nodiscard]] int Spares(ItemKind kind) const;
 	[[nodiscard]] bool CanOffer(ItemKind kind, bool alive, AtShrine shrine) const;
 	bool Offer(ItemKind kind, bool alive, AtShrine shrine); // one spare gone; the caller gives offerXP
-	// Two rings of the gem and metal, below sky iron: one of the next metal (nextMetal) instead. A hand that wore one
-	// of the two wears the new ring (the caller applies ringBonus(Rings())); a second such hand comes free.
-	[[nodiscard]] bool CanMerge(ItemKind ring, bool alive, AtShrine shrine) const;
-	bool Merge(ItemKind ring, bool alive, AtShrine shrine);
+	// The ring's upgrade: upgradeTakes rings of the gem and metal, below sky iron (Crafting past CRAFTLESS_TOP_STEP):
+	// one of the next metal (nextMetal) instead. A hand that wore one of them wears the new ring (the caller applies
+	// ringBonus(Rings())); a second such hand comes free. Merge returns the steps gone up (steps as in Upgrade), 0 if
+	// CanMerge says no.
+	[[nodiscard]] bool CanMerge(ItemKind ring, bool alive, AtShrine shrine, Crafting crafting = Crafting::No) const;
+	int Merge(ItemKind ring, bool alive, AtShrine shrine, Crafting crafting = Crafting::No, int steps = 1);
 	// Plan hunter-onuris: all the raw meat becomes cooked meat (found, its note); how many pieces, 0 for none.
 	int Cook(Journal& journal);
 	// The potion the quick-drink key would take (quickPotion), counting from `current` of `max`.

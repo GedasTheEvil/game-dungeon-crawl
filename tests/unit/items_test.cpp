@@ -124,12 +124,15 @@ TEST_CASE("upgrades spend L copies, up to the max level (plan weapon-copies-spen
 	CHECK(bag.Upgrade(ItemKind::ShortSword, true, AtShrine::No)); // anywhere
 	CHECK(bag.Level(ItemKind::ShortSword) == 3);
 	CHECK(bag.Count(ItemKind::ShortSword) == 1);
-	// The same totals as before up to level 5: 11 held in all.
+	// Plan skill-crafting: level 4 is the top without Crafting, whatever the copies.
 	for (int i = 0; i < 7; i++)
 		bag.Add(ItemKind::ShortSword);
 	while (bag.Upgrade(ItemKind::ShortSword, true, AtShrine::Yes)) {
 	}
-	CHECK(bag.Level(ItemKind::ShortSword) == MAX_WEAPON_LEVEL);
+	CHECK(bag.Level(ItemKind::ShortSword) == WEAPON_CAP);
+	CHECK(bag.Count(ItemKind::ShortSword) == 5); // 3 spent of the 7 added; the 4 the next level spends are held
+	CHECK(bag.Upgrade(ItemKind::ShortSword, true, AtShrine::No, Crafting::Yes) == 1);
+	CHECK(bag.Level(ItemKind::ShortSword) == WEAPON_CAP + 1);
 	CHECK(bag.Count(ItemKind::ShortSword) == 1);
 	bag.Add(ItemKind::SmallHealth);
 	bag.Add(ItemKind::SmallHealth);
@@ -502,7 +505,9 @@ TEST_CASE("amulet upgrade: two of a kind make one of the next tier (plan shrine-
 	bag.Reset();
 	bag.Add(ItemKind::ArmorNormal);
 	bag.Add(ItemKind::ArmorNormal);
-	CHECK(bag.Upgrade(ItemKind::ArmorNormal, true, AtShrine::Yes));
+	CHECK_FALSE(bag.CanUpgrade(ItemKind::ArmorNormal, true, AtShrine::Yes)); // plan skill-crafting: Normal, the top
+	CHECK(needsCrafting(ItemKind::ArmorNormal, Crafting::No));
+	CHECK(bag.Upgrade(ItemKind::ArmorNormal, true, AtShrine::Yes, Crafting::Yes));
 	CHECK(bag.Count(ItemKind::ArmorGrand) == 1);
 	CHECK(bag.Count(ItemKind::ArmorNormal) == 0);
 
@@ -547,7 +552,7 @@ TEST_CASE("regeneration: normal + normal -> grand") {
 	bag.Add(ItemKind::RegenerationNormal);
 	CHECK_FALSE(bag.CanUpgrade(ItemKind::RegenerationNormal, true, AtShrine::Yes));
 	bag.Add(ItemKind::RegenerationNormal);
-	CHECK(bag.Upgrade(ItemKind::RegenerationNormal, true, AtShrine::Yes));
+	CHECK(bag.Upgrade(ItemKind::RegenerationNormal, true, AtShrine::Yes, Crafting::Yes));
 	CHECK(bag.Count(ItemKind::RegenerationGrand) == 1);
 	CHECK(bag.Count(ItemKind::RegenerationNormal) == 0);
 }
@@ -580,7 +585,8 @@ TEST_CASE("shrine-offerings: two rings of a gem and metal merge into one of the 
 	bag.Add(ItemKind::GarnetGold);
 	bag.Add(ItemKind::GarnetGold);
 	CHECK(nextMetal(ItemKind::GarnetGold) == ItemKind::GarnetSkyIron); // plan sky-iron-rings
-	CHECK(bag.Merge(ItemKind::GarnetGold, true, AtShrine::Yes));
+	CHECK_FALSE(bag.CanMerge(ItemKind::GarnetGold, true, AtShrine::Yes)); // plan skill-crafting: Gold, the top
+	CHECK(bag.Merge(ItemKind::GarnetGold, true, AtShrine::Yes, Crafting::Yes));
 	CHECK(bag.Count(ItemKind::GarnetSkyIron) == 1);
 	bag.Add(ItemKind::GarnetSkyIron);
 	CHECK_FALSE(nextMetal(ItemKind::GarnetSkyIron));
@@ -630,7 +636,7 @@ TEST_CASE("shrine-offerings: only spares are offered, never a worn item or the w
 	CHECK(bag.Offer(ItemKind::Club, true, AtShrine::Yes));
 	CHECK(bag.Spares(ItemKind::Club) == 1);
 	CHECK(bag.Level(ItemKind::Club) == 1);
-	while (bag.Level(ItemKind::Club) < MAX_WEAPON_LEVEL) {
+	while (bag.Level(ItemKind::Club) < WEAPON_CAP) {
 		bag.Add(ItemKind::Club);
 		bag.Upgrade(ItemKind::Club, true, AtShrine::No);
 	}
@@ -640,7 +646,7 @@ TEST_CASE("shrine-offerings: only spares are offered, never a worn item or the w
 	CHECK_FALSE(bag.CanOffer(ItemKind::Club, true, AtShrine::No));
 	CHECK(bag.Offer(ItemKind::Club, true, AtShrine::Yes));
 	CHECK(bag.Spares(ItemKind::Club) == 0);
-	CHECK(bag.Level(ItemKind::Club) == MAX_WEAPON_LEVEL);
+	CHECK(bag.Level(ItemKind::Club) == WEAPON_CAP);
 
 	bag.Add(ItemKind::ArmorMinor);
 	REQUIRE(bag.Use(ItemKind::ArmorMinor, BagUser{}));

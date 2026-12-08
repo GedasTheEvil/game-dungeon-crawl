@@ -216,3 +216,17 @@ Features:
 Features:
 
 * `floor-ceiling-decals`: Floor and ceiling decals: cracks, plants, mold and sand dust on the floor and ceiling strips
+
+## 1.29.0 (2026-12-08)
+
+Features:
+
+* `blessed-tier`: Blessed tier, a fifth ring and amulet step only Crafting makes
+* `default-options-tweak`: Default options: realistic shadows, toon off, hotkeys 1-5
+* `shrine-upgrade-pairs`: Amulets upgrade like rings, two of a tier into one of the next, one Upgrade button
+* `skill-crafting`: Crafting skill, weapons past level 4, rings and amulets past tier 3 and away from a shrine
+* `weapon-copies-spent`: Weapon upgrades spend their copies, spares offered at any level
+
+Bugs:
+
+* `raised-prop-flame`: Brazier on a raised sub-cell step: its fire and light stay at the cell floor, under the bowl

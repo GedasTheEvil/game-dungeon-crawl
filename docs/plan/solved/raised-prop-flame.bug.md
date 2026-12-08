@@ -1,8 +1,8 @@
 # Brazier on a raised sub-cell step: its fire and light stay at the cell floor, under the bowl
 
-Status: implemented 2026-12-08, waiting for the user's play-test. Was: draft 2026-12-08, size S, needs nothing first.
+Status: solved 2026-12-08 (play-tested by the user). Was: implemented 2026-12-08, waiting for the user's play-test. Was: draft 2026-12-08, size S, needs nothing first.
 
-Screenshot: [bezier-fire-where.png](screenshots/bezier-fire-where.png). A brazier stands on a raised shaped cell (a
+Screenshot: [bezier-fire-where.png](../screenshots/bezier-fire-where.png). A brazier stands on a raised shaped cell (a
 step). Its fire burns between the legs, at the cell's bottom floor, not in the bowl.
 
 ## Repro

@@ -1,12 +1,12 @@
 # Weapon upgrades spend their copies, spares offered at any level
 
-Status: implemented 2026-12-08, waiting for the user's play-test. Was: draft 2026-12-08, size M, needs nothing first.
+Status: solved 2026-12-08 (play-tested by the user). Was: implemented 2026-12-08, waiting for the user's play-test. Was: draft 2026-12-08, size M, needs nothing first.
 
 ## Idea
 
 From the user: the Copies row should show how many copies the next level needs from this one ("level 2 club + 2
 copies: 2 / 2"), and a weapon's spares can be offered at a shrine below max level too ("a level 2 club + 2 spares:
-offer 2"). Replaces the won't-do [weapon-max-spares](wont-do/weapon-max-spares.feature.md).
+offer 2"). Replaces the won't-do [weapon-max-spares](../wont-do/weapon-max-spares.feature.md).
 
 Today an upgrade spends nothing: `ItemBag::Count` of a weapon only grows (the weapon itself plus every copy found) and
 the level needs a total (`upgradeCost(L) = 1 + L(L+1)/2`: 2, 4, 7, 11 held). Only copies above 11 at level 5 are
@@ -47,7 +47,7 @@ changes to spending.
   `(L - 1)L / 2`, at least the weapon itself (`ItemBag::TakeOffSpentCopies`). The draft's example "old level 3 with 5
   copies ... 2 / 3 shown" miscounted the weapon itself: 5 - 3 = 2 held is the spear and 1 copy, "1 / 3" (2 short,
   as it was before: 5 of 7).
-* New scenario setup command `upgrade WEAPON [N]` ([testing.md](../testing.md)), for play scripts with an upgraded
+* New scenario setup command `upgrade WEAPON [N]` ([testing.md](../../testing.md)), for play scripts with an upgraded
   weapon.
 * Balance (plan shrine-offerings: offering every spare of a level stays well under one player level): a level holds
   about 13 treasures (lvl10), a few of them weapon copies; 4 copies at level 10 give about 900 XP (200 + 0.1 % of

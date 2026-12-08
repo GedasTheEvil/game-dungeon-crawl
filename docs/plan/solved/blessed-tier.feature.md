@@ -1,6 +1,6 @@
 # Blessed tier, a fifth ring and amulet step only Crafting makes
 
-Status: implemented 2026-12-08, waiting for the user's play-test. Was: draft 2026-12-08, size M, needs [skill-crafting](skill-crafting.feature.md) first.
+Status: solved 2026-12-08 (play-tested by the user). Was: implemented 2026-12-08, waiting for the user's play-test. Was: draft 2026-12-08, size M, needs [skill-crafting](../skill-crafting.feature.md) first.
 
 ## Idea
 
@@ -60,4 +60,4 @@ Strength).
 * Look: a gold shimmer on the inventory slot, a gold glow under the detail model, the HUD mark "V" with a pulsing
   gold ring / diamond (`blessedShimmer`). Name "Blessed " + the amulet's noun (the tier word replaced): "Blessed Jackal
   Tooth"; "Blessed Sky-Iron Garnet Ring"; shared lore `item.blessed`.
-* Tests: `tests/unit/blessed_tier_test.cpp`, `tests/scenarios/blessed_tier.txt`; play `tests/play/blessed-tier.txt`.
+* Tests: `tests/unit/blessed_tier_test.cpp`, `tests/scenarios/solved/blessed_tier.txt`; play `tests/play/blessed-tier.txt`.

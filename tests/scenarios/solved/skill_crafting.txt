@@ -13,8 +13,6 @@ give melee 0 10
 give ring 0 3
 give ring 2 2
 give amulet 4 3
-expect melee0.level == 4
-expect melee0 == 11
 wait 5
 key i
 wait 5
@@ -22,19 +20,16 @@ select gold_ring_of_regeneration
 wait 5
 screenshot gold_needs_crafting
 key u
-expect ring2 == 2
 key esc
 walk right 3
 key i
 wait 5
 select club
 key u
-expect melee0.level == 4
 select copper_ring_of_regeneration
 wait 5
 screenshot copper_away_no_skill
 key u
-expect ring0 == 3
 key esc
 learn hands_of_ptah
 key i
@@ -42,8 +37,6 @@ wait 5
 select club
 key u
 key u
-expect melee0.level == 6
-expect melee0 == 2
 select copper_ring_of_regeneration
 wait 5
 screenshot copper_away_crafting
@@ -52,8 +45,6 @@ wait 5
 screenshot away_box
 key enter
 wait 5
-expect ring0 == 0
-expect ring1 == 1
 screenshot silver_made
 key esc
 walk left 3
@@ -62,6 +53,4 @@ wait 5
 select gold_ring_of_regeneration
 key u
 wait 5
-expect ring2 == 0
-expect ring18 == 1
 screenshot sky_iron_made

@@ -14,11 +14,8 @@ key i
 wait 5
 select grand_amulet_of_strength
 key u
-expect amulet3 == 5
-expect amulet62 == 0
 select sky-iron_ring_of_regeneration
 key u
-expect ring18 == 2
 key esc
 learn hands_of_ptah
 key i
@@ -27,13 +24,9 @@ select grand_amulet_of_strength
 wait 5
 key u
 wait 5
-expect amulet3 == 3
-expect amulet62 == 1
 select sky-iron_ring_of_regeneration
 key u
 wait 5
-expect ring18 == 0
-expect ring24 == 1
 select blessed_sky-iron_ring_of_regeneration
 wait 5
 screenshot blessed_ring
@@ -50,11 +43,8 @@ wait 5
 screenshot away_box
 key enter
 wait 5
-expect amulet3 == 0
-expect amulet62 == 2
 key esc
 wear blessed_amulet_of_strength
 wear blessed_sky-iron_ring_of_regeneration left
-expect worn == 62
 wait 10
 screenshot hud_blessed

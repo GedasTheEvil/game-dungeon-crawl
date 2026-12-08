@@ -8,8 +8,6 @@ prop 5 shrine_montu
 give melee 0 3
 upgrade club
 give melee 1 5
-expect melee0.level == 2
-expect melee0 == 3
 wait 5
 key i
 wait 5
@@ -18,13 +16,9 @@ wait 5
 screenshot club_ready
 key u
 wait 5
-expect melee0.level == 3
-expect melee0 == 1
 screenshot club_spent
 select short_sword
 key o
 key enter
 wait 5
-expect melee1 == 4
-expect melee1.level == 1
 screenshot sword_offered

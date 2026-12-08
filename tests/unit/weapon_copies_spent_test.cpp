@@ -37,6 +37,11 @@ TEST_CASE("an upgrade spends L copies, the rest stays as spares (plan weapon-cop
 	REQUIRE(bag.Offer(ItemKind::Club, true, AtShrine::Yes));
 	CHECK(bag.Count(ItemKind::Club) == 1);
 	CHECK_FALSE(bag.CanOffer(ItemKind::Club, true, AtShrine::Yes)); // never the weapon itself
+	for (int i = 0; i < 5; i++) // a level 1 weapon's copies are offered too
+		bag.Add(ItemKind::ShortSword);
+	REQUIRE(bag.Offer(ItemKind::ShortSword, true, AtShrine::Yes));
+	CHECK(bag.Count(ItemKind::ShortSword) == 4);
+	CHECK(bag.Level(ItemKind::ShortSword) == 1);
 }
 
 TEST_CASE("an INV9 bag loads with the copies its level spent taken off (plan weapon-copies-spent)") {

@@ -1,6 +1,6 @@
 # Default options: realistic shadows, toon off, hotkeys 1-5
 
-Status: implemented 2026-12-08, waiting for the user's play-test. Was: draft 2026-12-08, size S, needs nothing first.
+Status: solved 2026-12-08 (play-tested by the user). Was: implemented 2026-12-08, waiting for the user's play-test. Was: draft 2026-12-08, size S, needs nothing first.
 
 ## Idea
 
@@ -19,7 +19,7 @@ already the first keys of `equip_melee`, `equip_ranged`, `quick_heal`, `quick_st
 ## Plan
 
 * `Settings::shadows` default `ShadowQuality::Realistic` (`level/files/settings_ini.h`); the `shadows = ...` line and
-  its comment in [settings.md](../settings.md) follow.
+  its comment in [settings.md](../../settings.md) follow.
 * Toon and hotkeys: no change; a unit test pins them with the shadows default (fresh `Settings`: `toon` false,
   `shadows` Realistic; fresh bindings: `1`..`5` first keys of the five actions), so a later edit can't drift them.
 * Second keys (`h` for heal, `0` for stamina) stay: the user listed only the first keys. Implementer drops them only
@@ -28,8 +28,8 @@ already the first keys of `equip_melee`, `equip_ranged`, `quick_heal`, `quick_st
   realistic shadows. No migration.
 * Scenario tests run with the defaults: the scenarios whose screenshots or `SCENARIO_TIMES` assume basic shadows may
   change. Run `make test`; a scenario that needs basic shadows sets it explicitly (check for a scenario command for
-  shadows, [testing.md](../testing.md)). Watch scenario run time (realistic shadow maps cost more,
-  [performance-testing.md](../performance-testing.md)).
+  shadows, [testing.md](../../testing.md)). Watch scenario run time (realistic shadow maps cost more,
+  [performance-testing.md](../../performance-testing.md)).
 * Reference snapshots (render snapshots) taken with basic shadows: refresh the ones that change.
 
 ## Play-test

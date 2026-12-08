@@ -1,8 +1,0 @@
-# Plan raised-prop-flame: braziers and a lamp on the steps of the sub-cell hall (cols 3 to 5); the fire burns in the bowl.
-seed 1
-god
-level tests/levels/subcells at 2 2
-prop 3 brazier
-prop 4 brazier
-prop 5 lamp
-torch 4 on

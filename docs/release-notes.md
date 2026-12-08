@@ -204,3 +204,9 @@ Features:
 Features:
 
 * `surface-normal-maps`: Normal maps for every dungeon wall, floor and ceiling
+
+## 1.27.0 (2026-12-08)
+
+Features:
+
+* `decal-normal-maps`: Decal normal maps: decals take the wall relief, cracks and carvings get their own

@@ -1,10 +1,10 @@
 # Decal normal maps: decals take the wall relief, cracks and carvings get their own
 
-Status: implemented 2026-12-08, waiting for the user's play-test. Was: draft 2026-12-08, size M, needs nothing first.
+Status: solved 2026-12-08 (play-tested by the user). Was: implemented 2026-12-08, waiting for the user's play-test. Was: draft 2026-12-08, size M, needs nothing first.
 
 ## Idea
 
-The follow-up of [surface-normal-maps](solved/surface-normal-maps.feature.md): every wall now shows its relief under the
+The follow-up of [surface-normal-maps](surface-normal-maps.feature.md): every wall now shows its relief under the
 lamps, but the decals are drawn with no normal map (`drawDecalTile` after `drawCellSurfaces`, which ends with
 `Lighting::setNormalMap(0)`). A decal is a flat lit patch on a relief wall: the joints and chips stop at its edge and
 painted glyphs, stains, vines and the Duat scenes read as stickers, most of all as a torch passes.
@@ -53,7 +53,7 @@ Props (the 3D decor models) are out of scope: they are drawn textured only with 
   The colour atlas is byte for byte the same.
 * New scenario command `decal COL NAME|none [mirror]` (`Dungeon::PlaceDecal`), for the test and the play script.
 * Tests: `tests/unit/surface_normal_maps_test.cpp` (the atlas's size, scenes flat, cracks and cartouche not),
-  `scenario_script_test.cpp` (the command); scenario `tests/scenarios/decal-normal-maps.txt` (limestone, plaster,
+  `scenario_script_test.cpp` (the command); scenario `tests/scenarios/solved/decal-normal-maps.txt` (limestone, plaster,
   sandstone, toon). Before / after (the two binds off): the panel of a scene and a glyph column take the wall's grain
   and joints; with the player's light head-on the change is subtle, a side torch shows it best.
 * Old saves: not touched (rendering, textures and a test command only).

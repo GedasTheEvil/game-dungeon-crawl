@@ -1,0 +1,30 @@
+# Floor and ceiling decals (plan floor-ceiling-decals): every kind placed in view on limestone (level 5) and sandstone
+# (33), lit by the player and a torch; then the scattered ones of a cave (1) and the cisterns (30). Toon last.
+seed 1
+god
+level 5 at 9 21
+flatdecal 6 floor crack
+flatdecal 7 floor moss
+flatdecal 8 floor grass
+flatdecal 10 floor flowers
+flatdecal 11 floor mold
+flatdecal 12 floor lichen
+flatdecal 6 ceiling root_tips
+flatdecal 7 ceiling cracks
+flatdecal 8 ceiling mold
+flatdecal 11 ceiling lichen
+torch 12 on
+wait 9s
+screenshot stone
+level 33 at 7 3
+flatdecal 5 floor sand_dust
+flatdecal 6 floor cracks
+flatdecal 8 floor sand_dust
+flatdecal 9 floor grass
+flatdecal 6 ceiling sand_dust
+flatdecal 8 ceiling crack
+wait 9s
+screenshot sandstone
+toon on
+wait 5
+screenshot sandstone_toon

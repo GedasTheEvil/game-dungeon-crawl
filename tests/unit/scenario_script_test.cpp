@@ -72,6 +72,7 @@ const std::map<std::string, std::string> EXAMPLES = {
 	{"prop", "prop 4 cat"},
 	{"torch", "torch 4 on"},
 	{"decal", "decal 4 glyph_column mirror"},
+	{"flatdecal", "flatdecal 4 floor sand_dust"},
 	{"mirror", "mirror 3 2 right"},
 	{"container", "container 4 canopic 6"},
 	{"savegame", "savegame one.sav"},
@@ -192,6 +193,11 @@ TEST_CASE("arguments land in the command") {
 	CHECK(decal.b == 1.f);
 	CHECK(parsed("decal 4 none").ticks == -1);
 	CHECK_FALSE(errorOf("decal 4 barque").empty());
+	Command flat = parsed("flatdecal 4 ceiling root_tips"); // plan floor-ceiling-decals
+	CHECK(flat.ticks == FLAT_ROOTS);
+	CHECK(flat.b == 0.f);
+	CHECK(parsed("flatdecal 4 floor none").ticks == -1);
+	CHECK_FALSE(errorOf("flatdecal 4 wall moss").empty());
 }
 
 TEST_CASE("bad lines say what is wrong") {

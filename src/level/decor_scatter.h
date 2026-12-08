@@ -14,6 +14,7 @@
 struct DecorLayout {
 	DecorCell decor[LEVEL_CELL_COUNT];
 	DecalCell decal[LEVEL_CELL_COUNT];
+	FlatDecalCell floorDecal[LEVEL_CELL_COUNT], ceilingDecal[LEVEL_CELL_COUNT]; // plan floor-ceiling-decals
 	SurfaceCell surface[LEVEL_CELL_COUNT];
 	bool torch[LEVEL_CELL_COUNT] = {};
 	LadderCell ladder[LEVEL_CELL_COUNT];
@@ -43,6 +44,7 @@ struct DecorCounts {
 	int props = 0;
 	int torches = 0;
 	int decals = 0;
+	int flatDecals = 0; // on the floors and ceilings
 	int ladderShafts = 0;
 	int treasures = 0;
 	int painted = 0, stone = 0, rough = 0; // surface cells by family

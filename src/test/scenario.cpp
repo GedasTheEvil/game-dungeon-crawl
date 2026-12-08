@@ -815,6 +815,19 @@ void runWorldCommand(const Command& cmd) {
 		report(cmd, placed, placed ? "" : "outside the level");
 		return;
 	}
+	case CommandType::FlatDecal: { // on the player's row
+		float x = 0.f;
+		float y = 0.f;
+		Game().dungeon.getC(x, y);
+		const bool placed = Game().dungeon.PlaceFlatDecal(
+			static_cast<int>(cmd.a),
+			static_cast<int>(std::floor(y)),
+			cmd.b != 0.f,
+			cmd.ticks
+		);
+		report(cmd, placed, placed ? "" : "outside the level");
+		return;
+	}
 	case CommandType::Mirror: {
 		const bool set = DungeonCheats(Game().dungeon)
 							 .SetMirror(static_cast<int>(cmd.a), static_cast<int>(cmd.b), cmd.ticks);
@@ -979,6 +992,7 @@ bool runInstant(const Command& cmd) {
 	case CommandType::Prop:
 	case CommandType::Torch:
 	case CommandType::Decal:
+	case CommandType::FlatDecal:
 	case CommandType::Mirror:
 	case CommandType::Container:
 	case CommandType::SpeakName:

@@ -150,7 +150,8 @@ class DungeonView {
 	void drawStoneTile(int i, int j);
 	void drawInscriptionTile(int i, int j); // its atlas cell on the back wall
 	void beginWallNormal(int i, int j) const; // what is painted on the back wall takes its relief (decal-normal-maps)
-	static void endWallNormal();
+	static void endWallNormal(); // also after a floor or ceiling decal
+	void drawFlatDecal(const FlatDecalCell& cell, float y, bool floor, const Texture& surfaceNormal);
 	void drawDarts(); // with the frame origin of DrawMonsters
 	void drawWallSpikesTile(int i, int j); // the slotted panel and the spikes, as far out as the cycle has them
 	void

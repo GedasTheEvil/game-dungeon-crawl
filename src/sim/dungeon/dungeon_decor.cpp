@@ -91,6 +91,19 @@ bool Dungeon::PlaceDecal(int col, int row, int type, bool mirror) {
 	return true;
 }
 
+bool Dungeon::PlaceFlatDecal(int col, int row, bool floor, int type) {
+	while (!floor && IsInBounds(col, row) && !isRock(col, row + 1))
+		row++;
+	if (!IsInBounds(col, row) || type < -1 || type >= FLAT_DECAL_COUNT)
+		return false;
+	FlatDecalCell& cell = (floor ? decoration.floorDecal : decoration.ceilingDecal)[MapIndex(col, row)];
+	cell = FlatDecalCell{};
+	cell.type = static_cast<int8_t>(type);
+	if (type >= 0 && FLAT_DECAL_DEFS[type].backEdge)
+		cell.depth = 1.f - FLAT_DECAL_DEFS[type].size / 2.f;
+	return true;
+}
+
 int Dungeon::DecorTierUsed() const { return decorTierUsed(map, decoration); }
 
 void Dungeon::scatterDecorations(const char* levelName, int depth) {
@@ -103,6 +116,7 @@ void Dungeon::scatterDecorations(const char* levelName, int depth) {
 	LOG_INFOF("world", "Decorations in %s: %d", levelName, counts.props);
 	LOG_INFOF("world", "Torches: %d", counts.torches);
 	LOG_INFOF("world", "Wall decals: %d", counts.decals);
+	LOG_INFOF("world", "Floor and ceiling decals: %d", counts.flatDecals);
 	LOG_INFOF("world", "Ladder shafts: %d", counts.ladderShafts);
 	LOG_INFOF("world", "Treasure containers: %d", counts.treasures);
 	LOG_INFOF("world", "Surfaces: %d painted, %d stone, %d rough cells", counts.painted, counts.stone, counts.rough);

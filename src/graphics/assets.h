@@ -102,6 +102,9 @@ struct DecorSet {
 	std::unique_ptr<AnimatedModel> model[DECOR_COUNT]; // null if the file failed to load
 	Texture decalTex; // atlas, DECAL_DEFS order
 	Texture decalNormal; // its own relief (plan decal-normal-maps), decals_n.png, optional (ID 0 without)
+	// The floor and ceiling decals (plan floor-ceiling-decals): atlas in FLAT_DECAL_DEFS order and its relief
+	// (optional).
+	Texture flatDecalTex, flatDecalNormal;
 	// The inscriptions' parts (plan composed-inscriptions, inscription_layout.h): a plate per style, the hieroglyph
 	// sheet and its manifest.
 	Texture inscriptionPlates, hieroglyphTex;

@@ -90,3 +90,17 @@ TEST_CASE("decal normal map: the atlas's size, flat paint, relief in the cracks 
 	}
 	stbi_image_free(n);
 }
+
+// Plan floor-ceiling-decals: the floor and ceiling decal atlas and its relief, of the same size, FLAT_DECAL_ATLAS_GRID
+// cells a side with room for every decal.
+TEST_CASE("floor decal atlas: its normal map of its size, a cell for every decal") {
+	const std::string dir = MEDIA_DIR "textures/decorations/";
+	int w = 0, h = 0, c = 0, nw = 0, nh = 0, nc = 0;
+	REQUIRE(stbi_info((dir + "floor_decals.png").c_str(), &w, &h, &c) == 1);
+	REQUIRE(stbi_info((dir + "floor_decals_n.png").c_str(), &nw, &nh, &nc) == 1);
+	CHECK(c == 4);
+	CHECK(nw == w);
+	CHECK(nh == h);
+	CHECK(w == h);
+	CHECK(FLAT_DECAL_COUNT <= FLAT_DECAL_ATLAS_GRID * FLAT_DECAL_ATLAS_GRID);
+}

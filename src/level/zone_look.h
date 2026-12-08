@@ -162,6 +162,27 @@ constexpr ZoneLook ZONE_LOOKS[ZONE_ID_COUNT] = {
 	return isZone(zone) ? zoneLook(static_cast<ZoneId>(zone)) : DEFAULT_LOOK;
 }
 
+// Floor and ceiling decals (plan floor-ceiling-decals): per zone a weight for each (FLAT_DECAL_DEFS order: crack,
+// cracks, moss, lichen, grass, flowers, mold, sand dust, root tips), 0 never.
+constexpr uint8_t DEFAULT_FLAT_DECALS[FLAT_DECAL_COUNT] = {2, 1, 1, 1, 1, 0, 1, 1, 1};
+constexpr uint8_t ZONE_FLAT_DECALS[ZONE_ID_COUNT][FLAT_DECAL_COUNT] = {
+	{2, 2, 1, 1, 1, 0, 1, 1, 1}, // tomb entrance: cave rock, a little of everything
+	{1, 1, 2, 1, 0, 0, 2, 0, 3}, // bat galleries: roots and damp from above
+	{1, 1, 0, 1, 0, 0, 2, 1, 1}, // web halls: dry and dark
+	{2, 1, 0, 1, 0, 0, 1, 1, 0}, // priests' quarter: worn stone
+	{3, 2, 0, 1, 0, 0, 0, 3, 0}, // scorpion nest: dry, cracked, sand blown in
+	{2, 1, 1, 1, 0, 0, 1, 1, 0}, // serpent temple
+	{1, 1, 4, 2, 2, 2, 3, 0, 1}, // cisterns of Sobek: damp, moss, flowers at the water
+	{2, 1, 0, 1, 1, 0, 0, 4, 0}, // Seth's desert: sand dust, dry grass
+	{2, 1, 0, 1, 0, 0, 0, 4, 0}, // land of Sokar
+	{3, 2, 0, 0, 0, 0, 0, 1, 0}, // lake of fire: scorched, cracked rock
+	{2, 1, 0, 1, 0, 0, 1, 1, 0}, // necropolis
+	{1, 1, 0, 1, 0, 0, 0, 0, 0}, // hall of judgment: kept clean
+};
+[[nodiscard]] constexpr const uint8_t* flatDecalLook(int zone) {
+	return isZone(zone) ? ZONE_FLAT_DECALS[zone] : DEFAULT_FLAT_DECALS;
+}
+
 // The landing heap (plan soft-landing) of a level in this zone (LevelMeta::zone), sand in none. The cisterns' heap is
 // wet reeds where a shaft does not end in half water already.
 [[nodiscard]] constexpr int heapOfZone(int zone) {

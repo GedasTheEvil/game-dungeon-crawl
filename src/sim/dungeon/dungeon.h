@@ -1022,6 +1022,10 @@ class Dungeon {
 	// free one), over whatever the scatter picked (the scenario command decal, plan decal-normal-maps); -1 takes it
 	// away. False: out of the level or no such decal.
 	bool PlaceDecal(int col, int row, int type, bool mirror);
+	// Floor or ceiling decal `type` (FLAT_DECAL_DEFS) in the cell (a ceiling one: under the first ceiling up its
+	// column), centred (a back-edge one against the back wall), over whatever the scatter picked (the scenario command
+	// flatdecal, plan floor-ceiling-decals); -1 takes it away. False: out of the level or no such decal.
+	bool PlaceFlatDecal(int col, int row, bool floor, int type);
 	// Plan hunter-onuris: the cell (map index) of the flame among the decorations (a brazier, a wall torch, an oil
 	// lamp; not a burning floor or body) within COOK_REACH_CELLS of the player along their row, the nearest (a brazier
 	// first among as near ones); -1 for none.

@@ -464,6 +464,27 @@ bool parseDecal(const Args& args, Command& cmd) {
 	return false;
 }
 
+// A column (a), floor or ceiling (b: 1 floor) and a floor or ceiling decal (ticks: FLAT_DECAL_DEFS by its name, spaces
+// as '_', or none: -1).
+bool parseFlatDecal(const Args& args, Command& cmd) {
+	if (args.size() != 3 || !parseFloat(args[0], cmd.a) || (args[1] != "floor" && args[1] != "ceiling"))
+		return false;
+	cmd.b = args[1] == "floor" ? 1.f : 0.f;
+	if (args[2] == "none") {
+		cmd.ticks = -1;
+		return true;
+	}
+	for (int d = 0; d < FLAT_DECAL_COUNT; d++) {
+		std::string name = FLAT_DECAL_DEFS[d].name;
+		std::replace(name.begin(), name.end(), ' ', '_');
+		if (args[2] == name) {
+			cmd.ticks = d;
+			return true;
+		}
+	}
+	return false;
+}
+
 // A column (a), a container of CONTAINER_NAMES (ticks) and a stance (b, an index into STANCES, default 0).
 bool parseContainer(const Args& args, Command& cmd) {
 	if (args.size() < 2 || args.size() > 3 || !parseFloat(args[0], cmd.a) ||
@@ -568,6 +589,7 @@ bool isPlaySetupCommand(CommandType type) {
 	case CommandType::Prop:
 	case CommandType::Torch:
 	case CommandType::Decal:
+	case CommandType::FlatDecal:
 	case CommandType::Mirror:
 	case CommandType::Container:
 	case CommandType::Riddles:
@@ -678,6 +700,11 @@ const std::vector<CommandDef>& commandDefs() {
 		 CommandType::Decal,
 		 parseDecal,
 		 "<col> <name|none> [mirror]: a wall decal of DECAL_DEFS (spaces as _: glyph_column, ...)"},
+		{"flatdecal",
+		 CommandType::FlatDecal,
+		 parseFlatDecal,
+		 "<col> <floor|ceiling> <name|none>: a floor or ceiling decal of FLAT_DECAL_DEFS (spaces as _: sand_dust, "
+		 "...)"},
 		{"mirror",
 		 CommandType::Mirror,
 		 parseMirror,

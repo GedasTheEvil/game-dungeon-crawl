@@ -29,6 +29,13 @@ constexpr uint32_t TORCH_SALT = 0x2c1b3c6dU;
 constexpr uint32_t LADDER_SALT = 0x6a09e667U;
 constexpr uint32_t SURFACE_SALT = 0x3c6ef372U;
 constexpr uint32_t TREASURE_SALT = 0xa54ff53aU;
+constexpr uint32_t FLAT_DECAL_SALT = 0x510e527fU;
+// Floor and ceiling decals (plan floor-ceiling-decals): the chance of one on a free floor or ceiling, higher under or
+// over a wall decal it goes with (a crack on, below a crack; moss below growth), whose weight it multiplies.
+constexpr uint32_t FLOOR_DECAL_CHANCE_PERCENT = 14;
+constexpr uint32_t CEILING_DECAL_CHANCE_PERCENT = 10;
+constexpr uint32_t PAIRED_DECAL_CHANCE_PERCENT = 50;
+constexpr uint32_t PAIRED_DECAL_WEIGHT = 4;
 constexpr int STRETCH_MIN = 3; // cells; a row of dressed stone is cut into stretches, painted or bare
 constexpr int STRETCH_SPAN = 6; // lengths STRETCH_MIN .. STRETCH_MIN + STRETCH_SPAN - 1
 constexpr int TORCH_MIN_GAP = 4; // cells between torches in a row
@@ -610,6 +617,99 @@ bool bossCoffinCell(const Tile* cells, int col, int row) {
 	return false;
 }
 
+namespace {
+// The floor or ceiling decals a wall decal goes with (plan floor-ceiling-decals): a crack with cracks, growth with
+// moss and plants below, roots and seepage with roots and mold above. False for none.
+bool pairsWith(int wallDecal, int flat, bool floor) {
+	switch (wallDecal) {
+	case 0: // crack
+	case 1: // impact crack
+		return flat == FLAT_CRACK || flat == FLAT_CRACKS;
+	case 2: // floor crack
+		return floor && (flat == FLAT_CRACK || flat == FLAT_CRACKS);
+	case 3: // vines
+	case 4: // flowering vines
+	case 12: // papyrus
+	case 13: // dry grass
+	case 14: // creeper
+	case 15: // moss
+		return floor && (flat == FLAT_MOSS || flat == FLAT_GRASS || flat == FLAT_FLOWERS);
+	case 5: // roots
+		return !floor && flat == FLAT_ROOTS;
+	case 6: // seepage
+		return flat == FLAT_MOLD || (floor && flat == FLAT_MOSS);
+	default:
+		return false;
+	}
+}
+
+// Sand on the floor of (col, row) or beside it: no sand dust there, it would blur into the sand (plan
+// floor-ceiling-decals).
+bool sandNear(const Tile* cells, const SurfaceCell* surface, int col, int row) {
+	for (int c = col - 1; c <= col + 1; c++)
+		if (inBounds(c, row) && (inSand(at(cells, c, row)) || surface[cellIndex(c, row)].floor == FLOOR_SAND))
+			return true;
+	return false;
+}
+
+// One floor and one ceiling decal at most per cell, only on an empty cell (no object, fixture, water, sand, pit:
+// nothing a decal could be taken for or hide) without a shape, a floor only over rock and a ceiling only under it, none
+// on a sand floor or where sand spills over. Runs after the wall decals and the surfaces.
+int scatterFlatDecals(const Tile* cells, uint32_t seed, const uint8_t* look, DecorLayout& layout) {
+	int placed = 0;
+	for (int j = 0; j < LEVEL_HEIGHT; j++)
+		for (int i = 0; i < LEVEL_WIDTH; i++) {
+			const int c = cellIndex(i, j);
+			layout.floorDecal[c] = FlatDecalCell{};
+			layout.ceilingDecal[c] = FlatDecalCell{};
+			const Tile tile = at(cells, i, j);
+			if (!isEmptyCell(tile) || hasShape(tile))
+				continue;
+			const SurfaceCell& surface = layout.surface[c];
+			const bool sand = sandNear(cells, layout.surface, i, j);
+			for (const bool floor : {true, false}) {
+				if (floor ? !floorAt(cells, i, j - 1) || surface.floor == FLOOR_SAND || surface.sandLeft ||
+								surface.sandRight
+						  : !rockAt(cells, i, j + 1))
+					continue;
+				uint32_t h = cellHash(seed ^ (floor ? 0U : 0x9b05688cU), c);
+				uint32_t weights[FLAT_DECAL_COUNT] = {};
+				bool paired = false;
+				for (int d = 0; d < FLAT_DECAL_COUNT; d++) {
+					const FlatDecalDef& def = FLAT_DECAL_DEFS[d];
+					if (!(floor ? def.floor : def.ceiling) || (d == FLAT_SAND && sand))
+						continue;
+					weights[d] = look[d];
+					if (weights[d] > 0 && pairsWith(layout.decal[c].type, d, floor)) {
+						weights[d] *= PAIRED_DECAL_WEIGHT;
+						paired = true;
+					}
+				}
+				const uint32_t chance = paired ? PAIRED_DECAL_CHANCE_PERCENT
+											   : (floor ? FLOOR_DECAL_CHANCE_PERCENT : CEILING_DECAL_CHANCE_PERCENT);
+				if (h % 100 >= chance)
+					continue;
+				h = mix(h);
+				const int type = weightedPick(weights, FLAT_DECAL_COUNT, h);
+				if (type < 0)
+					continue;
+				const FlatDecalDef& def = FLAT_DECAL_DEFS[type];
+				const float half = def.size / 2.f;
+				FlatDecalCell& cell = floor ? layout.floorDecal[c] : layout.ceilingDecal[c];
+				cell.type = static_cast<int8_t>(type);
+				h = mix(h);
+				cell.mirror = (h & 1U) != 0;
+				cell.flip = !def.backEdge && (h & 2U) != 0;
+				cell.x = half + unit01(h) * (1.f - def.size);
+				h = mix(h);
+				cell.depth = def.backEdge ? 1.f - half : half + unit01(h) * (1.f - def.size);
+				placed++;
+			}
+		}
+	return placed;
+}
+} // namespace
+
 DecorCounts scatterDecor(const Tile* cells, const char* levelName, int depth, int zone, DecorLayout& layout) {
 	const char* slash = strrchr(levelName, '/');
 	const uint32_t seed = hashName(slash != nullptr ? slash + 1 : levelName);
@@ -624,6 +724,7 @@ DecorCounts scatterDecor(const Tile* cells, const char* levelName, int depth, in
 	const ZoneStone stone = isZone(zone) ? zoneInfo(static_cast<ZoneId>(zone)).stone : ZoneStone::Limestone;
 	scatterSurfaces(cells, seed ^ SURFACE_SALT, tier, stone, layout.surface, counts);
 	counts.treasures = scatterTreasures(cells, seed ^ TREASURE_SALT, tier, layout.treasure);
+	counts.flatDecals = scatterFlatDecals(cells, seed ^ FLAT_DECAL_SALT, flatDecalLook(zone), layout);
 	return counts;
 }
 

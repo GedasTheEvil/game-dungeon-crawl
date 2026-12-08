@@ -379,3 +379,51 @@ TEST_CASE("the decal letters skip 't', the torch alone (plan duat-wall-paintings
 			CHECK(decalLetter(d) > decalLetter(d - 1));
 	}
 }
+
+// Plan floor-ceiling-decals: only on an empty cell without a shape (no object, fixture, water, sand, pit: nothing a
+// decal could be taken for or hide), a floor one over rock and off a sand floor and its spill, a ceiling one under
+// rock, no sand dust beside sand; kinds where they may go; some on every zone's levels.
+TEST_CASE("floor and ceiling decals stay off anything the player uses or avoids (plan floor-ceiling-decals)") {
+	int total = 0;
+	for (int n = 1; n <= CAMPAIGN_LEVELS; n++) {
+		CAPTURE(n);
+		const Scattered s = campaignLevel(n);
+		const Tile* cells = s.grid.cells;
+		int level = 0;
+		for (int j = 0; j < LEVEL_HEIGHT; j++)
+			for (int i = 0; i < LEVEL_WIDTH; i++) {
+				const int c = j * LEVEL_WIDTH + i;
+				const FlatDecalCell& floor = s.layout->floorDecal[c];
+				const FlatDecalCell& ceiling = s.layout->ceilingDecal[c];
+				if (floor.type < 0 && ceiling.type < 0)
+					continue;
+				CAPTURE(i);
+				CAPTURE(j);
+				CHECK(isEmptyCell(cells[c]));
+				CHECK_FALSE(hasShape(cells[c]));
+				bool sand = false;
+				for (int k = i - 1; k <= i + 1; k++)
+					sand = sand ||
+						   (LevelGrid::inBounds(k, j) && (inSand(cells[j * LEVEL_WIDTH + k]) ||
+														  s.layout->surface[j * LEVEL_WIDTH + k].floor == FLOOR_SAND));
+				if (floor.type >= 0) {
+					CHECK(FLAT_DECAL_DEFS[floor.type].floor);
+					CHECK((j > 0 && isWall(cells[c - LEVEL_WIDTH])));
+					CHECK(s.layout->surface[c].floor != FLOOR_SAND);
+					CHECK_FALSE(s.layout->surface[c].sandLeft);
+					CHECK_FALSE(s.layout->surface[c].sandRight);
+					CHECK_FALSE((floor.type == FLAT_SAND && sand));
+					level++;
+				}
+				if (ceiling.type >= 0) {
+					CHECK(FLAT_DECAL_DEFS[ceiling.type].ceiling);
+					CHECK((j + 1 >= LEVEL_HEIGHT || isWall(cells[c + LEVEL_WIDTH])));
+					CHECK_FALSE((ceiling.type == FLAT_SAND && sand));
+					level++;
+				}
+			}
+		CHECK(level > 0);
+		total += level;
+	}
+	MESSAGE(total, " floor and ceiling decals over the campaign");
+}

@@ -165,6 +165,7 @@ void DungeonView::drawCellSurfaces(int i, int j) {
 			glDepthMask(GL_TRUE);
 			glDisable(GL_BLEND);
 		}
+		drawFlatDecal(d.decoration.floorDecal[d.MapIndex(i, j)], b + SAND_EDGE_LIFT, true, tex.floorNormal[cell.floor]);
 	}
 	// The ceiling under rock, under the slab of deep water and under a basin's floor.
 	if (d.isRock(i, j + 1) || (!deep && (deepAt(i, j + 1) || halfAbove))) {
@@ -174,6 +175,12 @@ void DungeonView::drawCellSurfaces(int i, int j) {
 		bindSurface(tex.ceilingTex[cell.ceiling], tex.ceilingNormal[cell.ceiling]);
 		quad(n, v, st);
 		Lighting::setNormalMap(0);
+		drawFlatDecal(
+			d.decoration.ceilingDecal[d.MapIndex(i, j)],
+			h - SAND_EDGE_LIFT,
+			false,
+			tex.ceilingNormal[cell.ceiling]
+		);
 	}
 	if (hasShape(d.MapAt(i, j)))
 		drawShapeBlocks(i, j, b);
@@ -185,6 +192,39 @@ void DungeonView::drawCellSurfaces(int i, int j) {
 		Lighting::setNormalMap(0);
 	}
 	world().colour(1, 1, 1);
+}
+// A floor or ceiling decal (plan floor-ceiling-decals) at height y of the cell, blended over its strip and lit through
+// the strip's normal map, read where the strip's texture lies (u across the cell, v from the front edge to the back
+// wall), and through its own.
+void DungeonView::drawFlatDecal(const FlatDecalCell& cell, float y, bool floor, const Texture& surfaceNormal) {
+	if (cell.type < 0)
+		return;
+	constexpr float T = RenderConfig::TILE_SIZE;
+	const float half = FLAT_DECAL_DEFS[cell.type].size * T / 2.f;
+	const float x0 = cell.x * T - half, x1 = cell.x * T + half;
+	const float d0 = cell.depth * T - half, d1 = cell.depth * T + half; // from the front edge
+	AtlasRect uv = atlasCell(cell.type, FLAT_DECAL_ATLAS_GRID);
+	if (cell.mirror)
+		std::swap(uv.u0, uv.u1);
+	if (cell.flip)
+		std::swap(uv.v0, uv.v1);
+	const Lighting::NormalPlane plane{0.f, 1.f / T, 0.f, 1.f / T};
+	Lighting::setNormalMap(static_cast<unsigned>(surfaceNormal.ID()));
+	Lighting::setNormalPlane(&plane);
+	Lighting::setOwnNormalMap(static_cast<unsigned>(assets.decor.flatDecalNormal.ID()));
+	Lighting::mapNormalQuad(x0, d0, x1, d1, uv.u0, uv.v0, uv.u1, uv.v1);
+	assets.decor.flatDecalTex.Bind();
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	glDepthMask(GL_FALSE);
+	world().colour(1, 1, 1);
+	const float n[3] = {0, floor ? 1.f : -1.f, 0};
+	const float v[4][3] = {{x0, y, -d0}, {x1, y, -d0}, {x1, y, -d1}, {x0, y, -d1}};
+	const float st[4][2] = {{uv.u0, uv.v0}, {uv.u1, uv.v0}, {uv.u1, uv.v1}, {uv.u0, uv.v1}};
+	quad(n, v, st);
+	glDepthMask(GL_TRUE);
+	glDisable(GL_BLEND);
+	endWallNormal();
 }
 // A shaped cell's solid sub-cells (plan subcell-physics): blocks of the cell's wall stone through the cell's depth, the
 // front one face per run along a sub-cell row. Only the faces next to an open sub-cell (of this cell or a neighbour)

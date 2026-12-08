@@ -90,6 +90,20 @@ void setMetalMask(bool on);
 // Normal mapping (plan wall-normal-maps) while set: the next lit draws take their normals from this GL texture, a
 // tangent-space normal map on the bound texture's coordinates (u right, v up); 0 ends it. Ignored outside begin..end.
 void setNormalMap(unsigned texture);
+// A decal's own relief (plan decal-normal-maps) while set: a tangent-space normal map on the bound texture's
+// coordinates, blended over setNormalMap's (or alone without one); 0 ends it. Ignored outside begin..end.
+void setOwnNormalMap(unsigned texture);
+// The normal map's coordinates over the plane the next quads lie in (plan decal-normal-maps: the wall behind a decal),
+// in the current frame's x, y: u = u0 + du x, v = v0 + dv y.
+struct NormalPlane {
+	float u0 = 0.f, du = 0.f, v0 = 0.f, dv = 0.f;
+};
+// While set, mapNormalQuad reads setNormalMap's map at the plane's coordinates; nullptr ends it (the map on the
+// texture's coordinates again).
+void setNormalPlane(const NormalPlane* plane);
+// Before a quad from (x0, y0) to (x1, y1) textured from (s0, t0) to (s1, t1) (s along x, t along y): its normal map
+// reads at the plane's coordinates there. Nothing without a plane.
+void mapNormalQuad(float x0, float y0, float x1, float y1, float s0, float t0, float s1, float t1);
 
 // Model frame blending (plan model-frame-interpolation): the vertex attributes a model draw puts its next key frame's
 // positions and normals in.

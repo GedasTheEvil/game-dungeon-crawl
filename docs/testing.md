@@ -114,7 +114,7 @@ stats and gear (`xp`, `gear`, `give`, `learn`) or `god` ([plans.md](plans.md#imp
 
 `--play` runs the script's setup commands at once in the first frame: `resolution` (ignored, the settings' size wins),
 `seed`, `god`, `peace`, `level`, `give`, `equip`, `wear`, `xp`, `gear`, `heka`, `learn`, `curse`, `campaign`, `character`, `difficulty`, `poison`, `hurt`, `tire`, `stamina`, `firehit`, `blind`, `daze`, `prop`,
-`torch`, `mirror`, `container`, `riddles`, `inscriptions`, `names`, `chest`, `camera`, `motion`, `toon`, `toonblurfirst`, `cutscenes`, `pullback`, `hitboxes`, `hints`, `gifts`, `killboss`, `killmonster`, `hurtboss`, `monsterhp`, `bosshp`, `poisonboss`, `poisonmonster`, `bleed`, `bleedmonster`, `loadgame`. At the first
+`torch`, `decal`, `mirror`, `container`, `riddles`, `inscriptions`, `names`, `chest`, `camera`, `motion`, `toon`, `toonblurfirst`, `cutscenes`, `pullback`, `hitboxes`, `hints`, `gifts`, `killboss`, `killmonster`, `hurtboss`, `monsterhp`, `bosshp`, `poisonboss`, `poisonmonster`, `bleed`, `bleedmonster`, `loadgame`. At the first
 other command (`wait`, `walk`, `jump`, `key`, `screenshot`, `expect`, `quit`, ...) the script stops and you take over.
 The setup needs a `level` or `loadgame`, else the game prints why and exits with 2. A bad flag prints the usage, exit 2.
 `--no-sound` mutes music and sound effects (SDL's dummy audio driver), e.g. for runs in the background.
@@ -178,6 +178,7 @@ its getter in `src/test/scenario_fields.cpp`. The unit tests fail until this pag
 | `poisonmonster weak\|medium\|strong` | The living monster nearest the player is poisoned with that tier, as by the player: its kill by the poison gives the XP. It may shrug it off (`MonsterKind::poisonResistPercent`, [monster poison](plan/solved/monster-poison.md)); `expect nearest_poison` tells. |
 | `prop COL NAME` | Put the prop NAME (`DECOR_NAMES` in `src/level/decor.h`: `cat`, `osiris`, `thoth_ibis_standing`, ...) on column COL of the player's row, over whatever the level's scatter picked there. For props the scatter would only place by chance. |
 | `torch COL on\|off` | Put a wall torch on column COL of the player's row, or take the scattered one away: its light (a light shunner keeps out, `Dungeon::Lit`). |
+| `decal COL NAME\|none [mirror]` | Put wall decal NAME (`DECAL_DEFS` in `src/level/decor.h`, spaces as `_`: `crack`, `glyph_column`, `night_barque`, ...) on the back wall of column COL of the player's row, centred, at its anchor's height (the middle for a free one), or take the scattered one away ([decal-normal-maps](plan/decal-normal-maps.feature.md)). |
 | `mirror COL ROW WAY` | The mirror in cell (COL, ROW) points WAY at once (`down`, `left`, `up`, `right` or 0 to 3; plan sunlight-mirrors); `levelcheck --script` sets the mirrors a beam needs with it. |
 | `container COL KIND [STANCE]` | The treasure on column COL of the player's row looks like KIND (`CONTAINER_NAMES` in `src/level/containers.h`: `chest`, `coffer`, `basket`, `canopic`, `jar`, `table`, `coffin`; `cursed_coffin`: a coffin with the execration text), standing as `STANCES[STANCE]` (0 facing the camera, the default; 1-2 angled, 3-4 side-on, 5 at the back wall, 6-7 against a side wall), over whatever the level's scatter picked. |
 | `riddles PATH` | Load the riddles from one file or a directory instead of `content/riddles/` ([riddles.md](riddles.md)). |

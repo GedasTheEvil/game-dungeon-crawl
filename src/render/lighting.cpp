@@ -16,8 +16,11 @@
 
 namespace {
 constexpr int MAX_LIGHTS = 16;
-// The normal map's texture unit (plan wall-normal-maps), past the shadow maps'.
+// The normal map's texture unit (plan wall-normal-maps), past the shadow maps', and a decal's own (plan
+// decal-normal-maps).
 constexpr int NORMAL_UNIT = ShadowMaps::FIRST_UNIT + ShadowMaps::MAX_SHADOWS;
+constexpr int OWN_NORMAL_UNIT = NORMAL_UNIT + 1;
+constexpr std::array<float, 4> SAME_UV = {1.f, 1.f, 0.f, 0.f}; // uNormalUv: the normal map on the texture's coordinates
 
 // The world shader (plan gl-core-world), GLSL 330 core: Batch's vertices (DefaultShader's attribute locations) or a
 // model's vertex array, the matrices as uniforms.
@@ -65,9 +68,15 @@ uniform float uToon; // 1 = cel bands (see toonLight)
 // 1 = the texture's alpha is the metal mask (plan metallic-shading): 1 matte, 0 all metal; the draw's alpha is
 // vColour's alone.
 uniform float uMetalMask;
-// 1 = uNormalTex is a tangent-space normal map on uTex's coordinates (plan wall-normal-maps): u right, v up.
+// 1 = uNormalTex is a tangent-space normal map (plan wall-normal-maps): u right, v up, read at vUv * uNormalUv.xy +
+// uNormalUv.zw ((1, 1, 0, 0): uTex's coordinates; a decal: the wall's under it, plan decal-normal-maps).
 uniform float uNormalMap;
 uniform sampler2D uNormalTex;
+uniform vec4 uNormalUv;
+// 1 = uOwnNormalTex is a tangent-space normal map on uTex's coordinates (plan decal-normal-maps): a decal's own
+// relief, over uNormalTex's.
+uniform float uOwnNormal;
+uniform sampler2D uOwnNormalTex;
 uniform float uAlphaRef; // a fragment at or below it is dropped (glAlphaFunc(GL_GREATER)); -1: none
 uniform float uOrtho; // 1 = an orthographic view (the inventory): the eye looks down -z at every fragment
 // The edge zone (plan camera-zoom): past uEdgeFrame (window pixels: left, bottom, right, top) the draw dims by uEdgeDim,
@@ -174,11 +183,17 @@ void main() {
 	if (dot(n, view) > 0.0) // two-sided: the winding in the old models and tiles is not consistent
 		n = -n;
 	vec3 light = uAmbient;
-	if (uNormalMap > 0.5) {
-		vec3 m = texture(uNormalTex, vUv).xyz * 2.0 - 1.0;
+	if (uNormalMap > 0.5 || uOwnNormal > 0.5) {
+		vec3 m = uNormalMap > 0.5 ? texture(uNormalTex, vUv * uNormalUv.xy + uNormalUv.zw).xyz * 2.0 - 1.0
+								  : vec3(0.0, 0.0, 1.0);
+		if (uOwnNormal > 0.5) { // whiteout blend, in the frame of uNormalTex's coordinates (a mirrored decal flips)
+			vec3 o = texture(uOwnNormalTex, vUv).xyz * 2.0 - 1.0;
+			o.xy *= sign(uNormalUv.xy);
+			m = normalize(vec3(m.xy + o.xy, m.z * o.z));
+		}
 		light *= ambientRelief(m);
 		if (uToon < 0.5) // cel bands over the lamps' relief turn blotchy: in toon mode the lamps light it flat
-			n = mappedNormal(n, m, dp1, dp2, duv1, duv2);
+			n = mappedNormal(n, m, dp1, dp2, duv1 * uNormalUv.xy, duv2 * uNormalUv.xy);
 	}
 	vec3 eye = normalize(-view);
 	vec3 shine = vec3(0.0);
@@ -242,14 +257,15 @@ struct Uploaded {
 	bool valid = false;
 	Mat4 projection, modelView;
 	std::array<float, 4> tint{};
-	float emissive = 0.f, metalMask = 0.f, normalMap = 0.f, blend = 0.f, alphaRef = 0.f, edgeDim = 0.f;
+	float emissive = 0.f, metalMask = 0.f, normalMap = 0.f, ownNormal = 0.f, blend = 0.f, alphaRef = 0.f, edgeDim = 0.f;
+	std::array<float, 4> normalUv{};
 };
 
 // A build of the lighting program (one per WideLines::Stage) and its uniforms' locations.
 struct Program {
 	GLuint id = 0;
 	GLint ambient = -1, fog = -1, fogStart = -1, emissive = -1, toon = -1, count = -1, pos = -1, colour = -1;
-	GLint blend = -1, metalMask = -1, normalMap = -1, ortho = -1, alphaRef = -1;
+	GLint blend = -1, metalMask = -1, normalMap = -1, normalUv = -1, ownNormal = -1, ortho = -1, alphaRef = -1;
 	GLint edgeFrame = -1, edgeFade = -1, edgeDim = -1;
 	GLint shadowCount = -1, shadowLight = -1, shadowStrength = -1;
 	GLint mvp = -1, modelView = -1, normalMatrix = -1, tint = -1;
@@ -264,6 +280,10 @@ struct State {
 	float emissive = 0.f;
 	float metalMask = 0.f;
 	float normalMap = 0.f; // setNormalMap
+	float ownNormal = 0.f; // setOwnNormalMap
+	std::array<float, 4> normalUv = SAME_UV; // mapNormalQuad
+	bool plane = false; // setNormalPlane
+	Lighting::NormalPlane normalPlane;
 	float blend = 0.f;
 	bool edgeExempt = false; // setEdgeExempt
 	int lightCount = 0;
@@ -308,6 +328,8 @@ Program build(WideLines::Stage stage) {
 	p.blend = at("uBlend");
 	p.metalMask = at("uMetalMask");
 	p.normalMap = at("uNormalMap");
+	p.normalUv = at("uNormalUv");
+	p.ownNormal = at("uOwnNormal");
 	p.ortho = at("uOrtho");
 	p.alphaRef = at("uAlphaRef");
 	p.edgeFrame = at("uEdgeFrame");
@@ -323,6 +345,7 @@ Program build(WideLines::Stage stage) {
 	glUseProgram(p.id);
 	glUniform1i(at("uTex"), 0);
 	glUniform1i(at("uNormalTex"), NORMAL_UNIT);
+	glUniform1i(at("uOwnNormalTex"), OWN_NORMAL_UNIT);
 	for (int s = 0; s < ShadowMaps::MAX_SHADOWS; s++)
 		glUniform1i(at(("uShadow" + std::to_string(s)).c_str()), ShadowMaps::FIRST_UNIT + s);
 	glUniform1f(p.alphaRef, -1.f);
@@ -498,6 +521,11 @@ bool Lighting::use(const DefaultShader::Style& style, const Mat4& projection, co
 	setFloat(held.valid, core.emissive, held.emissive, gState.emissive);
 	setFloat(held.valid, core.metalMask, held.metalMask, gState.metalMask);
 	setFloat(held.valid, core.normalMap, held.normalMap, gState.normalMap);
+	setFloat(held.valid, core.ownNormal, held.ownNormal, gState.ownNormal);
+	if (!held.valid || held.normalUv != gState.normalUv) {
+		held.normalUv = gState.normalUv;
+		glUniform4fv(core.normalUv, 1, held.normalUv.data());
+	}
 	setFloat(held.valid, core.blend, held.blend, gState.blend);
 	setFloat(held.valid, core.edgeDim, held.edgeDim, gState.edgeExempt ? 0.f : gEdge.dim);
 	setFloat(
@@ -552,6 +580,35 @@ void Lighting::setNormalMap(unsigned texture) {
 	glActiveTexture(GL_TEXTURE0 + NORMAL_UNIT);
 	glBindTexture(GL_TEXTURE_2D, texture);
 	glActiveTexture(GL_TEXTURE0);
+}
+
+void Lighting::setOwnNormalMap(unsigned texture) {
+	const float on = texture != 0 && gActive ? 1.f : 0.f;
+	if (on == 0.f && gState.ownNormal == 0.f)
+		return;
+	gState.ownNormal = on;
+	if (on == 0.f)
+		return;
+	glActiveTexture(GL_TEXTURE0 + OWN_NORMAL_UNIT);
+	glBindTexture(GL_TEXTURE_2D, texture);
+	glActiveTexture(GL_TEXTURE0);
+}
+
+void Lighting::setNormalPlane(const NormalPlane* plane) {
+	gState.plane = plane != nullptr;
+	if (plane != nullptr)
+		gState.normalPlane = *plane;
+	gState.normalUv = SAME_UV;
+}
+
+void Lighting::mapNormalQuad(float x0, float y0, float x1, float y1, float s0, float t0, float s1, float t1) {
+	if (!gState.plane || s0 == s1 || t0 == t1)
+		return;
+	const NormalPlane& p = gState.normalPlane;
+	// u = p.u0 + p.du * x at both ends: u = a * s + b over the quad's texture coordinates; v the same over y.
+	const float a = p.du * (x1 - x0) / (s1 - s0);
+	const float c = p.dv * (y1 - y0) / (t1 - t0);
+	gState.normalUv = {a, c, p.u0 + p.du * x0 - a * s0, p.v0 + p.dv * y0 - c * t0};
 }
 
 bool Lighting::setBlend(float t) {

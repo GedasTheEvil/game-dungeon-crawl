@@ -290,6 +290,8 @@ void loadProp(Texture& tex, std::unique_ptr<AnimatedModel>& model, const char* t
 
 void loadDecor(DecorSet& decor) {
 	decor.decalTex.LoadPNG(MEDIA_DIR "textures/decorations/decals.png");
+	if (std::filesystem::exists(MEDIA_DIR "textures/decorations/decals_n.png"))
+		decor.decalNormal.LoadPNG(MEDIA_DIR "textures/decorations/decals_n.png");
 	decor.inscriptionPlates.LoadPNG(MEDIA_DIR "textures/decorations/inscription_plates.png");
 	decor.hieroglyphTex.LoadPNG(MEDIA_DIR "textures/decorations/hieroglyphs.png");
 	// A texture and its optional normal map (a surface without one is lit flat).

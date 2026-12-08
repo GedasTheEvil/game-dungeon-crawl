@@ -444,6 +444,26 @@ bool parseTorch(const Args& args, Command& cmd) {
 	return true;
 }
 
+// A column (a), a decal (ticks: DECAL_DEFS by its name, spaces as '_', or none: -1) and mirror (b: 1) or not.
+bool parseDecal(const Args& args, Command& cmd) {
+	if (args.size() < 2 || args.size() > 3 || !parseFloat(args[0], cmd.a) || (args.size() == 3 && args[2] != "mirror"))
+		return false;
+	cmd.b = args.size() == 3 ? 1.f : 0.f;
+	if (args[1] == "none") {
+		cmd.ticks = -1;
+		return true;
+	}
+	for (int d = 0; d < DECAL_COUNT; d++) {
+		std::string name = DECAL_DEFS[d].name;
+		std::replace(name.begin(), name.end(), ' ', '_');
+		if (args[1] == name) {
+			cmd.ticks = d;
+			return true;
+		}
+	}
+	return false;
+}
+
 // A column (a), a container of CONTAINER_NAMES (ticks) and a stance (b, an index into STANCES, default 0).
 bool parseContainer(const Args& args, Command& cmd) {
 	if (args.size() < 2 || args.size() > 3 || !parseFloat(args[0], cmd.a) ||
@@ -547,6 +567,7 @@ bool isPlaySetupCommand(CommandType type) {
 	case CommandType::Daze:
 	case CommandType::Prop:
 	case CommandType::Torch:
+	case CommandType::Decal:
 	case CommandType::Mirror:
 	case CommandType::Container:
 	case CommandType::Riddles:
@@ -653,6 +674,10 @@ const std::vector<CommandDef>& commandDefs() {
 		{"names", CommandType::Names, oneWord, "<file|directory>"},
 		{"prop", CommandType::Prop, parseProp, "<col> <name>: a prop of DECOR_NAMES (web, pottery, ...)"},
 		{"torch", CommandType::Torch, parseTorch, "<col> on|off: a wall torch, its light"},
+		{"decal",
+		 CommandType::Decal,
+		 parseDecal,
+		 "<col> <name|none> [mirror]: a wall decal of DECAL_DEFS (spaces as _: glyph_column, ...)"},
 		{"mirror",
 		 CommandType::Mirror,
 		 parseMirror,

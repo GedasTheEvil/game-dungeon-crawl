@@ -1,0 +1,36 @@
+# Decal normal maps (plan decal-normal-maps): the decals lit through the wall's normal map under them and their own
+# relief (cracks, carvings, growth) as the player's light passes. Limestone (level 5), plaster (21), sandstone (33).
+# Toon mode last (the lamps light the relief flat there).
+seed 1
+god
+level 5 at 9 21
+decal 7 crack
+decal 8 glyph_column
+decal 9 night_barque
+decal 10 roots
+decal 11 cartouche mirror
+torch 9 off
+wait 9s
+screenshot stone_left
+walk right 2
+wait 1s
+screenshot stone_right
+level 21
+decal 34 glyph_row
+decal 35 impact_crack
+decal 36 weighing
+decal 37 papyrus
+decal 38 eye_of_Horus
+wait 9s
+screenshot plaster
+level 33 at 7 3
+decal 5 winged_sun
+decal 6 crack
+decal 7 creeper
+decal 8 Nut
+decal 9 floor_crack mirror
+wait 9s
+screenshot sandstone
+toon on
+wait 5
+screenshot sandstone_toon

@@ -1018,6 +1018,10 @@ class Dungeon {
 	// A wall torch on (col, row) or none, over whatever the scatter picked (the scenario command torch). False: out of
 	// the level.
 	bool PlaceTorch(int col, int row, bool on);
+	// Decal `type` (DECAL_DEFS) on the cell's back wall, centred across it at its anchor's height (the middle for a
+	// free one), over whatever the scatter picked (the scenario command decal, plan decal-normal-maps); -1 takes it
+	// away. False: out of the level or no such decal.
+	bool PlaceDecal(int col, int row, int type, bool mirror);
 	// Plan hunter-onuris: the cell (map index) of the flame among the decorations (a brazier, a wall torch, an oil
 	// lamp; not a burning floor or body) within COOK_REACH_CELLS of the player along their row, the nearest (a brazier
 	// first among as near ones); -1 for none.

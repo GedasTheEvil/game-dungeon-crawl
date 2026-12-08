@@ -58,6 +58,7 @@ void wallQuad(float x, float y, float size, AtlasRect uv, bool mirror) {
 	const float z = -tile + 0.05f; // just in front of the back wall
 	if (mirror)
 		std::swap(uv.u0, uv.u1);
+	Lighting::mapNormalQuad(cx - half, cy - half, cx + half, cy + half, uv.u0, uv.v0, uv.u1, uv.v1);
 
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -170,12 +171,31 @@ void DungeonView::drawDecorTile(int i, int j) {
 		drawStargate(i, j);
 	gMv.pop();
 }
+// Plan decal-normal-maps: what is painted on the back wall of (i, j) is lit through the wall's normal map, read where
+// the wall's texture lies (drawCellSurfaces: u from wallMirror across the cell, v up from the row's bottom), so the
+// relief runs on under the paint. Until endWallNormal.
+void DungeonView::beginWallNormal(int i, int j) const {
+	const SurfaceCell& cell = d.decoration.surface[d.MapIndex(i, j)];
+	const float w0 = cell.wallMirror ? 1.f : 0.f;
+	const Lighting::NormalPlane
+		plane{w0, (1.f - 2.f * w0) / RenderConfig::TILE_SIZE, 0.f, 1.f / RenderConfig::TILE_SIZE};
+	Lighting::setNormalMap(static_cast<unsigned>(assets.decor.wallNormal[cell.wall].ID()));
+	Lighting::setNormalPlane(&plane);
+}
+void DungeonView::endWallNormal() {
+	Lighting::setNormalPlane(nullptr);
+	Lighting::setNormalMap(0);
+	Lighting::setOwnNormalMap(0);
+}
 void DungeonView::drawDecalTile(int i, int j) {
 	const DecalCell& cell = d.decoration.decal[d.MapIndex(i, j)];
 	if (cell.type < 0)
 		return;
 	assets.decor.decalTex.Bind();
+	beginWallNormal(i, j);
+	Lighting::setOwnNormalMap(static_cast<unsigned>(assets.decor.decalNormal.ID())); // cracks, carvings, growth
 	wallQuad(cell.x, cell.y, DECAL_DEFS[cell.type].size, atlasCell(cell.type, DECAL_ATLAS_GRID), cell.mirror);
+	endWallNormal();
 }
 // Composed from its plate and signs (plan composed-inscriptions); without a text it shows the scattered cartouche.
 void DungeonView::drawInscriptionTile(int i, int j) {
@@ -184,9 +204,12 @@ void DungeonView::drawInscriptionTile(int i, int j) {
 																					   : nullptr;
 	const RoyalName* name = id == NAME_CARTOUCHE_ID ? d.LevelName() : nullptr; // plan secret-name-gates: it spells it
 	const DecorSet& decor = assets.decor;
+	beginWallNormal(i, j);
 	if (text == nullptr && name == nullptr) {
 		decor.decalTex.Bind();
+		Lighting::setOwnNormalMap(static_cast<unsigned>(decor.decalNormal.ID()));
 		wallQuad(0.5f, INSCRIPTION_Y, INSCRIPTION_SIZE, atlasCell(DECAL_CARTOUCHE, DECAL_ATLAS_GRID), false);
+		endWallNormal();
 		return;
 	}
 	const InscriptionStyle style = text != nullptr ? text->style : name->frame;
@@ -206,6 +229,7 @@ void DungeonView::drawInscriptionTile(int i, int j) {
 		{decor.inscriptionPlates, decor.hieroglyphTex, decor.hieroglyphs},
 		WHITE
 	);
+	endWallNormal();
 	glDepthMask(GL_TRUE);
 	glDisable(GL_BLEND);
 	if (const float glint = d.InscriptionGlint(i, j); glint > 0.f) {

@@ -1,4 +1,5 @@
-"""Generate the wall decal atlas media/textures/decorations/decals.png (RGBA, 8 x 8 cells of 256 px).
+"""Generate the wall decal atlas media/textures/decorations/decals.png (RGBA, 8 x 8 cells of 256 px) and its normal
+map decals_n.png beside it (plan decal-normal-maps: the decals' own relief, see RELIEF).
 
     python3 tools/textures/decals.py [out.png]
 
@@ -111,6 +112,7 @@ def draw_cracks(paths):
         stroke(ds, pts, w0 + 8, w1 + 4, (50, 38, 22, 70))
         stroke(dl, [(x + 2.5, y + 2.5) for x, y in pts], w0 * 0.7, max(1, w1 * 0.7), (240, 226, 190, 150))
         stroke(dc, pts, w0, w1, (38, 27, 16, 235))
+    relief["h"] = core.copy()  # the groove is the dark core, not its painted shadow and light
     return over(shadow.filter(ImageFilter.GaussianBlur(4)), light, core)
 
 
@@ -131,6 +133,7 @@ def crack_b():
     d = ImageDraw.Draw(img)
     chip = [(256 + r * math.cos(a), 256 + r * math.sin(a)) for a, r in ((2 * math.pi * k / 9, rng.uniform(16, 30)) for k in range(9))]
     d.polygon(chip, fill=(52, 38, 24, 240))
+    ImageDraw.Draw(relief["h"]).polygon(chip, fill=(0, 0, 0, 255))  # the hole, deeper than the cracks
     d.polygon([(x - 4, y - 4) for x, y in chip[:5]], outline=(235, 220, 180, 160), width=3)
     return img
 
@@ -800,6 +803,36 @@ DECALS = [crack_a, crack_b, crack_floor, lambda: vines(4, 4, 34, False), lambda:
           wedjat, winged_sun, papyrus, dry_grass, creeper, moss, night_barque, apep_bound, weighing, nut, baboons, aker]
 
 
+# ---------------------------------------------------------------- relief (plan decal-normal-maps)
+
+# The decals' own relief, blended in the world shader over the normal map of the wall under them: paint is flat (the
+# wall's relief alone shows through it), cracks are grooves, carvings are sunk, growth stands out. Per decal, in
+# DECALS order: (height of its opaque parts, px at the drawing resolution, minus = sunk; blur px: rounds it). The
+# height is the decal's alpha, or the field a decal function leaves in relief["h"] (an RGBA layer, its alpha).
+CRACK, CARVED, GROWTH = (-7.0, 1.5), (-4.0, 1.5), (3.0, 3.0)
+FLAT = (0.0, 0.0)
+RELIEF = [CRACK, CRACK, CRACK, GROWTH, GROWTH, (5.0, 3.0), FLAT, CARVED, CARVED, CARVED,
+          CARVED, CARVED, GROWTH, GROWTH, GROWTH, (2.0, 3.0), FLAT, FLAT, FLAT, FLAT, FLAT, FLAT]
+relief = {}
+
+
+def normal_cell(source, depth, blur):
+    """Tangent-space normal map (RGB, CELL px) of a decal's height: source's alpha times depth px. u right, v up (the
+    image's top is the decal's top), as tools/textures/surfaces.py's normal_map."""
+    if depth == 0:
+        return np.tile(np.array([0.5, 0.5, 1.0], np.float32), (CELL, CELL, 1))
+    alpha = source.getchannel("A")
+    if blur > 0:
+        alpha = alpha.filter(ImageFilter.GaussianBlur(blur))
+    h = np.pad(np.asarray(alpha, dtype=np.float32) / 255 * depth, 1, mode="edge")  # a cell does not tile
+    gx = (h[1:-1, 2:] - h[1:-1, :-2]) * 0.5
+    gy = (h[2:, 1:-1] - h[:-2, 1:-1]) * 0.5  # down the image: v falls
+    n = np.stack([-gx, gy, np.ones_like(gx)], -1)
+    n = n.reshape(CELL, 2, CELL, 2, 3).mean(axis=(1, 3))  # the drawing resolution down to the cell's
+    n /= np.linalg.norm(n, axis=-1, keepdims=True)
+    return n * 0.5 + 0.5
+
+
 def bleed(img):
     """Fill transparent pixels with the surrounding paint colour (alpha untouched)."""
     a = np.asarray(img, dtype=np.float32) / 255
@@ -820,12 +853,21 @@ def bleed(img):
 
 
 def main(path):
+    assert len(RELIEF) == len(DECALS)
     atlas = Image.new("RGBA", (CELL * GRID, CELL * GRID), (0, 0, 0, 0))
+    normals = np.tile(np.array([0.5, 0.5, 1.0], np.float32), (CELL * GRID, CELL * GRID, 1))
     for k, fn in enumerate(DECALS):
-        cell = fn().resize((CELL, CELL), Image.LANCZOS)
-        atlas.paste(cell, ((k % GRID) * CELL, (k // GRID) * CELL))
+        relief.clear()
+        img = fn()
+        cell = img.resize((CELL, CELL), Image.LANCZOS)
+        x, y = (k % GRID) * CELL, (k // GRID) * CELL
+        atlas.paste(cell, (x, y))
+        normals[y:y + CELL, x:x + CELL] = normal_cell(relief.get("h", img), *RELIEF[k])
     bleed(atlas).save(path)
     print("wrote", path)
+    normal_path = os.path.splitext(path)[0] + "_n.png"
+    Image.fromarray((np.clip(normals, 0, 1) * 255 + 0.5).astype(np.uint8), "RGB").save(normal_path)
+    print("wrote", normal_path)
 
 
 if __name__ == "__main__":

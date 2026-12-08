@@ -1,6 +1,6 @@
 # Decal normal maps: decals take the wall relief, cracks and carvings get their own
 
-Status: draft 2026-12-08, size M, needs nothing first.
+Status: implemented 2026-12-08, waiting for the user's play-test. Was: draft 2026-12-08, size M, needs nothing first.
 
 ## Idea
 
@@ -39,9 +39,29 @@ Props (the 3D decor models) are out of scope: they are drawn textured only with 
 * Tests: a scenario with decals on several wall kinds (plaster, limestone, basalt), a torch moving past, before and
   after (`tools/baseline.sh`); a crack and a glyph column close up.
 
+## Implementation notes
+
+* Shader: `uNormalUv` (vec4: scale, offset) maps `vUv` to the wall map's coordinates; `uOwnNormal` / `uOwnNormalTex`
+  (unit past the wall map's) is the decal's own map on `vUv`, whiteout-blended over the wall's, its x / y flipped with
+  the sign of the mapping (a mirrored decal, a mirrored wall). Own map without a wall map: alone.
+* `Lighting::setNormalPlane` (the wall's u, v over the cell's x, y) + `mapNormalQuad` (per quad, from its corners and
+  atlas rect): `wallQuad` and the inscription's quads (`render/inscription_draw.cpp`) call it, so composed
+  inscriptions get the wall's relief too (no own map: the hieroglyph sheet has none). `DungeonView::beginWallNormal` /
+  `endWallNormal` around the decal and the inscription.
+* `tools/textures/decals.py` writes `decals_n.png` beside the atlas (`RELIEF`: per decal height in px and blur; cracks
+  from their dark core only, the impact hole deeper; carvings sunk; growth raised; stain and the Duat scenes flat).
+  The colour atlas is byte for byte the same.
+* New scenario command `decal COL NAME|none [mirror]` (`Dungeon::PlaceDecal`), for the test and the play script.
+* Tests: `tests/unit/surface_normal_maps_test.cpp` (the atlas's size, scenes flat, cracks and cartouche not),
+  `scenario_script_test.cpp` (the command); scenario `tests/scenarios/decal-normal-maps.txt` (limestone, plaster,
+  sandstone, toon). Before / after (the two binds off): the panel of a scene and a glyph column take the wall's grain
+  and joints; with the player's light head-on the change is subtle, a side torch shows it best.
+* Old saves: not touched (rendering, textures and a test command only).
+
 ## Play-test
 
-* `bin/game --level 5` and a level with plaster walls: walk past painted decals with a torch; the wall's joints and
-  chips run on through the paint, no flat patch around the decal.
-* Cracks and carved glyphs catch the light on the lamp's side and shift as you pass.
+* `bin/game --play tests/play/decal-normal-maps.txt` (level 5, a row of decals, a torch at their right end): walk
+  past them; the wall's joints and grain run on through the painted scenes and glyph panels, no flat patch.
+* The cracks, the glyph column and the cartouche look carved, the roots stand out; their lit side follows the torch and
+  your light as you pass.
 * Toon mode (F1): looks as before.

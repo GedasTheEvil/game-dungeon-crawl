@@ -75,6 +75,22 @@ bool Dungeon::PlaceTorch(int col, int row, bool on) {
 	return true;
 }
 
+bool Dungeon::PlaceDecal(int col, int row, int type, bool mirror) {
+	if (!IsInBounds(col, row) || type < -1 || type >= DECAL_COUNT)
+		return false;
+	DecalCell& cell = decoration.decal[MapIndex(col, row)];
+	cell = DecalCell{};
+	if (type < 0)
+		return true;
+	const DecalDef& def = DECAL_DEFS[type];
+	const float half = def.size / 2.f;
+	cell.type = static_cast<int8_t>(type);
+	cell.mirror = mirror;
+	cell.x = 0.5f;
+	cell.y = def.anchor == DecalAnchor::Ceiling ? 1.f - half : (def.anchor == DecalAnchor::Floor ? half : 0.5f);
+	return true;
+}
+
 int Dungeon::DecorTierUsed() const { return decorTierUsed(map, decoration); }
 
 void Dungeon::scatterDecorations(const char* levelName, int depth) {

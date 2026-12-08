@@ -69,6 +69,7 @@ enum class CommandType : unsigned char {
 	Names,
 	Prop,
 	Torch,
+	Decal,
 	Mirror,
 	Container,
 	SaveGame,

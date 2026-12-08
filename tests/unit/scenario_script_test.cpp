@@ -2,6 +2,7 @@
 #include "../../external/doctest/doctest.h"
 #include "../../src/level/tuning/gameplay_shared.h"
 #include "../../src/level/files/scenario_script.h"
+#include "../../src/level/decor.h"
 #include <map>
 #include <sstream>
 #include <string>
@@ -70,6 +71,7 @@ const std::map<std::string, std::string> EXAMPLES = {
 	{"names", "names tests/names"},
 	{"prop", "prop 4 cat"},
 	{"torch", "torch 4 on"},
+	{"decal", "decal 4 glyph_column mirror"},
 	{"mirror", "mirror 3 2 right"},
 	{"container", "container 4 canopic 6"},
 	{"savegame", "savegame one.sav"},
@@ -184,6 +186,12 @@ TEST_CASE("arguments land in the command") {
 	CHECK(parsed("wear off").item == ItemKind::Club);
 	CHECK(parsed("poison strong").ticks == 2);
 	CHECK(parsed("sprint on").a == doctest::Approx(1.f));
+
+	Command decal = parsed("decal 4 night_barque mirror"); // plan decal-normal-maps
+	CHECK(decal.ticks == DECAL_NIGHT_BARQUE);
+	CHECK(decal.b == 1.f);
+	CHECK(parsed("decal 4 none").ticks == -1);
+	CHECK_FALSE(errorOf("decal 4 barque").empty());
 }
 
 TEST_CASE("bad lines say what is wrong") {

@@ -3,6 +3,7 @@
 
 namespace {
 void quad(float x0, float y0, float x1, float y1, float z, AtlasRect uv) {
+	Lighting::mapNormalQuad(x0, y0, x1, y1, uv.u0, uv.v0, uv.u1, uv.v1); // the wall's relief under it, if set
 	Batch& world = Lighting::batch();
 	world.begin(Primitive::Quads);
 	world.normal(0, 0, 1);

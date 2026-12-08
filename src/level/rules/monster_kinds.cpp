@@ -1157,20 +1157,20 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .climbGrip = 0.118f,
 	 .kin = MonsterMummy,
 	 .boss = {MonsterMummy, 1, 1, 2000, 10, 0, Summon::Coffin}},
-	// The camel spider of the soldiers' stories (plan camel-spider): faster than the giant rat, weak, a scissor bite.
-	// It runs at the player in the dark and keeps out of the light of torches and braziers, so a lit stretch is a wall
-	// to it. Early-middle levels, after the scorpions' sand.
+	// The camel spider of the soldiers' stories (plan camel-spider): weak, a scissor bite; a walk a little slower than
+	// the player's (halved by the user). It runs at the player in the dark and keeps out of the light of torches and
+	// braziers, so a lit stretch is a wall to it. Early-middle levels, after the scorpions' sand.
 	{.id = MonsterCamelSpider,
 	 .glyph = 'h',
 	 .name = "Camel spider",
 	 .label = "camel spider",
-	 .description = "Camel spider, fast; keeps out of the light of torches, braziers and lamps",
+	 .description = "Camel spider; keeps out of the light of torches, braziers and lamps",
 	 .threat = 2.5f, // fast and bites often, but weak, and the light keeps it off
 	 .model = "monsters/camel_spider",
 	 .texture = "monsters/camel_spider",
 	 .scale = 28,
 	 .blood = {0.55f, 0.6f, 0.35f}, // pale yellow-green haemolymph
-	 .speed = 28,
+	 .speed = 14, // halved by the user: 28 ran like crazy
 	 .maxHealth = 330,
 	 .damage = 5,
 	 .attackMs = 550,
@@ -1420,16 +1420,16 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .glyph = ')',
 	 .name = "Mother of Webs",
 	 .label = "mother of webs",
-	 .description = "Mother of Webs, the camel spiders' boss: fast, keeps out of the light, puts out the torches and "
+	 .description = "Mother of Webs, the camel spiders' boss: keeps out of the light, puts out the torches and "
 					"lamps she passes (not the braziers), spins webs on the floor that slow the player; camel spiders "
 					"drop round her; her death opens the boss gates. One boss per level",
-	 .threat = 12.f, // fast in the dark she makes, her webs hold the player, and her spiders
+	 .threat = 12.f, // quick in the dark she makes, her webs hold the player, and her spiders
 	 .model = "monsters/camel_spider",
 	 .texture = "monsters/camel_spider_mother",
 	 .sounds = "monsters/mother",
 	 .scale = 70, // 2.5 x the camel spider's
 	 .blood = {0.42f, 0.48f, 0.26f},
-	 .speed = 34,
+	 .speed = 17, // halved with her kin's
 	 .maxHealth = 800,
 	 .damage = 10,
 	 .attackMs = 600,
@@ -1543,14 +1543,14 @@ constexpr std::array<MonsterKind, MONSTER_TYPE_MAX> KINDS = {{
 	 .glyph = '[',
 	 .name = "Tiny spider",
 	 .label = "tiny spider",
-	 .description = "Tiny spider, fast, in groups; keeps out of the light of torches, braziers and lamps; climbs; "
+	 .description = "Tiny spider, in groups; keeps out of the light of torches, braziers and lamps; climbs; "
 					"fits through crawl spaces",
 	 .threat = 0.6f, // under the rat: one bites less than a rat, but they come in groups
 	 .model = "monsters/camel_spider",
 	 .texture = "monsters/camel_spider_tiny",
 	 .scale = 10,
 	 .blood = {0.5f, 0.55f, 0.32f},
-	 .speed = 20,
+	 .speed = 10, // halved with the camel spider's
 	 .maxHealth = 18, // two blows of the club; bin/balance: 3% of the player's HP in 2 s (each of a group)
 	 .damage = 1,
 	 .attackMs = 500,
